@@ -67,6 +67,7 @@ public sealed interface IrInstruction {
                 yield List.copyOf(values);
             }
             case IrInstruction.NewArray newArray -> List.of(newArray.target());
+            case IrInstruction.DynamicNewArray newArray -> List.of(newArray.target(), newArray.length());
             case IrInstruction.ArrayLoad load -> List.of(load.target(), load.array(), load.index());
             case IrInstruction.ArrayStore store -> List.of(store.array(), store.index(), store.value());
             case IrInstruction.BoundsCheck check -> List.of(check.index());
@@ -234,6 +235,10 @@ public sealed interface IrInstruction {
 
     /** Declares a fixed-size local array; {@code target} becomes a handle to it. */
     record NewArray(Value target, ArrayElementType elementType, int length) implements IrInstruction {
+    }
+
+    /** An array whose element count is available only at runtime. */
+    record DynamicNewArray(Value target, ArrayElementType elementType, Value length) implements IrInstruction {
     }
 
     record ArrayLoad(Value target, ArrayElementType elementType, Value array, Value index) implements IrInstruction {

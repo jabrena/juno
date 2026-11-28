@@ -85,6 +85,27 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles a runtime-sized primitive array")
+        void shouldCompileRuntimeSizedPrimitiveArray() throws Exception {
+            String source = """
+                    package demo;
+                    public final class DynamicArray {
+                        public static void main(String[] args) {
+                            int[] values = new int[args.length];
+                            if (values.length > 0) {
+                                values[0] = 42;
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.DynamicArray", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.DynamicArray");
+
+            assertThat(result.assembly()).contains("bl juno_alloc", "str r1, [r0]", "adds r0, r0, #4");
+        }
+
+        @Test
         @DisplayName("Embeds an absolute classpath resource opened through Class.getResourceAsStream")
         void shouldEmbedClasspathResourceForClassGetResourceAsStream() throws Exception {
             // Given
@@ -5135,8 +5156,8 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Rejects a non-constant array length")
-        void shouldRejectANonConstantArrayLength() throws Exception {
+        @DisplayName("Compiles a non-constant array length")
+        void shouldCompileANonConstantArrayLength() throws Exception {
             // Given
             String source = """
                     package demo;
@@ -5150,10 +5171,11 @@ class JunoCompilerTest {
                     """;
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.NonConstLen", source);
 
-            // When & Then
-            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NonConstLen"))
-                    .isInstanceOf(CompileException.class)
-                    .hasMessageContaining("array length must be a compile-time constant");
+            // When
+            String generated = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NonConstLen").assembly();
+
+            // Then
+            assertThat(generated).contains("bl juno_alloc", "str r1, [r0]");
         }
 
         @Test

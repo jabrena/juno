@@ -9,6 +9,7 @@ import io.github.jabrena.juno.ir.Value;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 import static io.github.jabrena.juno.bytecode.Opcodes.ANEWARRAY;
 import static io.github.jabrena.juno.bytecode.Opcodes.ARRAYLENGTH;
@@ -45,10 +46,10 @@ final class ArrayLowering implements OpcodeGroup {
             table.on(IALOAD + index, instruction -> load(elementType));
             table.on(IASTORE + index, instruction -> store(elementType));
         }
-        table.on(NEWARRAY, instruction -> newArray(instruction, ArrayElementType.fromAtype(instruction.operandA())
+        table.on(NEWARRAY, instruction -> newArray(ArrayElementType.fromAtype(instruction.operandA())
                 .orElseThrow(() -> new CompileException(context.at(instruction)
                         + ": unsupported primitive array atype " + instruction.operandA()))));
-        table.on(ANEWARRAY, instruction -> newArray(instruction, ArrayElementType.REFERENCE));
+        table.on(ANEWARRAY, instruction -> newArray(ArrayElementType.REFERENCE));
         table.on(MULTIANEWARRAY, this::newMultiArray);
         table.on(ARRAYLENGTH, this::arrayLength);
     }
@@ -101,8 +102,16 @@ final class ArrayLowering implements OpcodeGroup {
         }
     }
 
-    private void newArray(Instruction instruction, ArrayElementType elementType) {
-        stack.push(allocate(elementType, constantLength(instruction)));
+    private void newArray(ArrayElementType elementType) {
+        OptionalInt constantLength = stack.popLiteralInt();
+        if (constantLength.isPresent()) {
+            stack.push(allocate(elementType, constantLength.getAsInt()));
+            return;
+        }
+        Value length = stack.pop();
+        Value array = values.int32();
+        context.emit(new IrInstruction.DynamicNewArray(array, elementType, length));
+        stack.push(array);
     }
 
     /** A new array of a compile-time length; the caller pushes it. */

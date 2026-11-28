@@ -40,6 +40,11 @@ final class AllocationSizeEstimator {
 
     int allocationBytes(IrInstruction instruction, Map<String, JavaClass> classes,
                                Map<String, Integer> objectTypeIds) {
+        if (instruction instanceof IrInstruction.DynamicNewArray) {
+            // The runtime length is unknown here; retain one word so repeated dynamic allocations are still
+            // visible to the risk analyzer without pretending to know their full size.
+            return Integer.BYTES;
+        }
         if (instruction instanceof IrInstruction.NewArray array) {
             int alignment = elementSize(array.elementType());
             return allocationUpperBound(array.length() * alignment, alignment);

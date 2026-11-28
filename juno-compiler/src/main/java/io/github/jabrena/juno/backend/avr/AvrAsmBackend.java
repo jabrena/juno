@@ -383,6 +383,8 @@ public final class AvrAsmBackend implements AsmBackend {
                 memory.emitAllocateArray(output, newArray.length(), memory.elementSize(newArray.elementType()));
                 avr.store(output, frame, A, newArray.target());
             }
+            case IrInstruction.DynamicNewArray ignored ->
+                    throw Architecture.AVR.unsupported("runtime-sized arrays");
             case IrInstruction.NewMultiArray array -> memory.emitNewMultiArray(output, frame, array);
             case IrInstruction.ArrayLoad load -> memory.emitArrayLoad(output, frame, load);
             case IrInstruction.ArrayStore store -> memory.emitArrayStore(output, frame, store);
