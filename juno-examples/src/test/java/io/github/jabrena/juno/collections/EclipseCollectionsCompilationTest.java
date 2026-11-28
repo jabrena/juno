@@ -16,10 +16,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Compiler coverage for the Phase 1 Eclipse Collections primitive example. */
+/** Compiler coverage for the Eclipse Collections primitive example. */
 class EclipseCollectionsCompilationTest {
     @Test
-    void compilesPrimitiveListAndIntervalOperationsWithoutBoxing() throws Exception {
+    void compilesPrimitiveCollectionsWithoutBoxing() throws Exception {
         // Given
         CompilationResult result = compileExample();
 

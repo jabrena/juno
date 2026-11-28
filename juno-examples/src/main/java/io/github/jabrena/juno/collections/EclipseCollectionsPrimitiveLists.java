@@ -8,6 +8,7 @@ import io.github.jabrena.juno.util.Delay;
 import org.eclipse.collections.impl.list.mutable.primitive.IntArrayList;
 import org.eclipse.collections.impl.list.primitive.IntInterval;
 import org.eclipse.collections.impl.list.primitive.LongInterval;
+import org.eclipse.collections.impl.set.mutable.primitive.IntHashSet;
 
 /** Demonstrates Eclipse Collections collections that store primitive ints without boxing. */
 @Board(ArduinoNanoEsp32Board.class)
@@ -42,6 +43,14 @@ public final class EclipseCollectionsPrimitiveLists {
 
         Serial.println("first reading: " + readings.get(0));
         readings.remove(19);
+
+        IntHashSet distinctReadings = new IntHashSet();
+        distinctReadings.add(20);
+        distinctReadings.add(21);
+        distinctReadings.add(23);
+        Serial.println("distinct readings: " + distinctReadings.size());
+        Serial.println("distinct readings contains 21: " + distinctReadings.contains(21));
+        distinctReadings.remove(23);
 
     }
 
