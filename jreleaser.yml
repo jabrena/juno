@@ -1,6 +1,6 @@
 project:
   name: juno
-  version: 0.2.0
+  version: 0.3.0
   description: Juno Java compiler and hardware API for Arduino and microcontroller boards
   authors:
     - Juan Antonio Breña Moral
