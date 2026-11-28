@@ -115,12 +115,39 @@ final class InterfaceDispatchResolver {
                 return inherited;
             }
         }
+        JavaMethod defaultMethod = interfaceMethod(type, call, classes, new TreeSet<>());
+        if (defaultMethod != null) {
+            return defaultMethod;
+        }
         if (interfaceCall) {
-            for (String direct : type.interfaces()) {
-                JavaMethod defaultMethod = implementation(direct, call, classes, true, visited);
+            JavaClass calledInterface = classes.get(call.owner());
+            if (calledInterface != null) {
+                defaultMethod = interfaceMethod(calledInterface, call, classes, new TreeSet<>());
                 if (defaultMethod != null) {
                     return defaultMethod;
                 }
+            }
+        }
+        return null;
+    }
+
+    private @Nullable JavaMethod interfaceMethod(JavaClass type, MethodRef call, Map<String, JavaClass> classes,
+                                                 Set<String> visited) {
+        for (String direct : type.interfaces()) {
+            if (!visited.add(direct)) {
+                continue;
+            }
+            JavaClass interfaceClass = classes.get(direct);
+            if (interfaceClass == null) {
+                continue;
+            }
+            JavaMethod declared = interfaceClass.findMethod(call.name(), call.descriptor());
+            if (declared != null && !declared.isAbstract()) {
+                return declared;
+            }
+            JavaMethod inherited = interfaceMethod(interfaceClass, call, classes, visited);
+            if (inherited != null) {
+                return inherited;
             }
         }
         return null;

@@ -4,7 +4,9 @@ import io.github.jabrena.juno.classfile.JavaClass;
 import io.github.jabrena.juno.classfile.MethodRef;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The closed-world exception hierarchy: a fixed set of built-in JDK throwables (which Juno models
@@ -55,6 +57,13 @@ public final class ThrowableTypes {
 
     public boolean isBuiltIn(String className) {
         return BUILT_IN.containsKey(className);
+    }
+
+    /** Whether a method descriptor may mention one of the runtime-modeled built-in throwables. */
+    public boolean acceptsDescriptor(Descriptor descriptor, Set<String> referenceClassNames) {
+        Set<String> supportedReferences = new HashSet<>(referenceClassNames);
+        supportedReferences.addAll(BUILT_IN.keySet());
+        return descriptor.usesOnlyV01Types(supportedReferences);
     }
 
     public boolean isThrowable(String className, Map<String, JavaClass> classes) {
