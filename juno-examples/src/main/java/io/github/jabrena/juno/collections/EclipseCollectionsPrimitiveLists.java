@@ -5,9 +5,10 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
+import org.eclipse.collections.impl.list.mutable.primitive.IntArrayList;
 import org.eclipse.collections.impl.list.primitive.IntInterval;
 
-/** Demonstrates Eclipse Collections lists that store primitive ints and longs without boxing. */
+/** Demonstrates Eclipse Collections collections that store primitive ints without boxing. */
 @Board(ArduinoNanoEsp32Board.class)
 public final class EclipseCollectionsPrimitiveLists {
 
@@ -17,19 +18,22 @@ public final class EclipseCollectionsPrimitiveLists {
         Serial.println("Eclipse Collections primitive lists");
 
         IntInterval temperatures = IntInterval.fromTo(18, 23);
-        Serial.println("temperature count: " + temperatures.size());
-        Serial.println("temperature sum: " + temperatures.sum());
-        Serial.println("temperature max: " + temperatures.max());
-        Serial.println("contains 21: " + temperatures.contains(21));
+        Serial.println("temperature range count: " + temperatures.size());
+        Serial.println("temperature range sum: " + temperatures.sum());
 
-        int[] source = new int[4];
-        source[0] = 7;
-        source[1] = 11;
-        source[2] = 13;
-        source[3] = 17;
-        int[] copy = new int[4];
-        java.lang.System.arraycopy(source, 0, copy, 0, source.length);
-        Serial.println("arraycopy last: " + copy[3]);
+        // Allocate fixed backing storage once; growing a collection reaches java.util.Arrays.copyOf, which is
+        // outside the Phase 1 board-side JDK subset.
+        IntArrayList readings = new IntArrayList(23, 19, 21, 19);
+        readings.sortThis();
+        readings.set(1, 20);
+        Serial.println("reading count: " + readings.size());
+        Serial.println("reading sum: " + readings.sum());
+        Serial.println("smallest reading: " + readings.min());
+        Serial.println("largest reading: " + readings.max());
+        Serial.println("contains 21: " + readings.contains(21));
+
+        Serial.println("first reading: " + readings.get(0));
+        readings.remove(19);
 
     }
 
