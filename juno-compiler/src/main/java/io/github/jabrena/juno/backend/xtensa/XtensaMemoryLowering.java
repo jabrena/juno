@@ -157,6 +157,24 @@ final class XtensaMemoryLowering {
         xtensa.store(output, frame, C, newArray.target());
     }
 
+    void emitDynamicNewArray(StringBuilder output, FrameLayout frame, IrInstruction.DynamicNewArray newArray) {
+        int elementSize = elementSize(newArray.elementType());
+        xtensa.load(output, frame, C, newArray.length());
+        int shift = Integer.numberOfTrailingZeros(elementSize);
+        if (shift != 0) {
+            output.append("    slli ").append(C).append(", ").append(C).append(", ").append(shift).append('\n');
+        }
+        output.append("    addi ").append(C).append(", ").append(C).append(", ")
+                .append(LENGTH_BYTES).append('\n');
+        xtensa.loadImmediate(output, "a11", Math.min(elementSize, WORD));
+        xtensa.call(output, "juno_alloc");
+        xtensa.load(output, frame, B, newArray.length());
+        xtensa.storeWordAt(output, B, C, 0);
+        output.append("    addi ").append(C).append(", ").append(C).append(", ")
+                .append(LENGTH_BYTES).append('\n');
+        xtensa.store(output, frame, C, newArray.target());
+    }
+
     /** Allocates {@code length} elements behind a stored length word; {@code a10} comes back at the first element. */
     private void allocateArray(StringBuilder output, int length, int elementSize) {
         allocate(output, LENGTH_BYTES + elementSize * length, Math.min(elementSize, WORD));

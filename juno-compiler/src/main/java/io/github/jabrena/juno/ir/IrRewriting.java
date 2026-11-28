@@ -56,6 +56,8 @@ public final class IrRewriting {
                     node.literalArguments(), node.literalArgumentIndexes());
             case IrInstruction.NewArray node -> new IrInstruction.NewArray(values.apply(node.target()),
                     node.elementType(), node.length());
+            case IrInstruction.DynamicNewArray node -> new IrInstruction.DynamicNewArray(values.apply(node.target()),
+                    node.elementType(), values.apply(node.length()));
             case IrInstruction.ArrayLoad node -> new IrInstruction.ArrayLoad(values.apply(node.target()),
                     node.elementType(), values.apply(node.array()), values.apply(node.index()));
             case IrInstruction.ArrayStore node -> new IrInstruction.ArrayStore(node.elementType(),

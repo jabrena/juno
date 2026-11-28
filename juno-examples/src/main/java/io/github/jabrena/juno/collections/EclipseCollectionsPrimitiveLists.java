@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 import org.eclipse.collections.impl.list.mutable.primitive.IntArrayList;
 import org.eclipse.collections.impl.list.primitive.IntInterval;
+import org.eclipse.collections.impl.list.primitive.LongInterval;
+import org.eclipse.collections.impl.set.mutable.primitive.IntHashSet;
 
 /** Demonstrates Eclipse Collections collections that store primitive ints without boxing. */
 @Board(ArduinoNanoEsp32Board.class)
@@ -21,6 +23,13 @@ public final class EclipseCollectionsPrimitiveLists {
         Serial.println("temperature range count: " + temperatures.size());
         Serial.println("temperature range sum: " + temperatures.sum());
 
+        LongInterval longTemperatures = LongInterval.fromTo(1_000_000_000L, 1_000_000_004L);
+        Serial.println("long temperature range count: " + longTemperatures.size());
+        Serial.println("long temperature range sum: " + longTemperatures.sum());
+        Serial.println("long temperature range minimum: " + longTemperatures.min());
+        Serial.println("long temperature range maximum: " + longTemperatures.max());
+        Serial.println("long temperature range contains 1000000002: " + longTemperatures.contains(1_000_000_002L));
+
         // Allocate fixed backing storage once; growing a collection reaches java.util.Arrays.copyOf, which is
         // outside the Phase 1 board-side JDK subset.
         IntArrayList readings = new IntArrayList(23, 19, 21, 19);
@@ -34,6 +43,14 @@ public final class EclipseCollectionsPrimitiveLists {
 
         Serial.println("first reading: " + readings.get(0));
         readings.remove(19);
+
+        IntHashSet distinctReadings = new IntHashSet();
+        distinctReadings.add(20);
+        distinctReadings.add(21);
+        distinctReadings.add(23);
+        Serial.println("distinct readings: " + distinctReadings.size());
+        Serial.println("distinct readings contains 21: " + distinctReadings.contains(21));
+        distinctReadings.remove(23);
 
     }
 

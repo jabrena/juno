@@ -60,6 +60,7 @@ class RemovedFacadeReferencesTest {
                     .filter(file -> !file.toString().contains("/target/") && !file.toString().contains("/.git/"))
                     .filter(file -> !file.startsWith(root.resolve("docs")))
                     .filter(file -> !file.startsWith(root.resolve("documentation")))
+                    .filter(file -> !file.startsWith(root.resolve("juno-site/node_modules")))
                     .filter(RemovedFacadeReferencesTest::isMaintainedSource)
                     .forEach(files::add);
         }

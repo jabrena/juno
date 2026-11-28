@@ -61,6 +61,22 @@ final class ArrayLowering {
         asm.store(output, frame, "r0", newArray.target());
     }
 
+    void emitDynamicNewArray(StringBuilder output, FrameLayout frame, IrInstruction.DynamicNewArray newArray) {
+        int elementSize = elementSize(newArray.elementType());
+        asm.load(output, frame, "r0", newArray.length());
+        int shift = Integer.numberOfTrailingZeros(elementSize);
+        if (shift != 0) {
+            output.append("    lsls r0, r0, #").append(shift).append('\n');
+        }
+        output.append("    adds r0, r0, #").append(LENGTH_BYTES).append('\n');
+        asm.emitLoadImmediate(output, "r1", Math.min(elementSize, AsmEmitter.WORD));
+        output.append("    bl juno_alloc\n");
+        asm.load(output, frame, "r1", newArray.length());
+        output.append("    str r1, [r0]\n")
+                .append("    adds r0, r0, #").append(LENGTH_BYTES).append('\n');
+        asm.store(output, frame, "r0", newArray.target());
+    }
+
     /** Allocates {@code length} elements behind a stored length word; r0 comes back pointing at the first element. */
     private void allocateWithLength(StringBuilder output, int length, int elementSize) {
         asm.emitLoadImmediate(output, "r0", LENGTH_BYTES + elementSize * length);

@@ -16,10 +16,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Compiler coverage for the Phase 1 Eclipse Collections primitive example. */
+/** Compiler coverage for the Eclipse Collections primitive example. */
 class EclipseCollectionsCompilationTest {
     @Test
-    void compilesPrimitiveListAndIntervalOperationsWithoutBoxing() throws Exception {
+    void compilesPrimitiveCollectionsWithoutBoxing() throws Exception {
         // Given
         CompilationResult result = compileExample();
 
@@ -29,12 +29,26 @@ class EclipseCollectionsCompilationTest {
         assertThat(result.assembly()).doesNotContain("java/lang/Integer", "java/lang/Long");
     }
 
+    @Test
+    void compilesAllOtherPrimitiveListTypesWithoutBoxing() throws Exception {
+        CompilationResult result = compileExample(EclipseCollectionsPrimitiveListsAllTypes.class);
+
+        assertThat(result.assembly()).contains("Entry point: " + EclipseCollectionsPrimitiveListsAllTypes.class.getName());
+        assertThat(result.assembly()).doesNotContain(
+                "java/lang/Boolean", "java/lang/Byte", "java/lang/Character", "java/lang/Short",
+                "java/lang/Float", "java/lang/Double");
+    }
+
     private static CompilationResult compileExample() throws URISyntaxException {
+        return compileExample(EclipseCollectionsPrimitiveLists.class);
+    }
+
+    private static CompilationResult compileExample(Class<?> mainClass) throws URISyntaxException {
         Path examples = Path.of("target/classes");
         Path api = Path.of(Watchdog.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path collectionsApi = Path.of(IntIterable.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path collections = Path.of(IntInterval.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         return new JunoCompiler().compile(new CompilationRequest(List.of(examples, api, collectionsApi, collections),
-                EclipseCollectionsPrimitiveLists.class.getName(), false, Optional.of(Board.NANO_ESP32.id())));
+                mainClass.getName(), false, Optional.of(Board.NANO_ESP32.id())));
     }
 }

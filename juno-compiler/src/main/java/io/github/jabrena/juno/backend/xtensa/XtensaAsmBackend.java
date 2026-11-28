@@ -359,6 +359,7 @@ public final class XtensaAsmBackend implements AsmBackend {
             case IrInstruction.IntArrayConst array -> memory.emitIntArrayConst(output, frame, array);
             case IrInstruction.ConstantTableRef table -> memory.emitConstantTableRef(output, frame, table);
             case IrInstruction.NewArray newArray -> memory.emitNewArray(output, frame, newArray);
+            case IrInstruction.DynamicNewArray newArray -> memory.emitDynamicNewArray(output, frame, newArray);
             case IrInstruction.NewMultiArray array -> memory.emitNewMultiArray(output, frame, array);
             case IrInstruction.ArrayLoad load -> memory.emitArrayLoad(output, frame, load);
             case IrInstruction.ArrayStore store -> memory.emitArrayStore(output, frame, store);
