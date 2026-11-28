@@ -9,6 +9,8 @@ UNO R3, **Thumb-2** for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and 
 and **Xtensa** for the Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
 `@Board` annotation or with `-Djuno.board=<id>`.
 
+<img src="images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
+
 ## Hardware at a glance
 
 Boards are ordered by clock speed, then flash, SRAM and PSRAM, highest first. PSRAM is external RAM on the
