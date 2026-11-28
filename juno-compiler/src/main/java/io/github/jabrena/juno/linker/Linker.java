@@ -323,7 +323,7 @@ public final class Linker {
                 && method.descriptor().equals("(Ljava/lang/Object;)Z");
         if (!conventionalMain && !generatedRecordEquals
                 && !BoardJdkClasses.acceptsMethod(owner, descriptor, referenceClassNames)
-                && !descriptor.usesOnlyV01Types(referenceClassNames)
+                && !throwableTypes.acceptsDescriptor(descriptor, referenceClassNames)
                 && !ClojureSupport.acceptsFunctionDescriptor(owner.superClassName(), descriptor)
                 && !ClojureSupport.acceptsDeftypeConstructor(owner, method, referenceClassNames)) {
             throw new CompileException("Juno methods may use only supported scalar, array, or closed-world reference parameters and returns: "
