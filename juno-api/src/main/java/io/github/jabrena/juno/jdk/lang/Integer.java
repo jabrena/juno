@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.jdk.lang;
 
-@SuppressWarnings("AvoidCommonTypeNames")
 /** Board-side subset of {@code java.lang.Integer} required by primitive collections. */
+@SuppressWarnings("AvoidCommonTypeNames")
 public final class Integer {
     private Integer() {
     }
