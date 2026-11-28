@@ -365,6 +365,7 @@ public final class Thumb2AsmBackend implements AsmBackend {
             case IrInstruction.InterfaceCall call -> emitInterfaceCall(output, frame, call);
             case IrInstruction.IntrinsicCall call -> intrinsics.emit(output, frame, call);
             case IrInstruction.NewArray newArray -> arrays.emitNewArray(output, frame, newArray);
+            case IrInstruction.DynamicNewArray newArray -> arrays.emitDynamicNewArray(output, frame, newArray);
             case IrInstruction.NewMultiArray array -> arrays.emitNewMultiArray(output, frame, array);
             case IrInstruction.ArrayLoad load -> arrays.emitArrayLoad(output, frame, load);
             case IrInstruction.ArrayStore store -> arrays.emitArrayStore(output, frame, store);

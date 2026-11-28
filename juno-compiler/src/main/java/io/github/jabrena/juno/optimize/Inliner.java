@@ -123,6 +123,7 @@ public final class Inliner implements CompilerPass {
         return !(instruction instanceof IrInstruction.Call || instruction instanceof IrInstruction.LambdaCall
                 || instruction instanceof IrInstruction.InterfaceCall
                 || instruction instanceof IrInstruction.NewObject || instruction instanceof IrInstruction.NewArray
+                || instruction instanceof IrInstruction.DynamicNewArray
                 || instruction instanceof IrInstruction.NewMultiArray || instruction instanceof IrInstruction.LambdaCreate);
     }
 
