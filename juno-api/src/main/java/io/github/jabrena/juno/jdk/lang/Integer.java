@@ -1,10 +1,12 @@
 package io.github.jabrena.juno.jdk.lang;
 
 @SuppressWarnings("AvoidCommonTypeNames")
+/** Board-side subset of {@code java.lang.Integer} required by primitive collections. */
 public final class Integer {
     private Integer() {
     }
 
+    /** Returns the highest one-bit mask at or below {@code value}. */
     public static int highestOneBit(int value) {
         value |= value >> 1;
         value |= value >> 2;
@@ -14,6 +16,7 @@ public final class Integer {
         return value - (value >>> 1);
     }
 
+    /** Returns the number of zero bits preceding the lowest one-bit in {@code value}. */
     public static int numberOfTrailingZeros(int value) {
         if (value == 0) {
             return 32;
@@ -26,12 +29,14 @@ public final class Integer {
         return count;
     }
 
+    /** Returns the number of one-bits in {@code value}. */
     public static int bitCount(int value) {
         value -= (value >>> 1) & 0x55555555;
         value = (value & 0x33333333) + ((value >>> 2) & 0x33333333);
         return (((value + (value >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
     }
 
+    /** Returns {@code value} with its bit order reversed. */
     public static int reverse(int value) {
         value = ((value >>> 1) & 0x55555555) | ((value & 0x55555555) << 1);
         value = ((value >>> 2) & 0x33333333) | ((value & 0x33333333) << 2);
