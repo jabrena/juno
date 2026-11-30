@@ -162,6 +162,71 @@ class CompileMojoTest extends AbstractMojoTestCase {
                 .isInstanceOf(MojoFailureException.class).hasMessageContaining("juno.carriers");
     }
     @Test
+    @DisplayName("Rejects an unknown juno.backend")
+    void shouldRejectAnUnknownBackend() throws Exception {
+        // Given
+        CompileMojo mojo = lookupEmptyMojo("compile", new File("."));
+        mojo = configureMojo(mojo, configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("mainClass", "io.github.jabrena.juno.maven.fixture.TinyProgram")
+                .set("board", "arduino-nano-esp32")
+                .set("backend", "gcc")
+                .set("outputDirectory", "target/juno-mojo-test/unknown-backend")
+                .list("classpathElements", "classpathElement", TinyProgramClasspath.elements())
+                .build());
+        mojo.setLog(new RecordingLog());
+
+        // When & Then
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("Unknown -Djuno.backend=gcc");
+    }
+
+    @Test
+    @DisplayName("Requires juno.llvm.home for the LLVM backend")
+    void shouldRequireTheLlvmHomeForTheLlvmBackend() throws Exception {
+        // Given
+        CompileMojo mojo = lookupEmptyMojo("compile", new File("."));
+        mojo = configureMojo(mojo, configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("mainClass", "io.github.jabrena.juno.maven.fixture.TinyProgram")
+                .set("board", "arduino-nano-esp32")
+                .set("backend", "llvm")
+                .set("outputDirectory", "target/juno-mojo-test/llvm-no-home")
+                .list("classpathElements", "classpathElement", TinyProgramClasspath.elements())
+                .build());
+        mojo.setLog(new RecordingLog());
+
+        // When & Then
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("-Djuno.backend=llvm needs -Djuno.llvm.home");
+    }
+
+    @Test
+    @DisplayName("Hands juno.llvm.home to the LLVM backend, which needs its clang")
+    void shouldUseTheLlvmHomeForTheLlvmBackend() throws Exception {
+        // Given
+        Path home = Files.createDirectories(Path.of("target/juno-mojo-test/llvm-home-without-clang"));
+        CompileMojo mojo = lookupEmptyMojo("compile", new File("."));
+        mojo = configureMojo(mojo, configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("mainClass", "io.github.jabrena.juno.maven.fixture.TinyProgram")
+                .set("board", "arduino-nano-esp32")
+                .set("backend", "llvm")
+                .set("llvmHome", home.toString())
+                .set("outputDirectory", "target/juno-mojo-test/llvm-home")
+                .list("classpathElements", "classpathElement", TinyProgramClasspath.elements())
+                .build());
+        mojo.setLog(new RecordingLog());
+
+        // When & Then
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("The LLVM backend needs clang");
+    }
+
+    @Test
     @DisplayName("Links the juno.dm.model file into a program that calls DecisionModel.begin()")
     void shouldLinkTheDecisionModelFile() throws Exception {
         // Given

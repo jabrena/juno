@@ -1,0 +1,214 @@
+package io.github.jabrena.juno.backend.llvm;
+
+import io.github.jabrena.juno.CompileException;
+import io.github.jabrena.juno.backend.WordSource;
+import io.github.jabrena.juno.board.Architecture;
+import io.github.jabrena.juno.ir.Value;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Writes LLVM IR text for one program, keeping the storage model of the assembly backends: every IR value lives in
+ * its own {@code alloca} slot ({@code %v<id>}) and every JVM local in a word of {@code %locals}, which LLVM's
+ * {@code mem2reg} and SROA passes then promote to registers. Every value is an {@code i32} word: a reference is a
+ * 32-bit address and a {@code float} its bit pattern, and since Xtensa passes both in address registers, a shim
+ * function taking {@code float} or a pointer is called with the same words. A {@code long}/{@code double} value has an
+ * {@code i64} slot and can be built, split and passed to the shim; arithmetic on it is outside this first cut and
+ * fails with a {@link CompileException}.
+ */
+final class LlvmEmitter {
+    private final Architecture architecture;
+    private final Map<String, String> stringLiteralSymbols;
+    private final Set<String> definedFunctions;
+    private final Map<String, String> functionDeclarations = new LinkedHashMap<>();
+    private final Map<String, String> dataDeclarations = new LinkedHashMap<>();
+    private int temporaries;
+    private int labels;
+
+    /**
+     * @param architecture the instruction set LLVM generates for, which names it in diagnostics
+     * @param stringLiteralSymbols the data symbol of each string literal, from the program layout
+     * @param definedFunctions the symbols this module defines, so calls to them need no declaration
+     */
+    LlvmEmitter(Architecture architecture, Map<String, String> stringLiteralSymbols, Set<String> definedFunctions) {
+        this.architecture = architecture;
+        this.stringLiteralSymbols = stringLiteralSymbols;
+        this.definedFunctions = definedFunctions;
+    }
+
+    /** Starts numbering temporaries and labels afresh for the next function. */
+    void beginFunction() {
+        temporaries = 0;
+        labels = 0;
+    }
+
+    String temporary() {
+        return "%t" + temporaries++;
+    }
+
+    String newLabel(String prefix) {
+        return prefix + "." + labels++;
+    }
+
+    static String slot(Value value) {
+        return "%v" + value.id();
+    }
+
+    /** Loads {@code value}'s word into a fresh temporary and returns it. */
+    String load(StringBuilder output, Value value) {
+        requireWord(value);
+        String result = temporary();
+        output.append("  ").append(result).append(" = load i32, ptr ").append(slot(value)).append(", align 4\n");
+        return result;
+    }
+
+    /** Stores the {@code i32} operand {@code word} into {@code value}'s slot. */
+    void store(StringBuilder output, String word, Value value) {
+        requireWord(value);
+        output.append("  store i32 ").append(word).append(", ptr ").append(slot(value)).append(", align 4\n");
+    }
+
+    /** Loads wide {@code value}'s two words, as one {@code i64}, into a fresh temporary and returns it. */
+    String loadWide(StringBuilder output, Value value) {
+        String result = temporary();
+        output.append("  ").append(result).append(" = load i64, ptr ").append(slot(value)).append(", align 4\n");
+        return result;
+    }
+
+    void storeWide(StringBuilder output, String wide, Value value) {
+        output.append("  store i64 ").append(wide).append(", ptr ").append(slot(value)).append(", align 4\n");
+    }
+
+    /** The low ({@code shift} 0) or high ({@code shift} 32) word of the {@code i64} operand {@code wide}. */
+    String half(StringBuilder output, String wide, int shift) {
+        String shifted = wide;
+        if (shift != 0) {
+            shifted = temporary();
+            output.append("  ").append(shifted).append(" = lshr i64 ").append(wide).append(", ").append(shift)
+                    .append('\n');
+        }
+        String result = temporary();
+        output.append("  ").append(result).append(" = trunc i64 ").append(shifted).append(" to i32\n");
+        return result;
+    }
+
+    void requireWord(Value value) {
+        if (value.type().isWide()) {
+            throw unsupported("long/double value %v" + value.id());
+        }
+    }
+
+    /** An {@code i32} operand for one argument word of a call. */
+    String word(StringBuilder output, WordSource source) {
+        return switch (source) {
+            case WordSource.FromValue fromValue -> load(output, fromValue.value());
+            case WordSource.Immediate immediate -> Integer.toString(immediate.value());
+            case WordSource.StringAddress address -> stringAddress(output, address.literal());
+            case WordSource.FromValueLow low -> half(output, loadWide(output, low.value()), 0);
+            case WordSource.FromValueHigh high -> half(output, loadWide(output, high.value()), 32);
+        };
+    }
+
+    String stringAddress(StringBuilder output, String literal) {
+        String symbol = Objects.requireNonNull(stringLiteralSymbols.get(literal), "string literal symbol");
+        return dataAddress(output, symbol);
+    }
+
+    /** The address of the data symbol {@code symbol}, which the program layout's data sections define, as a word. */
+    String dataAddress(StringBuilder output, String symbol) {
+        String result = temporary();
+        output.append("  ").append(result).append(" = ptrtoint ptr ").append(dataSymbol(symbol))
+                .append(" to i32\n");
+        return result;
+    }
+
+    /** {@code @symbol}, declared as external data: the layout's sections are appended to the generated assembly. */
+    String dataSymbol(String symbol) {
+        dataDeclarations.putIfAbsent(symbol, "@" + symbol + " = external global i32, align 4");
+        return "@" + symbol;
+    }
+
+    /** A pointer to the byte {@code offset} bytes past the address in the word {@code base}. */
+    String address(StringBuilder output, String base, int offset) {
+        String pointer = temporary();
+        output.append("  ").append(pointer).append(" = inttoptr i32 ").append(base).append(" to ptr\n");
+        if (offset == 0) {
+            return pointer;
+        }
+        String moved = temporary();
+        output.append("  ").append(moved).append(" = getelementptr i8, ptr ").append(pointer).append(", i32 ")
+                .append(offset).append('\n');
+        return moved;
+    }
+
+    /** Calls {@code function} with {@code i32} arguments; returns its {@code i32} result. */
+    String callWord(StringBuilder output, String function, List<String> arguments) {
+        String result = temporary();
+        output.append("  ").append(result).append(" = ");
+        appendCall(output, "i32", function, arguments);
+        return result;
+    }
+
+    /** Calls {@code function} with {@code i32} arguments; returns its {@code i64} result. */
+    String callWide(StringBuilder output, String function, List<String> arguments) {
+        String result = temporary();
+        output.append("  ").append(result).append(" = ");
+        appendCall(output, "i64", function, arguments);
+        return result;
+    }
+
+    /** Calls {@code function} with {@code i32} arguments, ignoring any result. */
+    void callVoid(StringBuilder output, String function, List<String> arguments) {
+        output.append("  ");
+        appendCall(output, "void", function, arguments);
+    }
+
+    void callVoid(StringBuilder output, String function) {
+        callVoid(output, function, List.of());
+    }
+
+    /** Calls a shim function that never returns, then ends the block: the code after it is unreachable. */
+    void callNoReturn(StringBuilder output, String function) {
+        callVoid(output, function);
+        output.append("  unreachable\n");
+    }
+
+    /**
+     * Each call names its full function type, so one symbol may be called with different word counts or result
+     * types (a shim function whose result an intrinsic ignores); the declaration records the first.
+     */
+    private void appendCall(StringBuilder output, String returnType, String function, List<String> arguments) {
+        List<String> types = new ArrayList<>(arguments.size());
+        List<String> operands = new ArrayList<>(arguments.size());
+        for (String argument : arguments) {
+            types.add("i32");
+            operands.add("i32 " + argument);
+        }
+        String parameters = String.join(", ", types);
+        if (!definedFunctions.contains(function)) {
+            functionDeclarations.putIfAbsent(function,
+                    "declare " + returnType + " @" + function + "(" + parameters + ")");
+        }
+        output.append("call ").append(returnType).append(" (").append(parameters).append(") @").append(function)
+                .append('(').append(String.join(", ", operands)).append(")\n");
+    }
+
+    /** The declarations of every external function and data symbol the module's code used. */
+    void appendDeclarations(StringBuilder output) {
+        for (String declaration : dataDeclarations.values()) {
+            output.append(declaration).append('\n');
+        }
+        for (String declaration : functionDeclarations.values()) {
+            output.append(declaration).append('\n');
+        }
+    }
+
+    CompileException unsupported(String detail) {
+        return architecture.unsupported("LLVM backend: " + detail);
+    }
+}

@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /** A goal that first compiles the configured entry point into an Arduino sketch. */
@@ -101,6 +102,17 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     private @Nullable File languageModel;
 
     /**
+     * The code generator: {@code asm} (the default), the board's own assembly backend, or {@code llvm}, which writes
+     * LLVM IR and compiles it with {@code clang} from {@code juno.llvm.home} (experimental, Nano ESP32 {@code int} programs only).
+     */
+    @Parameter(property = "juno.backend", defaultValue = "asm")
+    private String backend = "asm";
+
+    /** The LLVM installation whose {@code bin/clang} {@code -Djuno.backend=llvm} uses, e.g. Espressif's esp-clang. */
+    @Parameter(property = "juno.llvm.home")
+    private @Nullable File llvmHome;
+
+    /**
      * The program this goal compiles when no {@code juno.main} is given. Most goals have none, since a project's
      * programs are its own; a goal that talks to a program of the plugin's (such as {@code juno:secret}) ships it.
      */
@@ -133,7 +145,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         CompilationResult result = new JunoCompiler().compileTo(
                 new CompilationRequest(classpath, entryPoint, gcLog, configured(board), runtimeConfig,
                         Optional.ofNullable(decisionModel).map(File::toPath),
-                        Optional.ofNullable(languageModel).map(File::toPath)),
+                        Optional.ofNullable(languageModel).map(File::toPath), llvmHome()),
                 layout.assembly(), layout.runtimeShim());
         result.sketchWrapper().writeTo(layout.wrapper());
 
@@ -143,7 +155,8 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
             getLog().warn("Configured FQBN " + targetFqbn + " overrides @Board target " + result.fqbn());
         }
         getLog().info("Generated " + layout.assembly() + ", " + layout.runtimeShim() + ", and " + layout.wrapper()
-                + " for " + report.board().displayName() + " with the ASM backend (fqbn " + targetFqbn + ")");
+                + " for " + report.board().displayName() + " with the " + backend.toUpperCase(Locale.ROOT)
+                + " backend (fqbn " + targetFqbn + ")");
         configurationFormatter.format(report.runtimeConfig()).forEach(getLog()::info);
         riskFormatter.format(report.runtimeRisks()).forEach(getLog()::info);
         suggestionFormatter.format(report.configSuggestions()).forEach(getLog()::info);
@@ -155,6 +168,17 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
             return new Coprocessor(layout.coprocessorDirectory(), fqbn);
         });
         return new CompiledSketch(layout.directory(), targetFqbn, report.usesPicoSecureFirmware(), coprocessor);
+    }
+
+    /** The LLVM installation when {@code juno.backend} is {@code llvm}, which then requires one. */
+    private Optional<Path> llvmHome() {
+        return switch (backend) {
+            case "asm" -> Optional.empty();
+            case "llvm" -> Optional.of(Optional.ofNullable(llvmHome).map(File::toPath).orElseThrow(
+                    () -> new ArduinoCliException("-Djuno.backend=llvm needs -Djuno.llvm.home=<LLVM installation "
+                            + "with clang>")));
+            default -> throw new ArduinoCliException("Unknown -Djuno.backend=" + backend + ": use asm or llvm");
+        };
     }
 
     private void writeSketch(Path file, String source) {

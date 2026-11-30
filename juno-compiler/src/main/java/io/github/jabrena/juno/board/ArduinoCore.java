@@ -1,5 +1,7 @@
 package io.github.jabrena.juno.board;
 
+import java.util.Optional;
+
 /**
  * The Arduino core a {@link Board} is built with. The core, not the board, decides how generated
  * code reaches the platform runtime (which {@code delay()}/{@code yield()} symbols are callable,
@@ -47,6 +49,15 @@ public enum ArduinoCore {
 
     public String displayName() {
         return displayName;
+    }
+
+    /** The CPU LLVM ({@code -mcpu}) generates for, or empty when the LLVM backend does not target this core yet. */
+    public Optional<String> llvmCpu() {
+        return switch (this) {
+            case ESP32, M5STACK_ESP32 -> Optional.of("esp32s3");
+            case ESP32_CAM -> Optional.of("esp32");
+            default -> Optional.empty();
+        };
     }
 
     /** Number of physical carriers available to a runtime built for this core: the most {@code juno.carriers} accepts. */

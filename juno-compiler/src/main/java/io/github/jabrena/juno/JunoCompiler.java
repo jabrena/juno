@@ -3,6 +3,8 @@ package io.github.jabrena.juno;
 import io.github.jabrena.juno.backend.AsmBackend;
 import io.github.jabrena.juno.backend.GeneratedCode;
 import io.github.jabrena.juno.backend.avr.AvrAsmBackend;
+import io.github.jabrena.juno.backend.llvm.LlvmBackend;
+import io.github.jabrena.juno.backend.llvm.LlvmToolchain;
 import io.github.jabrena.juno.backend.runtime.LinkedDecisionModel;
 import io.github.jabrena.juno.backend.runtime.LinkedLanguageModel;
 import io.github.jabrena.juno.backend.runtime.LinkedResources;
@@ -30,8 +32,7 @@ public final class JunoCompiler {
         IrProgram optimized = pipeline.optimize(lowered);
         ResolvedRuntimeConfig runtimeConfig = request.runtimeConfig().resolveFor(program.board());
         CompilationReport report = CompilationReport.from(program, lowered, optimized, runtimeConfig);
-        GeneratedCode code = backendFor(program.board(), request.gcLoggingEnabled(), runtimeConfig)
-                .generate(optimized);
+        GeneratedCode code = backendFor(program.board(), request, runtimeConfig).generate(optimized);
         String runtimeShim = code.runtimeShim() + linkedDecisionModel(request, report)
                 + linkedLanguageModel(request, report) + LinkedResources.read(request.classPath(), optimized).source();
         return new CompilationResult(code.assembly(), runtimeShim, code.entryPointSymbol(), report,
@@ -105,8 +106,12 @@ public final class JunoCompiler {
         return LinkedLanguageModel.read(model).source();
     }
 
-    /** A fresh backend for {@code board}'s instruction-set architecture. */
-    private AsmBackend backendFor(Board board, boolean gcLoggingEnabled, ResolvedRuntimeConfig runtimeConfig) {
+    /** A fresh backend: LLVM when the request names an LLVM installation, else {@code board}'s assembly backend. */
+    private AsmBackend backendFor(Board board, CompilationRequest request, ResolvedRuntimeConfig runtimeConfig) {
+        boolean gcLoggingEnabled = request.gcLoggingEnabled();
+        if (request.llvmHome().isPresent()) {
+            return new LlvmBackend(gcLoggingEnabled, board, runtimeConfig, new LlvmToolchain(request.llvmHome().get()));
+        }
         return switch (board.core().architecture()) {
             case THUMB2 -> new Thumb2AsmBackend(gcLoggingEnabled, board, runtimeConfig);
             case AVR -> new AvrAsmBackend(gcLoggingEnabled, board, runtimeConfig);

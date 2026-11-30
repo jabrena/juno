@@ -19,10 +19,20 @@ import java.util.Optional;
  *     required only by a program that calls that method.
  * @param languageModel the JLM1 file {@code LanguageModel.begin()} links into the firmware ({@code juno.lm.model});
  *     required only by a program that calls that method.
+ * @param llvmHome the LLVM installation whose {@code clang} optimizes and generates the code ({@code juno.llvm.home}); when present
+ *     the LLVM backend replaces the board's assembly backend.
  */
 public record CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
                                   Optional<String> requestedBoard, RuntimeConfig runtimeConfig,
-                                  Optional<Path> decisionModel, Optional<Path> languageModel) {
+                                  Optional<Path> decisionModel, Optional<Path> languageModel,
+                                  Optional<Path> llvmHome) {
+    public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
+                              Optional<String> requestedBoard, RuntimeConfig runtimeConfig,
+                              Optional<Path> decisionModel, Optional<Path> languageModel) {
+        this(classPath, mainClass, gcLoggingEnabled, requestedBoard, runtimeConfig, decisionModel, languageModel,
+                Optional.empty());
+    }
+
     public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
                               Optional<String> requestedBoard, RuntimeConfig runtimeConfig) {
         this(classPath, mainClass, gcLoggingEnabled, requestedBoard, runtimeConfig, Optional.empty(),
