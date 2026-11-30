@@ -3356,6 +3356,34 @@ class JunoCompilerTest {
                     "extern \"C\" JUNO_ASM_ABI void juno_string_concat_append_double(int32_t handle, double value)");
         }
 
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"arduino-uno-r4-wifi", "arduino-nano-esp32", "arduino-uno-r3"})
+        @DisplayName("Formats NaN, infinities, signed zero and large or small doubles as Java does instead of panicking")
+        void shouldFormatSpecialAndScientificDoubles(String board) throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class SpecialDoubles {
+                        static double zero = 0.0;
+                        public static void main(String[] args) {
+                            Serial.println("values " + zero / zero + " " + -1.0 / zero + " " + -zero + " " + 1.0e10);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.SpecialDoubles", source);
+
+            // When
+            CompilationResult result = new JunoCompiler().compile(CompilerTestSupport.classpath(temporaryDirectory),
+                    "demo.SpecialDoubles", false, Optional.of(board));
+
+            // Then: the formatter names NaN and Infinity, keeps the sign of zero and writes an exponent
+            assertThat(result.runtimeShim()).contains("static void juno_format_double(char* buffer, ")
+                    .contains("strcpy(buffer, \"NaN\");", "strcpy(buffer + index, \"Infinity\");")
+                    .contains("buffer[index++] = 'E';")
+                    .doesNotContain("juno_panic();\n  bool negative");
+        }
+
         @Test
         @DisplayName("Decodes string-concat factory constant placeholders")
         void shouldDecodeStringConcatFactoryConstantPlaceholders() throws Exception {
