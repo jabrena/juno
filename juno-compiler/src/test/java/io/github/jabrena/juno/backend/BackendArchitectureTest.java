@@ -14,7 +14,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
  * Keeps the backend's dependencies pointing one way: the code generators ({@code backend}, {@code thumb2},
- * {@code avr}, {@code xtensa}) depend on the runtime, the per-core implementations ({@code runtime.core}) depend on the shared runtime
+ * {@code avr}, {@code xtensa}, {@code llvm}) depend on the runtime, the per-core implementations ({@code runtime.core}) depend on the shared runtime
  * ({@code runtime}), and everything depends on the contracts in {@code runtime.spi}, which depend on nothing else in
  * the backend. Code generation reaches a board's Arduino core only through {@code CoreRuntime}, so adding a board is
  * adding one core implementation, never a branch in the code generator.
@@ -27,6 +27,7 @@ class BackendArchitectureTest {
     private static final String THUMB2 = "io.github.jabrena.juno.backend.thumb2..";
     private static final String AVR = "io.github.jabrena.juno.backend.avr..";
     private static final String XTENSA = "io.github.jabrena.juno.backend.xtensa..";
+    private static final String LLVM = "io.github.jabrena.juno.backend.llvm..";
     private static final String RUNTIME = "io.github.jabrena.juno.backend.runtime";
     private static final String CORE = "io.github.jabrena.juno.backend.runtime.core..";
     private static final String SPI = "io.github.jabrena.juno.backend.runtime.spi..";
@@ -40,7 +41,7 @@ class BackendArchitectureTest {
     @ArchTest
     static final ArchRule shouldNotDependOnCodeGenerationFromTheRuntime = noClasses()
             .that().resideInAnyPackage(RUNTIME, CORE, SPI)
-            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA)
+            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, LLVM)
             .because("the runtime shim is what generated code links against; it must not know how that code is "
                     + "generated, so the code generators can depend on it and not the other way round");
 
@@ -54,7 +55,7 @@ class BackendArchitectureTest {
     @ArchTest
     static final ArchRule shouldKeepTheContractsFreeOfOtherBackendPackages = noClasses()
             .that().resideInAPackage(SPI)
-            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, RUNTIME, CORE)
+            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, LLVM, RUNTIME, CORE)
             .because("CoreRuntime and ShimFeature are the contracts every other backend package depends on");
 
     @ArchTest

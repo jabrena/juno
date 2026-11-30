@@ -141,5 +141,11 @@ public enum ShimFeature {
     /** {@code DecisionModel.begin()}: the JEV1 file named by {@code juno.dm.model}, linked in as a flash table. */
     DECISION_MODEL_LINKED,
     /** {@code DecisionModel.begin(SdCard, String)}: pointing the evaluator at a JEV1 copy in a PSRAM buffer. */
-    DECISION_MODEL_PSRAM
+    DECISION_MODEL_PSRAM,
+    /**
+     * Spills the Xtensa register windows to the stack before each conservative stack scan, for a code generator that
+     * keeps references in registers across calls (the LLVM backend); the assembly backends keep every value in a stack
+     * slot and need no spill.
+     */
+    REGISTER_WINDOW_SPILL
 }
