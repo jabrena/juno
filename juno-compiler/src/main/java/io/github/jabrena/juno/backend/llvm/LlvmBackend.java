@@ -480,16 +480,17 @@ public final class LlvmBackend implements AsmBackend {
     }
 
     /**
-     * Lets FreeRTOS run other tasks on every loop backedge, through the core's {@code yield()}, and with Juno threads
-     * also hands the carrier to the next one once this thread's time slice is over.
+     * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
+     * ({@code juno_backedge_yield}), and with Juno threads hands the carrier to the next one once this thread's time
+     * slice is over.
      */
     private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
         if (target <= blockStart) {
-            // Without threads, the shim's yield() feeds the watchdog itself.
+            // Without threads, the shim's yield() feeds the watchdog itself, once a millisecond.
             if (usesWatchdog && usesThreads) {
                 llvm.callVoid(output, "juno_watchdog_refresh");
             }
-            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "yield");
+            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
         }
     }
 

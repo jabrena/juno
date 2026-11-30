@@ -519,7 +519,7 @@ class LlvmBackendTest {
                 .contains("call void () @juno_java_leave()", "call void () @juno_java_return()")
                 .contains("  fence seq_cst\n")
                 .contains("call i64 (ptr) @juno_wide_load(ptr ", "call void (ptr, i32, i32) @juno_wide_store(ptr ")
-                .doesNotContain("@yield()");
+                .doesNotContain("@juno_backedge_yield()");
         // A carrier leaving Java spills the registers LLVM keeps references in, before the other carrier may scan.
         assertThat(result.runtimeShim())
                 .contains("extern \"C\" void juno_java_pause() {\n  xthal_window_spill();\n  __sync_synchronize();");
@@ -562,7 +562,7 @@ class LlvmBackendTest {
 
         assertThat(result.assembly()).containsPattern("define internal void @juno_WatchdogProgram_main\\(i32 "
                         + "%argument0\\) [^{]*\\{\nentry:\n(  .*\n)*?  call void \\(\\) @juno_watchdog_begin\\(\\)")
-                .contains("call void () @yield()")
+                .contains("call void () @juno_backedge_yield()")
                 .doesNotContain("juno_watchdog_refresh");
         assertThat(result.runtimeShim()).contains("juno_watchdog_begin");
     }
