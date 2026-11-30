@@ -155,6 +155,23 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String GRID_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class GridProgram {
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    int[][] grid = new int[3][4];
+                    long[][][] cube = new long[2][2][3];
+                    grid[read % 3][read % 4] = read;
+                    cube[1][read % 2][2] = read * 3L;
+                    Serial.println(grid[read % 3].length + grid[2][3] + (int) cube[1][1][2]);
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -296,6 +313,16 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("Allocates multi-dimensional arrays depth-first, storing each nested array into its parent at once")
+    void shouldLowerMultiDimensionalArrays() throws Exception {
+        String module = compile("GridProgram", GRID_PROGRAM, copyingClang()).assembly();
+
+        // int[3][4]: a 3-reference outer array and 4-int rows; long[2][2][3]: 2-reference arrays and 3-long leaves
+        assertThat(module).contains("@juno_alloc(i32 16, i32 4)", "@juno_alloc(i32 20, i32 4)")
+                .contains("@juno_alloc(i32 12, i32 4)", "@juno_alloc(i32 28, i32 4)");
+    }
+
+    @Test
     @DisplayName("Rejects lambdas, which the first cut does not lower, with a CompileException")
     void shouldRejectLambdas() throws Exception {
         String source = """
@@ -388,6 +415,17 @@ class LlvmBackendTest {
         Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
 
         String assembly = compile("ShapeProgram", SHAPE_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI");
+    }
+
+    @Test
+    @DisplayName("Compiles multi-dimensional arrays with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileMultiDimensionalArraysWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("GridProgram", GRID_PROGRAM, Path.of(home)).assembly();
 
         assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI");
     }

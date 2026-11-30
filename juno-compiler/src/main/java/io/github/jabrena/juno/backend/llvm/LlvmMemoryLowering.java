@@ -6,6 +6,7 @@ import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.Value;
 import io.github.jabrena.juno.linker.ThrowableTypes;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -142,6 +143,42 @@ final class LlvmMemoryLowering {
                 .append("  ").append(bytes).append(" = add i32 ").append(payload).append(", ").append(LENGTH_BYTES)
                 .append('\n');
         llvm.store(output, allocateArray(output, bytes, length, elementSize), newArray.target());
+    }
+
+    /**
+     * {@code new T[d0][d1]...} with constant dimensions: the outer reference array first, stored to its target so the
+     * collector reaches it, then every nested array depth-first, each stored into its parent (reloaded from the root
+     * through the known indexes) right after its allocation, before the next allocation can collect.
+     */
+    void emitNewMultiArray(StringBuilder output, IrInstruction.NewMultiArray array) {
+        int length = array.dimensions().getFirst();
+        String outer = allocateArray(output, Integer.toString(LENGTH_BYTES + WORD * length), Integer.toString(length),
+                WORD);
+        llvm.store(output, outer, array.target());
+        emitNestedArrays(output, array, List.of());
+    }
+
+    private void emitNestedArrays(StringBuilder output, IrInstruction.NewMultiArray array,
+                                  List<Integer> parentIndexes) {
+        int parentDimension = parentIndexes.size();
+        if (parentDimension == array.dimensions().size() - 1) {
+            return;
+        }
+        int childLength = array.dimensions().get(parentDimension + 1);
+        int childElementSize = parentDimension + 1 == array.dimensions().size() - 1
+                ? elementSize(array.leafType()) : WORD;
+        for (int index = 0; index < array.dimensions().get(parentDimension); index++) {
+            String child = allocateArray(output, Integer.toString(LENGTH_BYTES + childElementSize * childLength),
+                    Integer.toString(childLength), childElementSize);
+            String parent = llvm.load(output, array.target());
+            for (int parentIndex : parentIndexes) {
+                parent = loadWord(output, llvm.address(output, parent, parentIndex * WORD), false);
+            }
+            storeWord(output, llvm.address(output, parent, index * WORD), child, false);
+            List<Integer> childIndexes = new ArrayList<>(parentIndexes);
+            childIndexes.add(index);
+            emitNestedArrays(output, array, List.copyOf(childIndexes));
+        }
     }
 
     /** {@code juno_alloc}s an array, stores its length word and returns the address of its first element. */
