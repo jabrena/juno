@@ -17,6 +17,7 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
+import io.github.jabrena.juno.ir.InterfaceTarget;
 import io.github.jabrena.juno.ir.IrBasicBlock;
 import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.IrMethod;
@@ -43,8 +44,8 @@ import java.util.Set;
  * <h2>Scope</h2>
  * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
  * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
- * fields, statics, arrays (multi-dimensional ones included), {@code instanceof} and the intrinsic table. Threads, the
- * watchdog, interface calls and lambdas fail with a {@link CompileException}.
+ * fields, statics, arrays (multi-dimensional ones included), {@code instanceof}, interface and virtual calls and the
+ * intrinsic table. Threads, the watchdog and lambdas fail with a {@link CompileException}.
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
@@ -314,7 +315,8 @@ public final class LlvmBackend implements AsmBackend {
             case IrInstruction.Binary binary -> ints.emitBinary(output, binary);
             case IrInstruction.Unary unary -> ints.emitUnary(output, unary);
             case IrInstruction.Compare compare -> ints.emitCompare(output, compare);
-            case IrInstruction.Call call -> emitCall(output, call);
+            case IrInstruction.Call call -> emitResolvedCall(output, call.method(), call.arguments(), call.target());
+            case IrInstruction.InterfaceCall call -> emitInterfaceCall(output, call);
             case IrInstruction.IntrinsicCall call -> {
                 intrinsics.emit(output, frame, call);
                 intrinsicTarget.flush(output);
@@ -344,24 +346,58 @@ public final class LlvmBackend implements AsmBackend {
         }
     }
 
-    private void emitCall(StringBuilder output, IrInstruction.Call call) {
-        String label = functionLabels.get(call.method());
+    private void emitResolvedCall(StringBuilder output, MethodRef method, List<Value> argumentValues,
+                                  Optional<Value> target) {
+        String label = functionLabels.get(method);
         if (label == null) {
-            throw llvm.unsupported("call to unresolved method " + call.method().displayName());
+            throw llvm.unsupported("call to unresolved method " + method.displayName());
         }
-        List<String> types = new ArrayList<>(call.arguments().size());
-        List<String> arguments = new ArrayList<>(call.arguments().size());
-        for (Value argument : call.arguments()) {
+        List<String> types = new ArrayList<>(argumentValues.size());
+        List<String> arguments = new ArrayList<>(argumentValues.size());
+        for (Value argument : argumentValues) {
             types.add(LlvmEmitter.slotType(argument));
             arguments.add(llvm.loadAny(output, argument));
         }
-        Descriptor descriptor = Descriptor.parse(call.method().descriptor());
+        Descriptor descriptor = Descriptor.parse(method.descriptor());
         if (descriptor.returnsVoid()) {
             llvm.callVoid(output, label, types, arguments);
             return;
         }
         String result = llvm.call(output, returnType(descriptor), label, types, arguments);
-        call.target().ifPresent(target -> llvm.storeAny(output, result, target));
+        target.ifPresent(value -> llvm.storeAny(output, result, value));
+    }
+
+    /**
+     * A closed-world interface or virtual call: a {@code switch} on the receiver's type id word, one block per
+     * possible target calling its method directly, and a panic when no target matches (as the assembly backends do).
+     */
+    private void emitInterfaceCall(StringBuilder output, IrInstruction.InterfaceCall call) {
+        String receiver = llvm.load(output, call.arguments().getFirst());
+        String typeId = llvm.temporary();
+        String pointer = llvm.address(output, receiver, 0);
+        output.append("  ").append(typeId).append(" = load i32, ptr ").append(pointer).append(", align 4\n");
+        String done = llvm.newLabel("interfaceDone");
+        String noTarget = llvm.newLabel("interfaceNoTarget");
+        List<String> labels = new ArrayList<>(call.targets().size());
+        output.append("  switch i32 ").append(typeId).append(", label %").append(noTarget).append(" [");
+        for (InterfaceTarget target : call.targets()) {
+            String label = llvm.newLabel("interfaceTarget");
+            labels.add(label);
+            output.append(" i32 ").append(target.typeId()).append(", label %").append(label);
+        }
+        output.append(" ]\n");
+        for (int index = 0; index < call.targets().size(); index++) {
+            InterfaceTarget target = call.targets().get(index);
+            if (target.isLambda()) {
+                throw llvm.unsupported("interface call dispatching to a lambda");
+            }
+            output.append(labels.get(index)).append(":\n");
+            emitResolvedCall(output, target.method(), call.arguments(), call.target());
+            output.append("  br label %").append(done).append('\n');
+        }
+        output.append(noTarget).append(":\n");
+        llvm.callNoReturn(output, "juno_panic");
+        output.append(done).append(":\n");
     }
 
     private void emitTerminator(StringBuilder output, IrBasicBlock block, boolean isEntryPoint, String returnType) {

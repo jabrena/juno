@@ -172,6 +172,64 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String DISPATCH_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class DispatchProgram {
+                interface Animal {
+                    int legs();
+
+                    long weight(int scale);
+                }
+
+                static final class Dog implements Animal {
+                    public int legs() {
+                        return 4;
+                    }
+
+                    public long weight(int scale) {
+                        return 30L * scale;
+                    }
+                }
+
+                static final class Bird implements Animal {
+                    public int legs() {
+                        return 2;
+                    }
+
+                    public long weight(int scale) {
+                        return scale;
+                    }
+                }
+
+                abstract static class Vehicle {
+                    abstract int wheels();
+                }
+
+                static final class Car extends Vehicle {
+                    int wheels() {
+                        return 4;
+                    }
+                }
+
+                static final class Bike extends Vehicle {
+                    int wheels() {
+                        return 2;
+                    }
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Animal animal = read > 100 ? new Dog() : new Bird();
+                    Vehicle vehicle = read > 200 ? new Car() : new Bike();
+                    Serial.println(animal.legs() + vehicle.wheels());
+                    Serial.println(animal.weight(read));
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -323,6 +381,18 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("Dispatches interface and virtual calls with a switch on the receiver's type id, panicking on no match")
+    void shouldLowerInterfaceCalls() throws Exception {
+        String module = compile("DispatchProgram", DISPATCH_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).containsPattern("switch i32 %t\\d+, label %interfaceNoTarget\\.\\d+ \\[ i32 \\d+, label "
+                        + "%interfaceTarget\\.\\d+ i32 \\d+, label %interfaceTarget\\.\\d+ ]")
+                .contains("br label %interfaceDone")
+                .containsPattern("interfaceNoTarget\\.\\d+:\n  call void \\(\\) @juno_panic\\(\\)\n  unreachable")
+                .contains("call i64 (i32, i32) @juno_fn");
+    }
+
+    @Test
     @DisplayName("Rejects lambdas, which the first cut does not lower, with a CompileException")
     void shouldRejectLambdas() throws Exception {
         String source = """
@@ -428,6 +498,17 @@ class LlvmBackendTest {
         String assembly = compile("GridProgram", GRID_PROGRAM, Path.of(home)).assembly();
 
         assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI");
+    }
+
+    @Test
+    @DisplayName("Compiles interface and virtual calls with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileInterfaceCallsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("DispatchProgram", DISPATCH_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI", ".rodata.juno_fn");
     }
 
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {
