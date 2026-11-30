@@ -24,7 +24,8 @@ public final class LlvmToolchain {
 
     /**
      * Compiles {@code module} with {@code -O2}, without unwind tables (whose {@code .cfi} directives the board
-     * toolchain's assembler rejects); fails with clang's own diagnostics when it rejects the module.
+     * toolchain's assembler rejects) and without fusing a multiply and an add, which Java rounds separately; fails
+     * with clang's own diagnostics when it rejects the module.
      */
     String compile(String module, String triple, String cpu) {
         if (!Files.isExecutable(executable)) {
@@ -38,7 +39,7 @@ public final class LlvmToolchain {
                 Path output = directory.resolve("program.S");
                 Files.writeString(input, module);
                 Process process = new ProcessBuilder(List.of(executable.toString(), "--target=" + triple,
-                        "-mcpu=" + cpu, "-O2", "-S", "-ffunction-sections", "-fdata-sections",
+                        "-mcpu=" + cpu, "-O2", "-ffp-contract=off", "-S", "-ffunction-sections", "-fdata-sections",
                         "-fno-asynchronous-unwind-tables", "-fno-unwind-tables", "-x", "ir", input.toString(),
                         "-o", output.toString()))
                         .redirectErrorStream(true)

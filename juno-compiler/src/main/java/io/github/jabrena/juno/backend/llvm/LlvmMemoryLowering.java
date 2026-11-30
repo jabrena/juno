@@ -11,7 +11,8 @@ import java.util.List;
 /**
  * Arena objects, their fields, static fields and arrays, with the layout of the assembly backends: an object is its
  * words (a type id first when the program dispatches on it), an array's elements follow a length word. Arena words
- * are reached through {@code inttoptr}, since a reference is an {@code i32} like every other value.
+ * are reached through {@code inttoptr}, since a reference is an {@code i32} like every other value; a {@code long} or
+ * {@code double} field or element is an {@code i64} at word alignment, its low word first.
  */
 final class LlvmMemoryLowering {
     /** Bytes of the element count stored in front of an array's first element. */
@@ -43,30 +44,46 @@ final class LlvmMemoryLowering {
 
     void emitLoadField(StringBuilder output, IrInstruction.LoadField load) {
         String address = llvm.address(output, llvm.load(output, load.receiver()), layout.fieldOffset(load.field()));
-        llvm.store(output, loadWord(output, address, load.field().volatileField()), load.target());
+        llvm.storeAny(output, loadWord(output, address, load.target(), load.field().volatileField()), load.target());
     }
 
     void emitStoreField(StringBuilder output, IrInstruction.StoreField store) {
         String address = llvm.address(output, llvm.load(output, store.receiver()),
                 layout.fieldOffset(store.field()));
-        storeWord(output, address, llvm.load(output, store.value()), store.field().volatileField());
+        storeWord(output, address, store.value(), store.field().volatileField());
     }
 
     void emitLoadStatic(StringBuilder output, IrInstruction.LoadStatic load) {
-        llvm.store(output, loadWord(output, llvm.dataSymbol(layout.staticSymbol(load.field())),
+        llvm.storeAny(output, loadWord(output, llvm.dataSymbol(layout.staticSymbol(load.field())), load.target(),
                 load.field().volatileField()), load.target());
     }
 
     void emitStoreStatic(StringBuilder output, IrInstruction.StoreStatic store) {
-        storeWord(output, llvm.dataSymbol(layout.staticSymbol(store.field())), llvm.load(output, store.value()),
+        storeWord(output, llvm.dataSymbol(layout.staticSymbol(store.field())), store.value(),
                 store.field().volatileField());
     }
 
     private String loadWord(StringBuilder output, String address, boolean volatileWord) {
+        return load(output, address, "i32", volatileWord);
+    }
+
+    /** Loads the field at {@code address} as {@code target}'s slot type. */
+    private String loadWord(StringBuilder output, String address, Value target, boolean volatileWord) {
+        return load(output, address, LlvmEmitter.slotType(target), volatileWord);
+    }
+
+    private String load(StringBuilder output, String address, String type, boolean volatileWord) {
         String word = llvm.temporary();
-        output.append("  ").append(word).append(" = load ").append(volatileWord ? "volatile " : "")
-                .append("i32, ptr ").append(address).append(", align 4\n");
+        output.append("  ").append(word).append(" = load ").append(volatileWord ? "volatile " : "").append(type)
+                .append(", ptr ").append(address).append(", align 4\n");
         return word;
+    }
+
+    /** Stores {@code value}, as its slot type, to the field at {@code address}. */
+    private void storeWord(StringBuilder output, String address, Value value, boolean volatileWord) {
+        String operand = llvm.loadAny(output, value);
+        output.append("  store ").append(volatileWord ? "volatile " : "").append(LlvmEmitter.slotType(value))
+                .append(' ').append(operand).append(", ptr ").append(address).append(", align 4\n");
     }
 
     private void storeWord(StringBuilder output, String address, String word, boolean volatileWord) {
@@ -128,13 +145,13 @@ final class LlvmMemoryLowering {
         String type = elementType(load.elementType());
         String element = llvm.temporary();
         output.append("  ").append(element).append(" = load ").append(type).append(", ptr ").append(address)
-                .append(", align ").append(elementSize(load.elementType())).append('\n');
+                .append(", align ").append(alignment(load.elementType())).append('\n');
         String word = switch (load.elementType()) {
             case BYTE, SHORT -> extend(output, "sext", type, element);
             case CHAR -> extend(output, "zext", type, element);
             default -> element;
         };
-        llvm.store(output, word, load.target());
+        llvm.storeAny(output, word, load.target());
     }
 
     private String extend(StringBuilder output, String extension, String type, String value) {
@@ -147,15 +164,15 @@ final class LlvmMemoryLowering {
     void emitArrayStore(StringBuilder output, IrInstruction.ArrayStore store) {
         String address = elementAddress(output, store.array(), store.index(), store.elementType());
         String type = elementType(store.elementType());
-        String value = llvm.load(output, store.value());
-        if (!type.equals("i32")) {
+        String value = llvm.loadAny(output, store.value());
+        if (!type.equals("i32") && !type.equals("i64")) {
             String truncated = llvm.temporary();
             output.append("  ").append(truncated).append(" = trunc i32 ").append(value).append(" to ").append(type)
                     .append('\n');
             value = truncated;
         }
         output.append("  store ").append(type).append(' ').append(value).append(", ptr ").append(address)
-                .append(", align ").append(elementSize(store.elementType())).append('\n');
+                .append(", align ").append(alignment(store.elementType())).append('\n');
     }
 
     /** Panics unless {@code 0 <= index < length}: one unsigned comparison covers both ends. */
@@ -209,8 +226,13 @@ final class LlvmMemoryLowering {
             case BYTE -> "i8";
             case CHAR, SHORT -> "i16";
             case INT, REFERENCE, FLOAT -> "i32";
-            case LONG, DOUBLE -> throw llvm.unsupported("long/double array");
+            case LONG, DOUBLE -> "i64";
         };
+    }
+
+    /** An element's alignment: its size, but at most a word, since the arena aligns an array to a word. */
+    private int alignment(ArrayElementType type) {
+        return Math.min(elementSize(type), WORD);
     }
 
     private int elementSize(ArrayElementType type) {
@@ -218,7 +240,7 @@ final class LlvmMemoryLowering {
             case BYTE -> 1;
             case CHAR, SHORT -> 2;
             case INT, REFERENCE, FLOAT -> 4;
-            case LONG, DOUBLE -> throw llvm.unsupported("long/double array");
+            case LONG, DOUBLE -> 8;
         };
     }
 }

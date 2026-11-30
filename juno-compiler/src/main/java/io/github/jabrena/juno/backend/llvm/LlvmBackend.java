@@ -41,10 +41,9 @@ import java.util.Set;
  * the sketch exactly as it builds the assembly backends' output.
  *
  * <h2>Scope</h2>
- * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int} programs: arithmetic, comparisons,
- * branches and {@code switch}, static calls, objects, fields, statics, arrays and the intrinsic table. Threads, the
- * watchdog, {@code long}/{@code float}/{@code double} arithmetic (a {@code long} or {@code double} is only built, split
- * and passed to the shim), interface calls and lambdas fail with a
+ * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
+ * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
+ * fields, statics, arrays and the intrinsic table. Threads, the watchdog, interface calls and lambdas fail with a
  * {@link CompileException}.
  *
  * <h2>Garbage collection</h2>
@@ -64,6 +63,12 @@ public final class LlvmBackend implements AsmBackend {
      * {@code setup()} frame, which only adds conservative roots.
      */
     private static final int STACK_TOP_SLACK_BYTES = 64;
+    /**
+     * Every function's attributes: no unwind tables, and no jump tables, since Espressif LLVM leaves a jump table's
+     * {@code .rodata} section current when it opens the next function's literal pool, which then lands beyond
+     * {@code l32r}'s reach and fails the link ({@code -fno-jump-tables} does not apply to IR input).
+     */
+    private static final String FUNCTION_ATTRIBUTES = "nounwind \"no-jump-tables\"=\"true\"";
 
     private final CoreRuntimes coreRuntimes = new CoreRuntimes();
     private final RuntimeEntryPoints runtimeEntryPoints = new RuntimeEntryPoints();
@@ -81,6 +86,7 @@ public final class LlvmBackend implements AsmBackend {
     private ProgramLayout layout;
     private LlvmEmitter llvm;
     private LlvmIntArithmeticLowering ints;
+    private LlvmWideArithmeticLowering wides;
     private LlvmMemoryLowering memory;
     private LlvmIntrinsicTarget intrinsicTarget;
     private IntrinsicLowering intrinsics;
@@ -142,6 +148,7 @@ public final class LlvmBackend implements AsmBackend {
         layout = new ProgramLayout(program);
         llvm = new LlvmEmitter(Architecture.XTENSA, layout.stringLiteralSymbols(), defined);
         ints = new LlvmIntArithmeticLowering(llvm);
+        wides = new LlvmWideArithmeticLowering(llvm, ints);
         memory = new LlvmMemoryLowering(llvm, layout);
         intrinsicTarget = new LlvmIntrinsicTarget(llvm);
         intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntimes.of(board.core()), board,
@@ -172,7 +179,8 @@ public final class LlvmBackend implements AsmBackend {
     private void emitEntryWrapper(StringBuilder output) {
         llvm.beginFunction();
         String body = Objects.requireNonNull(functionLabels.get(entryPoint));
-        output.append("define void @").append(entryLabel).append("(i32 %argument) nounwind {\n")
+        output.append("define void @").append(entryLabel).append("(i32 %argument) ").append(FUNCTION_ATTRIBUTES)
+                .append(" {\n")
                 .append("entry:\n")
                 .append("  %sp = call ptr @llvm.stacksave.p0()\n")
                 .append("  %spWord = ptrtoint ptr %sp to i32\n")
@@ -207,12 +215,7 @@ public final class LlvmBackend implements AsmBackend {
             parameterTypes.add("L");
         }
         parameterTypes.addAll(descriptor.parameters());
-        for (String type : parameterTypes) {
-            if (Descriptor.isLong(type) || Descriptor.isDouble(type)) {
-                throw llvm.unsupported("long/double parameter of " + reference.displayName());
-            }
-        }
-        String returnType = returnType(descriptor, reference);
+        String returnType = returnType(descriptor);
         frame = FrameLayout.packed(method);
 
         StringBuilder body = new StringBuilder();
@@ -228,9 +231,10 @@ public final class LlvmBackend implements AsmBackend {
         output.append('\n').append("define ").append(external ? "" : "internal ").append(returnType).append(" @")
                 .append(label).append('(');
         for (int index = 0; index < parameterTypes.size(); index++) {
-            output.append(index > 0 ? ", " : "").append("i32 %argument").append(index);
+            output.append(index > 0 ? ", " : "").append(parameterType(parameterTypes.get(index))).append(" %argument")
+                    .append(index);
         }
-        output.append(") nounwind {\n")
+        output.append(") ").append(FUNCTION_ATTRIBUTES).append(" {\n")
                 .append("entry:\n");
         int locals = method.maxLocals();
         if (locals > 0) {
@@ -238,11 +242,16 @@ public final class LlvmBackend implements AsmBackend {
         }
         for (Value value : method.values()) {
             output.append("  ").append(LlvmEmitter.slot(value)).append(" = alloca ")
-                    .append(value.type().isWide() ? "i64" : "i32").append(", align 4\n");
+                    .append(LlvmEmitter.slotType(value)).append(", align 4\n");
         }
-        for (int index = 0; index < parameterTypes.size() && index < locals; index++) {
-            String slot = localSlot(output, index);
-            output.append("  store i32 %argument").append(index).append(", ptr ").append(slot).append(", align 4\n");
+        // JVMS 2.6.1: a long or double parameter takes two local slots.
+        int local = 0;
+        for (int index = 0; index < parameterTypes.size() && local < locals; index++) {
+            String type = parameterType(parameterTypes.get(index));
+            String slot = localSlot(output, local);
+            output.append("  store ").append(type).append(" %argument").append(index).append(", ptr ").append(slot)
+                    .append(", align 4\n");
+            local += type.equals("i64") ? 2 : 1;
         }
         if (isEntryPoint) {
             for (String clinitLabel : clinitLabels) {
@@ -255,14 +264,13 @@ public final class LlvmBackend implements AsmBackend {
                 .append("}\n");
     }
 
-    private String returnType(Descriptor descriptor, MethodRef reference) {
-        if (descriptor.returnsVoid()) {
-            return "void";
-        }
-        if (Descriptor.isLong(descriptor.returnType()) || Descriptor.isDouble(descriptor.returnType())) {
-            throw llvm.unsupported("long/double result of " + reference.displayName());
-        }
-        return "i32";
+    private String returnType(Descriptor descriptor) {
+        return descriptor.returnsVoid() ? "void" : parameterType(descriptor.returnType());
+    }
+
+    /** {@code i64} for a {@code long} or {@code double} (its bit pattern), else {@code i32}. */
+    private String parameterType(String descriptorType) {
+        return Descriptor.isLong(descriptorType) || Descriptor.isDouble(descriptorType) ? "i64" : "i32";
     }
 
     /** A pointer to word {@code local} of {@code %locals}. */
@@ -282,38 +290,26 @@ public final class LlvmBackend implements AsmBackend {
                 llvm.store(output, Integer.toString((int) constant.value()), constant.targetLow());
                 llvm.store(output, Integer.toString((int) (constant.value() >>> 32)), constant.targetHigh());
             }
-            case IrInstruction.PackLong pack -> {
-                String low = llvm.temporary();
-                String high = llvm.temporary();
-                String shifted = llvm.temporary();
-                String wide = llvm.temporary();
-                String lowWord = llvm.load(output, pack.valueLow());
-                String highWord = llvm.load(output, pack.valueHigh());
-                output.append("  ").append(low).append(" = zext i32 ").append(lowWord).append(" to i64\n")
-                        .append("  ").append(high).append(" = zext i32 ").append(highWord).append(" to i64\n")
-                        .append("  ").append(shifted).append(" = shl i64 ").append(high).append(", 32\n")
-                        .append("  ").append(wide).append(" = or i64 ").append(shifted).append(", ").append(low)
-                        .append('\n');
-                llvm.storeWide(output, wide, pack.target());
-            }
-            case IrInstruction.UnpackLong unpack -> {
-                String wide = llvm.loadWide(output, unpack.value());
-                llvm.store(output, llvm.half(output, wide, 0), unpack.targetLow());
-                llvm.store(output, llvm.half(output, wide, 32), unpack.targetHigh());
-            }
+            case IrInstruction.PackLong pack -> llvm.storeWide(output,
+                    llvm.loadLong(output, pack.valueLow(), pack.valueHigh()), pack.target());
+            case IrInstruction.UnpackLong unpack -> llvm.storeLong(output, llvm.loadWide(output, unpack.value()),
+                    unpack.targetLow(), unpack.targetHigh());
             case IrInstruction.StringConst constant -> llvm.store(output, llvm.stringAddress(output,
                     constant.value()), constant.target());
             case IrInstruction.LoadLocal load -> {
-                llvm.requireWord(load.target());
+                // A double local is its two words, read as one i64.
+                String type = LlvmEmitter.slotType(load.target());
                 String slot = localSlot(output, load.local());
                 String word = llvm.temporary();
-                output.append("  ").append(word).append(" = load i32, ptr ").append(slot).append(", align 4\n");
-                llvm.store(output, word, load.target());
+                output.append("  ").append(word).append(" = load ").append(type).append(", ptr ").append(slot)
+                        .append(", align 4\n");
+                llvm.storeAny(output, word, load.target());
             }
             case IrInstruction.StoreLocal store -> {
-                String word = llvm.load(output, store.value());
+                String word = llvm.loadAny(output, store.value());
                 String slot = localSlot(output, store.local());
-                output.append("  store i32 ").append(word).append(", ptr ").append(slot).append(", align 4\n");
+                output.append("  store ").append(LlvmEmitter.slotType(store.value())).append(' ').append(word)
+                        .append(", ptr ").append(slot).append(", align 4\n");
             }
             case IrInstruction.Binary binary -> ints.emitBinary(output, binary);
             case IrInstruction.Unary unary -> ints.emitUnary(output, unary);
@@ -342,7 +338,7 @@ public final class LlvmBackend implements AsmBackend {
                 llvm.callNoReturn(output, "juno_panic");
                 output.append(llvm.newLabel("afterPanic")).append(":\n");
             }
-            default -> throw llvm.unsupported(instruction.getClass().getSimpleName());
+            default -> wides.emit(output, instruction);
         }
     }
 
@@ -351,16 +347,19 @@ public final class LlvmBackend implements AsmBackend {
         if (label == null) {
             throw llvm.unsupported("call to unresolved method " + call.method().displayName());
         }
+        List<String> types = new ArrayList<>(call.arguments().size());
         List<String> arguments = new ArrayList<>(call.arguments().size());
         for (Value argument : call.arguments()) {
-            arguments.add(llvm.load(output, argument));
+            types.add(LlvmEmitter.slotType(argument));
+            arguments.add(llvm.loadAny(output, argument));
         }
-        if (Descriptor.parse(call.method().descriptor()).returnsVoid()) {
-            llvm.callVoid(output, label, arguments);
+        Descriptor descriptor = Descriptor.parse(call.method().descriptor());
+        if (descriptor.returnsVoid()) {
+            llvm.callVoid(output, label, types, arguments);
             return;
         }
-        String result = llvm.callWord(output, label, arguments);
-        call.target().ifPresent(target -> llvm.store(output, result, target));
+        String result = llvm.call(output, returnType(descriptor), label, types, arguments);
+        call.target().ifPresent(target -> llvm.storeAny(output, result, target));
     }
 
     private void emitTerminator(StringBuilder output, IrBasicBlock block, boolean isEntryPoint, String returnType) {
@@ -385,8 +384,9 @@ public final class LlvmBackend implements AsmBackend {
                 }
                 Optional<Value> value = returned.value();
                 if (value.isPresent()) {
-                    String word = llvm.load(output, value.get());
-                    output.append("  ret i32 ").append(word).append('\n');
+                    String word = llvm.loadAny(output, value.get());
+                    output.append("  ret ").append(LlvmEmitter.slotType(value.get())).append(' ').append(word)
+                            .append('\n');
                 } else if (returnType.equals("void")) {
                     output.append("  ret void\n");
                 } else {

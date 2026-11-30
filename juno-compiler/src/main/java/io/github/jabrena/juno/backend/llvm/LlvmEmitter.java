@@ -6,6 +6,7 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.ir.Value;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,9 +18,10 @@ import java.util.Set;
  * its own {@code alloca} slot ({@code %v<id>}) and every JVM local in a word of {@code %locals}, which LLVM's
  * {@code mem2reg} and SROA passes then promote to registers. Every value is an {@code i32} word: a reference is a
  * 32-bit address and a {@code float} its bit pattern, and since Xtensa passes both in address registers, a shim
- * function taking {@code float} or a pointer is called with the same words. A {@code long}/{@code double} value has an
- * {@code i64} slot and can be built, split and passed to the shim; arithmetic on it is outside this first cut and
- * fails with a {@link CompileException}.
+ * function taking {@code float} or a pointer is called with the same words. A {@code double} value has an {@code i64}
+ * slot holding its bit pattern; a {@code long} is two {@code int} halves in the IR, so it has two word slots, except at
+ * a call, field or array boundary, where it is one {@code i64} value. Arithmetic bitcasts the words to {@code float}
+ * and {@code double} and joins the halves to an {@code i64} only for the operation itself.
  */
 final class LlvmEmitter {
     private final Architecture architecture;
@@ -97,6 +99,74 @@ final class LlvmEmitter {
         return result;
     }
 
+    /** Joins the {@code i32} operands {@code low} and {@code high} into one {@code i64}. */
+    String join(StringBuilder output, String low, String high) {
+        String lowWide = cast(output, "zext", "i32", low, "i64");
+        String highWide = cast(output, "zext", "i32", high, "i64");
+        String shifted = temporary();
+        String wide = temporary();
+        output.append("  ").append(shifted).append(" = shl i64 ").append(highWide).append(", 32\n")
+                .append("  ").append(wide).append(" = or i64 ").append(shifted).append(", ").append(lowWide)
+                .append('\n');
+        return wide;
+    }
+
+    /** Loads the {@code long} whose halves are {@code low} and {@code high} as one {@code i64}. */
+    String loadLong(StringBuilder output, Value low, Value high) {
+        return join(output, load(output, low), load(output, high));
+    }
+
+    /** Stores the {@code i64} operand {@code wide} into the {@code long} halves {@code low} and {@code high}. */
+    void storeLong(StringBuilder output, String wide, Value low, Value high) {
+        store(output, half(output, wide, 0), low);
+        store(output, half(output, wide, 32), high);
+    }
+
+    /** Loads {@code value}'s word as a {@code float}. */
+    String loadFloat(StringBuilder output, Value value) {
+        return cast(output, "bitcast", "i32", load(output, value), "float");
+    }
+
+    void storeFloat(StringBuilder output, String single, Value value) {
+        store(output, cast(output, "bitcast", "float", single, "i32"), value);
+    }
+
+    /** Loads {@code value}'s two words as a {@code double}. */
+    String loadDouble(StringBuilder output, Value value) {
+        return cast(output, "bitcast", "i64", loadWide(output, value), "double");
+    }
+
+    void storeDouble(StringBuilder output, String precise, Value value) {
+        storeWide(output, cast(output, "bitcast", "double", precise, "i64"), value);
+    }
+
+    /** {@code <conversion> <from> value to <to>}, e.g. {@code sitofp i32 %t0 to float}. */
+    String cast(StringBuilder output, String conversion, String from, String value, String to) {
+        String result = temporary();
+        output.append("  ").append(result).append(" = ").append(conversion).append(' ').append(from).append(' ')
+                .append(value).append(" to ").append(to).append('\n');
+        return result;
+    }
+
+    /** The {@code i32} or {@code i64} LLVM type of {@code value}'s slot. */
+    static String slotType(Value value) {
+        return value.type().isWide() ? "i64" : "i32";
+    }
+
+    /** Loads {@code value} as its slot type: an {@code i32} word or an {@code i64}. */
+    String loadAny(StringBuilder output, Value value) {
+        return value.type().isWide() ? loadWide(output, value) : load(output, value);
+    }
+
+    /** Stores {@code operand}, of {@code value}'s slot type, into {@code value}'s slot. */
+    void storeAny(StringBuilder output, String operand, Value value) {
+        if (value.type().isWide()) {
+            storeWide(output, operand, value);
+        } else {
+            store(output, operand, value);
+        }
+    }
+
     void requireWord(Value value) {
         if (value.type().isWide()) {
             throw unsupported("long/double value %v" + value.id());
@@ -148,24 +218,32 @@ final class LlvmEmitter {
 
     /** Calls {@code function} with {@code i32} arguments; returns its {@code i32} result. */
     String callWord(StringBuilder output, String function, List<String> arguments) {
-        String result = temporary();
-        output.append("  ").append(result).append(" = ");
-        appendCall(output, "i32", function, arguments);
-        return result;
+        return call(output, "i32", function, words(arguments), arguments);
     }
 
     /** Calls {@code function} with {@code i32} arguments; returns its {@code i64} result. */
     String callWide(StringBuilder output, String function, List<String> arguments) {
+        return call(output, "i64", function, words(arguments), arguments);
+    }
+
+    /** Calls {@code function} with {@code types[i] operands[i]} arguments; returns its {@code returnType} result. */
+    String call(StringBuilder output, String returnType, String function, List<String> types,
+                List<String> operands) {
         String result = temporary();
         output.append("  ").append(result).append(" = ");
-        appendCall(output, "i64", function, arguments);
+        appendCall(output, returnType, function, types, operands);
         return result;
     }
 
     /** Calls {@code function} with {@code i32} arguments, ignoring any result. */
     void callVoid(StringBuilder output, String function, List<String> arguments) {
+        callVoid(output, function, words(arguments), arguments);
+    }
+
+    /** Calls {@code function} with {@code types[i] operands[i]} arguments, ignoring any result. */
+    void callVoid(StringBuilder output, String function, List<String> types, List<String> operands) {
         output.append("  ");
-        appendCall(output, "void", function, arguments);
+        appendCall(output, "void", function, types, operands);
     }
 
     void callVoid(StringBuilder output, String function) {
@@ -178,16 +256,19 @@ final class LlvmEmitter {
         output.append("  unreachable\n");
     }
 
+    private List<String> words(List<String> arguments) {
+        return Collections.nCopies(arguments.size(), "i32");
+    }
+
     /**
      * Each call names its full function type, so one symbol may be called with different word counts or result
      * types (a shim function whose result an intrinsic ignores); the declaration records the first.
      */
-    private void appendCall(StringBuilder output, String returnType, String function, List<String> arguments) {
-        List<String> types = new ArrayList<>(arguments.size());
-        List<String> operands = new ArrayList<>(arguments.size());
-        for (String argument : arguments) {
-            types.add("i32");
-            operands.add("i32 " + argument);
+    private void appendCall(StringBuilder output, String returnType, String function, List<String> types,
+                            List<String> operands) {
+        List<String> arguments = new ArrayList<>(operands.size());
+        for (int index = 0; index < operands.size(); index++) {
+            arguments.add(types.get(index) + " " + operands.get(index));
         }
         String parameters = String.join(", ", types);
         if (!definedFunctions.contains(function)) {
@@ -195,7 +276,7 @@ final class LlvmEmitter {
                     "declare " + returnType + " @" + function + "(" + parameters + ")");
         }
         output.append("call ").append(returnType).append(" (").append(parameters).append(") @").append(function)
-                .append('(').append(String.join(", ", operands)).append(")\n");
+                .append('(').append(String.join(", ", arguments)).append(")\n");
     }
 
     /** The declarations of every external function and data symbol the module's code used. */

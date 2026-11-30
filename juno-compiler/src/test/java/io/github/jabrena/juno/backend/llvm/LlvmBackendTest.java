@@ -72,6 +72,48 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String SCALAR_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ScalarProgram {
+                private static double scale = 0.5;
+                private double offset;
+
+                static long mix(long seed, int round) {
+                    long value = seed * 6364136223846793005L + round;
+                    value ^= value >>> 33;
+                    return value / (round - 7) + value % (round + 1) + (value << round);
+                }
+
+                static float ratio(float left, float right) {
+                    return left > right ? left / right : left % right - -right;
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    long[] longs = new long[4];
+                    double[] doubles = new double[4];
+                    ScalarProgram program = new ScalarProgram();
+                    program.offset = read * scale;
+                    for (int index = 0; index < longs.length; index++) {
+                        longs[index] = mix(read, index);
+                        doubles[index] = (double) longs[index] / (index + 1.25) + program.offset;
+                    }
+                    float single = ratio(read * 0.25f, (float) doubles[1]);
+                    Serial.println((int) single);
+                    Serial.println((long) single);
+                    Serial.println((int) doubles[2]);
+                    Serial.println((long) doubles[3]);
+                    Serial.println(longs[0] < longs[1] ? 1 : 0);
+                    Serial.println(doubles[0] < doubles[1] ? 1 : 0);
+                    Serial.println((float) doubles[0] + (double) single);
+                    Serial.println(-doubles[0] * Math.sqrt(doubles[1]));
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -105,11 +147,12 @@ class LlvmBackendTest {
     void shouldWrapTheEntryPoint() throws Exception {
         String module = compile("IntProgram", INT_PROGRAM, copyingClang()).assembly();
 
-        assertThat(module).contains("define void @juno_IntProgram_asm(i32 %argument) nounwind {")
+        assertThat(module)
+                .contains("define void @juno_IntProgram_asm(i32 %argument) nounwind \"no-jump-tables\"=\"true\" {")
                 .contains("call ptr @llvm.stacksave.p0()", "store volatile i32 %top, ptr @juno_gc_stack_top")
                 .contains("store volatile i32 0, ptr %word")
                 .contains("call void (i32) @juno_IntProgram_main(i32 %argument)")
-                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind {");
+                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind ");
     }
 
     @Test
@@ -165,23 +208,59 @@ class LlvmBackendTest {
     }
 
     @Test
-    @DisplayName("Rejects arithmetic outside the int-only first cut with a CompileException")
-    void shouldRejectLongArithmetic() throws Exception {
+    @DisplayName("Writes Java long semantics as native i64: wrapping, masked shifts, guarded division, three-way compare")
+    void shouldWriteJavaLongSemantics() throws Exception {
+        String module = compile("ScalarProgram", SCALAR_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).contains("mul i64", "xor i64", "lshr i64", "shl i64")
+                .contains(" = and i64 ", ", 63\n")
+                .contains("icmp eq i64", "sdiv i64", "srem i64", ", i64 1, i64 ")
+                .contains("icmp sgt i64", "icmp slt i64")
+                .contains("define internal i64 @juno_fn", "  ret i64 ", "call i64 (i64, i32) @juno_fn");
+    }
+
+    @Test
+    @DisplayName("Writes Java float and double semantics: IEEE operations, fcmpl/fcmpg NaN results, saturating conversions")
+    void shouldWriteJavaFloatingPointSemantics() throws Exception {
+        String module = compile("ScalarProgram", SCALAR_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).doesNotContain(" fast ", " contract ", " nnan ")
+                .contains("bitcast i32 ", " to float", "fdiv float", "frem float")
+                .contains("fcmp ogt float", "fcmp uno float", "fcmp olt double")
+                .contains("fmul double", "fadd double", "fdiv double", "fneg double")
+                .contains("sitofp i32 ", "sitofp i64 ", "fpext float ", "fptrunc double ")
+                .contains("call i32 (float) @llvm.fptosi.sat.i32.f32", "call i64 (float) @llvm.fptosi.sat.i64.f32")
+                .contains("call i32 (double) @llvm.fptosi.sat.i32.f64", "call i64 (double) @llvm.fptosi.sat.i64.f64")
+                .contains("declare i32 @llvm.fptosi.sat.i32.f32(float)");
+    }
+
+    @Test
+    @DisplayName("Keeps long and double fields, statics, arrays and locals as word-aligned i64 values")
+    void shouldStoreWideValuesAsI64() throws Exception {
+        String module = compile("ScalarProgram", SCALAR_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).contains("getelementptr i64, ptr ", "load i64, ptr ", "store i64 ")
+                .contains("load i64, ptr @juno_static_")
+                .doesNotContain("align 8");
+    }
+
+    @Test
+    @DisplayName("Rejects lambdas, which the first cut does not lower, with a CompileException")
+    void shouldRejectLambdas() throws Exception {
         String source = """
-                import io.github.jabrena.juno.hardware.MCU;
                 import io.github.jabrena.juno.hardware.serial.Serial;
 
-                public class LongProgram {
+                public class LambdaProgram {
                     public static void main(String[] args) {
-                        long value = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
-                        Serial.println(value * value);
+                        Runnable greeting = () -> Serial.println("hello");
+                        greeting.run();
                     }
                 }
                 """;
 
-        assertThatThrownBy(() -> compile("LongProgram", source, copyingClang()))
+        assertThatThrownBy(() -> compile("LambdaProgram", source, copyingClang()))
                 .isInstanceOf(CompileException.class)
-                .hasMessageContaining("LLVM backend: IntToLong");
+                .hasMessageContaining("LLVM backend: Lambda");
     }
 
     @Test
@@ -237,6 +316,18 @@ class LlvmBackendTest {
 
         assertThat(assembly).contains("entry\ta1,", "callx8", "retw")
                 .doesNotContain(".cfi_");
+    }
+
+    @Test
+    @DisplayName("Compiles long, float and double code with a real LLVM, without jump tables or out-of-section literals")
+    void shouldCompileScalarsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ScalarProgram", SCALAR_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw")
+                .doesNotContain(".cfi_", ".LJTI", ".rodata.juno_fn");
     }
 
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {
