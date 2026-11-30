@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -273,6 +274,34 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String THREAD_PROGRAM = """
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ThreadProgram {
+                static final class Counter {
+                    volatile boolean done;
+                    long total;
+                    int hits;
+                }
+
+                public static void main(String[] args) throws InterruptedException {
+                    Counter counter = new Counter();
+                    Thread worker = Thread.startVirtualThread(() -> {
+                        for (int index = 0; index < 1000; index++) {
+                            synchronized (counter) {
+                                counter.hits++;
+                                counter.total += index;
+                            }
+                        }
+                        counter.done = true;
+                    });
+                    worker.join();
+                    Serial.println(counter.done ? counter.hits : -1);
+                    Serial.println(counter.total);
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -447,19 +476,44 @@ class LlvmBackendTest {
     }
 
     @Test
-    @DisplayName("Rejects threads, which the first cut does not lower")
-    void shouldRejectThreads() throws Exception {
-        String source = """
-                public class ThreadProgram {
-                    public static void main(String[] args) throws InterruptedException {
-                        Thread.startVirtualThread(() -> { }).join();
-                    }
-                }
-                """;
+    @DisplayName("Lowers threads on two carriers: safepoints, the runtime lock, barriers and spinlocked wide fields")
+    void shouldLowerDualCarrierThreads() throws Exception {
+        CompilationResult result = compile("ThreadProgram", THREAD_PROGRAM, copyingClang(), RuntimeConfig.DEFAULT);
 
-        assertThatThrownBy(() -> compile("ThreadProgram", source, copyingClang()))
-                .isInstanceOf(CompileException.class)
-                .hasMessageContaining("LLVM backend: threads");
+        assertThat(result.assembly()).contains("call void () @juno_thread_safepoint()")
+                .contains("call void () @juno_thread_backedge()", "call void () @juno_thread_main_exit()")
+                .contains("call void () @juno_java_leave()", "call void () @juno_java_return()")
+                .contains("  fence seq_cst\n")
+                .contains("call i64 (ptr) @juno_wide_load(ptr ", "call void (ptr, i32, i32) @juno_wide_store(ptr ")
+                .doesNotContain("@yield()");
+        // A carrier leaving Java spills the registers LLVM keeps references in, before the other carrier may scan.
+        assertThat(result.runtimeShim())
+                .contains("extern \"C\" void juno_java_pause() {\n  xthal_window_spill();\n  __sync_synchronize();");
+    }
+
+    @Test
+    @DisplayName("Lowers threads on one carrier without the runtime lock, barriers or wide-field helpers")
+    void shouldLowerSingleCarrierThreads() throws Exception {
+        RuntimeConfig oneCarrier = new RuntimeConfig(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(1));
+
+        CompilationResult result = compile("ThreadProgram", THREAD_PROGRAM, copyingClang(), oneCarrier);
+
+        assertThat(result.assembly()).contains("call void () @juno_thread_safepoint()")
+                .contains("call void () @juno_thread_backedge()", "call void () @juno_thread_main_exit()")
+                .doesNotContain("juno_java_leave", "fence ", "juno_wide_load", "juno_wide_store");
+        assertThat(result.runtimeShim()).doesNotContain("juno_java_pause");
+    }
+
+    @Test
+    @DisplayName("Leaves the assembly backend's juno_java_pause without a register-window spill")
+    void shouldNotSpillOnPauseForTheAssemblyBackend() throws Exception {
+        Path classes = CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, "ThreadProgram",
+                THREAD_PROGRAM);
+        CompilationResult result = new JunoCompiler().compile(new CompilationRequest(
+                CompilerTestSupport.classpath(classes), "ThreadProgram", false, Optional.of(NANO_ESP32),
+                RuntimeConfig.DEFAULT));
+
+        assertThat(result.runtimeShim()).contains("extern \"C\" void juno_java_pause() {\n  __sync_synchronize();");
     }
 
     @Test
@@ -557,10 +611,27 @@ class LlvmBackendTest {
         assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI", ".rodata.juno_fn");
     }
 
+    @Test
+    @DisplayName("Compiles dual-carrier threads with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileThreadsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ThreadProgram", THREAD_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw", "memw", "juno_thread_safepoint")
+                .doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {
+        return compile(className, source, llvmHome, RuntimeConfig.DEFAULT);
+    }
+
+    private CompilationResult compile(String className, String source, Path llvmHome, RuntimeConfig runtimeConfig)
+            throws IOException {
         Path classes = CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, className, source);
         return new JunoCompiler().compile(new CompilationRequest(CompilerTestSupport.classpath(classes), className,
-                false, Optional.of(NANO_ESP32), RuntimeConfig.DEFAULT, Optional.empty(), Optional.empty(),
+                false, Optional.of(NANO_ESP32), runtimeConfig, Optional.empty(), Optional.empty(),
                 Optional.of(llvmHome)));
     }
 
