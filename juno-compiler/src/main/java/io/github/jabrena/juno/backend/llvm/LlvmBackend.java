@@ -52,7 +52,9 @@ import java.util.Set;
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
  * so the shim spills the register windows to the stack before every scan ({@link ShimFeature#REGISTER_WINDOW_SPILL}).
  * The entry point is a small wrapper that records the stack top the scan stops at and zeroes the stack below it, as
- * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame.
+ * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame. {@code main} is
+ * {@code noinline}: LLVM would otherwise inline it into the wrapper, whose frame and register-window save areas lie
+ * above the recorded top, and a collection would free objects only {@code main} still refers to.
  *
  * <h2>Threads</h2>
  * As in {@code XtensaAsmBackend}, a thread hands the carrier over at safepoints: every method entry
@@ -248,7 +250,9 @@ public final class LlvmBackend implements AsmBackend {
             output.append(index > 0 ? ", " : "").append(parameterType(parameterTypes.get(index))).append(" %argument")
                     .append(index);
         }
-        output.append(") ").append(FUNCTION_ATTRIBUTES).append(" {\n")
+        // main stays out of line: inlined into the entry wrapper, its frame would sit above the stack top the
+        // wrapper records, where the collector never scans the references main keeps there.
+        output.append(") ").append(FUNCTION_ATTRIBUTES).append(isEntryPoint ? " noinline" : "").append(" {\n")
                 .append("entry:\n");
         int locals = method.maxLocals();
         if (locals > 0) {
