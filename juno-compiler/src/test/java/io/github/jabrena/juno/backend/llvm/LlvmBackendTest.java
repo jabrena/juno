@@ -505,6 +505,48 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("Starts the @Watchdog on entry to main and leaves feeding it to yield() when the program has no threads")
+    void shouldStartTheWatchdog() throws Exception {
+        String source = """
+                import io.github.jabrena.juno.annotations.Watchdog;
+                import io.github.jabrena.juno.hardware.serial.Serial;
+                import io.github.jabrena.juno.util.Delay;
+
+                @Watchdog(timeoutMillis = 2000)
+                public class WatchdogProgram {
+                    public static void main(String[] args) {
+                        Serial.begin(115200);
+                        for (int round = 0; ; round++) {
+                            Serial.println(round);
+                            Delay.millis(500);
+                        }
+                    }
+                }
+                """;
+
+        CompilationResult result = compile("WatchdogProgram", source, copyingClang());
+
+        assertThat(result.assembly()).containsPattern("define internal void @juno_WatchdogProgram_main\\(i32 "
+                        + "%argument0\\) [^{]*\\{\nentry:\n(  .*\n)*?  call void \\(\\) @juno_watchdog_begin\\(\\)")
+                .contains("call void () @yield()")
+                .doesNotContain("juno_watchdog_refresh");
+        assertThat(result.runtimeShim()).contains("juno_watchdog_begin");
+    }
+
+    @Test
+    @DisplayName("Feeds the @Watchdog on every backedge before the thread safepoint when the program runs threads")
+    void shouldFeedTheWatchdogWithThreads() throws Exception {
+        String source = THREAD_PROGRAM.replace("public class ThreadProgram {", """
+                @io.github.jabrena.juno.annotations.Watchdog(timeoutMillis = 2000)
+                public class ThreadProgram {""");
+
+        String module = compile("ThreadProgram", source, copyingClang()).assembly();
+
+        assertThat(module).contains("call void () @juno_watchdog_begin()")
+                .contains("call void () @juno_watchdog_refresh()\n  call void () @juno_thread_backedge()");
+    }
+
+    @Test
     @DisplayName("Leaves the assembly backend's juno_java_pause without a register-window spill")
     void shouldNotSpillOnPauseForTheAssemblyBackend() throws Exception {
         Path classes = CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, "ThreadProgram",
