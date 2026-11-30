@@ -30,17 +30,31 @@ final class LlvmMemoryLowering {
 
     /** Allocates a zero-filled object and tags it with its throwable class id or dispatch type id. */
     void emitNewObject(StringBuilder output, IrInstruction.NewObject object) {
+        llvm.store(output, newObject(output, object.className()), object.target());
+    }
+
+    /** Allocates a zero-filled {@code className} object, tags it, and returns its reference. */
+    String newObject(StringBuilder output, String className) {
         String reference = llvm.callWord(output, "juno_alloc",
-                List.of(Integer.toString(layout.objectSize(object.className())), Integer.toString(WORD)));
-        int classId = layout.throwableClasses().indexOf(object.className());
-        Integer typeId = layout.objectTypeId(object.className());
+                List.of(Integer.toString(layout.objectSize(className)), Integer.toString(WORD)));
+        int classId = layout.throwableClasses().indexOf(className);
+        Integer typeId = layout.objectTypeId(className);
         if (classId >= 0) {
             storeWord(output, llvm.address(output, reference, ThrowableTypes.CLASS_ID_OFFSET),
                     Integer.toString(classId), false);
         } else if (typeId != null) {
             storeWord(output, llvm.address(output, reference, 0), Integer.toString(typeId), false);
         }
-        llvm.store(output, reference, object.target());
+        return reference;
+    }
+
+    /** The word {@code offset} bytes into the object {@code reference}, a word operand, points at. */
+    String loadObjectWord(StringBuilder output, String reference, int offset) {
+        return loadWord(output, llvm.address(output, reference, offset), false);
+    }
+
+    void storeObjectWord(StringBuilder output, String reference, int offset, String word) {
+        storeWord(output, llvm.address(output, reference, offset), word, false);
     }
 
     /** {@code value instanceof T}: 0 for {@code null}, else whether the object's type id word is {@code T}'s. */

@@ -25,6 +25,7 @@ import io.github.jabrena.juno.ir.IrProgram;
 import io.github.jabrena.juno.ir.IrTerminator;
 import io.github.jabrena.juno.ir.Value;
 import io.github.jabrena.juno.linker.Descriptor;
+import io.github.jabrena.juno.linker.LambdaSite;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -44,8 +45,8 @@ import java.util.Set;
  * <h2>Scope</h2>
  * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
  * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
- * fields, statics, arrays (multi-dimensional ones included), {@code instanceof}, interface and virtual calls and the
- * intrinsic table. Threads, the watchdog and lambdas fail with a {@link CompileException}.
+ * fields, statics, arrays (multi-dimensional ones included), {@code instanceof}, interface and virtual calls, lambdas
+ * and method references, and the intrinsic table. Threads and the watchdog fail with a {@link CompileException}.
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
@@ -89,6 +90,7 @@ public final class LlvmBackend implements AsmBackend {
     private LlvmIntArithmeticLowering ints;
     private LlvmWideArithmeticLowering wides;
     private LlvmMemoryLowering memory;
+    private LlvmLambdaLowering lambdas;
     private LlvmIntrinsicTarget intrinsicTarget;
     private IntrinsicLowering intrinsics;
     /** The method being emitted, laid out only because the intrinsic table's interface takes a frame. */
@@ -151,6 +153,7 @@ public final class LlvmBackend implements AsmBackend {
         ints = new LlvmIntArithmeticLowering(llvm);
         wides = new LlvmWideArithmeticLowering(llvm, ints);
         memory = new LlvmMemoryLowering(llvm, layout);
+        lambdas = new LlvmLambdaLowering(llvm, layout, memory, functionLabels);
         intrinsicTarget = new LlvmIntrinsicTarget(llvm);
         intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntimes.of(board.core()), board,
                 board.onboardSdChipSelect(), features, usedMath, false, inputStreamRoute, 1);
@@ -317,6 +320,8 @@ public final class LlvmBackend implements AsmBackend {
             case IrInstruction.Compare compare -> ints.emitCompare(output, compare);
             case IrInstruction.Call call -> emitResolvedCall(output, call.method(), call.arguments(), call.target());
             case IrInstruction.InterfaceCall call -> emitInterfaceCall(output, call);
+            case IrInstruction.LambdaCreate lambda -> lambdas.emitCreate(output, lambda);
+            case IrInstruction.LambdaCall call -> lambdas.emitCall(output, call);
             case IrInstruction.IntrinsicCall call -> {
                 intrinsics.emit(output, frame, call);
                 intrinsicTarget.flush(output);
@@ -388,11 +393,13 @@ public final class LlvmBackend implements AsmBackend {
         output.append(" ]\n");
         for (int index = 0; index < call.targets().size(); index++) {
             InterfaceTarget target = call.targets().get(index);
-            if (target.isLambda()) {
-                throw llvm.unsupported("interface call dispatching to a lambda");
-            }
             output.append(labels.get(index)).append(":\n");
-            emitResolvedCall(output, target.method(), call.arguments(), call.target());
+            LambdaSite lambda = target.lambda();
+            if (lambda != null) {
+                lambdas.emitCall(output, new IrInstruction.LambdaCall(call.target(), lambda, call.arguments()));
+            } else {
+                emitResolvedCall(output, target.method(), call.arguments(), call.target());
+            }
             output.append("  br label %").append(done).append('\n');
         }
         output.append(noTarget).append(":\n");

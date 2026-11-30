@@ -230,6 +230,49 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String LAMBDA_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class LambdaProgram {
+                interface Operation {
+                    int apply(int value);
+                }
+
+                interface Factory {
+                    Box create(int value);
+                }
+
+                static final class Box {
+                    final int value;
+
+                    Box(int value) {
+                        this.value = value;
+                    }
+
+                    int doubled(int extra) {
+                        return value * 2 + extra;
+                    }
+                }
+
+                static int run(Operation operation, int value) {
+                    return operation.apply(value);
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Operation square = value -> value * value;
+                    Operation shifted = value -> value + read;
+                    Factory factory = Box::new;
+                    Box box = factory.create(read);
+                    Operation bound = box::doubled;
+                    Runnable report = () -> Serial.println(run(square, 3) + run(shifted, 4) + run(bound, 5));
+                    report.run();
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -393,22 +436,14 @@ class LlvmBackendTest {
     }
 
     @Test
-    @DisplayName("Rejects lambdas, which the first cut does not lower, with a CompileException")
-    void shouldRejectLambdas() throws Exception {
-        String source = """
-                import io.github.jabrena.juno.hardware.serial.Serial;
+    @DisplayName("Lowers lambdas: a function word for a non-capturing one, an arena object with captures, direct calls")
+    void shouldLowerLambdas() throws Exception {
+        String module = compile("LambdaProgram", LAMBDA_PROGRAM, copyingClang()).assembly();
 
-                public class LambdaProgram {
-                    public static void main(String[] args) {
-                        Runnable greeting = () -> Serial.println("hello");
-                        greeting.run();
-                    }
-                }
-                """;
-
-        assertThatThrownBy(() -> compile("LambdaProgram", source, copyingClang()))
-                .isInstanceOf(CompileException.class)
-                .hasMessageContaining("LLVM backend: Lambda");
+        // Non-capturing lambdas are the address of their read-only type id word, never an allocation
+        assertThat(module).contains("ptrtoint ptr @juno_lambda_0 to i32")
+                .contains("call void (i32, i32) @juno_fn", "call i32 (i32, i32) @juno_fn")
+                .containsPattern("switch i32 %t\\d+, label %interfaceNoTarget");
     }
 
     @Test
@@ -507,6 +542,17 @@ class LlvmBackendTest {
         Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
 
         String assembly = compile("DispatchProgram", DISPATCH_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles lambdas and method references with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileLambdasWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("LambdaProgram", LAMBDA_PROGRAM, Path.of(home)).assembly();
 
         assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI", ".rodata.juno_fn");
     }
