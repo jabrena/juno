@@ -43,8 +43,8 @@ import java.util.Set;
  * <h2>Scope</h2>
  * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
  * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
- * fields, statics, arrays and the intrinsic table. Threads, the watchdog, interface calls and lambdas fail with a
- * {@link CompileException}.
+ * fields, statics, arrays, {@code instanceof} and the intrinsic table. Threads, the watchdog, interface calls and lambdas
+ * fail with a {@link CompileException}.
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
@@ -334,6 +334,7 @@ public final class LlvmBackend implements AsmBackend {
             case IrInstruction.ArrayBoundsCheck check -> memory.emitArrayBoundsCheck(output, check);
             case IrInstruction.ArrayLength length -> memory.emitArrayLength(output, length);
             case IrInstruction.NullCheck check -> memory.emitNullCheck(output, check);
+            case IrInstruction.InstanceOf check -> memory.emitInstanceOf(output, check);
             case IrInstruction.Panic ignored -> {
                 llvm.callNoReturn(output, "juno_panic");
                 output.append(llvm.newLabel("afterPanic")).append(":\n");

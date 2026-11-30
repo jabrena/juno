@@ -42,6 +42,31 @@ final class LlvmMemoryLowering {
         llvm.store(output, reference, object.target());
     }
 
+    /** {@code value instanceof T}: 0 for {@code null}, else whether the object's type id word is {@code T}'s. */
+    void emitInstanceOf(StringBuilder output, IrInstruction.InstanceOf check) {
+        String reference = llvm.load(output, check.value());
+        String isNull = llvm.temporary();
+        String nonNull = llvm.newLabel("instanceofNonNull");
+        String done = llvm.newLabel("instanceofDone");
+        String entry = llvm.newLabel("instanceofEntry");
+        output.append("  br label %").append(entry).append('\n')
+                .append(entry).append(":\n")
+                .append("  ").append(isNull).append(" = icmp eq i32 ").append(reference).append(", 0\n")
+                .append("  br i1 ").append(isNull).append(", label %").append(done).append(", label %")
+                .append(nonNull).append('\n')
+                .append(nonNull).append(":\n");
+        String typeId = loadWord(output, llvm.address(output, reference, 0), false);
+        String matches = llvm.temporary();
+        String result = llvm.temporary();
+        output.append("  ").append(matches).append(" = icmp eq i32 ").append(typeId).append(", ")
+                .append(check.typeId()).append('\n')
+                .append("  br label %").append(done).append('\n')
+                .append(done).append(":\n")
+                .append("  ").append(result).append(" = phi i1 [ false, %").append(entry).append(" ], [ ")
+                .append(matches).append(", %").append(nonNull).append(" ]\n");
+        llvm.store(output, llvm.cast(output, "zext", "i1", result, "i32"), check.target());
+    }
+
     void emitLoadField(StringBuilder output, IrInstruction.LoadField load) {
         String address = llvm.address(output, llvm.load(output, load.receiver()), layout.fieldOffset(load.field()));
         llvm.storeAny(output, loadWord(output, address, load.target(), load.field().volatileField()), load.target());

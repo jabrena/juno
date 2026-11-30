@@ -114,6 +114,47 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String SHAPE_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ShapeProgram {
+                static class Shape {
+                    int sides;
+                }
+
+                static final class Square extends Shape {
+                    Square() {
+                        sides = 4;
+                    }
+                }
+
+                static final class Triangle extends Shape {
+                    Triangle() {
+                        sides = 3;
+                    }
+                }
+
+                static int describe(Shape value) {
+                    if (value instanceof Square square) {
+                        return 400 + square.sides;
+                    }
+                    if (value instanceof Triangle triangle) {
+                        return 300 + triangle.sides;
+                    }
+                    return value == null ? -1 : 0;
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Shape shape = read > 100 ? new Square() : new Triangle();
+                    Serial.println(describe(shape));
+                    Serial.println(describe(read > 5000 ? shape : null));
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -245,6 +286,16 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("Tests instanceof against the type id word, answering false for null without reading it")
+    void shouldLowerInstanceOf() throws Exception {
+        String module = compile("ShapeProgram", SHAPE_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).contains("icmp eq i32 ", ", 0\n  br i1 ")
+                .contains("label %instanceofDone", "phi i1 [ false, %instanceofEntry")
+                .contains("zext i1 ");
+    }
+
+    @Test
     @DisplayName("Rejects lambdas, which the first cut does not lower, with a CompileException")
     void shouldRejectLambdas() throws Exception {
         String source = """
@@ -328,6 +379,17 @@ class LlvmBackendTest {
 
         assertThat(assembly).contains("entry\ta1,", "retw")
                 .doesNotContain(".cfi_", ".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles instanceof with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileInstanceOfWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ShapeProgram", SHAPE_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI");
     }
 
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {
