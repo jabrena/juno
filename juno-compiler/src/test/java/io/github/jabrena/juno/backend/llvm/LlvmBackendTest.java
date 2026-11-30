@@ -302,6 +302,40 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String EXCEPTION_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ExceptionProgram {
+                static int deep(int depth, int value) {
+                    if (depth == 0) {
+                        if (value % 3 == 0) {
+                            throw new IllegalStateException("deep");
+                        }
+                        return value;
+                    }
+                    return deep(depth - 1, value) + 1;
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    try {
+                        Serial.println(deep(3, read));
+                    } catch (IllegalStateException e) {
+                        Serial.println(e.getMessage());
+                    } finally {
+                        Serial.println("finally");
+                    }
+                    try {
+                        Serial.println((1L << 40) / (read - read));
+                    } catch (ArithmeticException e) {
+                        Serial.println("division");
+                    }
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -547,6 +581,15 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("Unwinds exceptions across methods: raise, a pending poll after each throwing call, catch, escape check")
+    void shouldPropagateExceptionsAcrossMethods() throws Exception {
+        String module = compile("ExceptionProgram", EXCEPTION_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).contains("@juno_throw_raise(", "@juno_throw_pending()", "@juno_throw_catch(")
+                .contains("call void () @juno_throw_check_escape()");
+    }
+
+    @Test
     @DisplayName("Leaves the assembly backend's juno_java_pause without a register-window spill")
     void shouldNotSpillOnPauseForTheAssemblyBackend() throws Exception {
         Path classes = CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, "ThreadProgram",
@@ -663,6 +706,17 @@ class LlvmBackendTest {
 
         assertThat(assembly).contains("entry\ta1,", "retw", "memw", "juno_thread_safepoint")
                 .doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles cross-method exceptions and a caught division by zero with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileExceptionsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ExceptionProgram", EXCEPTION_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw", "juno_throw_pending").doesNotContain(".LJTI");
     }
 
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {
