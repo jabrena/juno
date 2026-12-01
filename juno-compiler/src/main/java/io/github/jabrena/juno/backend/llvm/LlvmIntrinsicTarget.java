@@ -14,18 +14,42 @@ import java.util.Optional;
 /**
  * {@link IntrinsicTarget} for LLVM IR. The intrinsic table emits a shim call before it says whether the result is
  * read, and an LLVM call names its result type, so a call waits as {@link #pending} until the next operation: a
- * {@link #storeResult} makes it an {@code i32} call, a {@link #storeWideResult} an {@code i64} one, anything else (or {@link #flush}) a {@code void} one. The frame
- * layout is ignored, since every value has its own slot.
+ * {@link #storeResult} makes it an {@code i32} call, a {@link #storeWideResult} an {@code i64} one, anything else (or
+ * {@link #flush}) a {@code void} one. The frame layout is ignored, since every value has its own slot. With two
+ * carriers the runtime lock brackets a shim call and a barrier is a {@code fence seq_cst}, which Xtensa lowers to
+ * {@code memw}.
  */
 final class LlvmIntrinsicTarget implements IntrinsicTarget {
     private record PendingCall(String function, List<String> arguments) {
     }
 
     private final LlvmEmitter llvm;
+    private final boolean dualCarrier;
     private @Nullable PendingCall pending;
 
-    LlvmIntrinsicTarget(LlvmEmitter llvm) {
+    LlvmIntrinsicTarget(LlvmEmitter llvm, boolean dualCarrier) {
         this.llvm = llvm;
+        this.dualCarrier = dualCarrier;
+    }
+
+    @Override
+    public void emitRuntimeLockEnter(StringBuilder output) {
+        flush(output);
+        llvm.callVoid(output, "juno_java_leave");
+    }
+
+    @Override
+    public void emitRuntimeLockExit(StringBuilder output) {
+        flush(output);
+        llvm.callVoid(output, "juno_java_return");
+    }
+
+    @Override
+    public void emitMemoryBarrier(StringBuilder output) {
+        flush(output);
+        if (dualCarrier) {
+            output.append("  fence seq_cst\n");
+        }
     }
 
     @Override
