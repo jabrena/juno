@@ -1,13 +1,13 @@
 # Pinned AVR-capable LLVM toolchain for the UNO R3 LLVM backend.
 # The Espressif image is intentionally separate: its clang supplies Xtensa, while upstream LLVM supplies AVR.
-FROM debian:bookworm-slim
+FROM debian:bullseye-slim
 
 ARG LLVM_VERSION=18.1.8
 ARG LLVM_ARCHIVE=clang+llvm-18.1.8-x86_64-linux-gnu-ubuntu-18.04.tar.xz
 ARG LLVM_SHA256=54ec30358afcc9fb8aa74307db3046f5187f9fb89fb37064cdde906e062ebf36
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
+    && apt-get install -y --no-install-recommends ca-certificates curl libtinfo5 xz-utils \
     && curl -fsSL --retry 5 -o /tmp/llvm.tar.xz \
         "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/${LLVM_ARCHIVE}" \
     && echo "${LLVM_SHA256}  /tmp/llvm.tar.xz" | sha256sum -c - \
