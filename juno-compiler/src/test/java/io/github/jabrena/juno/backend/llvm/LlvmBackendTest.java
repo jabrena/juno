@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -155,6 +156,186 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String GRID_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class GridProgram {
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    int[][] grid = new int[3][4];
+                    long[][][] cube = new long[2][2][3];
+                    grid[read % 3][read % 4] = read;
+                    cube[1][read % 2][2] = read * 3L;
+                    Serial.println(grid[read % 3].length + grid[2][3] + (int) cube[1][1][2]);
+                }
+            }
+            """;
+
+    private static final String DISPATCH_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class DispatchProgram {
+                interface Animal {
+                    int legs();
+
+                    long weight(int scale);
+                }
+
+                static final class Dog implements Animal {
+                    public int legs() {
+                        return 4;
+                    }
+
+                    public long weight(int scale) {
+                        return 30L * scale;
+                    }
+                }
+
+                static final class Bird implements Animal {
+                    public int legs() {
+                        return 2;
+                    }
+
+                    public long weight(int scale) {
+                        return scale;
+                    }
+                }
+
+                abstract static class Vehicle {
+                    abstract int wheels();
+                }
+
+                static final class Car extends Vehicle {
+                    int wheels() {
+                        return 4;
+                    }
+                }
+
+                static final class Bike extends Vehicle {
+                    int wheels() {
+                        return 2;
+                    }
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Animal animal = read > 100 ? new Dog() : new Bird();
+                    Vehicle vehicle = read > 200 ? new Car() : new Bike();
+                    Serial.println(animal.legs() + vehicle.wheels());
+                    Serial.println(animal.weight(read));
+                }
+            }
+            """;
+
+    private static final String LAMBDA_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class LambdaProgram {
+                interface Operation {
+                    int apply(int value);
+                }
+
+                interface Factory {
+                    Box create(int value);
+                }
+
+                static final class Box {
+                    final int value;
+
+                    Box(int value) {
+                        this.value = value;
+                    }
+
+                    int doubled(int extra) {
+                        return value * 2 + extra;
+                    }
+                }
+
+                static int run(Operation operation, int value) {
+                    return operation.apply(value);
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Operation square = value -> value * value;
+                    Operation shifted = value -> value + read;
+                    Factory factory = Box::new;
+                    Box box = factory.create(read);
+                    Operation bound = box::doubled;
+                    Runnable report = () -> Serial.println(run(square, 3) + run(shifted, 4) + run(bound, 5));
+                    report.run();
+                }
+            }
+            """;
+
+    private static final String THREAD_PROGRAM = """
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ThreadProgram {
+                static final class Counter {
+                    volatile boolean done;
+                    long total;
+                    int hits;
+                }
+
+                public static void main(String[] args) throws InterruptedException {
+                    Counter counter = new Counter();
+                    Thread worker = Thread.startVirtualThread(() -> {
+                        for (int index = 0; index < 1000; index++) {
+                            synchronized (counter) {
+                                counter.hits++;
+                                counter.total += index;
+                            }
+                        }
+                        counter.done = true;
+                    });
+                    worker.join();
+                    Serial.println(counter.done ? counter.hits : -1);
+                    Serial.println(counter.total);
+                }
+            }
+            """;
+
+    private static final String EXCEPTION_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ExceptionProgram {
+                static int deep(int depth, int value) {
+                    if (depth == 0) {
+                        if (value % 3 == 0) {
+                            throw new IllegalStateException("deep");
+                        }
+                        return value;
+                    }
+                    return deep(depth - 1, value) + 1;
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    try {
+                        Serial.println(deep(3, read));
+                    } catch (IllegalStateException e) {
+                        Serial.println(e.getMessage());
+                    } finally {
+                        Serial.println("finally");
+                    }
+                    try {
+                        Serial.println((1L << 40) / (read - read));
+                    } catch (ArithmeticException e) {
+                        Serial.println("division");
+                    }
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -193,7 +374,8 @@ class LlvmBackendTest {
                 .contains("call ptr @llvm.stacksave.p0()", "store volatile i32 %top, ptr @juno_gc_stack_top")
                 .contains("store volatile i32 0, ptr %word")
                 .contains("call void (i32) @juno_IntProgram_main(i32 %argument)")
-                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind ");
+                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind "
+                        + "\"no-jump-tables\"=\"true\" noinline {");
     }
 
     @Test
@@ -296,38 +478,128 @@ class LlvmBackendTest {
     }
 
     @Test
-    @DisplayName("Rejects lambdas, which the first cut does not lower, with a CompileException")
-    void shouldRejectLambdas() throws Exception {
-        String source = """
-                import io.github.jabrena.juno.hardware.serial.Serial;
+    @DisplayName("Allocates multi-dimensional arrays depth-first, storing each nested array into its parent at once")
+    void shouldLowerMultiDimensionalArrays() throws Exception {
+        String module = compile("GridProgram", GRID_PROGRAM, copyingClang()).assembly();
 
-                public class LambdaProgram {
-                    public static void main(String[] args) {
-                        Runnable greeting = () -> Serial.println("hello");
-                        greeting.run();
-                    }
-                }
-                """;
-
-        assertThatThrownBy(() -> compile("LambdaProgram", source, copyingClang()))
-                .isInstanceOf(CompileException.class)
-                .hasMessageContaining("LLVM backend: Lambda");
+        // int[3][4]: a 3-reference outer array and 4-int rows; long[2][2][3]: 2-reference arrays and 3-long leaves
+        assertThat(module).contains("@juno_alloc(i32 16, i32 4)", "@juno_alloc(i32 20, i32 4)")
+                .contains("@juno_alloc(i32 12, i32 4)", "@juno_alloc(i32 28, i32 4)");
     }
 
     @Test
-    @DisplayName("Rejects threads, which the first cut does not lower")
-    void shouldRejectThreads() throws Exception {
+    @DisplayName("Dispatches interface and virtual calls with a switch on the receiver's type id, panicking on no match")
+    void shouldLowerInterfaceCalls() throws Exception {
+        String module = compile("DispatchProgram", DISPATCH_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).containsPattern("switch i32 %t\\d+, label %interfaceNoTarget\\.\\d+ \\[ i32 \\d+, label "
+                        + "%interfaceTarget\\.\\d+ i32 \\d+, label %interfaceTarget\\.\\d+ ]")
+                .contains("br label %interfaceDone")
+                .containsPattern("interfaceNoTarget\\.\\d+:\n  call void \\(\\) @juno_panic\\(\\)\n  unreachable")
+                .contains("call i64 (i32, i32) @juno_fn");
+    }
+
+    @Test
+    @DisplayName("Lowers lambdas: a function word for a non-capturing one, an arena object with captures, direct calls")
+    void shouldLowerLambdas() throws Exception {
+        String module = compile("LambdaProgram", LAMBDA_PROGRAM, copyingClang()).assembly();
+
+        // Non-capturing lambdas are the address of their read-only type id word, never an allocation
+        assertThat(module).contains("ptrtoint ptr @juno_lambda_0 to i32")
+                .contains("call void (i32, i32) @juno_fn", "call i32 (i32, i32) @juno_fn")
+                .containsPattern("switch i32 %t\\d+, label %interfaceNoTarget");
+    }
+
+    @Test
+    @DisplayName("Lowers threads on two carriers: safepoints, the runtime lock, barriers and spinlocked wide fields")
+    void shouldLowerDualCarrierThreads() throws Exception {
+        CompilationResult result = compile("ThreadProgram", THREAD_PROGRAM, copyingClang(), RuntimeConfig.DEFAULT);
+
+        assertThat(result.assembly()).contains("call void () @juno_thread_safepoint()")
+                .contains("call void () @juno_thread_backedge()", "call void () @juno_thread_main_exit()")
+                .contains("call void () @juno_java_leave()", "call void () @juno_java_return()")
+                .contains("  fence seq_cst\n")
+                .contains("call i64 (ptr) @juno_wide_load(ptr ", "call void (ptr, i32, i32) @juno_wide_store(ptr ")
+                .doesNotContain("@juno_backedge_yield()");
+        // A carrier leaving Java spills the registers LLVM keeps references in, before the other carrier may scan.
+        assertThat(result.runtimeShim())
+                .contains("extern \"C\" void juno_java_pause() {\n  xthal_window_spill();\n  __sync_synchronize();");
+    }
+
+    @Test
+    @DisplayName("Lowers threads on one carrier without the runtime lock, barriers or wide-field helpers")
+    void shouldLowerSingleCarrierThreads() throws Exception {
+        RuntimeConfig oneCarrier = new RuntimeConfig(OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(1));
+
+        CompilationResult result = compile("ThreadProgram", THREAD_PROGRAM, copyingClang(), oneCarrier);
+
+        assertThat(result.assembly()).contains("call void () @juno_thread_safepoint()")
+                .contains("call void () @juno_thread_backedge()", "call void () @juno_thread_main_exit()")
+                .doesNotContain("juno_java_leave", "fence ", "juno_wide_load", "juno_wide_store");
+        assertThat(result.runtimeShim()).doesNotContain("juno_java_pause");
+    }
+
+    @Test
+    @DisplayName("Starts the @Watchdog on entry to main and leaves feeding it to yield() when the program has no threads")
+    void shouldStartTheWatchdog() throws Exception {
         String source = """
-                public class ThreadProgram {
-                    public static void main(String[] args) throws InterruptedException {
-                        Thread.startVirtualThread(() -> { }).join();
+                import io.github.jabrena.juno.annotations.Watchdog;
+                import io.github.jabrena.juno.hardware.serial.Serial;
+                import io.github.jabrena.juno.util.Delay;
+
+                @Watchdog(timeoutMillis = 2000)
+                public class WatchdogProgram {
+                    public static void main(String[] args) {
+                        Serial.begin(115200);
+                        for (int round = 0; ; round++) {
+                            Serial.println(round);
+                            Delay.millis(500);
+                        }
                     }
                 }
                 """;
 
-        assertThatThrownBy(() -> compile("ThreadProgram", source, copyingClang()))
-                .isInstanceOf(CompileException.class)
-                .hasMessageContaining("LLVM backend: threads");
+        CompilationResult result = compile("WatchdogProgram", source, copyingClang());
+
+        assertThat(result.assembly()).containsPattern("define internal void @juno_WatchdogProgram_main\\(i32 "
+                        + "%argument0\\) [^{]*\\{\nentry:\n(  .*\n)*?  call void \\(\\) @juno_watchdog_begin\\(\\)")
+                .contains("call void () @juno_backedge_yield()")
+                .doesNotContain("juno_watchdog_refresh");
+        assertThat(result.runtimeShim()).contains("juno_watchdog_begin");
+    }
+
+    @Test
+    @DisplayName("Feeds the @Watchdog on every backedge before the thread safepoint when the program runs threads")
+    void shouldFeedTheWatchdogWithThreads() throws Exception {
+        String source = THREAD_PROGRAM.replace("public class ThreadProgram {", """
+                @io.github.jabrena.juno.annotations.Watchdog(timeoutMillis = 2000)
+                public class ThreadProgram {""");
+
+        String module = compile("ThreadProgram", source, copyingClang()).assembly();
+
+        assertThat(module).contains("call void () @juno_watchdog_begin()")
+                .contains("call void () @juno_watchdog_refresh()\n  call void () @juno_thread_backedge()");
+    }
+
+    @Test
+    @DisplayName("Unwinds exceptions across methods: raise, a pending poll after each throwing call, catch, escape check")
+    void shouldPropagateExceptionsAcrossMethods() throws Exception {
+        String module = compile("ExceptionProgram", EXCEPTION_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).contains("@juno_throw_raise(", "@juno_throw_pending()", "@juno_throw_catch(")
+                .contains("call void () @juno_throw_check_escape()");
+    }
+
+    @Test
+    @DisplayName("Leaves the assembly backend's juno_java_pause without a register-window spill")
+    void shouldNotSpillOnPauseForTheAssemblyBackend() throws Exception {
+        Path classes = CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, "ThreadProgram",
+                THREAD_PROGRAM);
+        CompilationResult result = new JunoCompiler().compile(new CompilationRequest(
+                CompilerTestSupport.classpath(classes), "ThreadProgram", false, Optional.of(NANO_ESP32),
+                RuntimeConfig.DEFAULT));
+
+        assertThat(result.runtimeShim()).contains("extern \"C\" void juno_java_pause() {\n  __sync_synchronize();");
     }
 
     @Test
@@ -365,7 +637,8 @@ class LlvmBackendTest {
 
         String assembly = compile("IntProgram", INT_PROGRAM, Path.of(home)).assembly();
 
-        assertThat(assembly).contains("entry\ta1,", "callx8", "retw")
+        // main keeps its own frame below the entry wrapper's recorded stack top (see LlvmBackend): never inlined.
+        assertThat(assembly).contains("entry\ta1,", "callx8", "retw", "juno_IntProgram_main:")
                 .doesNotContain(".cfi_");
     }
 
@@ -392,10 +665,71 @@ class LlvmBackendTest {
         assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI");
     }
 
+    @Test
+    @DisplayName("Compiles multi-dimensional arrays with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileMultiDimensionalArraysWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("GridProgram", GRID_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI");
+    }
+
+    @Test
+    @DisplayName("Compiles interface and virtual calls with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileInterfaceCallsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("DispatchProgram", DISPATCH_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles lambdas and method references with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileLambdasWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("LambdaProgram", LAMBDA_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw").doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles dual-carrier threads with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileThreadsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ThreadProgram", THREAD_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw", "memw", "juno_thread_safepoint")
+                .doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles cross-method exceptions and a caught division by zero with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileExceptionsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ExceptionProgram", EXCEPTION_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw", "juno_throw_pending").doesNotContain(".LJTI");
+    }
+
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {
+        return compile(className, source, llvmHome, RuntimeConfig.DEFAULT);
+    }
+
+    private CompilationResult compile(String className, String source, Path llvmHome, RuntimeConfig runtimeConfig)
+            throws IOException {
         Path classes = CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, className, source);
         return new JunoCompiler().compile(new CompilationRequest(CompilerTestSupport.classpath(classes), className,
-                false, Optional.of(NANO_ESP32), RuntimeConfig.DEFAULT, Optional.empty(), Optional.empty(),
+                false, Optional.of(NANO_ESP32), runtimeConfig, Optional.empty(), Optional.empty(),
                 Optional.of(llvmHome)));
     }
 

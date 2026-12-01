@@ -1,6 +1,5 @@
 package io.github.jabrena.juno.backend.llvm;
 
-import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.backend.AsmBackend;
 import io.github.jabrena.juno.backend.FrameLayout;
@@ -17,6 +16,7 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
+import io.github.jabrena.juno.ir.InterfaceTarget;
 import io.github.jabrena.juno.ir.IrBasicBlock;
 import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.IrMethod;
@@ -24,6 +24,7 @@ import io.github.jabrena.juno.ir.IrProgram;
 import io.github.jabrena.juno.ir.IrTerminator;
 import io.github.jabrena.juno.ir.Value;
 import io.github.jabrena.juno.linker.Descriptor;
+import io.github.jabrena.juno.linker.LambdaSite;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -43,14 +44,27 @@ import java.util.Set;
  * <h2>Scope</h2>
  * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
  * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
- * fields, statics, arrays, {@code instanceof} and the intrinsic table. Threads, the watchdog, interface calls and lambdas
- * fail with a {@link CompileException}.
+ * fields, statics, arrays (multi-dimensional ones included), {@code instanceof}, interface and virtual calls, lambdas
+ * and method references, the intrinsic table, threads on one or two carriers and the {@code @Watchdog} task
+ * watchdog, started on entry to {@code main} and fed on every loop backedge, as in {@code XtensaAsmBackend}.
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
  * so the shim spills the register windows to the stack before every scan ({@link ShimFeature#REGISTER_WINDOW_SPILL}).
  * The entry point is a small wrapper that records the stack top the scan stops at and zeroes the stack below it, as
- * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame.
+ * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame. {@code main} is
+ * {@code noinline}: LLVM would otherwise inline it into the wrapper, whose frame and register-window save areas lie
+ * above the recorded top, and a collection would free objects only {@code main} still refers to.
+ *
+ * <h2>Threads</h2>
+ * As in {@code XtensaAsmBackend}, a thread hands the carrier over at safepoints: every method entry
+ * ({@code juno_thread_safepoint}) and loop backedge ({@code juno_thread_backedge}), and two carriers bracket each
+ * runtime call with the runtime lock ({@code juno_java_leave}/{@code juno_java_return}). Unlike the assembly backends,
+ * LLVM keeps values in registers across those calls, so every place another thread's frames can be scanned must find
+ * them spilled: FreeRTOS spills every register window when it switches a task out, a carrier parking for a collection
+ * spills its own, and with {@link ShimFeature#REGISTER_WINDOW_SPILL} so does a carrier leaving Java for the runtime.
+ * With two carriers a {@code volatile} access is preceded by a {@code fence}, and a {@code long}/{@code double} field
+ * goes through the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, as on the assembly backends.
  */
 public final class LlvmBackend implements AsmBackend {
     /** Bytes of stack the entry wrapper zeroes below its frame, as {@code XtensaAsmBackend} does. */
@@ -81,6 +95,8 @@ public final class LlvmBackend implements AsmBackend {
     private final ResolvedRuntimeConfig runtimeConfig;
     private final LlvmToolchain toolchain;
     private final String cpu;
+    private boolean usesThreads;
+    private boolean usesWatchdog;
     private MethodRef entryPoint;
     private String entryLabel;
     private ProgramLayout layout;
@@ -88,6 +104,7 @@ public final class LlvmBackend implements AsmBackend {
     private LlvmIntArithmeticLowering ints;
     private LlvmWideArithmeticLowering wides;
     private LlvmMemoryLowering memory;
+    private LlvmLambdaLowering lambdas;
     private LlvmIntrinsicTarget intrinsicTarget;
     private IntrinsicLowering intrinsics;
     /** The method being emitted, laid out only because the intrinsic table's interface takes a frame. */
@@ -125,12 +142,8 @@ public final class LlvmBackend implements AsmBackend {
 
     /** The program as one LLVM IR module, before clang. */
     String module(IrProgram program) {
-        if (runtimeEntryPoints.usesThreads(program)) {
-            throw Architecture.XTENSA.unsupported("LLVM backend: threads");
-        }
-        if (program.watchdogTimeoutMillis().isPresent()) {
-            throw Architecture.XTENSA.unsupported("LLVM backend: the watchdog");
-        }
+        usesThreads = runtimeEntryPoints.usesThreads(program);
+        usesWatchdog = program.watchdogTimeoutMillis().isPresent();
         InputStreamRoute inputStreamRoute = runtimeEntryPoints.inputStreamRoute(program);
         entryPoint = program.entryPoint();
         entryLabel = "juno_" + simpleName(entryPoint) + "_asm";
@@ -149,10 +162,13 @@ public final class LlvmBackend implements AsmBackend {
         llvm = new LlvmEmitter(Architecture.XTENSA, layout.stringLiteralSymbols(), defined);
         ints = new LlvmIntArithmeticLowering(llvm);
         wides = new LlvmWideArithmeticLowering(llvm, ints);
-        memory = new LlvmMemoryLowering(llvm, layout);
-        intrinsicTarget = new LlvmIntrinsicTarget(llvm);
+        int carrierCount = runtimeConfig.carrierCount();
+        boolean dualCarrier = usesThreads && carrierCount > 1;
+        memory = new LlvmMemoryLowering(llvm, layout, new LlvmCarrierAccess(llvm, dualCarrier));
+        lambdas = new LlvmLambdaLowering(llvm, layout, memory, functionLabels);
+        intrinsicTarget = new LlvmIntrinsicTarget(llvm, dualCarrier);
         intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntimes.of(board.core()), board,
-                board.onboardSdChipSelect(), features, usedMath, false, inputStreamRoute, 1);
+                board.onboardSdChipSelect(), features, usedMath, usesThreads, inputStreamRoute, carrierCount);
 
         StringBuilder functions = new StringBuilder();
         for (IrMethod method : program.methods()) {
@@ -234,7 +250,9 @@ public final class LlvmBackend implements AsmBackend {
             output.append(index > 0 ? ", " : "").append(parameterType(parameterTypes.get(index))).append(" %argument")
                     .append(index);
         }
-        output.append(") ").append(FUNCTION_ATTRIBUTES).append(" {\n")
+        // main stays out of line: inlined into the entry wrapper, its frame would sit above the stack top the
+        // wrapper records, where the collector never scans the references main keeps there.
+        output.append(") ").append(FUNCTION_ATTRIBUTES).append(isEntryPoint ? " noinline" : "").append(" {\n")
                 .append("entry:\n");
         int locals = method.maxLocals();
         if (locals > 0) {
@@ -252,6 +270,14 @@ public final class LlvmBackend implements AsmBackend {
             output.append("  store ").append(type).append(" %argument").append(index).append(", ptr ").append(slot)
                     .append(", align 4\n");
             local += type.equals("i64") ? 2 : 1;
+        }
+        if (usesThreads && !isEntryPoint) {
+            // A safepoint: with the backedges this bounds how long a thread runs unpreempted, loop-free recursion
+            // included.
+            llvm.callVoid(output, "juno_thread_safepoint");
+        }
+        if (isEntryPoint && usesWatchdog) {
+            llvm.callVoid(output, "juno_watchdog_begin");
         }
         if (isEntryPoint) {
             for (String clinitLabel : clinitLabels) {
@@ -314,7 +340,10 @@ public final class LlvmBackend implements AsmBackend {
             case IrInstruction.Binary binary -> ints.emitBinary(output, binary);
             case IrInstruction.Unary unary -> ints.emitUnary(output, unary);
             case IrInstruction.Compare compare -> ints.emitCompare(output, compare);
-            case IrInstruction.Call call -> emitCall(output, call);
+            case IrInstruction.Call call -> emitResolvedCall(output, call.method(), call.arguments(), call.target());
+            case IrInstruction.InterfaceCall call -> emitInterfaceCall(output, call);
+            case IrInstruction.LambdaCreate lambda -> lambdas.emitCreate(output, lambda);
+            case IrInstruction.LambdaCall call -> lambdas.emitCall(output, call);
             case IrInstruction.IntrinsicCall call -> {
                 intrinsics.emit(output, frame, call);
                 intrinsicTarget.flush(output);
@@ -328,6 +357,7 @@ public final class LlvmBackend implements AsmBackend {
             case IrInstruction.ConstantTableRef table -> memory.emitConstantTableRef(output, table);
             case IrInstruction.NewArray newArray -> memory.emitNewArray(output, newArray);
             case IrInstruction.DynamicNewArray newArray -> memory.emitDynamicNewArray(output, newArray);
+            case IrInstruction.NewMultiArray array -> memory.emitNewMultiArray(output, array);
             case IrInstruction.ArrayLoad load -> memory.emitArrayLoad(output, load);
             case IrInstruction.ArrayStore store -> memory.emitArrayStore(output, store);
             case IrInstruction.BoundsCheck check -> memory.emitBoundsCheck(output, check);
@@ -343,24 +373,60 @@ public final class LlvmBackend implements AsmBackend {
         }
     }
 
-    private void emitCall(StringBuilder output, IrInstruction.Call call) {
-        String label = functionLabels.get(call.method());
+    private void emitResolvedCall(StringBuilder output, MethodRef method, List<Value> argumentValues,
+                                  Optional<Value> target) {
+        String label = functionLabels.get(method);
         if (label == null) {
-            throw llvm.unsupported("call to unresolved method " + call.method().displayName());
+            throw llvm.unsupported("call to unresolved method " + method.displayName());
         }
-        List<String> types = new ArrayList<>(call.arguments().size());
-        List<String> arguments = new ArrayList<>(call.arguments().size());
-        for (Value argument : call.arguments()) {
+        List<String> types = new ArrayList<>(argumentValues.size());
+        List<String> arguments = new ArrayList<>(argumentValues.size());
+        for (Value argument : argumentValues) {
             types.add(LlvmEmitter.slotType(argument));
             arguments.add(llvm.loadAny(output, argument));
         }
-        Descriptor descriptor = Descriptor.parse(call.method().descriptor());
+        Descriptor descriptor = Descriptor.parse(method.descriptor());
         if (descriptor.returnsVoid()) {
             llvm.callVoid(output, label, types, arguments);
             return;
         }
         String result = llvm.call(output, returnType(descriptor), label, types, arguments);
-        call.target().ifPresent(target -> llvm.storeAny(output, result, target));
+        target.ifPresent(value -> llvm.storeAny(output, result, value));
+    }
+
+    /**
+     * A closed-world interface or virtual call: a {@code switch} on the receiver's type id word, one block per
+     * possible target calling its method directly, and a panic when no target matches (as the assembly backends do).
+     */
+    private void emitInterfaceCall(StringBuilder output, IrInstruction.InterfaceCall call) {
+        String receiver = llvm.load(output, call.arguments().getFirst());
+        String typeId = llvm.temporary();
+        String pointer = llvm.address(output, receiver, 0);
+        output.append("  ").append(typeId).append(" = load i32, ptr ").append(pointer).append(", align 4\n");
+        String done = llvm.newLabel("interfaceDone");
+        String noTarget = llvm.newLabel("interfaceNoTarget");
+        List<String> labels = new ArrayList<>(call.targets().size());
+        output.append("  switch i32 ").append(typeId).append(", label %").append(noTarget).append(" [");
+        for (InterfaceTarget target : call.targets()) {
+            String label = llvm.newLabel("interfaceTarget");
+            labels.add(label);
+            output.append(" i32 ").append(target.typeId()).append(", label %").append(label);
+        }
+        output.append(" ]\n");
+        for (int index = 0; index < call.targets().size(); index++) {
+            InterfaceTarget target = call.targets().get(index);
+            output.append(labels.get(index)).append(":\n");
+            LambdaSite lambda = target.lambda();
+            if (lambda != null) {
+                lambdas.emitCall(output, new IrInstruction.LambdaCall(call.target(), lambda, call.arguments()));
+            } else {
+                emitResolvedCall(output, target.method(), call.arguments(), call.target());
+            }
+            output.append("  br label %").append(done).append('\n');
+        }
+        output.append(noTarget).append(":\n");
+        llvm.callNoReturn(output, "juno_panic");
+        output.append(done).append(":\n");
     }
 
     private void emitTerminator(StringBuilder output, IrBasicBlock block, boolean isEntryPoint, String returnType) {
@@ -381,7 +447,7 @@ public final class LlvmBackend implements AsmBackend {
             }
             case IrTerminator.Return returned -> {
                 if (isEntryPoint) {
-                    emitEscapeCheck(output);
+                    emitMainExit(output);
                 }
                 Optional<Value> value = returned.value();
                 if (value.isPresent()) {
@@ -417,10 +483,30 @@ public final class LlvmBackend implements AsmBackend {
         return "b" + start;
     }
 
-    /** Lets FreeRTOS run other tasks on every loop backedge, through the core's {@code yield()}. */
+    /**
+     * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
+     * ({@code juno_backedge_yield}), and with Juno threads hands the carrier to the next one once this thread's time
+     * slice is over.
+     */
     private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
         if (target <= blockStart) {
-            llvm.callVoid(output, "yield");
+            // Without threads, the shim's yield() feeds the watchdog itself, once a millisecond.
+            if (usesWatchdog && usesThreads) {
+                llvm.callVoid(output, "juno_watchdog_refresh");
+            }
+            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
+        }
+    }
+
+    /**
+     * Where {@code main} returns: report an exception nobody caught, then, as the JVM does, let every other non-daemon
+     * thread finish before the program ends.
+     */
+    private void emitMainExit(StringBuilder output) {
+        emitEscapeCheck(output);
+        if (usesThreads) {
+            features.add(ShimFeature.THREADS);
+            llvm.callVoid(output, "juno_thread_main_exit");
         }
     }
 
