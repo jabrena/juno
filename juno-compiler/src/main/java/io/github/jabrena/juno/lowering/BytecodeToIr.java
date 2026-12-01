@@ -150,7 +150,9 @@ public final class BytecodeToIr {
         });
         Set<String> classesWithHeaders = new TreeSet<>(polymorphicClasses);
         classesWithHeaders.addAll(instanceOfClasses(methods, classes));
-        for (String className : polymorphicClasses) {
+        // Every superclass gets the header too, so a tagged class's type id word at offset 0 never overlaps a field
+        // it inherits from an untagged superclass (which would otherwise lay that field out at offset 0).
+        for (String className : List.copyOf(classesWithHeaders)) {
             JavaClass type = classes.get(className);
             while (type != null && type.superClassName() != null) {
                 classesWithHeaders.add(type.superClassName());

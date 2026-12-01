@@ -120,6 +120,12 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # Generate Blink. The plugin has no default program: always pass -Djuno.main.
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
 
+# Generate an example with the experimental LLVM backend (Nano ESP32). It needs Espressif's esp-clang, pinned in
+# juno-compiler/src/test/docker/llvm/Dockerfile (CI's llvm job extracts it from that image); with JUNO_LLVM_HOME set,
+# LlvmBackendTest also runs its real-toolchain cases
+./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
+  -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
+
 # Generate Blink and compile it with the real Arduino toolchain (safe: does not touch hardware)
 ./mvnw -f juno-examples/pom.xml compile juno:verify -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
 
