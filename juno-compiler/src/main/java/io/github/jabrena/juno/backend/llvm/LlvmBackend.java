@@ -152,9 +152,10 @@ public final class LlvmBackend implements AsmBackend {
             String label = reference.equals(entryPoint) ? "juno_" + simpleName(reference) + "_main"
                     : RuntimeEntryPoints.SYMBOLS.getOrDefault(reference, "juno_fn" + index);
             functionLabels.put(reference, label);
-            if (reference.name().equals("<clinit>")) {
-                clinitLabels.add(label);
-            }
+        }
+        // In dependency order, as a JVM's first-use initialization runs them (see IrProgram#staticInitializerOrder).
+        for (MethodRef initializer : program.staticInitializerOrder()) {
+            clinitLabels.add(Objects.requireNonNull(functionLabels.get(initializer)));
         }
         Set<String> defined = new HashSet<>(functionLabels.values());
         defined.add(entryLabel);

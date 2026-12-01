@@ -39,6 +39,14 @@ public record IrProgram(MethodRef entryPoint, List<IrMethod> methods, Optional<I
         this(entryPoint, methods, Optional.empty());
     }
 
+    /**
+     * The {@code <clinit>} methods in the order they run before {@code main}: every class's initializer after the
+     * initializers of the classes it touches, as a JVM's first-use initialization orders them.
+     */
+    public List<MethodRef> staticInitializerOrder() {
+        return new StaticInitializerOrder(methods).order();
+    }
+
     /** This program with its methods replaced, as an optimization pass produces it. */
     public IrProgram withMethods(List<IrMethod> replacement) {
         return new IrProgram(entryPoint, replacement, watchdogTimeoutMillis, throwableClasses, objectTypeIds,

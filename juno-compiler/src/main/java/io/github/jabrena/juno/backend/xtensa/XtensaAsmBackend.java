@@ -130,9 +130,10 @@ public final class XtensaAsmBackend implements AsmBackend {
             String label = reference.equals(entryPoint) ? "juno_" + simpleName(reference) + "_asm"
                     : RuntimeEntryPoints.SYMBOLS.getOrDefault(reference, "juno_fn" + index);
             functionLabels.put(reference, label);
-            if (reference.name().equals("<clinit>")) {
-                clinitLabels.add(label);
-            }
+        }
+        // In dependency order, as a JVM's first-use initialization runs them (see IrProgram#staticInitializerOrder).
+        for (MethodRef initializer : program.staticInitializerOrder()) {
+            clinitLabels.add(Objects.requireNonNull(functionLabels.get(initializer)));
         }
         layout = new ProgramLayout(program);
         xtensa = new XtensaEmitter(layout.stringLiteralSymbols());
