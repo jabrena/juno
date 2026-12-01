@@ -961,6 +961,45 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Starts the Cardputer keyboard on its first update when the program never calls begin()")
+        void shouldStartTheCardputerKeyboardOnItsFirstUpdate() throws Exception {
+            // Given: the display starts M5 first, and the keyboard is only ever updated, as M5CardputerKeyboard does
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.display.Display;
+                    import io.github.jabrena.juno.hardware.keyboard.Keyboard;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class LazyKeyboard {
+                        public static void main(String[] args) {
+                            Display display = MCU.getDisplay();
+                            display.fillScreen(Display.BLACK);
+                            Keyboard keyboard = MCU.getKeyboard();
+                            while (true) {
+                                keyboard.update();
+                                if (keyboard.isChanged()) {
+                                    Serial.println(keyboard.keyCount());
+                                }
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.LazyKeyboard", source);
+
+            // When
+            CompilationResult result = new JunoCompiler().compile(CompilerTestSupport.classpath(temporaryDirectory),
+                    "demo.LazyKeyboard", false, Optional.of(Board.M5_CARDPUTER.id()));
+
+            // Then: no begin call in the program, so the update itself brings the keyboard up
+            assertThat(result.assembly()).doesNotContain("call8 juno_m5_keyboard_begin")
+                    .contains("call8 juno_m5_keyboard_update");
+            assertThat(result.runtimeShim()).contains("""
+                    extern "C" void juno_m5_keyboard_update() {
+                      juno_m5_begin(true);
+                      M5Cardputer.Keyboard.updateKeyList();""");
+        }
+
+        @Test
         @DisplayName("Rejects the Cardputer keyboard on another ESP32 board")
         void shouldRejectCardputerKeyboardOnAnotherEsp32Board() throws Exception {
             // Given

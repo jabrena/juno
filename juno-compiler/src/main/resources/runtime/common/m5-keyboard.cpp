@@ -3,7 +3,11 @@ extern "C" void juno_m5_keyboard_begin() {
   juno_m5_begin(true);
 }
 
+// Programs never call Keyboard.begin() since initialization became constructor-driven, and the display's lazy start
+// brings M5 up with the keyboard off; so the first update starts the keyboard, which picks the Cardputer's or the
+// Cardputer ADV's reader for the board it finds.
 extern "C" void juno_m5_keyboard_update() {
+  juno_m5_begin(true);
   M5Cardputer.Keyboard.updateKeyList();
   M5Cardputer.Keyboard.updateKeysState();
 }
