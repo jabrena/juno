@@ -302,6 +302,40 @@ class LlvmBackendTest {
             }
             """;
 
+    private static final String EXCEPTION_PROGRAM = """
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+
+            public class ExceptionProgram {
+                static int deep(int depth, int value) {
+                    if (depth == 0) {
+                        if (value % 3 == 0) {
+                            throw new IllegalStateException("deep");
+                        }
+                        return value;
+                    }
+                    return deep(depth - 1, value) + 1;
+                }
+
+                public static void main(String[] args) {
+                    Serial.begin(115200);
+                    int read = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    try {
+                        Serial.println(deep(3, read));
+                    } catch (IllegalStateException e) {
+                        Serial.println(e.getMessage());
+                    } finally {
+                        Serial.println("finally");
+                    }
+                    try {
+                        Serial.println((1L << 40) / (read - read));
+                    } catch (ArithmeticException e) {
+                        Serial.println("division");
+                    }
+                }
+            }
+            """;
+
     @TempDir
     Path temporaryDirectory;
 
@@ -340,7 +374,8 @@ class LlvmBackendTest {
                 .contains("call ptr @llvm.stacksave.p0()", "store volatile i32 %top, ptr @juno_gc_stack_top")
                 .contains("store volatile i32 0, ptr %word")
                 .contains("call void (i32) @juno_IntProgram_main(i32 %argument)")
-                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind ");
+                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind "
+                        + "\"no-jump-tables\"=\"true\" noinline {");
     }
 
     @Test
@@ -485,7 +520,7 @@ class LlvmBackendTest {
                 .contains("call void () @juno_java_leave()", "call void () @juno_java_return()")
                 .contains("  fence seq_cst\n")
                 .contains("call i64 (ptr) @juno_wide_load(ptr ", "call void (ptr, i32, i32) @juno_wide_store(ptr ")
-                .doesNotContain("@yield()");
+                .doesNotContain("@juno_backedge_yield()");
         // A carrier leaving Java spills the registers LLVM keeps references in, before the other carrier may scan.
         assertThat(result.runtimeShim())
                 .contains("extern \"C\" void juno_java_pause() {\n  xthal_window_spill();\n  __sync_synchronize();");
@@ -528,7 +563,7 @@ class LlvmBackendTest {
 
         assertThat(result.assembly()).containsPattern("define internal void @juno_WatchdogProgram_main\\(i32 "
                         + "%argument0\\) [^{]*\\{\nentry:\n(  .*\n)*?  call void \\(\\) @juno_watchdog_begin\\(\\)")
-                .contains("call void () @yield()")
+                .contains("call void () @juno_backedge_yield()")
                 .doesNotContain("juno_watchdog_refresh");
         assertThat(result.runtimeShim()).contains("juno_watchdog_begin");
     }
@@ -544,6 +579,15 @@ class LlvmBackendTest {
 
         assertThat(module).contains("call void () @juno_watchdog_begin()")
                 .contains("call void () @juno_watchdog_refresh()\n  call void () @juno_thread_backedge()");
+    }
+
+    @Test
+    @DisplayName("Unwinds exceptions across methods: raise, a pending poll after each throwing call, catch, escape check")
+    void shouldPropagateExceptionsAcrossMethods() throws Exception {
+        String module = compile("ExceptionProgram", EXCEPTION_PROGRAM, copyingClang()).assembly();
+
+        assertThat(module).contains("@juno_throw_raise(", "@juno_throw_pending()", "@juno_throw_catch(")
+                .contains("call void () @juno_throw_check_escape()");
     }
 
     @Test
@@ -593,7 +637,8 @@ class LlvmBackendTest {
 
         String assembly = compile("IntProgram", INT_PROGRAM, Path.of(home)).assembly();
 
-        assertThat(assembly).contains("entry\ta1,", "callx8", "retw")
+        // main keeps its own frame below the entry wrapper's recorded stack top (see LlvmBackend): never inlined.
+        assertThat(assembly).contains("entry\ta1,", "callx8", "retw", "juno_IntProgram_main:")
                 .doesNotContain(".cfi_");
     }
 
@@ -663,6 +708,17 @@ class LlvmBackendTest {
 
         assertThat(assembly).contains("entry\ta1,", "retw", "memw", "juno_thread_safepoint")
                 .doesNotContain(".LJTI", ".rodata.juno_fn");
+    }
+
+    @Test
+    @DisplayName("Compiles cross-method exceptions and a caught division by zero with a real LLVM from JUNO_LLVM_HOME")
+    void shouldCompileExceptionsWithARealToolchain() throws Exception {
+        String home = System.getenv("JUNO_LLVM_HOME");
+        Assumptions.assumeTrue(home != null && !home.isBlank(), "JUNO_LLVM_HOME names no LLVM installation");
+
+        String assembly = compile("ExceptionProgram", EXCEPTION_PROGRAM, Path.of(home)).assembly();
+
+        assertThat(assembly).contains("entry\ta1,", "retw", "juno_throw_pending").doesNotContain(".LJTI");
     }
 
     private CompilationResult compile(String className, String source, Path llvmHome) throws IOException {

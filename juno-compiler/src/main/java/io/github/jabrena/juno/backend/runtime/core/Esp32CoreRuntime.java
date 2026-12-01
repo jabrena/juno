@@ -346,7 +346,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String yieldFunction() {
-        return runtimeSource.load("esp32/core-glue.cpp");
+        return runtimeSource.load("esp32/core-glue.cpp") + runtimeSource.load("esp32/backedge-yield.cpp");
     }
 
     @Override
