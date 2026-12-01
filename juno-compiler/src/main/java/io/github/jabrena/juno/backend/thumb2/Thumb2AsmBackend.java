@@ -35,6 +35,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -186,9 +187,10 @@ public final class Thumb2AsmBackend implements AsmBackend {
                     ? asmFunctionName(method)
                     : RuntimeEntryPoints.SYMBOLS.getOrDefault(method.reference(), "juno_fn" + index);
             functionLabels.put(method.reference(), label);
-            if (method.reference().name().equals("<clinit>")) {
-                clinitLabels.add(label);
-            }
+        }
+        // In dependency order, as a JVM's first-use initialization runs them (see IrProgram#staticInitializerOrder).
+        for (MethodRef initializer : program.staticInitializerOrder()) {
+            clinitLabels.add(Objects.requireNonNull(functionLabels.get(initializer)));
         }
         layout = new ProgramLayout(program);
         asm = new AsmEmitter(layout.stringLiteralSymbols());
