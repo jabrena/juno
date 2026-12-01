@@ -1,6 +1,5 @@
 package io.github.jabrena.juno.backend.llvm;
 
-import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.backend.AsmBackend;
 import io.github.jabrena.juno.backend.FrameLayout;
@@ -46,14 +45,16 @@ import java.util.Set;
  * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
  * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
  * fields, statics, arrays (multi-dimensional ones included), {@code instanceof}, interface and virtual calls, lambdas
- * and method references, the intrinsic table, and threads on one or two carriers. The watchdog fails with a
- * {@link CompileException}.
+ * and method references, the intrinsic table, threads on one or two carriers and the {@code @Watchdog} task
+ * watchdog, started on entry to {@code main} and fed on every loop backedge, as in {@code XtensaAsmBackend}.
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
  * so the shim spills the register windows to the stack before every scan ({@link ShimFeature#REGISTER_WINDOW_SPILL}).
  * The entry point is a small wrapper that records the stack top the scan stops at and zeroes the stack below it, as
- * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame.
+ * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame. {@code main} is
+ * {@code noinline}: LLVM would otherwise inline it into the wrapper, whose frame and register-window save areas lie
+ * above the recorded top, and a collection would free objects only {@code main} still refers to.
  *
  * <h2>Threads</h2>
  * As in {@code XtensaAsmBackend}, a thread hands the carrier over at safepoints: every method entry
@@ -95,6 +96,7 @@ public final class LlvmBackend implements AsmBackend {
     private final LlvmToolchain toolchain;
     private final String cpu;
     private boolean usesThreads;
+    private boolean usesWatchdog;
     private MethodRef entryPoint;
     private String entryLabel;
     private ProgramLayout layout;
@@ -141,9 +143,7 @@ public final class LlvmBackend implements AsmBackend {
     /** The program as one LLVM IR module, before clang. */
     String module(IrProgram program) {
         usesThreads = runtimeEntryPoints.usesThreads(program);
-        if (program.watchdogTimeoutMillis().isPresent()) {
-            throw Architecture.XTENSA.unsupported("LLVM backend: the watchdog");
-        }
+        usesWatchdog = program.watchdogTimeoutMillis().isPresent();
         InputStreamRoute inputStreamRoute = runtimeEntryPoints.inputStreamRoute(program);
         entryPoint = program.entryPoint();
         entryLabel = "juno_" + simpleName(entryPoint) + "_asm";
@@ -250,7 +250,9 @@ public final class LlvmBackend implements AsmBackend {
             output.append(index > 0 ? ", " : "").append(parameterType(parameterTypes.get(index))).append(" %argument")
                     .append(index);
         }
-        output.append(") ").append(FUNCTION_ATTRIBUTES).append(" {\n")
+        // main stays out of line: inlined into the entry wrapper, its frame would sit above the stack top the
+        // wrapper records, where the collector never scans the references main keeps there.
+        output.append(") ").append(FUNCTION_ATTRIBUTES).append(isEntryPoint ? " noinline" : "").append(" {\n")
                 .append("entry:\n");
         int locals = method.maxLocals();
         if (locals > 0) {
@@ -273,6 +275,9 @@ public final class LlvmBackend implements AsmBackend {
             // A safepoint: with the backedges this bounds how long a thread runs unpreempted, loop-free recursion
             // included.
             llvm.callVoid(output, "juno_thread_safepoint");
+        }
+        if (isEntryPoint && usesWatchdog) {
+            llvm.callVoid(output, "juno_watchdog_begin");
         }
         if (isEntryPoint) {
             for (String clinitLabel : clinitLabels) {
@@ -479,12 +484,17 @@ public final class LlvmBackend implements AsmBackend {
     }
 
     /**
-     * Lets FreeRTOS run other tasks on every loop backedge, through the core's {@code yield()}, and with Juno threads
-     * also hands the carrier to the next one once this thread's time slice is over.
+     * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
+     * ({@code juno_backedge_yield}), and with Juno threads hands the carrier to the next one once this thread's time
+     * slice is over.
      */
     private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
         if (target <= blockStart) {
-            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "yield");
+            // Without threads, the shim's yield() feeds the watchdog itself, once a millisecond.
+            if (usesWatchdog && usesThreads) {
+                llvm.callVoid(output, "juno_watchdog_refresh");
+            }
+            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
         }
     }
 
