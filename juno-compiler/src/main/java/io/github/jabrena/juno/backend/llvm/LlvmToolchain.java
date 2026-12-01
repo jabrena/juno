@@ -38,8 +38,9 @@ public final class LlvmToolchain {
                 Path input = directory.resolve("program.ll");
                 Path output = directory.resolve("program.S");
                 Files.writeString(input, module);
+                String cpuOption = triple.equals("avr") ? "-mmcu=" : "-mcpu=";
                 Process process = new ProcessBuilder(List.of(executable.toString(), "--target=" + triple,
-                        "-mcpu=" + cpu, "-O2", "-ffp-contract=off", "-S", "-ffunction-sections", "-fdata-sections",
+                        cpuOption + cpu, "-O2", "-ffp-contract=off", "-S", "-ffunction-sections", "-fdata-sections",
                         "-fno-asynchronous-unwind-tables", "-fno-unwind-tables", "-x", "ir", input.toString(),
                         "-o", output.toString()))
                         .redirectErrorStream(true)

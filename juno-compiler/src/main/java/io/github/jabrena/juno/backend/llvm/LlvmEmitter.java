@@ -153,6 +153,11 @@ final class LlvmEmitter {
         return value.type().isWide() ? "i64" : "i32";
     }
 
+    /** The integer LLVM type used when a native pointer crosses the target boundary. */
+    String pointerIntegerType() {
+        return architecture == Architecture.AVR ? "i16" : "i32";
+    }
+
     /** Loads {@code value} as its slot type: an {@code i32} word or an {@code i64}. */
     String loadAny(StringBuilder output, Value value) {
         return value.type().isWide() ? loadWide(output, value) : load(output, value);
@@ -199,7 +204,9 @@ final class LlvmEmitter {
 
     /** {@code @symbol}, declared as external data: the layout's sections are appended to the generated assembly. */
     String dataSymbol(String symbol) {
-        dataDeclarations.putIfAbsent(symbol, "@" + symbol + " = external global i32, align 4");
+        String type = symbol.equals("juno_gc_stack_top") ? pointerIntegerType() : "i32";
+        int alignment = architecture == Architecture.AVR ? 2 : 4;
+        dataDeclarations.putIfAbsent(symbol, "@" + symbol + " = external global " + type + ", align " + alignment);
         return "@" + symbol;
     }
 
