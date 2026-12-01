@@ -961,6 +961,34 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Mounts the onboard SD card when the program takes it, without an explicit begin()")
+        void shouldMountTheOnboardSdCardWhenTaken() throws Exception {
+            // Given: the card is read straight after MCU.getSdCard(), as the *SD examples do
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.device.sd.SdCard;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class SdWithoutBegin {
+                        private static final SdCard SD_CARD = MCU.getSdCard();
+
+                        public static void main(String[] args) {
+                            Serial.println(SD_CARD.exists("application.properties") ? 1 : 0);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.SdWithoutBegin", source);
+
+            // When
+            CompilationResult result = new JunoCompiler().compile(CompilerTestSupport.classpath(temporaryDirectory),
+                    "demo.SdWithoutBegin", false, Optional.of(Board.M5_CARDPUTER.id()));
+
+            // Then: creating the card (in the static initializer, which runs before main) mounts it
+            assertThat(result.assembly()).contains("call8 juno_sd_begin", "call8 juno_sd_exists");
+
+        }
+
+        @Test
         @DisplayName("Starts the Cardputer keyboard on its first update when the program never calls begin()")
         void shouldStartTheCardputerKeyboardOnItsFirstUpdate() throws Exception {
             // Given: the display starts M5 first, and the keyboard is only ever updated, as M5CardputerKeyboard does

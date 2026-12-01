@@ -6,10 +6,10 @@ import org.jspecify.annotations.Nullable;
 import java.io.InputStream;
 
 /**
- * The card in a shield's SD socket: each method but {@link #begin()} is an SD intrinsic the compiler lowers to the
- * {@code SdFat} library, so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link SdCard}
- * instead. The board has one SD bus, so every instance drives the same card; an instance only remembers the
- * chip-select pin of the socket it was made for.
+ * The card in a shield's SD socket, mounted when it is created ({@link #begin()} mounts it again): each method but
+ * {@link #begin()} is an SD intrinsic the compiler lowers to the {@code SdFat} library, so it has no Java body and
+ * cannot run, or be mocked, on a desktop JVM. Mock {@link SdCard} instead. The board has one SD bus, so every instance
+ * drives the same card; an instance only remembers the chip-select pin of the socket it was made for.
  */
 public final class NativeSdCard implements SdCard {
     /**
@@ -17,6 +17,12 @@ public final class NativeSdCard implements SdCard {
      * it; {@code null} on the board.
      */
     private static @Nullable SdCard replacement;
+
+    /**
+     * Whether {@link #sdCard(int)} leaves the cards it creates unmounted; only a test on a desktop JVM sets it. Its
+     * default must be the zero value: a program's static initializer can take its card before this class's runs.
+     */
+    private static boolean skipMountOnCreate;
 
     private final int chipSelectPin;
 
@@ -26,11 +32,27 @@ public final class NativeSdCard implements SdCard {
 
     /**
      * The card behind a socket whose chip select is {@code chipSelectPin}, for a shield's {@code getSdCard()}: the
-     * shield creates it once and keeps it.
+     * shield creates it once and keeps it. The card is mounted as it is created: since initialization became
+     * constructor-driven (#290), programs read it straight away, without calling {@link #begin()}.
      */
     public static SdCard sdCard(int chipSelectPin) {
         SdCard emulated = replacement;
-        return emulated != null ? emulated : new NativeSdCard(chipSelectPin);
+        if (emulated != null) {
+            return emulated;
+        }
+        NativeSdCard card = new NativeSdCard(chipSelectPin);
+        if (!skipMountOnCreate) {
+            card.begin();
+        }
+        return card;
+    }
+
+    /**
+     * Whether {@link #sdCard(int)} mounts the cards it creates: {@code false} for a test on a desktop JVM, where
+     * {@link #begin(int)} has no body, never on the board.
+     */
+    public static void setMountOnCreate(boolean mount) {
+        skipMountOnCreate = !mount;
     }
 
     /**
