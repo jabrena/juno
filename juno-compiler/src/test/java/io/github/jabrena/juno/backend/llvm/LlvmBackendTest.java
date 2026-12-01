@@ -374,7 +374,8 @@ class LlvmBackendTest {
                 .contains("call ptr @llvm.stacksave.p0()", "store volatile i32 %top, ptr @juno_gc_stack_top")
                 .contains("store volatile i32 0, ptr %word")
                 .contains("call void (i32) @juno_IntProgram_main(i32 %argument)")
-                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind ");
+                .contains("define internal void @juno_IntProgram_main(i32 %argument0) nounwind "
+                        + "\"no-jump-tables\"=\"true\" noinline {");
     }
 
     @Test
@@ -636,7 +637,8 @@ class LlvmBackendTest {
 
         String assembly = compile("IntProgram", INT_PROGRAM, Path.of(home)).assembly();
 
-        assertThat(assembly).contains("entry\ta1,", "callx8", "retw")
+        // main keeps its own frame below the entry wrapper's recorded stack top (see LlvmBackend): never inlined.
+        assertThat(assembly).contains("entry\ta1,", "callx8", "retw", "juno_IntProgram_main:")
                 .doesNotContain(".cfi_");
     }
 
