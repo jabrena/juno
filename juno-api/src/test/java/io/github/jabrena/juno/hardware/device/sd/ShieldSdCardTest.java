@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.device.lcd.LcdKeypadShield;
 import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 import io.github.jabrena.juno.hardware.internal.NativeSdCard;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,6 +24,17 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Shield SD cards")
 class ShieldSdCardTest {
+
+    // begin(int) has no body on a desktop JVM: create the shields' cards without mounting them.
+    @BeforeEach
+    void createCardsWithoutMounting() {
+        NativeSdCard.setMountOnCreate(false);
+    }
+
+    @AfterEach
+    void restoreMounting() {
+        NativeSdCard.setMountOnCreate(true);
+    }
 
     static Stream<Arguments> shields() {
         DataLoggerShield dataLogger = new DataLoggerShield();
