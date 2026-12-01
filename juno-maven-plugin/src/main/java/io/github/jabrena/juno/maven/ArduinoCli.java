@@ -140,11 +140,27 @@ final class ArduinoCli {
      * {@code MonitorMojo}) is sufficient; {@code --fqbn} isn't needed for baud-rate defaulting here.
      */
     void monitor(String port, int baudRate) {
+        monitor(port, baudRate, true, true);
+    }
+
+    /**
+     * As {@link #monitor(String, int)}, with the port's DTR and RTS lines asserted or released: a released line is
+     * passed as {@code --config dtr=off} or {@code --config rts=off}, and an asserted one is left to Arduino CLI's
+     * default, which asserts it.
+     */
+    void monitor(String port, int baudRate, boolean dtr, boolean rts) {
         if (baudRate <= 0) {
             throw new ArduinoCliException("Monitor baud rate must be greater than zero");
         }
-        run(command(Command.Mode.INTERACTIVE, "monitor", "--port", requireText(port, "port"),
+        List<String> arguments = new ArrayList<>(List.of("monitor", "--port", requireText(port, "port"),
                 "--config", "baudrate=" + baudRate));
+        if (!dtr) {
+            arguments.addAll(List.of("--config", "dtr=off"));
+        }
+        if (!rts) {
+            arguments.addAll(List.of("--config", "rts=off"));
+        }
+        run(command(Command.Mode.INTERACTIVE, arguments.toArray(String[]::new)));
     }
 
     /**

@@ -28,6 +28,37 @@ class MonitorMojoTest extends AbstractMojoTestCase {
     }
 
     @Test
+    @DisplayName("Releases DTR and RTS by default on the ESP32-CAM, whose adapter resets the chip through them")
+    void shouldReleaseTheControlLinesOnTheEsp32Cam() throws Exception {
+        // Given
+        Command monitorCommand = monitorCommandFor(configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("board", "ai-thinker-esp32-cam")
+                .set("port", "/dev/cu.usbserial-1120")
+                .set("baudRate", "115200"));
+
+        // Then
+        assertThat(monitorCommand.arguments()).containsExactly("arduino-cli", "monitor", "--port",
+                "/dev/cu.usbserial-1120", "--config", "baudrate=115200", "--config", "dtr=off", "--config", "rts=off");
+    }
+
+    @Test
+    @DisplayName("Lets an explicit DTR or RTS setting override the board's default")
+    void shouldLetAnExplicitControlLineSettingOverrideTheDefault() throws Exception {
+        // Given
+        Command monitorCommand = monitorCommandFor(configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("board", "ai-thinker-esp32-cam")
+                .set("port", "/dev/cu.usbserial-1120")
+                .set("baudRate", "115200")
+                .set("monitorDtr", "true"));
+
+        // Then
+        assertThat(monitorCommand.arguments()).containsExactly("arduino-cli", "monitor", "--port",
+                "/dev/cu.usbserial-1120", "--config", "baudrate=115200", "--config", "rts=off");
+    }
+
+    @Test
     @DisplayName("Requires a board parameter")
     void shouldRequireABoardParameter() throws Exception {
         // Given
@@ -159,5 +190,17 @@ class MonitorMojoTest extends AbstractMojoTestCase {
                     }
                   ]
                 }""".formatted(fqbn, address);
+    }
+
+    private Command monitorCommandFor(MojoConfig configuration) throws Exception {
+        MonitorMojo mojo = lookupEmptyMojo("monitor", new File("."));
+        mojo = configureMojo(mojo, configuration.build());
+        mojo.setLog(new RecordingLog());
+        FakeExecutor executor = new FakeExecutor()
+                .respond(0, boardListJson("/dev/cu.usbserial-1120", "esp32:esp32:esp32cam"))
+                .respond(0, "");
+        mojo.useExecutor(executor);
+        mojo.execute();
+        return executor.invocations().getLast();
     }
 }

@@ -55,4 +55,11 @@ class BoardProfileValuesTest {
         assertThat(Board.UNO_R4_WIFI.memoryProfile().psramBytes()).isEmpty();
         assertThat(Board.PICO_2_W.memoryProfile().psramBytes()).isEmpty();
     }
+
+    @DisplayName("Only the ESP32-CAM's adapter resets the chip through the serial DTR and RTS lines")
+    @org.junit.jupiter.api.Test
+    void shouldResetThroughSerialControlLinesOnlyOnTheEsp32Cam() {
+        assertThat(Stream.of(Board.values()).filter(Board::resetsThroughSerialControlLines))
+                .containsExactly(Board.AI_THINKER_ESP32_CAM);
+    }
 }
