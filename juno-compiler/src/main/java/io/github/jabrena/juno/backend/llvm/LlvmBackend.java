@@ -1,6 +1,5 @@
 package io.github.jabrena.juno.backend.llvm;
 
-import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.backend.AsmBackend;
 import io.github.jabrena.juno.backend.FrameLayout;
@@ -17,6 +16,7 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
+import io.github.jabrena.juno.ir.InterfaceTarget;
 import io.github.jabrena.juno.ir.IrBasicBlock;
 import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.IrMethod;
@@ -24,6 +24,7 @@ import io.github.jabrena.juno.ir.IrProgram;
 import io.github.jabrena.juno.ir.IrTerminator;
 import io.github.jabrena.juno.ir.Value;
 import io.github.jabrena.juno.linker.Descriptor;
+import io.github.jabrena.juno.linker.LambdaSite;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -41,17 +42,29 @@ import java.util.Set;
  * the sketch exactly as it builds the assembly backends' output.
  *
  * <h2>Scope</h2>
- * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int} programs: arithmetic, comparisons,
- * branches and {@code switch}, static calls, objects, fields, statics, arrays and the intrinsic table. Threads, the
- * watchdog, {@code long}/{@code float}/{@code double} arithmetic (a {@code long} or {@code double} is only built, split
- * and passed to the shim), interface calls and lambdas fail with a
- * {@link CompileException}.
+ * This first cut targets the Nano ESP32's Xtensa core and lowers {@code int}, {@code long}, {@code float} and
+ * {@code double} programs: arithmetic, comparisons, conversions, branches and {@code switch}, static calls, objects,
+ * fields, statics, arrays (multi-dimensional ones included), {@code instanceof}, interface and virtual calls, lambdas
+ * and method references, the intrinsic table, threads on one or two carriers and the {@code @Watchdog} task
+ * watchdog, started on entry to {@code main} and fed on every loop backedge, as in {@code XtensaAsmBackend}.
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
  * so the shim spills the register windows to the stack before every scan ({@link ShimFeature#REGISTER_WINDOW_SPILL}).
  * The entry point is a small wrapper that records the stack top the scan stops at and zeroes the stack below it, as
- * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame.
+ * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame. {@code main} is
+ * {@code noinline}: LLVM would otherwise inline it into the wrapper, whose frame and register-window save areas lie
+ * above the recorded top, and a collection would free objects only {@code main} still refers to.
+ *
+ * <h2>Threads</h2>
+ * As in {@code XtensaAsmBackend}, a thread hands the carrier over at safepoints: every method entry
+ * ({@code juno_thread_safepoint}) and loop backedge ({@code juno_thread_backedge}), and two carriers bracket each
+ * runtime call with the runtime lock ({@code juno_java_leave}/{@code juno_java_return}). Unlike the assembly backends,
+ * LLVM keeps values in registers across those calls, so every place another thread's frames can be scanned must find
+ * them spilled: FreeRTOS spills every register window when it switches a task out, a carrier parking for a collection
+ * spills its own, and with {@link ShimFeature#REGISTER_WINDOW_SPILL} so does a carrier leaving Java for the runtime.
+ * With two carriers a {@code volatile} access is preceded by a {@code fence}, and a {@code long}/{@code double} field
+ * goes through the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, as on the assembly backends.
  */
 public final class LlvmBackend implements AsmBackend {
     /** Bytes of stack the entry wrapper zeroes below its frame, as {@code XtensaAsmBackend} does. */
@@ -64,6 +77,12 @@ public final class LlvmBackend implements AsmBackend {
      * {@code setup()} frame, which only adds conservative roots.
      */
     private static final int STACK_TOP_SLACK_BYTES = 64;
+    /**
+     * Every function's attributes: no unwind tables, and no jump tables, since Espressif LLVM leaves a jump table's
+     * {@code .rodata} section current when it opens the next function's literal pool, which then lands beyond
+     * {@code l32r}'s reach and fails the link ({@code -fno-jump-tables} does not apply to IR input).
+     */
+    private static final String FUNCTION_ATTRIBUTES = "nounwind \"no-jump-tables\"=\"true\"";
 
     private final CoreRuntimes coreRuntimes = new CoreRuntimes();
     private final RuntimeEntryPoints runtimeEntryPoints = new RuntimeEntryPoints();
@@ -76,12 +95,16 @@ public final class LlvmBackend implements AsmBackend {
     private final ResolvedRuntimeConfig runtimeConfig;
     private final LlvmToolchain toolchain;
     private final String cpu;
+    private boolean usesThreads;
+    private boolean usesWatchdog;
     private MethodRef entryPoint;
     private String entryLabel;
     private ProgramLayout layout;
     private LlvmEmitter llvm;
     private LlvmIntArithmeticLowering ints;
+    private LlvmWideArithmeticLowering wides;
     private LlvmMemoryLowering memory;
+    private LlvmLambdaLowering lambdas;
     private LlvmIntrinsicTarget intrinsicTarget;
     private IntrinsicLowering intrinsics;
     /** The method being emitted, laid out only because the intrinsic table's interface takes a frame. */
@@ -119,12 +142,8 @@ public final class LlvmBackend implements AsmBackend {
 
     /** The program as one LLVM IR module, before clang. */
     String module(IrProgram program) {
-        if (runtimeEntryPoints.usesThreads(program)) {
-            throw Architecture.XTENSA.unsupported("LLVM backend: threads");
-        }
-        if (program.watchdogTimeoutMillis().isPresent()) {
-            throw Architecture.XTENSA.unsupported("LLVM backend: the watchdog");
-        }
+        usesThreads = runtimeEntryPoints.usesThreads(program);
+        usesWatchdog = program.watchdogTimeoutMillis().isPresent();
         InputStreamRoute inputStreamRoute = runtimeEntryPoints.inputStreamRoute(program);
         entryPoint = program.entryPoint();
         entryLabel = "juno_" + simpleName(entryPoint) + "_asm";
@@ -142,10 +161,14 @@ public final class LlvmBackend implements AsmBackend {
         layout = new ProgramLayout(program);
         llvm = new LlvmEmitter(Architecture.XTENSA, layout.stringLiteralSymbols(), defined);
         ints = new LlvmIntArithmeticLowering(llvm);
-        memory = new LlvmMemoryLowering(llvm, layout);
-        intrinsicTarget = new LlvmIntrinsicTarget(llvm);
+        wides = new LlvmWideArithmeticLowering(llvm, ints);
+        int carrierCount = runtimeConfig.carrierCount();
+        boolean dualCarrier = usesThreads && carrierCount > 1;
+        memory = new LlvmMemoryLowering(llvm, layout, new LlvmCarrierAccess(llvm, dualCarrier));
+        lambdas = new LlvmLambdaLowering(llvm, layout, memory, functionLabels);
+        intrinsicTarget = new LlvmIntrinsicTarget(llvm, dualCarrier);
         intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntimes.of(board.core()), board,
-                board.onboardSdChipSelect(), features, usedMath, false, inputStreamRoute, 1);
+                board.onboardSdChipSelect(), features, usedMath, usesThreads, inputStreamRoute, carrierCount);
 
         StringBuilder functions = new StringBuilder();
         for (IrMethod method : program.methods()) {
@@ -172,7 +195,8 @@ public final class LlvmBackend implements AsmBackend {
     private void emitEntryWrapper(StringBuilder output) {
         llvm.beginFunction();
         String body = Objects.requireNonNull(functionLabels.get(entryPoint));
-        output.append("define void @").append(entryLabel).append("(i32 %argument) nounwind {\n")
+        output.append("define void @").append(entryLabel).append("(i32 %argument) ").append(FUNCTION_ATTRIBUTES)
+                .append(" {\n")
                 .append("entry:\n")
                 .append("  %sp = call ptr @llvm.stacksave.p0()\n")
                 .append("  %spWord = ptrtoint ptr %sp to i32\n")
@@ -207,12 +231,7 @@ public final class LlvmBackend implements AsmBackend {
             parameterTypes.add("L");
         }
         parameterTypes.addAll(descriptor.parameters());
-        for (String type : parameterTypes) {
-            if (Descriptor.isLong(type) || Descriptor.isDouble(type)) {
-                throw llvm.unsupported("long/double parameter of " + reference.displayName());
-            }
-        }
-        String returnType = returnType(descriptor, reference);
+        String returnType = returnType(descriptor);
         frame = FrameLayout.packed(method);
 
         StringBuilder body = new StringBuilder();
@@ -228,9 +247,12 @@ public final class LlvmBackend implements AsmBackend {
         output.append('\n').append("define ").append(external ? "" : "internal ").append(returnType).append(" @")
                 .append(label).append('(');
         for (int index = 0; index < parameterTypes.size(); index++) {
-            output.append(index > 0 ? ", " : "").append("i32 %argument").append(index);
+            output.append(index > 0 ? ", " : "").append(parameterType(parameterTypes.get(index))).append(" %argument")
+                    .append(index);
         }
-        output.append(") nounwind {\n")
+        // main stays out of line: inlined into the entry wrapper, its frame would sit above the stack top the
+        // wrapper records, where the collector never scans the references main keeps there.
+        output.append(") ").append(FUNCTION_ATTRIBUTES).append(isEntryPoint ? " noinline" : "").append(" {\n")
                 .append("entry:\n");
         int locals = method.maxLocals();
         if (locals > 0) {
@@ -238,11 +260,24 @@ public final class LlvmBackend implements AsmBackend {
         }
         for (Value value : method.values()) {
             output.append("  ").append(LlvmEmitter.slot(value)).append(" = alloca ")
-                    .append(value.type().isWide() ? "i64" : "i32").append(", align 4\n");
+                    .append(LlvmEmitter.slotType(value)).append(", align 4\n");
         }
-        for (int index = 0; index < parameterTypes.size() && index < locals; index++) {
-            String slot = localSlot(output, index);
-            output.append("  store i32 %argument").append(index).append(", ptr ").append(slot).append(", align 4\n");
+        // JVMS 2.6.1: a long or double parameter takes two local slots.
+        int local = 0;
+        for (int index = 0; index < parameterTypes.size() && local < locals; index++) {
+            String type = parameterType(parameterTypes.get(index));
+            String slot = localSlot(output, local);
+            output.append("  store ").append(type).append(" %argument").append(index).append(", ptr ").append(slot)
+                    .append(", align 4\n");
+            local += type.equals("i64") ? 2 : 1;
+        }
+        if (usesThreads && !isEntryPoint) {
+            // A safepoint: with the backedges this bounds how long a thread runs unpreempted, loop-free recursion
+            // included.
+            llvm.callVoid(output, "juno_thread_safepoint");
+        }
+        if (isEntryPoint && usesWatchdog) {
+            llvm.callVoid(output, "juno_watchdog_begin");
         }
         if (isEntryPoint) {
             for (String clinitLabel : clinitLabels) {
@@ -255,14 +290,13 @@ public final class LlvmBackend implements AsmBackend {
                 .append("}\n");
     }
 
-    private String returnType(Descriptor descriptor, MethodRef reference) {
-        if (descriptor.returnsVoid()) {
-            return "void";
-        }
-        if (Descriptor.isLong(descriptor.returnType()) || Descriptor.isDouble(descriptor.returnType())) {
-            throw llvm.unsupported("long/double result of " + reference.displayName());
-        }
-        return "i32";
+    private String returnType(Descriptor descriptor) {
+        return descriptor.returnsVoid() ? "void" : parameterType(descriptor.returnType());
+    }
+
+    /** {@code i64} for a {@code long} or {@code double} (its bit pattern), else {@code i32}. */
+    private String parameterType(String descriptorType) {
+        return Descriptor.isLong(descriptorType) || Descriptor.isDouble(descriptorType) ? "i64" : "i32";
     }
 
     /** A pointer to word {@code local} of {@code %locals}. */
@@ -282,43 +316,34 @@ public final class LlvmBackend implements AsmBackend {
                 llvm.store(output, Integer.toString((int) constant.value()), constant.targetLow());
                 llvm.store(output, Integer.toString((int) (constant.value() >>> 32)), constant.targetHigh());
             }
-            case IrInstruction.PackLong pack -> {
-                String low = llvm.temporary();
-                String high = llvm.temporary();
-                String shifted = llvm.temporary();
-                String wide = llvm.temporary();
-                String lowWord = llvm.load(output, pack.valueLow());
-                String highWord = llvm.load(output, pack.valueHigh());
-                output.append("  ").append(low).append(" = zext i32 ").append(lowWord).append(" to i64\n")
-                        .append("  ").append(high).append(" = zext i32 ").append(highWord).append(" to i64\n")
-                        .append("  ").append(shifted).append(" = shl i64 ").append(high).append(", 32\n")
-                        .append("  ").append(wide).append(" = or i64 ").append(shifted).append(", ").append(low)
-                        .append('\n');
-                llvm.storeWide(output, wide, pack.target());
-            }
-            case IrInstruction.UnpackLong unpack -> {
-                String wide = llvm.loadWide(output, unpack.value());
-                llvm.store(output, llvm.half(output, wide, 0), unpack.targetLow());
-                llvm.store(output, llvm.half(output, wide, 32), unpack.targetHigh());
-            }
+            case IrInstruction.PackLong pack -> llvm.storeWide(output,
+                    llvm.loadLong(output, pack.valueLow(), pack.valueHigh()), pack.target());
+            case IrInstruction.UnpackLong unpack -> llvm.storeLong(output, llvm.loadWide(output, unpack.value()),
+                    unpack.targetLow(), unpack.targetHigh());
             case IrInstruction.StringConst constant -> llvm.store(output, llvm.stringAddress(output,
                     constant.value()), constant.target());
             case IrInstruction.LoadLocal load -> {
-                llvm.requireWord(load.target());
+                // A double local is its two words, read as one i64.
+                String type = LlvmEmitter.slotType(load.target());
                 String slot = localSlot(output, load.local());
                 String word = llvm.temporary();
-                output.append("  ").append(word).append(" = load i32, ptr ").append(slot).append(", align 4\n");
-                llvm.store(output, word, load.target());
+                output.append("  ").append(word).append(" = load ").append(type).append(", ptr ").append(slot)
+                        .append(", align 4\n");
+                llvm.storeAny(output, word, load.target());
             }
             case IrInstruction.StoreLocal store -> {
-                String word = llvm.load(output, store.value());
+                String word = llvm.loadAny(output, store.value());
                 String slot = localSlot(output, store.local());
-                output.append("  store i32 ").append(word).append(", ptr ").append(slot).append(", align 4\n");
+                output.append("  store ").append(LlvmEmitter.slotType(store.value())).append(' ').append(word)
+                        .append(", ptr ").append(slot).append(", align 4\n");
             }
             case IrInstruction.Binary binary -> ints.emitBinary(output, binary);
             case IrInstruction.Unary unary -> ints.emitUnary(output, unary);
             case IrInstruction.Compare compare -> ints.emitCompare(output, compare);
-            case IrInstruction.Call call -> emitCall(output, call);
+            case IrInstruction.Call call -> emitResolvedCall(output, call.method(), call.arguments(), call.target());
+            case IrInstruction.InterfaceCall call -> emitInterfaceCall(output, call);
+            case IrInstruction.LambdaCreate lambda -> lambdas.emitCreate(output, lambda);
+            case IrInstruction.LambdaCall call -> lambdas.emitCall(output, call);
             case IrInstruction.IntrinsicCall call -> {
                 intrinsics.emit(output, frame, call);
                 intrinsicTarget.flush(output);
@@ -332,35 +357,76 @@ public final class LlvmBackend implements AsmBackend {
             case IrInstruction.ConstantTableRef table -> memory.emitConstantTableRef(output, table);
             case IrInstruction.NewArray newArray -> memory.emitNewArray(output, newArray);
             case IrInstruction.DynamicNewArray newArray -> memory.emitDynamicNewArray(output, newArray);
+            case IrInstruction.NewMultiArray array -> memory.emitNewMultiArray(output, array);
             case IrInstruction.ArrayLoad load -> memory.emitArrayLoad(output, load);
             case IrInstruction.ArrayStore store -> memory.emitArrayStore(output, store);
             case IrInstruction.BoundsCheck check -> memory.emitBoundsCheck(output, check);
             case IrInstruction.ArrayBoundsCheck check -> memory.emitArrayBoundsCheck(output, check);
             case IrInstruction.ArrayLength length -> memory.emitArrayLength(output, length);
             case IrInstruction.NullCheck check -> memory.emitNullCheck(output, check);
+            case IrInstruction.InstanceOf check -> memory.emitInstanceOf(output, check);
             case IrInstruction.Panic ignored -> {
                 llvm.callNoReturn(output, "juno_panic");
                 output.append(llvm.newLabel("afterPanic")).append(":\n");
             }
-            default -> throw llvm.unsupported(instruction.getClass().getSimpleName());
+            default -> wides.emit(output, instruction);
         }
     }
 
-    private void emitCall(StringBuilder output, IrInstruction.Call call) {
-        String label = functionLabels.get(call.method());
+    private void emitResolvedCall(StringBuilder output, MethodRef method, List<Value> argumentValues,
+                                  Optional<Value> target) {
+        String label = functionLabels.get(method);
         if (label == null) {
-            throw llvm.unsupported("call to unresolved method " + call.method().displayName());
+            throw llvm.unsupported("call to unresolved method " + method.displayName());
         }
-        List<String> arguments = new ArrayList<>(call.arguments().size());
-        for (Value argument : call.arguments()) {
-            arguments.add(llvm.load(output, argument));
+        List<String> types = new ArrayList<>(argumentValues.size());
+        List<String> arguments = new ArrayList<>(argumentValues.size());
+        for (Value argument : argumentValues) {
+            types.add(LlvmEmitter.slotType(argument));
+            arguments.add(llvm.loadAny(output, argument));
         }
-        if (Descriptor.parse(call.method().descriptor()).returnsVoid()) {
-            llvm.callVoid(output, label, arguments);
+        Descriptor descriptor = Descriptor.parse(method.descriptor());
+        if (descriptor.returnsVoid()) {
+            llvm.callVoid(output, label, types, arguments);
             return;
         }
-        String result = llvm.callWord(output, label, arguments);
-        call.target().ifPresent(target -> llvm.store(output, result, target));
+        String result = llvm.call(output, returnType(descriptor), label, types, arguments);
+        target.ifPresent(value -> llvm.storeAny(output, result, value));
+    }
+
+    /**
+     * A closed-world interface or virtual call: a {@code switch} on the receiver's type id word, one block per
+     * possible target calling its method directly, and a panic when no target matches (as the assembly backends do).
+     */
+    private void emitInterfaceCall(StringBuilder output, IrInstruction.InterfaceCall call) {
+        String receiver = llvm.load(output, call.arguments().getFirst());
+        String typeId = llvm.temporary();
+        String pointer = llvm.address(output, receiver, 0);
+        output.append("  ").append(typeId).append(" = load i32, ptr ").append(pointer).append(", align 4\n");
+        String done = llvm.newLabel("interfaceDone");
+        String noTarget = llvm.newLabel("interfaceNoTarget");
+        List<String> labels = new ArrayList<>(call.targets().size());
+        output.append("  switch i32 ").append(typeId).append(", label %").append(noTarget).append(" [");
+        for (InterfaceTarget target : call.targets()) {
+            String label = llvm.newLabel("interfaceTarget");
+            labels.add(label);
+            output.append(" i32 ").append(target.typeId()).append(", label %").append(label);
+        }
+        output.append(" ]\n");
+        for (int index = 0; index < call.targets().size(); index++) {
+            InterfaceTarget target = call.targets().get(index);
+            output.append(labels.get(index)).append(":\n");
+            LambdaSite lambda = target.lambda();
+            if (lambda != null) {
+                lambdas.emitCall(output, new IrInstruction.LambdaCall(call.target(), lambda, call.arguments()));
+            } else {
+                emitResolvedCall(output, target.method(), call.arguments(), call.target());
+            }
+            output.append("  br label %").append(done).append('\n');
+        }
+        output.append(noTarget).append(":\n");
+        llvm.callNoReturn(output, "juno_panic");
+        output.append(done).append(":\n");
     }
 
     private void emitTerminator(StringBuilder output, IrBasicBlock block, boolean isEntryPoint, String returnType) {
@@ -381,12 +447,13 @@ public final class LlvmBackend implements AsmBackend {
             }
             case IrTerminator.Return returned -> {
                 if (isEntryPoint) {
-                    emitEscapeCheck(output);
+                    emitMainExit(output);
                 }
                 Optional<Value> value = returned.value();
                 if (value.isPresent()) {
-                    String word = llvm.load(output, value.get());
-                    output.append("  ret i32 ").append(word).append('\n');
+                    String word = llvm.loadAny(output, value.get());
+                    output.append("  ret ").append(LlvmEmitter.slotType(value.get())).append(' ').append(word)
+                            .append('\n');
                 } else if (returnType.equals("void")) {
                     output.append("  ret void\n");
                 } else {
@@ -416,10 +483,30 @@ public final class LlvmBackend implements AsmBackend {
         return "b" + start;
     }
 
-    /** Lets FreeRTOS run other tasks on every loop backedge, through the core's {@code yield()}. */
+    /**
+     * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
+     * ({@code juno_backedge_yield}), and with Juno threads hands the carrier to the next one once this thread's time
+     * slice is over.
+     */
     private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
         if (target <= blockStart) {
-            llvm.callVoid(output, "yield");
+            // Without threads, the shim's yield() feeds the watchdog itself, once a millisecond.
+            if (usesWatchdog && usesThreads) {
+                llvm.callVoid(output, "juno_watchdog_refresh");
+            }
+            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
+        }
+    }
+
+    /**
+     * Where {@code main} returns: report an exception nobody caught, then, as the JVM does, let every other non-daemon
+     * thread finish before the program ends.
+     */
+    private void emitMainExit(StringBuilder output) {
+        emitEscapeCheck(output);
+        if (usesThreads) {
+            features.add(ShimFeature.THREADS);
+            llvm.callVoid(output, "juno_thread_main_exit");
         }
     }
 
