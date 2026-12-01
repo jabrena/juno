@@ -22,10 +22,12 @@ final class LlvmMemoryLowering {
 
     private final LlvmEmitter llvm;
     private final ProgramLayout layout;
+    private final LlvmCarrierAccess carrierAccess;
 
-    LlvmMemoryLowering(LlvmEmitter llvm, ProgramLayout layout) {
+    LlvmMemoryLowering(LlvmEmitter llvm, ProgramLayout layout, LlvmCarrierAccess carrierAccess) {
         this.llvm = llvm;
         this.layout = layout;
+        this.carrierAccess = carrierAccess;
     }
 
     /** Allocates a zero-filled object and tags it with its throwable class id or dispatch type id. */
@@ -109,6 +111,11 @@ final class LlvmMemoryLowering {
 
     /** Loads the field at {@code address} as {@code target}'s slot type. */
     private String loadWord(StringBuilder output, String address, Value target, boolean volatileWord) {
+        String wide = carrierAccess.loadWide(output, address, target);
+        if (wide != null) {
+            return wide;
+        }
+        carrierAccess.barrier(output, volatileWord);
         return load(output, address, LlvmEmitter.slotType(target), volatileWord);
     }
 
@@ -122,6 +129,10 @@ final class LlvmMemoryLowering {
     /** Stores {@code value}, as its slot type, to the field at {@code address}. */
     private void storeWord(StringBuilder output, String address, Value value, boolean volatileWord) {
         String operand = llvm.loadAny(output, value);
+        if (carrierAccess.storeWide(output, address, value, operand)) {
+            return;
+        }
+        carrierAccess.barrier(output, volatileWord);
         output.append("  store ").append(volatileWord ? "volatile " : "").append(LlvmEmitter.slotType(value))
                 .append(' ').append(operand).append(", ptr ").append(address).append(", align 4\n");
     }

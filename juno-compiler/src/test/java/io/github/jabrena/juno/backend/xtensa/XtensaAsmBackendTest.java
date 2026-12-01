@@ -454,8 +454,20 @@ class XtensaAsmBackendTest {
         // When & Then
         assertThat(result.assembly())
                 .contains("call8 juno_serial_begin\n", "call8 juno_serial_print_str\n", "call8 juno_serial_println\n")
-                .contains("movi a10, juno_str0\n", "call8 yield\n");
+                .contains("movi a10, juno_str0\n", "call8 juno_backedge_yield\n");
         assertThat(result.runtimeShim()).contains("extern \"C\" void juno_serial_println(int32_t value)");
+    }
+
+    @Test
+    @DisplayName("Yields to FreeRTOS from loop backedges at most once a millisecond, on the core's cycle counter")
+    void shouldTimeSliceBackedgeYields() throws Exception {
+        // Given
+        CompilationResult result = compile("demo.NanoSerial", SERIAL, SERIAL_IMPORTS);
+
+        // When & Then
+        assertThat(result.assembly()).contains("call8 juno_backedge_yield\n").doesNotContain("call8 yield\n");
+        assertThat(result.runtimeShim()).contains("extern \"C\" void juno_backedge_yield() {")
+                .contains("rsr %0, ccount", "getCpuFrequencyMhz()) * 1000u", "  yield();\n");
     }
 
     @Test
@@ -1037,7 +1049,7 @@ class XtensaAsmBackendTest {
                 """);
 
         // When & Then
-        assertThat(result.assembly()).contains("call8 juno_watchdog_begin\n", "call8 yield\n");
+        assertThat(result.assembly()).contains("call8 juno_watchdog_begin\n", "call8 juno_backedge_yield\n");
         assertThat(result.runtimeShim()).contains("#include <esp_task_wdt.h>", "esp_task_wdt_init(4u, true);",
                 "esp_task_wdt_add(nullptr);", "esp_task_wdt_reset();", "extern \"C\" void yield()")
                 .doesNotContain("#include <WDT.h>");
@@ -1111,7 +1123,7 @@ class XtensaAsmBackendTest {
                 .contains("call8 juno_monitor_enter\n", "call8 juno_monitor_exit\n")
                 .contains("call8 juno_thread_backedge\n", "call8 juno_thread_main_exit\n")
                 .containsPattern("entry a1, \\d+\n(    s32i a\\d, a1, \\d+\n)*    call8 juno_thread_safepoint\n")
-                .doesNotContain("call8 yield\n", "juno_java_code_start");
+                .doesNotContain("call8 juno_backedge_yield\n", "juno_java_code_start");
         assertThat(result.runtimeShim())
                 .contains("#include <freertos/semphr.h>", "xTaskCreatePinnedToCore(juno_esp32_entry", "juno_thread_backedge")
                 .doesNotContain("juno_preempt_tick");

@@ -490,15 +490,16 @@ public final class XtensaAsmBackend implements AsmBackend {
     }
 
     /**
-     * Lets FreeRTOS run other tasks on every loop backedge, through the core's {@code yield()}, and with Juno threads
-     * also hands the CPU to the next one once this thread's time slice is over.
+     * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
+     * ({@code juno_backedge_yield}), and with Juno threads hands the CPU to the next one once this thread's time slice
+     * is over.
      */
     private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
         if (target <= blockStart) {
             if (usesWatchdog && usesThreads) {
                 xtensa.call(output, "juno_watchdog_refresh");
             }
-            xtensa.call(output, usesThreads ? "juno_thread_backedge" : "yield");
+            xtensa.call(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
         }
     }
 
