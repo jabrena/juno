@@ -6,6 +6,7 @@ import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.Value;
 import io.github.jabrena.juno.linker.ThrowableTypes;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,25 +22,66 @@ final class LlvmMemoryLowering {
 
     private final LlvmEmitter llvm;
     private final ProgramLayout layout;
+    private final LlvmCarrierAccess carrierAccess;
 
-    LlvmMemoryLowering(LlvmEmitter llvm, ProgramLayout layout) {
+    LlvmMemoryLowering(LlvmEmitter llvm, ProgramLayout layout, LlvmCarrierAccess carrierAccess) {
         this.llvm = llvm;
         this.layout = layout;
+        this.carrierAccess = carrierAccess;
     }
 
     /** Allocates a zero-filled object and tags it with its throwable class id or dispatch type id. */
     void emitNewObject(StringBuilder output, IrInstruction.NewObject object) {
+        llvm.store(output, newObject(output, object.className()), object.target());
+    }
+
+    /** Allocates a zero-filled {@code className} object, tags it, and returns its reference. */
+    String newObject(StringBuilder output, String className) {
         String reference = llvm.callWord(output, "juno_alloc",
-                List.of(Integer.toString(layout.objectSize(object.className())), Integer.toString(WORD)));
-        int classId = layout.throwableClasses().indexOf(object.className());
-        Integer typeId = layout.objectTypeId(object.className());
+                List.of(Integer.toString(layout.objectSize(className)), Integer.toString(WORD)));
+        int classId = layout.throwableClasses().indexOf(className);
+        Integer typeId = layout.objectTypeId(className);
         if (classId >= 0) {
             storeWord(output, llvm.address(output, reference, ThrowableTypes.CLASS_ID_OFFSET),
                     Integer.toString(classId), false);
         } else if (typeId != null) {
             storeWord(output, llvm.address(output, reference, 0), Integer.toString(typeId), false);
         }
-        llvm.store(output, reference, object.target());
+        return reference;
+    }
+
+    /** The word {@code offset} bytes into the object {@code reference}, a word operand, points at. */
+    String loadObjectWord(StringBuilder output, String reference, int offset) {
+        return loadWord(output, llvm.address(output, reference, offset), false);
+    }
+
+    void storeObjectWord(StringBuilder output, String reference, int offset, String word) {
+        storeWord(output, llvm.address(output, reference, offset), word, false);
+    }
+
+    /** {@code value instanceof T}: 0 for {@code null}, else whether the object's type id word is {@code T}'s. */
+    void emitInstanceOf(StringBuilder output, IrInstruction.InstanceOf check) {
+        String reference = llvm.load(output, check.value());
+        String isNull = llvm.temporary();
+        String nonNull = llvm.newLabel("instanceofNonNull");
+        String done = llvm.newLabel("instanceofDone");
+        String entry = llvm.newLabel("instanceofEntry");
+        output.append("  br label %").append(entry).append('\n')
+                .append(entry).append(":\n")
+                .append("  ").append(isNull).append(" = icmp eq i32 ").append(reference).append(", 0\n")
+                .append("  br i1 ").append(isNull).append(", label %").append(done).append(", label %")
+                .append(nonNull).append('\n')
+                .append(nonNull).append(":\n");
+        String typeId = loadWord(output, llvm.address(output, reference, 0), false);
+        String matches = llvm.temporary();
+        String result = llvm.temporary();
+        output.append("  ").append(matches).append(" = icmp eq i32 ").append(typeId).append(", ")
+                .append(check.typeId()).append('\n')
+                .append("  br label %").append(done).append('\n')
+                .append(done).append(":\n")
+                .append("  ").append(result).append(" = phi i1 [ false, %").append(entry).append(" ], [ ")
+                .append(matches).append(", %").append(nonNull).append(" ]\n");
+        llvm.store(output, llvm.cast(output, "zext", "i1", result, "i32"), check.target());
     }
 
     void emitLoadField(StringBuilder output, IrInstruction.LoadField load) {
@@ -69,6 +111,11 @@ final class LlvmMemoryLowering {
 
     /** Loads the field at {@code address} as {@code target}'s slot type. */
     private String loadWord(StringBuilder output, String address, Value target, boolean volatileWord) {
+        String wide = carrierAccess.loadWide(output, address, target);
+        if (wide != null) {
+            return wide;
+        }
+        carrierAccess.barrier(output, volatileWord);
         return load(output, address, LlvmEmitter.slotType(target), volatileWord);
     }
 
@@ -82,6 +129,10 @@ final class LlvmMemoryLowering {
     /** Stores {@code value}, as its slot type, to the field at {@code address}. */
     private void storeWord(StringBuilder output, String address, Value value, boolean volatileWord) {
         String operand = llvm.loadAny(output, value);
+        if (carrierAccess.storeWide(output, address, value, operand)) {
+            return;
+        }
+        carrierAccess.barrier(output, volatileWord);
         output.append("  store ").append(volatileWord ? "volatile " : "").append(LlvmEmitter.slotType(value))
                 .append(' ').append(operand).append(", ptr ").append(address).append(", align 4\n");
     }
@@ -117,6 +168,42 @@ final class LlvmMemoryLowering {
                 .append("  ").append(bytes).append(" = add i32 ").append(payload).append(", ").append(LENGTH_BYTES)
                 .append('\n');
         llvm.store(output, allocateArray(output, bytes, length, elementSize), newArray.target());
+    }
+
+    /**
+     * {@code new T[d0][d1]...} with constant dimensions: the outer reference array first, stored to its target so the
+     * collector reaches it, then every nested array depth-first, each stored into its parent (reloaded from the root
+     * through the known indexes) right after its allocation, before the next allocation can collect.
+     */
+    void emitNewMultiArray(StringBuilder output, IrInstruction.NewMultiArray array) {
+        int length = array.dimensions().getFirst();
+        String outer = allocateArray(output, Integer.toString(LENGTH_BYTES + WORD * length), Integer.toString(length),
+                WORD);
+        llvm.store(output, outer, array.target());
+        emitNestedArrays(output, array, List.of());
+    }
+
+    private void emitNestedArrays(StringBuilder output, IrInstruction.NewMultiArray array,
+                                  List<Integer> parentIndexes) {
+        int parentDimension = parentIndexes.size();
+        if (parentDimension == array.dimensions().size() - 1) {
+            return;
+        }
+        int childLength = array.dimensions().get(parentDimension + 1);
+        int childElementSize = parentDimension + 1 == array.dimensions().size() - 1
+                ? elementSize(array.leafType()) : WORD;
+        for (int index = 0; index < array.dimensions().get(parentDimension); index++) {
+            String child = allocateArray(output, Integer.toString(LENGTH_BYTES + childElementSize * childLength),
+                    Integer.toString(childLength), childElementSize);
+            String parent = llvm.load(output, array.target());
+            for (int parentIndex : parentIndexes) {
+                parent = loadWord(output, llvm.address(output, parent, parentIndex * WORD), false);
+            }
+            storeWord(output, llvm.address(output, parent, index * WORD), child, false);
+            List<Integer> childIndexes = new ArrayList<>(parentIndexes);
+            childIndexes.add(index);
+            emitNestedArrays(output, array, List.copyOf(childIndexes));
+        }
     }
 
     /** {@code juno_alloc}s an array, stores its length word and returns the address of its first element. */
