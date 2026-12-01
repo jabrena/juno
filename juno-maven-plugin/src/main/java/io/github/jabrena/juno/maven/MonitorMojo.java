@@ -29,6 +29,17 @@ public final class MonitorMojo extends AbstractArduinoMojo {
     private @Nullable String board;
 
     /**
+     * Whether the monitor asserts the port's DTR line; by default it does, except on a board whose adapter resets the
+     * chip through it (the AI Thinker ESP32-CAM), where an asserted line keeps the program from running.
+     */
+    @Parameter(property = "juno.monitorDtr")
+    private @Nullable Boolean monitorDtr;
+
+    /** Whether the monitor asserts the port's RTS line; defaults as {@link #monitorDtr} does. */
+    @Parameter(property = "juno.monitorRts")
+    private @Nullable Boolean monitorRts;
+
+    /**
      * UDP port to receive RFC 5424 syslog on, e.g. {@code 5514} (the board-side {@code Syslog.DEFAULT_PORT}); when set,
      * the goal listens on every interface, so broadcast messages arrive too, and opens no serial port.
      */
@@ -48,10 +59,15 @@ public final class MonitorMojo extends AbstractArduinoMojo {
         ArduinoCli cli = arduinoCli();
         String boardId = configured(board).orElseThrow(() -> new ArduinoCliException(
                 "Missing required target board; configure -Djuno.board=<id>"));
-        String fqbn = targetFqbn(Board.fromId(boardId).fqbn());
-        String port = resolvePort(cli, fqbn);
-        getLog().info("Opening serial monitor at " + baudRate + " baud; press Ctrl+C to stop");
-        cli.monitor(port, baudRate);
+        Board target = Board.fromId(boardId);
+        String port = resolvePort(cli, targetFqbn(target.fqbn()));
+        boolean assertedByDefault = !target.resetsThroughSerialControlLines();
+        boolean dtr = monitorDtr != null ? monitorDtr : assertedByDefault;
+        boolean rts = monitorRts != null ? monitorRts : assertedByDefault;
+        getLog().info("Opening serial monitor at " + baudRate + " baud" + (dtr && rts ? ""
+                : " (DTR " + (dtr ? "on" : "off") + ", RTS " + (rts ? "on" : "off") + ")")
+                + "; press Ctrl+C to stop");
+        cli.monitor(port, baudRate, dtr, rts);
     }
 
     /** Test seam: returns after {@code datagrams} syslog datagrams instead of listening until interrupted. */

@@ -210,6 +210,16 @@ public enum Board {
         return onboardSdChipSelect;
     }
 
+    /**
+     * Whether this board's USB-serial adapter drives its reset and boot-mode pins from the port's DTR and RTS lines:
+     * the AI Thinker ESP32-CAM's generic adapter wires them to EN and GPIO0, so a serial monitor that asserts them, as
+     * Arduino CLI does by default, holds the chip in reset or download mode and the program never runs. Boards with
+     * native USB, or the UNO R3's one-shot DTR reset, are unaffected.
+     */
+    public boolean resetsThroughSerialControlLines() {
+        return family == Esp32Family.AI_THINKER_ESP32_CAM;
+    }
+
     /** The {@code @Board} annotation argument selecting this board, e.g. {@code ArduinoUnoR4WiFiBoard.class}. */
     public String annotationArgument() {
         return apiClassName.substring(apiClassName.lastIndexOf('/') + 1) + ".class";
