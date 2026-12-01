@@ -2,12 +2,14 @@ package io.github.jabrena.juno.lowering;
 
 
 import io.github.jabrena.juno.CompilerTestSupport;
+import io.github.jabrena.juno.backend.ProgramLayout;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
 import io.github.jabrena.juno.ir.Condition;
 import io.github.jabrena.juno.ir.IrBasicBlock;
 import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.IrMethod;
+import io.github.jabrena.juno.ir.IrProgram;
 import io.github.jabrena.juno.ir.IrTerminator;
 import io.github.jabrena.juno.ir.JunoType;
 import io.github.jabrena.juno.linker.LinkedMethod;
@@ -532,6 +534,49 @@ class BytecodeToIrTest {
         // Then
         assertThat(returns).hasSize(2)
                 .allMatch(returned -> returned.value().orElseThrow().type() == JunoType.FLOAT32);
+    }
+
+    @Test
+    @DisplayName("Tags the superclass of an instanceof target, so an inherited field never overlaps the type id word")
+    void shouldKeepInheritedFieldsClearOfTheTypeIdWord() throws Exception {
+        // Given: sides is declared in the untagged Shape and inherited by the instanceof target Square
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.hardware.serial.Serial;
+                public final class Shapes {
+                    static class Shape {
+                        int sides;
+                    }
+
+                    static final class Square extends Shape {
+                        Square() {
+                            sides = 4;
+                        }
+                    }
+
+                    public static void main(String[] args) {
+                        Shape shape = new Square();
+                        Serial.println(shape instanceof Square ? shape.sides : -1);
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.Shapes", source);
+
+        // When
+        IrProgram program = lowering.lower(CompilerTestSupport.link(temporaryDirectory, "demo.Shapes"));
+        ProgramLayout layout = new ProgramLayout(program);
+
+        // Then: both classes carry a type id, and sides sits after the header word
+        assertThat(program.objectTypeIds()).containsKeys("demo/Shapes$Shape", "demo/Shapes$Square");
+        IrInstruction.StoreField store = program.methods().stream()
+                .flatMap(method -> method.blocks().stream())
+                .flatMap(block -> block.instructions().stream())
+                .filter(IrInstruction.StoreField.class::isInstance)
+                .map(IrInstruction.StoreField.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertThat(layout.fieldOffset(store.field())).isEqualTo(4);
+        assertThat(layout.objectSize("demo/Shapes$Square")).isEqualTo(8);
     }
 
     private IrInstruction.StoreLocal lastStoreLocal(List<IrInstruction> instructions) {

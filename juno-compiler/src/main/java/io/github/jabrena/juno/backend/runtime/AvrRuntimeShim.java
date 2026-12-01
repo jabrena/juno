@@ -318,7 +318,9 @@ public final class AvrRuntimeShim {
 
     /** {@code juno_format_double} and {@code String.valueOf(double)}: the Thumb-2 algorithm, step for step, on binary64. */
     private String doubleFormatting() {
-        return runtimeSource.load("avr/double-formatting.cpp").replace("${BILLION}", f64(1.0e9)).replace("${MILLION}", f64(1000000.0));
+        return runtimeSource.load("avr/double-formatting.cpp").replace("${THOUSANDTH}", f64(1.0e-3))
+                .replace("${TEN_MILLION}", f64(1.0e7)).replace("${MILLION}", f64(1000000.0))
+                .replace("${TEN}", f64(10.0)).replace("${ONE}", f64(1.0)).replace("${HALF}", f64(0.5));
     }
 
     private String floatingAppends() {

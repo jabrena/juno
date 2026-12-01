@@ -37,9 +37,10 @@ extern "C" void juno_java_resume() {
   }
 }
 
-// This carrier stops running Java (it enters the runtime, or its thread ends).
+// This carrier stops running Java (it enters the runtime, or its thread ends). The collector then scans its stack
+// without waiting for it, so code that keeps references in registers spills them onto the stack first.
 extern "C" void juno_java_pause() {
-  __sync_synchronize();
+${JUNO_JAVA_PAUSE_SPILL}  __sync_synchronize();
   juno_carrier_in_java[juno_port_carrier_id()] = 0u;
 }
 

@@ -517,7 +517,7 @@ public final class RuntimeShim {
                     throwableClasses.indexOf("java/util/NoSuchElementException"), carrierCount));
         }
         if (uses(ShimFeature.THREADS)) {
-            shim.append(carrierGcRuntime.source(core, carrierCount));
+            shim.append(carrierGcRuntime.source(core, carrierCount, uses(ShimFeature.REGISTER_WINDOW_SPILL)));
             shim.append(core.carrierRuntime(carrierCount));
             shim.append(core.threadPort(config, carrierCount));
             shim.append(threadRuntime.scheduler(core.preemptsAsynchronously() ? ThreadRuntime.Preemption.TICK
