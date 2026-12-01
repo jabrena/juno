@@ -1,6 +1,6 @@
 # Pinned AVR-capable LLVM toolchain for the UNO R3 LLVM backend.
 # The Espressif image is intentionally separate: its clang supplies Xtensa, while upstream LLVM supplies AVR.
-FROM debian:bullseye-slim
+FROM ubuntu:22.04
 
 ARG LLVM_VERSION=18.1.8
 ARG LLVM_ARCHIVE=clang+llvm-18.1.8-x86_64-linux-gnu-ubuntu-18.04.tar.xz
