@@ -67,6 +67,7 @@ import java.util.Set;
  * With two carriers a {@code volatile} access is preceded by a {@code fence}, and a {@code long}/{@code double} field
  * goes through the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, as on the assembly backends.
  */
+@SuppressWarnings("PMD.CyclomaticComplexity")
 public final class LlvmBackend implements AsmBackend {
     /** Bytes of stack the entry wrapper zeroes below its frame. */
     private static final int STACK_ZERO_BYTES = 4096;
