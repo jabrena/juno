@@ -16,12 +16,17 @@ final class CarrierGcRuntime {
 
     private final RuntimeSource runtimeSource = new RuntimeSource();
 
-    String source(CoreRuntime core, int carrierCount) {
+    /**
+     * @param spillOnPause whether generated code keeps references in registers across calls (the LLVM backend), so a
+     *                     carrier leaving Java spills its register windows before the collector may scan its stack
+     */
+    String source(CoreRuntime core, int carrierCount, boolean spillOnPause) {
         if (carrierCount == 1) return "";
         return runtimeSource.load("common/carrier-gc.cpp")
                 .replace("${JUNO_CARRIER_GC_STATE}", core.carrierGcState().orElse(STATE))
                 .replace("${JUNO_WORLD_STOPPED}", core.worldStoppedStatement())
                 .replace("${JUNO_CARRIER_COUNT}", Integer.toString(carrierCount))
-                .replace("${JUNO_REGISTER_SPILL}", core.registerSpill());
+                .replace("${JUNO_REGISTER_SPILL}", core.registerSpill())
+                .replace("${JUNO_JAVA_PAUSE_SPILL}", spillOnPause ? "  " + core.registerSpill() + "\n" : "");
     }
 }
