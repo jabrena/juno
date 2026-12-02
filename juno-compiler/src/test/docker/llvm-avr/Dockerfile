@@ -14,6 +14,8 @@ RUN apt-get update \
     && mkdir -p /opt/avr-clang \
     && tar -xJf /tmp/llvm.tar.xz -C /opt/avr-clang --strip-components=1 \
     && rm /tmp/llvm.tar.xz \
+    && mkdir -p /opt/avr-clang/lib \
+    && cp -a /usr/lib/x86_64-linux-gnu/libtinfo.so.5* /opt/avr-clang/lib/ \
     && /opt/avr-clang/bin/clang --target=avr -mmcu=atmega328p --version \
     && apt-get purge -y curl xz-utils \
     && apt-get autoremove -y \

@@ -828,6 +828,7 @@ jobs:
           container="$(docker create "${{ needs.llvm-avr-image.outputs.ref }}")"
           docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/avr-clang"
           docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/avr-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/avr-clang/bin/clang" --target=avr -mmcu=atmega328p --version
       - uses: actions/download-artifact@v8
         with:
