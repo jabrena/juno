@@ -54,8 +54,18 @@ public enum ArduinoCore {
     /** The CPU LLVM ({@code -mcpu}) generates for, or empty when the LLVM backend does not target this core yet. */
     public Optional<String> llvmCpu() {
         return switch (this) {
+            case CLASSIC_AVR -> Optional.of("atmega328p");
             case ESP32, M5STACK_ESP32 -> Optional.of("esp32s3");
             case ESP32_CAM -> Optional.of("esp32");
+            default -> Optional.empty();
+        };
+    }
+
+    /** The LLVM target triple for this core, or empty when the LLVM backend does not target it yet. */
+    public Optional<String> llvmTriple() {
+        return switch (this) {
+            case CLASSIC_AVR -> Optional.of("avr");
+            case ESP32, ESP32_CAM, M5STACK_ESP32 -> Optional.of("xtensa-esp-elf");
             default -> Optional.empty();
         };
     }

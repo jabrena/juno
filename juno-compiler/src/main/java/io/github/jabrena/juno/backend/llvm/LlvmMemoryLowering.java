@@ -23,11 +23,14 @@ final class LlvmMemoryLowering {
     private final LlvmEmitter llvm;
     private final ProgramLayout layout;
     private final LlvmCarrierAccess carrierAccess;
+    private final String allocationFunction;
 
-    LlvmMemoryLowering(LlvmEmitter llvm, ProgramLayout layout, LlvmCarrierAccess carrierAccess) {
+    LlvmMemoryLowering(LlvmEmitter llvm, ProgramLayout layout, LlvmCarrierAccess carrierAccess,
+                       String allocationFunction) {
         this.llvm = llvm;
         this.layout = layout;
         this.carrierAccess = carrierAccess;
+        this.allocationFunction = allocationFunction;
     }
 
     /** Allocates a zero-filled object and tags it with its throwable class id or dispatch type id. */
@@ -37,7 +40,7 @@ final class LlvmMemoryLowering {
 
     /** Allocates a zero-filled {@code className} object, tags it, and returns its reference. */
     String newObject(StringBuilder output, String className) {
-        String reference = llvm.callWord(output, "juno_alloc",
+        String reference = llvm.callWord(output, allocationFunction,
                 List.of(Integer.toString(layout.objectSize(className)), Integer.toString(WORD)));
         int classId = layout.throwableClasses().indexOf(className);
         Integer typeId = layout.objectTypeId(className);
@@ -208,7 +211,7 @@ final class LlvmMemoryLowering {
 
     /** {@code juno_alloc}s an array, stores its length word and returns the address of its first element. */
     private String allocateArray(StringBuilder output, String bytes, String length, int elementSize) {
-        String block = llvm.callWord(output, "juno_alloc",
+        String block = llvm.callWord(output, allocationFunction,
                 List.of(bytes, Integer.toString(Math.min(elementSize, WORD))));
         storeWord(output, llvm.address(output, block, 0), length, false);
         String elements = llvm.temporary();
