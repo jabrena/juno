@@ -94,4 +94,4 @@ failed="$(grep -c '^FAIL' "$reports/results.tsv" || true)"
   fi
 } | tee "$reports/summary.md"
 
-[[ "$failed" == 0 && "$successful" == 2 ]]
+[[ "$failed" == 0 && "$successful" == "$total" ]]
