@@ -794,7 +794,7 @@ jobs:
 
   llvm-avr:
     name: Compile UNO R3 examples with the LLVM backend
-    needs: [changes, llvm-avr-image, integration-build]
+    needs: [changes, llvm-avr-image, arduino-cli-image, integration-build]
     if: needs.changes.outputs.arduino == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -850,14 +850,35 @@ jobs:
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
           -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
-      - name: Verify an UNO R3 LLVM sketch with arduino-cli
+      - name: Generate an UNO R3 LLVM sketch
         timeout-minutes: 20
         env:
           AVR_LLVM_HOME: ${{ runner.temp }}/avr-clang
         run: >-
-          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:verify
+          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile
           -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink
           -Djuno.board=arduino-uno-r3 -Djuno.backend=llvm -Djuno.llvm.home="$AVR_LLVM_HOME"
+          -Djuno.outputDirectory="$RUNNER_TEMP/uno-r3-sketch"
+      - name: Compile the UNO R3 LLVM sketch in Docker
+        timeout-minutes: 30
+        env:
+          ARDUINO_CLI_IMAGE: ${{ needs.arduino-cli-image.outputs.ref }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if timeout 600 docker pull "$ARDUINO_CLI_IMAGE"; then
+              break
+            fi
+            if [[ "$attempt" == 5 ]]; then
+              exit 1
+            fi
+            echo "Arduino CLI image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
+            sleep $((attempt * 10))
+          done
+          docker run --rm \
+            -v "$RUNNER_TEMP/uno-r3-sketch:/sketches:ro" \
+            "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:avr:uno /sketches/BlinkAsm
 
   arduino:
     name: Compile ${{ matrix.language }}
