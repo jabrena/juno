@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.backend.llvm;
 
+import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.ir.FloatBinaryOp;
 import io.github.jabrena.juno.ir.IrInstruction;
 
@@ -18,10 +19,12 @@ import java.util.List;
 final class LlvmWideArithmeticLowering {
     private final LlvmEmitter llvm;
     private final LlvmIntArithmeticLowering ints;
+    private final Architecture architecture;
 
-    LlvmWideArithmeticLowering(LlvmEmitter llvm, LlvmIntArithmeticLowering ints) {
+    LlvmWideArithmeticLowering(LlvmEmitter llvm, LlvmIntArithmeticLowering ints, Architecture architecture) {
         this.llvm = llvm;
         this.ints = ints;
+        this.architecture = architecture;
     }
 
     void emit(StringBuilder output, IrInstruction instruction) {
@@ -90,9 +93,14 @@ final class LlvmWideArithmeticLowering {
             case IrInstruction.FloatToDouble conversion -> llvm.storeDouble(output,
                     llvm.cast(output, "fpext", "float", llvm.loadFloat(output, conversion.value()), "double"),
                     conversion.target());
-            case IrInstruction.DoubleToFloat conversion -> llvm.storeFloat(output,
-                    llvm.cast(output, "fptrunc", "double", llvm.loadDouble(output, conversion.value()), "float"),
-                    conversion.target());
+            case IrInstruction.DoubleToFloat conversion -> {
+                String value = llvm.loadDouble(output, conversion.value());
+                String result = architecture == Architecture.AVR
+                        ? llvm.call(output, "i32", "juno_d2f", List.of("i64"),
+                                List.of(llvm.cast(output, "bitcast", "double", value, "i64")))
+                        : llvm.cast(output, "fptrunc", "double", value, "float");
+                llvm.storeFloat(output, result, conversion.target());
+            }
             case IrInstruction.LongToDouble conversion -> llvm.storeDouble(output, llvm.cast(output, "sitofp", "i64",
                     llvm.loadLong(output, conversion.valueLow(), conversion.valueHigh()), "double"),
                     conversion.target());

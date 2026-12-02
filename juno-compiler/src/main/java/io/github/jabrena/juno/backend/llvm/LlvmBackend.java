@@ -175,7 +175,7 @@ public final class LlvmBackend implements AsmBackend {
         layout = new ProgramLayout(program);
         llvm = new LlvmEmitter(board.core().architecture(), layout.stringLiteralSymbols(), defined);
         ints = new LlvmIntArithmeticLowering(llvm);
-        wides = new LlvmWideArithmeticLowering(llvm, ints);
+        wides = new LlvmWideArithmeticLowering(llvm, ints, board.core().architecture());
         int carrierCount = runtimeConfig.carrierCount();
         boolean dualCarrier = usesThreads && carrierCount > 1;
         String allocationFunction = board.core().architecture() == Architecture.AVR ? "juno_avr_alloc" : "juno_alloc";
