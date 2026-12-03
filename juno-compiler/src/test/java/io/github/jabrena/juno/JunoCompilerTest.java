@@ -2054,9 +2054,10 @@ class JunoCompilerTest {
             assertThat(board.runtimeShim()).contains("setCACertBundle(juno_ca_bundle)");
             assertThat(board.runtimeShim()).contains(
                     "static bool juno_esp_tls_clock() {",
+                    "JUNO_TLS_ERROR_INVALID_TIME",
                     "configTime(0, 0, \"pool.ntp.org\", \"time.google.com\");",
-                    "if (!juno_esp_tls_clock()) return 0;",
-                    "return WiFiClientSecure::connect(host, port);");
+                    "if (!juno_esp_tls_clock()) {",
+                    "int result = WiFiClientSecure::connect(host, port);");
         }
 
         @Test
@@ -2089,7 +2090,8 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains("static bool juno_portenta_tls_clock()", "set_time(static_cast<time_t>(",
                     "gmtime_r(&nowSeconds, &now);", "bool juno_certificates_current() {",
                     "mbedtls_ssl_get_peer_cert(tls->get_ssl_context())",
-                    "if (WiFiSSLClient::connect(host, port) != 1) return 0;")
+                    "if (WiFiSSLClient::connect(host, port) != 1) {",
+                    "JUNO_TLS_ERROR_CERTIFICATE_EXPIRED")
                     .doesNotContain("mbedtls_x509_time_is_past(");
             // and the roots are parsed once and shared by every socket, so several sessions fit the Mbed heap at once
             assertThat(result.runtimeShim()).contains("static mbedtls_x509_crt* juno_portenta_ca_chain() {",
@@ -4434,7 +4436,7 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains(
                     "static const char juno_smtp_ca[]", "-----BEGIN CERTIFICATE-----",
                     "static bool juno_esp_tls_clock() {",
-                    "if (!juno_esp_tls_clock()) return -13;",
+                    "if (!juno_esp_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;",
                     "client.setCACert(juno_smtp_ca);")
                     .doesNotContain("client.setInsecure();");
         }
@@ -4464,8 +4466,8 @@ class JunoCompilerTest {
             // Then
             assertThat(result.runtimeShim()).contains(
                     "static bool juno_pico_tls_clock()",
-                    "if (!juno_pico_tls_clock()) return 0;",
-                    "return BearSSL::WiFiClientSecure::connect(host, port);")
+                    "if (!juno_pico_tls_clock()) {",
+                    "int result = BearSSL::WiFiClientSecure::connect(host, port);")
                     .doesNotContain("client.setInsecure();");
         }
 

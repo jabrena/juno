@@ -133,7 +133,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String httpsHelpers() {
         SntpServer server = SntpServer.from(System.getenv());
-        return trustedRootsDefinition() + """
+        return trustedRootsDefinition() + runtimeSource.load("common/tls-state.cpp") + """
                 // Sets the system clock over SNTP unless it is already set; false when it cannot be set.
                 static bool juno_portenta_tls_clock_once() {
                   WiFiUDP juno_tls_clock_udp;
@@ -161,17 +161,17 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                   juno_tls_clock_udp.stop();
                   if (seconds <= 2208988800ul) return false;
                   set_time(static_cast<time_t>(seconds - 2208988800ul));
-                  return time(nullptr) > 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
 
                 // The first UDP exchange after Wi-Fi joins can be lost, so the time is asked for up to three times.
                 static bool juno_portenta_tls_clock() {
                   for (int attempt = 0; attempt < 3; attempt++) {
-                    if (time(nullptr) > 1700000000) return true;
+                    if (juno_tls_accept_time(time(nullptr))) return true;
                     if (juno_portenta_tls_clock_once()) return true;
                     delay(500);
                   }
-                  return time(nullptr) > 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
 
                 // A date as one number that orders like the date itself.
@@ -226,20 +226,38 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                         now.tm_min, now.tm_sec);
                     for (const mbedtls_x509_crt* crt = chain; crt != nullptr; crt = crt->next) {
                       if (juno_time_key(crt->valid_to.year, crt->valid_to.mon, crt->valid_to.day, crt->valid_to.hour,
-                              crt->valid_to.min, crt->valid_to.sec) < current) return false;
+                              crt->valid_to.min, crt->valid_to.sec) < current) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_CERTIFICATE_EXPIRED);
+                        return false;
+                      }
                       if (juno_time_key(crt->valid_from.year, crt->valid_from.mon, crt->valid_from.day,
-                              crt->valid_from.hour, crt->valid_from.min, crt->valid_from.sec) > current) return false;
+                              crt->valid_from.hour, crt->valid_from.min, crt->valid_from.sec) > current) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_CERTIFICATE_NOT_YET_VALID);
+                        return false;
+                      }
                     }
                     return true;
                   }
 
                   int connect(const char* host, uint16_t port) override {
-                    if (!juno_portenta_tls_clock()) return 0;
-                    if (juno_portenta_ca_chain() == nullptr) return 0;
+                    if (!juno_portenta_tls_clock()) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                      return 0;
+                    }
+                    if (juno_portenta_ca_chain() == nullptr) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_UNTRUSTED_ROOT);
+                      return 0;
+                    }
                     if (!client) newMbedClient();
                     static_cast<JunoPortentaTlsClient*>(client.get())->juno_host = host;
-                    if (WiFiSSLClient::connect(host, port) != 1) return 0;
-                    if (juno_certificates_current()) return 1;
+                    if (WiFiSSLClient::connect(host, port) != 1) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_HANDSHAKE);
+                      return 0;
+                    }
+                    if (juno_certificates_current()) {
+                      juno_tls_set_error(JUNO_TLS_OK);
+                      return 1;
+                    }
                     stop();
                     return 0;
                   }
