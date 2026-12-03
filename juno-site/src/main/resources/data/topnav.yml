@@ -17,6 +17,8 @@ items:
         path: "/features/java-subset"
       - title: "Board features"
         path: "/features/board-features"
+      - title: "Security"
+        path: "/features/security"
       - title: "Memory Model"
         path: "/features/memory-model"
       - title: "JLS 17 Conformance"

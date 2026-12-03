@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -377,6 +378,7 @@ public final class LidarExample {
 }
 </code></pre>
 <p><code>startMotor()</code> sends the A2's <code>SET_MOTOR_PWM</code> command: without it the head stands still, and a scan delivers no measurements. Call <code>poll</code> continuously while scanning, since the bridge buffers only half a second of data. <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Scan.java"><code>UsbHostRplidarA2Scan</code></a> prints a summary every ten revolutions and reconnects when the lidar is unplugged.</p>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Web.java"><code>UsbHostRplidarA2Web</code></a> shows the same scans as a live map in a web browser: the board joins the Wi-Fi network from its secret store and serves a page on port 80 that fetches <code>/scan</code> (the latest revolution as JSON) about five times a second and draws it. Use the secret store rather than an SD shield for the credentials: an SD shield's chip select is D10, the USB controller's too.</p>
 <h2 id="ti-84-plus-ce-calculator">TI-84 Plus CE calculator</h2>
 <p><code>TiLink</code> (<code>io.github.jabrena.juno.hardware.device.ti</code>) puts sensor readings straight into a TI-84 Plus CE's lists. The calculator plugs into the shield with its ordinary computer cable, so it is the USB device and the board plays the part of TI Connect: it enumerates the calculator (<code>0451:E008</code>), agrees on a packet size, and sends variables over TI's USB link protocol (DUSB).</p>
 <table>
