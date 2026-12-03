@@ -53,6 +53,8 @@ public final class LidarExample {
 
 `startMotor()` sends the A2's `SET_MOTOR_PWM` command: without it the head stands still, and a scan delivers no measurements. Call `poll` continuously while scanning, since the bridge buffers only half a second of data. [`UsbHostRplidarA2Scan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Scan.java) prints a summary every ten revolutions and reconnects when the lidar is unplugged.
 
+[`UsbHostRplidarA2Web`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Web.java) shows the same scans as a live map in a web browser: the board joins the Wi-Fi network from its secret store and serves a page on port 80 that fetches `/scan` (the latest revolution as JSON) about five times a second and draws it. Use the secret store rather than an SD shield for the credentials: an SD shield's chip select is D10, the USB controller's too.
+
 ## TI-84 Plus CE calculator
 
 `TiLink` (`io.github.jabrena.juno.hardware.device.ti`) puts sensor readings straight into a TI-84 Plus CE's lists. The calculator plugs into the shield with its ordinary computer cable, so it is the USB device and the board plays the part of TI Connect: it enumerates the calculator (`0451:E008`), agrees on a packet size, and sends variables over TI's USB link protocol (DUSB).
