@@ -23,7 +23,7 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
  * <ul>
  *   <li>The schemes its {@code URI.create(...)} and {@code new URI(...)} calls name. A call given a string constant —
  *       {@code ldc} just before it, which is also what javac emits for a {@code static final} constant — names that
- *       constant's scheme, in any case; a call given anything else could name either, so it counts as both. A
+ *       constant's scheme, in any case; a call given anything else has an unknown scheme. A
  *       {@code uri.resolve("...")} call given a constant names that constant's scheme too: a relative one keeps the
  *       base URI's, which its own {@code create} already named. The board-side {@code URI} itself is skipped:
  *       {@code create} hands its own argument to the constructor.</li>
@@ -36,6 +36,9 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
  * </ul>
  */
 final class HttpLinkScan {
+    record Result(ReachabilityClosure.Result reachability, HttpLinkFacts facts) {
+    }
+
     private static final String URI_CLASS = "java/net/URI";
     private static final String BOARD_JDK_PREFIX = "java/";
     private static final MethodRef URI_CREATE = new MethodRef(URI_CLASS, "create",
@@ -69,12 +72,13 @@ final class HttpLinkScan {
      * what is reachable — without an unused request's shim, or a capability it needs, taking part. Only a program that
      * asks a query is linked again, with what its calls show; any other program keeps its first, and only, pass.
      */
-    ReachabilityClosure.Result link(Function<HttpLinkFacts, ReachabilityClosure.Result> pass) {
+    Result link(Function<HttpLinkFacts, ReachabilityClosure.Result> pass) {
         ReachabilityClosure.Result first = pass.apply(HttpLinkFacts.NONE);
         if (!asksQuery(first.methods())) {
-            return first;
+            return new Result(first, HttpLinkFacts.NONE);
         }
-        return pass.apply(factsOf(first.methods()));
+        HttpLinkFacts facts = factsOf(first.methods());
+        return new Result(pass.apply(facts), facts);
     }
 
     /** Whether any of {@code methods} asks a link-time query, so that the answer to it matters. */
@@ -136,11 +140,11 @@ final class HttpLinkScan {
                 && (loaded.opcode() == LDC || loaded.opcode() == LDC_W) && pool.isString(loaded.operandA());
     }
 
-    /** The scheme the argument {@code loaded} pushes names, or both when it is not a string constant. */
+    /** The scheme the argument {@code loaded} pushes names, or unknown when dynamic. */
     private HttpLinkFacts schemeOf(Instruction loaded, ConstantPool pool) {
         boolean constant = (loaded.opcode() == LDC || loaded.opcode() == LDC_W) && pool.isString(loaded.operandA());
         if (!constant) {
-            return HttpLinkFacts.of(Fact.HTTP, Fact.HTTPS);
+            return HttpLinkFacts.of(Fact.UNKNOWN_SCHEME);
         }
         String uri = pool.string(loaded.operandA());
         if (uri.regionMatches(true, 0, "https:", 0, "https:".length())) {

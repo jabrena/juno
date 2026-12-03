@@ -20,7 +20,8 @@ import java.util.Set;
 /** What the compiler found while producing a {@link CompilationResult}. */
 public record CompilationReport(MethodRef entryPoint, Board board, int reachableMethods, int irBlocks,
                                 Set<Intrinsic> intrinsics, RuntimeRiskReport runtimeRisks,
-                                List<ConfigSuggestion> configSuggestions, ResolvedRuntimeConfig runtimeConfig) {
+                                List<ConfigSuggestion> configSuggestions, ResolvedRuntimeConfig runtimeConfig,
+                                HttpReachability httpReachability) {
     /**
      * Whether the program uses the Pico 2 W's TrustZone secret store, so its sketch has to be built and flashed with
      * Juno's secure firmware in the boot slot.
@@ -50,6 +51,6 @@ public record CompilationReport(MethodRef entryPoint, Board board, int reachable
         RuntimeRiskReport runtimeRisks = new RuntimeRiskAnalyzer(runtimeConfig).analyze(program, optimized, lowered);
         return new CompilationReport(program.entryPoint(), program.board(), program.methods().size(), irBlocks,
                 Set.copyOf(intrinsics), runtimeRisks,
-                new ConfigAnalyzer(runtimeConfig).analyze(runtimeRisks), runtimeConfig);
+                new ConfigAnalyzer(runtimeConfig).analyze(runtimeRisks), runtimeConfig, program.httpReachability());
     }
 }

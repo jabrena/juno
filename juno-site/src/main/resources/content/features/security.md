@@ -35,6 +35,13 @@ The [`java.net.http` client](../../api/internet/httpclient) uses TLS to support 
 HTTPS is not available on the UNO R3 because it has no radio. The same client API is used for HTTP and HTTPS; changing
 the URI scheme changes the transport security requirement.
 
+## Compiler CBOM
+
+Juno's compiler writes a deterministic `<Main>.cbom.json` beside the generated sketch. It is a versioned CycloneDX
+1.6-compatible CBOM containing the HTTP and HTTPS operations reachable at link time, the HTTP client features in use,
+and explicit `unknown` values where the compiler cannot prove a TLS implementation or trust property. The CBOM is
+link-time evidence; it does not claim that a board, certificate chain or remote server will complete a connection.
+
 ## Certificate validation and time
 
 Juno's HTTPS client validates the server certificate against the board runtime's trusted roots. Certificate validity

@@ -94,8 +94,9 @@ public final class Linker {
         MethodRef entryPoint = main.reference();
         JavaMethod mainInitializer = mainClass.findMethod("<clinit>", "()V");
         List<MethodRef> clojureFunctions = new ArrayList<>();
-        ReachabilityClosure.Result reachability = linkFor(classes, entryPoint, mainInitializer, board,
+        HttpLinkScan.Result scan = linkFor(classes, entryPoint, mainInitializer, board,
                 clojureFunctions);
+        ReachabilityClosure.Result reachability = scan.reachability();
         structuredTaskSupport.validateNoCustomJoiners(reachability.instantiatedClasses(),
                 reachability.lambdaSites().values(), classes);
         for (Map.Entry<InterfaceCallSite, MethodRef> call : reachability.interfaceCalls().entrySet()) {
@@ -114,24 +115,25 @@ public final class Linker {
         esp32CamBusConflicts.validate(board, reachability.methods());
         return new Program(entryPoint, reachability.methods(), classes, board,
                 mainClass.watchdogTimeoutMillis(), reachability.interfaceDispatches(), reachability.lambdaSites(),
-                clojureFunctions);
+                clojureFunctions, scan.facts().reachability());
     }
 
     /**
      * Links the program as {@code board} sees it, with its board queries folded for that board, and checks every
      * capability the result reaches against {@code board} alone.
      */
-    private ReachabilityClosure.Result linkFor(Map<String, JavaClass> classes, MethodRef entryPoint,
+    private HttpLinkScan.Result linkFor(Map<String, JavaClass> classes, MethodRef entryPoint,
             @Nullable JavaMethod mainInitializer, Board board, List<MethodRef> clojureFunctions) {
         // Linked once, or twice when the program sends HTTP requests, so only what it uses is linked.
-        ReachabilityClosure.Result reachability = httpLinkScan.link(httpFacts -> {
+        HttpLinkScan.Result scan = httpLinkScan.link(httpFacts -> {
             clojureFunctions.clear();
             return resolveReachability(classes, entryPoint, mainInitializer, board, httpFacts, clojureFunctions);
         });
+        ReachabilityClosure.Result reachability = scan.reachability();
         if (inheritanceSupport.usesClassInheritance(reachability, classes)) {
             requireCapability(List.of(board), Capability.CLASS_INHERITANCE, "");
         }
-        return reachability;
+        return scan;
     }
 
     /** Walks every method reachable from the entry point, deciding HTTP link-time queries with {@code httpFacts}. */

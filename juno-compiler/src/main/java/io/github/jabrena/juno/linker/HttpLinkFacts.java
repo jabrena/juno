@@ -1,5 +1,7 @@
 package io.github.jabrena.juno.linker;
 
+import io.github.jabrena.juno.HttpReachability;
+
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -20,6 +22,8 @@ record HttpLinkFacts(Set<Fact> facts) {
         HTTP,
         /** A request may go to an {@code https} URI. */
         HTTPS,
+        /** A request's URI scheme is produced at runtime and cannot be proven at link time. */
+        UNKNOWN_SCHEME,
         /** The program reads a response's headers, or follows redirects, which read {@code Location}. */
         RESPONSE_HEADERS,
         /** The program asks a client to follow redirects. */
@@ -53,5 +57,23 @@ record HttpLinkFacts(Set<Fact> facts) {
         EnumSet<Fact> union = EnumSet.copyOf(other.facts);
         union.addAll(facts);
         return new HttpLinkFacts(union);
+    }
+
+    HttpReachability reachability() {
+        EnumSet<HttpReachability.Scheme> schemes = EnumSet.noneOf(HttpReachability.Scheme.class);
+        EnumSet<HttpReachability.Feature> features = EnumSet.noneOf(HttpReachability.Feature.class);
+        for (Fact fact : facts) {
+            switch (fact) {
+                case HTTP -> schemes.add(HttpReachability.Scheme.HTTP);
+                case HTTPS -> schemes.add(HttpReachability.Scheme.HTTPS);
+                case UNKNOWN_SCHEME -> schemes.add(HttpReachability.Scheme.UNKNOWN);
+                case RESPONSE_HEADERS -> features.add(HttpReachability.Feature.RESPONSE_HEADERS);
+                case REDIRECTS -> features.add(HttpReachability.Feature.REDIRECTS);
+                case CUSTOM_METHODS -> features.add(HttpReachability.Feature.CUSTOM_METHODS);
+                case TIMEOUTS -> features.add(HttpReachability.Feature.TIMEOUTS);
+                case CUSTOM_TRUST -> features.add(HttpReachability.Feature.CUSTOM_TRUST);
+            }
+        }
+        return new HttpReachability(schemes, features);
     }
 }

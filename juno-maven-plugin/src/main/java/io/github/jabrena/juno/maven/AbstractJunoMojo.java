@@ -148,13 +148,15 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
                         Optional.ofNullable(languageModel).map(File::toPath), llvmHome()),
                 layout.assembly(), layout.runtimeShim());
         result.sketchWrapper().writeTo(layout.wrapper());
+        result.writeCbomTo(layout.cbom());
 
         CompilationReport report = result.report();
         String targetFqbn = targetFqbn(result.fqbn());
         if (!targetFqbn.equals(result.fqbn())) {
             getLog().warn("Configured FQBN " + targetFqbn + " overrides @Board target " + result.fqbn());
         }
-        getLog().info("Generated " + layout.assembly() + ", " + layout.runtimeShim() + ", and " + layout.wrapper()
+        getLog().info("Generated " + layout.assembly() + ", " + layout.runtimeShim() + ", " + layout.wrapper()
+                + ", and " + layout.cbom()
                 + " for " + report.board().displayName() + " with the " + backend.toUpperCase(Locale.ROOT)
                 + " backend (fqbn " + targetFqbn + ")");
         configurationFormatter.format(report.runtimeConfig()).forEach(getLog()::info);
@@ -295,6 +297,10 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
 
         Path wrapper() {
             return directory().resolve(simpleName() + "Asm.ino");
+        }
+
+        Path cbom() {
+            return directory().resolve(simpleName() + ".cbom.json");
         }
 
         Path coprocessorDirectory() {

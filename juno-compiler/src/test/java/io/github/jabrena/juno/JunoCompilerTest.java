@@ -1825,6 +1825,53 @@ class JunoCompilerTest {
             }
         }
 
+        @Test
+        @DisplayName("Reports the schemes and optional features reachable through java.net.http")
+        void shouldReportReachableHttpSecurityInventory() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.JdkHttpInventory", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    import java.time.Duration;
+                    @Board(ArduinoNanoEsp32Board.class)
+                    public final class JdkHttpInventory {
+                        public static void main(String[] args) throws Exception {
+                            HttpClient client = HttpClient.newBuilder()
+                                    .followRedirects(HttpClient.Redirect.NORMAL)
+                                    .connectTimeout(Duration.ofSeconds(3))
+                                    .build();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create(address()))
+                                    .timeout(Duration.ofSeconds(3))
+                                    .method("GET", HttpRequest.BodyPublishers.noBody())
+                                    .build();
+                            HttpResponse<byte[]> reply = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+                            reply.headers();
+                            Serial.println(reply.statusCode());
+                        }
+
+                        private static String address() {
+                            return "https://example.com/";
+                        }
+                    }
+                    """);
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JdkHttpInventory");
+
+            assertThat(result.report().httpReachability().schemes())
+                    .containsExactly(HttpReachability.Scheme.UNKNOWN);
+            assertThat(result.report().httpReachability().features()).containsExactlyInAnyOrder(
+                    HttpReachability.Feature.RESPONSE_HEADERS, HttpReachability.Feature.REDIRECTS,
+                    HttpReachability.Feature.CUSTOM_METHODS, HttpReachability.Feature.TIMEOUTS);
+            assertThat(result.cbom().json())
+                    .contains("\"bomFormat\": \"CycloneDX\"", "\"specVersion\": \"1.6\"",
+                            "juno:transport:unknown",
+                            "runtime-generated-uri");
+        }
+
         @ParameterizedTest
         @CsvSource({
             "ofString, String, 'length()', BodyHandlers_StringHandler_INSTANCE, BodyHandlers_ByteArrayHandler_INSTANCE",
