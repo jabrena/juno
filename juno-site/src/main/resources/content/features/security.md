@@ -58,10 +58,6 @@ trust configuration. The ESP32 root bundle is pinned by SHA-256 in the compiler 
 generated CBOM. Rotate a private CA by building a new `SSLContext` with the new anchor, testing it, and only then
 removing the old anchor in a later firmware release.
 
-TLS runtimes also keep a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
-acceptable again, and native clients expose stable categories for invalid time, invalid trust, untrusted roots,
-certificate validity failures and handshake failures. These diagnostics do not provide a trust-all fallback.
-
 ## Post-quantum cryptography
 
 Post-quantum cryptography (PQC) is not a switch that can be enabled in the Java API. It requires the complete board
