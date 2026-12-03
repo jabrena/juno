@@ -383,6 +383,14 @@ time over SNTP before making a verified connection. A failed request can therefo
 an invalid certificate chain, an unavailable root, DNS failure or unsupported TLS—not only an expired certificate.</p>
 <p>Do not disable certificate validation to make a connection succeed. Fix the clock, trust roots, hostname or board TLS
 configuration instead.</p>
+<p>Custom trust material is checked at the native boundary before it replaces the active trust store. It must contain at
+least one complete PEM certificate, and malformed or truncated material is rejected without discarding the previous
+trust configuration. The ESP32 root bundle is pinned by SHA-256 in the compiler and its identity is included in each
+generated CBOM. Rotate a private CA by building a new <code>SSLContext</code> with the new anchor, testing it, and only then
+removing the old anchor in a later firmware release.</p>
+<p>TLS runtimes also keep a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again, and native clients expose stable categories for invalid time, invalid trust, untrusted roots,
+certificate validity failures and handshake failures. These diagnostics do not provide a trust-all fallback.</p>
 <h2 id="post-quantum-cryptography">Post-quantum cryptography</h2>
 <p>Post-quantum cryptography (PQC) is not a switch that can be enabled in the Java API. It requires the complete board
 TLS stack to provide post-quantum key exchange or signatures, suitable certificate and key formats, enough RAM and
