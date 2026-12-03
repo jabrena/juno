@@ -106,6 +106,7 @@
         <!-- PIT parallelism per module; a mutant's test run is slow, so the default single thread takes hours. -->
         <pitest.threads>4</pitest.threads>
         <maven-plugin-pitest-junit5.version>1.2.3</maven-plugin-pitest-junit5.version>
+        <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
         <sonar.maven.plugin.version>5.9.0.7382</sonar.maven.plugin.version>
         <java.version>${maven.compiler.release}</java.version>
     </properties>
@@ -252,6 +253,11 @@
                     <artifactId>maven-plugin-plugin</artifactId>
                     <version>${maven-plugin-tools.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.cyclonedx</groupId>
+                    <artifactId>cyclonedx-maven-plugin</artifactId>
+                    <version>${cyclonedx-maven-plugin.version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
         <plugins>
@@ -356,6 +362,25 @@
                     <doclint>none</doclint>
                     <bottom>Copyright &#169; 2026 Juan Antonio Breña Moral. Licensed under the Apache License 2.0.</bottom>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>generate-maven-dependency-sbom</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                        <configuration>
+                            <outputFormat>json</outputFormat>
+                            <outputName>maven-dependencies</outputName>
+                            <outputDirectory>${project.build.directory}/cyclonedx</outputDirectory>
+                            <includeBomSerialNumber>false</includeBomSerialNumber>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
