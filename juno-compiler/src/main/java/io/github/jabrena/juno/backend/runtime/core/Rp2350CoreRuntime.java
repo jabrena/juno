@@ -245,8 +245,13 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                   }
 
                   int connect(const char* host, uint16_t port) override {
-                    if (!juno_pico_tls_clock()) return 0;
-                    return BearSSL::WiFiClientSecure::connect(host, port);
+                    if (!juno_pico_tls_clock()) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                      return 0;
+                    }
+                    int result = BearSSL::WiFiClientSecure::connect(host, port);
+                    juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
+                    return result;
                   }
                 };
                 """.replace("${JUNO_DEFAULT_TRUST}", defaultTrust);
@@ -254,14 +259,14 @@ final class Rp2350CoreRuntime implements CoreRuntime {
 
     @Override
     public String tlsClockHelpers() {
-        return """
+        return runtimeSource.load("common/tls-state.cpp") + """
                 // BearSSL checks certificate validity dates against the board's clock, which starts in 1970. Do not
                 // proceed when NTP cannot establish a trustworthy time reference.
                 static bool juno_pico_tls_clock() {
-                  if (time(nullptr) > 1700000000) return true;
+                  if (juno_tls_accept_time(time(nullptr))) return true;
                   NTP.begin(${JUNO_SNTP_HOST});
                   NTP.waitSet(10000);
-                  return time(nullptr) > 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
                 """.replace("${JUNO_SNTP_HOST}", SntpServer.from(System.getenv()).cppHost());
     }
@@ -277,8 +282,12 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                     juno_runtime_trusted_ca = nullptr;
                     return 1;
                   }
-                  if (!juno_https_pem_certificate_chain(certificate, length)) return 0;
+                  if (!juno_https_pem_certificate_chain(certificate, length)) {
+                    juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
+                    return 0;
+                  }
                   juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
+                  juno_tls_set_error(JUNO_TLS_OK);
                   return 1;
                 }
                 """;
@@ -287,7 +296,7 @@ final class Rp2350CoreRuntime implements CoreRuntime {
     @Override
     public String smtpStarttlsTrust() {
         return CertificateBundle.cPem("juno_pico_smtp_ca", runtimeSource.load("esp32/ca-certificates.pem")) + """
-                  if (!juno_pico_tls_clock()) return -13;
+                  if (!juno_pico_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;
                   client.setCACert(juno_pico_smtp_ca);
                 """;
     }
