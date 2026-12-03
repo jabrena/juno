@@ -455,10 +455,20 @@ class CoreRuntimeTest {
         String helpers = runtime.httpsHelpers(false);
 
         // Then
+        assertThat(runtime.tlsClockHelpers()).contains("static bool juno_pico_tls_clock()",
+                        "NTP.waitSet(10000);", "return time(nullptr) > 1700000000;");
         assertThat(helpers).contains("juno_pico_anchors = new BearSSL::X509List(juno_pico_ca);",
-                        "setTrustAnchors(juno_pico_anchors);", "NTP.begin(", "NTP.waitSet(10000);",
-                        "juno_pico_tls_clock();\n    return BearSSL::WiFiClientSecure::connect(host, port);")
+                        "setTrustAnchors(juno_pico_anchors);",
+                        "if (!juno_pico_tls_clock()) return 0;\n    return BearSSL::WiFiClientSecure::connect(host, port);")
                 .doesNotContain("setTrustAnchors(&juno_pico_ca);");
+        assertThat(runtime.smtpStarttlsTrust()).contains("juno_pico_smtp_ca",
+                "if (!juno_pico_tls_clock()) return -13;", "client.setCACert(juno_pico_smtp_ca);");
+    }
+
+    @Test
+    @DisplayName("A core without a verified STARTTLS trust setup fails closed")
+    void shouldRejectUnauthenticatedStarttlsByDefault() {
+        assertThat(coreRuntimes.of(ArduinoCore.RENESAS_UNO).smtpStarttlsTrust()).isEqualTo("return -13;");
     }
 
     private static Board boardOf(ArduinoCore core) {

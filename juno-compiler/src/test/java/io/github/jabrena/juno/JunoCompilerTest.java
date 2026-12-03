@@ -4439,6 +4439,36 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("The Pico 2 W fails closed when implicit TLS has no valid clock")
+        void shouldVerifyTheImplicitTlsCertificateChainOnThePico() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
+                    import io.github.jabrena.juno.hardware.net.email.Smtp;
+                    @Board(RaspberryPico2WifiBoard.class)
+                    public final class PicoStarttls {
+                        public static void main(String[] args) {
+                            Smtp.sendTls("mail.example.com", 465, "alerts@example.com", "secret",
+                                    "alerts@example.com", "me@example.com", "Arduino alert", "Alarm activated");
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PicoStarttls", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PicoStarttls");
+
+            // Then
+            assertThat(result.runtimeShim()).contains(
+                    "static bool juno_pico_tls_clock()",
+                    "if (!juno_pico_tls_clock()) return 0;",
+                    "return BearSSL::WiFiClientSecure::connect(host, port);")
+                    .doesNotContain("client.setInsecure();");
+        }
+
+        @Test
         @DisplayName("Lowers the HTTP server intrinsics and string equality")
         void shouldLowerHttpServerIntrinsicsAndStringEquals() throws Exception {
             // Given
