@@ -2048,7 +2048,8 @@ class JunoCompilerTest {
 
             // Then
             assertThat(custom.assembly()).contains("juno_http_set_trusted_certificate");
-            assertThat(custom.runtimeShim()).contains("juno_runtime_trusted_ca = nullptr;\n    return 1;");
+            assertThat(custom.runtimeShim()).contains("juno_https_pem_certificate_chain",
+                    "juno_runtime_trusted_ca = nullptr;\n    return 1;");
             assertThat(board.assembly()).doesNotContain("juno_http_set_trusted_certificate");
             assertThat(board.runtimeShim()).contains("setCACertBundle(juno_ca_bundle)");
             assertThat(board.runtimeShim()).contains(
