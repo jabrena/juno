@@ -263,7 +263,9 @@ if (usb.begin() && usb.attach()) {
 ```
 
 [`UsbHostRplidarA2Scan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Scan.java)
-connects an RPLIDAR A2 through a CP210x bridge and prints one scan summary every ten revolutions. See the
+connects an RPLIDAR A2 through a CP210x bridge and prints one scan summary every ten revolutions;
+[`UsbHostRplidarA2Web`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Web.java)
+serves the scans as a live map in a web browser. See the
 [Arduino USB Host Shield](../../third-parties/arduino-shields/arduino-usb-host-shield) page for control, bulk-transfer
 and TI-84 APIs.
 
