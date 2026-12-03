@@ -6,6 +6,19 @@ Juno's board API is zero-allocation and its compiler is closed-world: unsupporte
 
 The provider target remains open. Any candidate must provide maintained, reviewed implementations for the required algorithms and pass licensing, footprint, entropy, and RA4M1 feasibility checks before integration.
 
+## License-compatible alternatives
+
+The initial provider review is limited to permissive-license candidates. License compatibility is necessary but does not by itself approve a dependency; each source file, bundled test component, generated artifact, and attribution obligation must still be audited before redistribution.
+
+| Candidate | Coverage | License evidence | Phase 3 assessment |
+| --- | --- | --- | --- |
+| `mlkem-native` | ML-KEM (FIPS 203) | Library sources offer Apache-2.0, ISC, or MIT terms; files carry their own SPDX identifiers. | First candidate for the UNO R4 footprint spike. It is portable C90, has a portable C backend, and is already consumed by several larger cryptographic projects, but RA4M1 measurements are still required. |
+| `mldsa-native` | ML-DSA (FIPS 204) | Library sources offer Apache-2.0, ISC, or MIT terms; files carry their own SPDX identifiers. | Second candidate for the footprint spike. It has a portable C backend and ACVP/Wycheproof test coverage, but its key and signature buffers may be significant for the UNO R4 memory budget. |
+| `slhdsa-c` | SLH-DSA (FIPS 205) | The project publishes MIT, Apache-2.0, and ISC terms. | Keep deferred. The project is portable and self-contained, but its current README explicitly says it is work in progress and not recommended for production-sensitive data. |
+| `liboqs` | Common API covering standardized ML-KEM, ML-DSA, and SLH-DSA | MIT license in general, with separate licenses for some third-party modules. | Use as a host-side conformance/reference harness, not as the first board runtime. It is explicitly positioned for prototyping and experimentation and may bring more code and build surface than the RA4M1 can afford. |
+
+The preferred evaluation order is therefore `mlkem-native` first, `mldsa-native` second, and `slhdsa-c` only after a separate production-readiness review. `liboqs` may support host-side cross-checks without becoming a board dependency. These are candidates, not a provider-selection decision.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -33,6 +46,7 @@ The provider target remains open. Any candidate must provide maintained, reviewe
 - **Support only NIST-standard algorithm names.** The first contracts cover ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA (FIPS 205). Parameter-set and encoding names must be provider metadata, not inferred from TLS version.
 - **Prefer fail-closed behavior.** No fallback to classical algorithms, insecure providers, or software implementations is allowed unless explicitly selected and reported by a future capability contract.
 - **Evaluate a provider before integrating it.** The UNO R4 WiFi's RA4M1 provides 32 KB SRAM and 256 KB flash, so the first proof must measure the smallest ML-KEM/ML-DSA configuration with no hidden allocation and caller-owned buffers. No source or binary may be added until the provider's license and maintenance decision is made.
+- **Prefer separable permissive-license implementations.** The first review candidates are `mlkem-native`, `mldsa-native`, and `slhdsa-c`; `liboqs` is reserved for host-side conformance unless a board-specific footprint study justifies more. The provider decision must record exact source licenses, third-party notices, maintenance status, entropy integration, and measured RA4M1 resource use.
 
 ## Risks / Trade-offs
 
@@ -53,6 +67,7 @@ The provider target remains open. Any candidate must provide maintained, reviewe
 ## Open Questions
 
 - Which maintained native provider is acceptable for each target, and under what license?
+- Can the project accept the per-file license choices and attribution obligations of the candidate implementations, rather than only their repository-level license badges?
 - Which board, if any, has enough RAM/flash and a hardware entropy source for the first provider-backed operation?
 - Should Phase 3 initially expose only capability discovery, or should it include a host-only reference provider for conformance tests?
 - Which exact Java 27 `KEM`, `Signature`, `KeyPair`, and key-encoding methods can be represented without hidden board allocation?
