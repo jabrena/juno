@@ -260,6 +260,22 @@ supported. A program that calls `sslContext(...)` uses its own anchors only: on 
 roots are then left out of the program. On a board that cannot change its trust at runtime, a request through such a
 client fails with an `IOException`.
 
+Juno validates the custom material at the native boundary before replacing the active trust store. It must contain at
+least one complete `BEGIN CERTIFICATE` / `END CERTIFICATE` PEM block; malformed or truncated material is rejected and
+the previously active trust store remains selected. Keep the `SSLContext` and its certificate strings reachable for as
+long as the client can issue requests, because the board retains a caller-owned pointer rather than copying the PEM.
+
+### Rotating the bundled roots
+
+The ESP32 bundle is pinned by SHA-256 in the compiler's board capability model and is emitted into the generated
+firmware. To rotate it, update `juno-compiler/src/main/resources/runtime/esp32/ca-certificates.pem`, calculate its
+hash with `shasum -a 256`, update the corresponding `Board.tlsCapabilities()` value, and run the compiler/runtime test
+suite. The CBOM records the bundle identity and hash so a generated firmware can be matched to the source bundle.
+
+For a private CA, rotate the CA in the `KeyStore` and rebuild the `SSLContext`; do not disable certificate validation or
+fall back to the board roots during a rotation. Test the new CA before removing the old one from the service, then
+remove the old anchor in a subsequent firmware release.
+
 ## Examples
 
 - [`JdkHttpWeather`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpWeather.java)

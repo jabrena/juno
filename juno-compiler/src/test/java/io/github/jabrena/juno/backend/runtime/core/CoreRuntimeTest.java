@@ -246,8 +246,10 @@ class CoreRuntimeTest {
     @Test
     @DisplayName("The ESP32 runtime-trust HTTPS helper does not embed the default CA bundle")
     void shouldOmitTheDefaultCaBundleWhenTrustIsLoadedAtRuntime() {
-        String helpers = coreRuntimes.of(ArduinoCore.ESP32).httpsHelpers(true);
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ESP32);
+        String helpers = runtime.httpsHelpers(true);
 
+        assertThat(runtime.httpsTrustHelpers()).contains("juno_https_pem_certificate_chain");
         assertThat(helpers).contains("setCACert(juno_runtime_trusted_ca);")
                 .doesNotContain("juno_ca_bundle", "setCACertBundle");
     }

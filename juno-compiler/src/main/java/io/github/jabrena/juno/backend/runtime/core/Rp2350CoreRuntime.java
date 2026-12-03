@@ -268,7 +268,7 @@ final class Rp2350CoreRuntime implements CoreRuntime {
 
     @Override
     public String httpsTrustHelpers() {
-        return """
+        return runtimeSource.load("common/https-trust.cpp") + """
                 static const char* juno_runtime_trusted_ca = nullptr;
 
                 // A null certificate goes back to the board's own trust.
@@ -277,7 +277,7 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                     juno_runtime_trusted_ca = nullptr;
                     return 1;
                   }
-                  if (length <= 0) return 0;
+                  if (!juno_https_pem_certificate_chain(certificate, length)) return 0;
                   juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
                   return 1;
                 }
