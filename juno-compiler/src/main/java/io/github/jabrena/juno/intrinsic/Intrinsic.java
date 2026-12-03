@@ -242,6 +242,8 @@ public enum Intrinsic {
      * {@code SSLContext}, held in a String, or {@code null} for the board's own.
      */
     HTTP_SET_TRUSTED_CERTIFICATE_TEXT,
+    /** {@code NativeHttpRequests.setSpkiPins}: optional base64 SHA-256 SubjectPublicKeyInfo pins. */
+    HTTP_SET_SPKI_PINS,
     /** {@code Json.rawText}: a byte range copied into a new arena {@code String}. */
     STRING_FROM_BYTES,
     HTTP_SERVER_BEGIN,

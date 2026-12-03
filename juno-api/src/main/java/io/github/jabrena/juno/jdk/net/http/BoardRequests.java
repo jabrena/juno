@@ -37,6 +37,13 @@ final class BoardRequests {
         if (!NativeHttpRequests.setTrustedCertificate(pem, pem == null ? 0 : pem.length())) {
             throw new IOException("This board cannot change its trusted certificates at runtime");
         }
+        String primary = context == null ? null : context.primarySpkiPin();
+        String backup = context == null ? null : context.backupSpkiPin();
+        boolean configured = primary != null || backup != null;
+        if (!NativeHttpRequests.setSpkiPins(primary, primary == null ? 0 : primary.length(), backup,
+                backup == null ? 0 : backup.length()) && configured) {
+            throw new IOException("This board cannot inspect peer certificates for SPKI pinning");
+        }
     }
 
     /** Sends the request with the body received into {@code body}, and returns how many bytes it holds. */

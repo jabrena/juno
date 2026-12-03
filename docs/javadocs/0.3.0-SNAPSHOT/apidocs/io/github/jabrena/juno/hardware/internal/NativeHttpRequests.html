@@ -78,6 +78,7 @@ initTheme();
 <li><a href="#requestHttpForText(java.lang.String,int,java.lang.String,java.lang.String,byte%5B%5D,int,byte%5B%5D,int,byte%5B%5D,int,int%5B%5D)" tabindex="0">requestHttpForText(String, int, String, String, byte[], int, byte[], int, byte[], int, int[])</a></li>
 <li><a href="#requestHttpsForText(java.lang.String,int,java.lang.String,java.lang.String,byte%5B%5D,int,byte%5B%5D,int,byte%5B%5D,int,int%5B%5D)" tabindex="0">requestHttpsForText(String, int, String, String, byte[], int, byte[], int, byte[], int, int[])</a></li>
 <li><a href="#setTrustedCertificate(java.lang.String,int)" tabindex="0">setTrustedCertificate(String, int)</a></li>
+<li><a href="#setSpkiPins(java.lang.String,int,java.lang.String,int)" tabindex="0">setSpkiPins(String, int, String, int)</a></li>
 <li><a href="#requestHttps(java.lang.String,int,java.lang.String,java.lang.String,byte%5B%5D,int,byte%5B%5D,int,byte%5B%5D,int,byte%5B%5D,int,int%5B%5D)" tabindex="0">requestHttps(String, int, String, String, byte[], int, byte[], int, byte[], int, byte[], int, int[])</a></li>
 </ol>
 </li>
@@ -181,16 +182,24 @@ at that size, one without it grows as it arrives.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">The HTTPS counterpart of <a href="#requestHttpForText(java.lang.String,int,java.lang.String,java.lang.String,byte%5B%5D,int,byte%5B%5D,int,byte%5B%5D,int,int%5B%5D)"><code>requestHttpForText(String, int, String, String, byte[], int, byte[], int, byte[], int, int[])</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setTimeout(int)" class="member-name-link">setTimeout</a><wbr>(int&nbsp;millis)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setSpkiPins(java.lang.String,int,java.lang.String,int)" class="member-name-link">setSpkiPins</a><wbr>(@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;primary,
+ int&nbsp;primaryLength,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;backup,
+ int&nbsp;backupLength)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Sets the optional primary and backup base64 SHA-256 SPKI pins for later HTTPS requests.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setTimeout(int)" class="member-name-link">setTimeout</a><wbr>(int&nbsp;millis)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Sets how long every later request waits, in milliseconds: on ESP32 boards to connect and then again for the
 response, elsewhere for the response only.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setTrustedCertificate(java.lang.String,int)" class="member-name-link">setTrustedCertificate</a><wbr>(@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;pem,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#setTrustedCertificate(java.lang.String,int)" class="member-name-link">setTrustedCertificate</a><wbr>(@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;pem,
  int&nbsp;length)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Makes later HTTPS requests trust only the certificates in <code>pem</code>, a PEM chain <code>length</code> characters
 long, or, when it is <code>null</code>, the board's own trust again.</div>
 </div>
@@ -298,6 +307,19 @@ array has three elements. The body is not decoded: a <code>NUL</code> byte in it
 long, or, when it is <code>null</code>, the board's own trust again. The board keeps a pointer to <code>pem</code>, so it
 must stay reachable while it is in use. Returns <code>false</code> when the board cannot take trust anchors at
 runtime: only the ESP32 boards and the Raspberry Pi Pico 2 W can.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="setSpkiPins(java.lang.String,int,java.lang.String,int)">
+<h3>setSpkiPins</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">setSpkiPins</span><wbr><span class="parameters">(@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;primary,
+ int&nbsp;primaryLength,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;backup,
+ int&nbsp;backupLength)</span></div>
+<div class="block">Sets the optional primary and backup base64 SHA-256 SPKI pins for later HTTPS requests. Passing two null values
+clears pinning. The native runtime keeps references to the strings, so they must remain reachable while used.</div>
 </div>
 </section>
 </li>
