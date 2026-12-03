@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -671,7 +672,9 @@ if (usb.begin() &amp;&amp; usb.attach()) {
 }
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Scan.java"><code>UsbHostRplidarA2Scan</code></a>
-connects an RPLIDAR A2 through a CP210x bridge and prints one scan summary every ten revolutions. See the
+connects an RPLIDAR A2 through a CP210x bridge and prints one scan summary every ten revolutions;
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Web.java"><code>UsbHostRplidarA2Web</code></a>
+serves the scans as a live map in a web browser. See the
 <a href="../../third-parties/arduino-shields/arduino-usb-host-shield">Arduino USB Host Shield</a> page for control, bulk-transfer
 and TI-84 APIs.</p>
 <h3 id="pca9685-pwm-and-servo-shield">PCA9685 PWM and Servo Shield</h3>
