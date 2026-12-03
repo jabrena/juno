@@ -1,5 +1,6 @@
 package io.github.jabrena.juno;
 
+import io.github.jabrena.juno.board.TlsPolicy;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -25,18 +26,47 @@ import java.util.Optional;
 public record CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
                                   Optional<String> requestedBoard, RuntimeConfig runtimeConfig,
                                   Optional<Path> decisionModel, Optional<Path> languageModel,
-                                  Optional<Path> llvmHome) {
+                                  Optional<Path> llvmHome, TlsPolicy tlsPolicy) {
     public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
                               Optional<String> requestedBoard, RuntimeConfig runtimeConfig,
                               Optional<Path> decisionModel, Optional<Path> languageModel) {
         this(classPath, mainClass, gcLoggingEnabled, requestedBoard, runtimeConfig, decisionModel, languageModel,
-                Optional.empty());
+                Optional.empty(), TlsPolicy.DEFAULT);
+    }
+
+    public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
+                              Optional<String> requestedBoard, RuntimeConfig runtimeConfig,
+                              Optional<Path> decisionModel, Optional<Path> languageModel,
+                              Optional<Path> llvmHome) {
+        this(classPath, mainClass, gcLoggingEnabled, requestedBoard, runtimeConfig, decisionModel, languageModel,
+                llvmHome, TlsPolicy.DEFAULT);
+    }
+
+    public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
+                              Optional<String> requestedBoard, RuntimeConfig runtimeConfig,
+                              Optional<Path> decisionModel, Optional<Path> languageModel,
+                              Optional<Path> llvmHome, TlsPolicy tlsPolicy) {
+        this.classPath = List.copyOf(classPath);
+        this.mainClass = mainClass;
+        this.gcLoggingEnabled = gcLoggingEnabled;
+        this.requestedBoard = requestedBoard;
+        this.runtimeConfig = runtimeConfig;
+        this.decisionModel = decisionModel;
+        this.languageModel = languageModel;
+        this.llvmHome = llvmHome;
+        this.tlsPolicy = tlsPolicy;
+    }
+
+    public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
+                              Optional<String> requestedBoard, TlsPolicy tlsPolicy) {
+        this(classPath, mainClass, gcLoggingEnabled, requestedBoard, RuntimeConfig.DEFAULT, Optional.empty(),
+                Optional.empty(), Optional.empty(), tlsPolicy);
     }
 
     public CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
                               Optional<String> requestedBoard, RuntimeConfig runtimeConfig) {
         this(classPath, mainClass, gcLoggingEnabled, requestedBoard, runtimeConfig, Optional.empty(),
-                Optional.empty());
+                Optional.empty(), Optional.empty(), TlsPolicy.DEFAULT);
     }
 
     public CompilationRequest(List<Path> classPath, String mainClass) {

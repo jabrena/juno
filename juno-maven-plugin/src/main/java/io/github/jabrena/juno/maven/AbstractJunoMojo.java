@@ -8,6 +8,7 @@ import io.github.jabrena.juno.RuntimeConfig;
 import io.github.jabrena.juno.analysis.ConfigSuggestionFormatter;
 import io.github.jabrena.juno.analysis.RuntimeConfigurationFormatter;
 import io.github.jabrena.juno.analysis.RuntimeRiskReportFormatter;
+import io.github.jabrena.juno.board.TlsPolicy;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.jspecify.annotations.Nullable;
 
@@ -112,6 +113,10 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     @Parameter(property = "juno.llvm.home")
     private @Nullable File llvmHome;
 
+    /** TLS analysis policy; Phase 2A reports it without changing the default runtime behavior. */
+    @Parameter(property = "juno.tlsPolicy", defaultValue = "default")
+    private String tlsPolicy = "default";
+
     /**
      * The program this goal compiles when no {@code juno.main} is given. Most goals have none, since a project's
      * programs are its own; a goal that talks to a program of the plugin's (such as {@code juno:secret}) ships it.
@@ -145,7 +150,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         CompilationResult result = new JunoCompiler().compileTo(
                 new CompilationRequest(classpath, entryPoint, gcLog, configured(board), runtimeConfig,
                         Optional.ofNullable(decisionModel).map(File::toPath),
-                        Optional.ofNullable(languageModel).map(File::toPath), llvmHome()),
+                        Optional.ofNullable(languageModel).map(File::toPath), llvmHome(), TlsPolicy.fromId(tlsPolicy)),
                 layout.assembly(), layout.runtimeShim());
         result.sketchWrapper().writeTo(layout.wrapper());
         result.writeCbomTo(layout.cbom());
@@ -159,6 +164,8 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
                 + ", and " + layout.cbom()
                 + " for " + report.board().displayName() + " with the " + backend.toUpperCase(Locale.ROOT)
                 + " backend (fqbn " + targetFqbn + ")");
+        getLog().info("TLS policy: " + report.tlsPolicy().id() + "; capabilities: " + report.tlsCapabilities());
+        getLog().info("TLS findings: " + report.tlsPolicyEvaluation().findings());
         configurationFormatter.format(report.runtimeConfig()).forEach(getLog()::info);
         riskFormatter.format(report.runtimeRisks()).forEach(getLog()::info);
         suggestionFormatter.format(report.configSuggestions()).forEach(getLog()::info);
