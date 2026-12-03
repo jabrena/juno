@@ -276,6 +276,10 @@ For a private CA, rotate the CA in the `KeyStore` and rebuild the `SSLContext`; 
 fall back to the board roots during a rotation. Test the new CA before removing the old one from the service, then
 remove the old anchor in a subsequent firmware release.
 
+TLS handshakes use a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again. Native runtimes classify invalid time, invalid trust material, untrusted roots, certificate validity
+failures and handshake failures without weakening certificate validation.
+
 ## Examples
 
 - [`JdkHttpWeather`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpWeather.java)

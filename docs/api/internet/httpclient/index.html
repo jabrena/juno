@@ -604,6 +604,21 @@ HttpClient client = HttpClient.newBuilder().sslContext(context).build();
 supported. A program that calls <code>sslContext(...)</code> uses its own anchors only: on the ESP32 boards, the bundled Mozilla
 roots are then left out of the program. On a board that cannot change its trust at runtime, a request through such a
 client fails with an <code>IOException</code>.</p>
+<p>Juno validates the custom material at the native boundary before replacing the active trust store. It must contain at
+least one complete <code>BEGIN CERTIFICATE</code> / <code>END CERTIFICATE</code> PEM block; malformed or truncated material is rejected and
+the previously active trust store remains selected. Keep the <code>SSLContext</code> and its certificate strings reachable for as
+long as the client can issue requests, because the board retains a caller-owned pointer rather than copying the PEM.</p>
+<h3 id="rotating-the-bundled-roots">Rotating the bundled roots</h3>
+<p>The ESP32 bundle is pinned by SHA-256 in the compiler's board capability model and is emitted into the generated
+firmware. To rotate it, update <code>juno-compiler/src/main/resources/runtime/esp32/ca-certificates.pem</code>, calculate its
+hash with <code>shasum -a 256</code>, update the corresponding <code>Board.tlsCapabilities()</code> value, and run the compiler/runtime test
+suite. The CBOM records the bundle identity and hash so a generated firmware can be matched to the source bundle.</p>
+<p>For a private CA, rotate the CA in the <code>KeyStore</code> and rebuild the <code>SSLContext</code>; do not disable certificate validation or
+fall back to the board roots during a rotation. Test the new CA before removing the old one from the service, then
+remove the old anchor in a subsequent firmware release.</p>
+<p>TLS handshakes use a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again. Native runtimes classify invalid time, invalid trust material, untrusted roots, certificate validity
+failures and handshake failures without weakening certificate validation.</p>
 <h2 id="examples">Examples</h2>
 <ul>
 <li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpWeather.java"><code>JdkHttpWeather</code></a>
