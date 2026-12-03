@@ -86,6 +86,8 @@ class CompileMojoTest extends AbstractMojoTestCase {
         assertThat(sketchDirectory.resolve("TinyProgram.S")).isRegularFile();
         assertThat(sketchDirectory.resolve("TinyProgramShim.cpp")).isRegularFile();
         assertThat(sketchDirectory.resolve("TinyProgramAsm.ino")).isRegularFile();
+        assertThat(sketchDirectory.resolve("TinyProgram.cbom.json")).isRegularFile();
+        assertThat(sketchDirectory.resolve("maven-dependencies.json")).doesNotExist();
         assertThat(log.infos()).anyMatch(line -> line.contains("Generated") && line.contains("UNO R4 WiFi"));
     }
 

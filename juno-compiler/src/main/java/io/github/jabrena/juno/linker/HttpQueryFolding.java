@@ -89,6 +89,12 @@ final class HttpQueryFolding {
             return null;
         }
         HttpLinkFacts.Fact fact = QUERIES.get(owner.constantPool().methodRef(instruction.operandA()));
-        return fact == null ? null : facts.has(fact);
+        if (fact == null) {
+            return null;
+        }
+        // A runtime-selected URI keeps both transport shims linked, but remains UNKNOWN in the security inventory.
+        return facts.has(fact)
+                || ((fact == HttpLinkFacts.Fact.HTTP || fact == HttpLinkFacts.Fact.HTTPS)
+                        && facts.has(HttpLinkFacts.Fact.UNKNOWN_SCHEME));
     }
 }

@@ -28,6 +28,16 @@ public record CompilationResult(String assembly, String runtimeShim, String entr
         return CompilationMetrics.from(this);
     }
 
+    /** Generates the deterministic CycloneDX-compatible CBOM for this compilation. */
+    public CycloneDxCbom cbom() {
+        return new CycloneDxCbom(report);
+    }
+
+    /** Writes the deterministic CycloneDX-compatible CBOM JSON. */
+    public void writeCbomTo(Path output) {
+        new GeneratedFiles().write(output, cbom().json(), "CBOM");
+    }
+
     /** The {@code .ino} wrapper that calls this program's entry point. */
     public SketchWrapper sketchWrapper() {
         return new SketchWrapper(entryPointSymbol, mainLauncher);

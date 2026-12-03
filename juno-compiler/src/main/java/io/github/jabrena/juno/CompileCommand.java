@@ -45,9 +45,11 @@ record CompileCommand(ProgramSelection program, Path assemblyOutput, boolean gcL
         CompilationResult result = new JunoCompiler().compileTo(new CompilationRequest(program.classPath(),
                 program.mainClass(), gcLog, program.board()), files.assembly(), files.runtimeShim());
         result.sketchWrapper().writeTo(files.wrapper());
+        result.writeCbomTo(files.cbom());
 
         Board board = result.report().board();
-        out.println("Generated " + files.assembly() + ", " + files.runtimeShim() + ", and " + files.wrapper()
+        out.println("Generated " + files.assembly() + ", " + files.runtimeShim() + ", " + files.wrapper()
+                + ", and " + files.cbom()
                 + " for " + board.displayName() + " (fqbn " + result.fqbn() + ")");
         out.println();
         new RuntimeConfigurationFormatter().format(result.report().runtimeConfig()).forEach(out::println);

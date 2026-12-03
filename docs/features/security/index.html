@@ -371,6 +371,11 @@ protocol.</p>
 <p>The <a href="../../api/internet/httpclient"><code>java.net.http</code> client</a> uses TLS to support HTTPS on every Juno Wi-Fi board.
 HTTPS is not available on the UNO R3 because it has no radio. The same client API is used for HTTP and HTTPS; changing
 the URI scheme changes the transport security requirement.</p>
+<h2 id="compiler-cbom">Compiler CBOM</h2>
+<p>Juno's compiler writes a deterministic <code>&lt;Main&gt;.cbom.json</code> beside the generated sketch. It is a versioned CycloneDX
+1.6-compatible CBOM containing the HTTP and HTTPS operations reachable at link time, the HTTP client features in use,
+and explicit <code>unknown</code> values where the compiler cannot prove a TLS implementation or trust property. The CBOM is
+link-time evidence; it does not claim that a board, certificate chain or remote server will complete a connection.</p>
 <h2 id="certificate-validation-and-time">Certificate validation and time</h2>
 <p>Juno's HTTPS client validates the server certificate against the board runtime's trusted roots. Certificate validity
 dates cannot be checked reliably until the board has a correct clock, so the HTTPS and TLS email paths synchronise
