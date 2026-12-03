@@ -235,14 +235,6 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                       setTrustAnchors(juno_pico_anchors);""";
         String runtimeTrust = runtimeTrustAnchor ? "" : "static const char* juno_runtime_trusted_ca = nullptr;\n";
         return trust + runtimeTrust + """
-                // BearSSL checks a certificate's validity dates against the board's clock, which starts in 1970: the
-                // first HTTPS connection sets it over NTP (JUNO_SNTP_HOST) when nothing has set it yet.
-                static void juno_pico_tls_clock() {
-                  if (time(nullptr) > 1700000000) return;
-                  NTP.begin(${JUNO_SNTP_HOST});
-                  NTP.waitSet(10000);
-                }
-
                 struct JunoPicoTlsClient : BearSSL::WiFiClientSecure {
                   JunoPicoTlsClient() {
                     if (juno_runtime_trusted_ca != nullptr) {
@@ -253,12 +245,25 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                   }
 
                   int connect(const char* host, uint16_t port) override {
-                    juno_pico_tls_clock();
+                    if (!juno_pico_tls_clock()) return 0;
                     return BearSSL::WiFiClientSecure::connect(host, port);
                   }
                 };
-                """.replace("${JUNO_DEFAULT_TRUST}", defaultTrust)
-                .replace("${JUNO_SNTP_HOST}", SntpServer.from(System.getenv()).cppHost());
+                """.replace("${JUNO_DEFAULT_TRUST}", defaultTrust);
+    }
+
+    @Override
+    public String tlsClockHelpers() {
+        return """
+                // BearSSL checks certificate validity dates against the board's clock, which starts in 1970. Do not
+                // proceed when NTP cannot establish a trustworthy time reference.
+                static bool juno_pico_tls_clock() {
+                  if (time(nullptr) > 1700000000) return true;
+                  NTP.begin(${JUNO_SNTP_HOST});
+                  NTP.waitSet(10000);
+                  return time(nullptr) > 1700000000;
+                }
+                """.replace("${JUNO_SNTP_HOST}", SntpServer.from(System.getenv()).cppHost());
     }
 
     @Override
@@ -276,6 +281,14 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                   juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
                   return 1;
                 }
+                """;
+    }
+
+    @Override
+    public String smtpStarttlsTrust() {
+        return CertificateBundle.cPem("juno_pico_smtp_ca", runtimeSource.load("esp32/ca-certificates.pem")) + """
+                  if (!juno_pico_tls_clock()) return -13;
+                  client.setCACert(juno_pico_smtp_ca);
                 """;
     }
 
