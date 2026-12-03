@@ -432,6 +432,10 @@ sends it, so a shut-down client has none left.</div>
 </dd>
 <dt><a href="io/github/jabrena/juno/hardware/keyboard/Keyboard.html#BACKSPACE" class="member-name-link">BACKSPACE</a> - Static variable in interface io.github.jabrena.juno.hardware.keyboard.<a href="io/github/jabrena/juno/hardware/keyboard/Keyboard.html" title="interface in io.github.jabrena.juno.hardware.keyboard">Keyboard</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/github/jabrena/juno/javax/net/ssl/SSLContext.html#backupSpkiPin()" class="member-name-link">backupSpkiPin()</a> - Method in class io.github.jabrena.juno.javax.net.ssl.<a href="io/github/jabrena/juno/javax/net/ssl/SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></dt>
+<dd>
+<div class="block">The backup SPKI pin used during certificate rotation, or <code>null</code>.</div>
+</dd>
 <dt><a href="io/github/jabrena/juno/hardware/device/motor/L298nMotor.html#backward()" class="member-name-link">backward()</a> - Method in class io.github.jabrena.juno.hardware.device.motor.<a href="io/github/jabrena/juno/hardware/device/motor/L298nMotor.html" title="class in io.github.jabrena.juno.hardware.device.motor">L298nMotor</a></dt>
 <dd>
 <div class="block">Drives the motor backward at its configured power.</div>
@@ -5881,6 +5885,10 @@ supply voltage read from the hub's internal voltage sensor.</div>
 </dd>
 <dt><a href="io/github/jabrena/juno/remote/lego/rcx/RcxButtons.html#PRGM" class="member-name-link">PRGM</a> - Static variable in class io.github.jabrena.juno.remote.lego.rcx.<a href="io/github/jabrena/juno/remote/lego/rcx/RcxButtons.html" title="class in io.github.jabrena.juno.remote.lego.rcx">RcxButtons</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="io/github/jabrena/juno/javax/net/ssl/SSLContext.html#primarySpkiPin()" class="member-name-link">primarySpkiPin()</a> - Method in class io.github.jabrena.juno.javax.net.ssl.<a href="io/github/jabrena/juno/javax/net/ssl/SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></dt>
+<dd>
+<div class="block">The primary SPKI pin, or <code>null</code> when no pin is configured.</div>
+</dd>
 <dt><a href="io/github/jabrena/juno/hardware/serial/Serial.html#print(boolean)" class="member-name-link">print(boolean)</a> - Static method in class io.github.jabrena.juno.hardware.serial.<a href="io/github/jabrena/juno/hardware/serial/Serial.html" title="class in io.github.jabrena.juno.hardware.serial">Serial</a></dt>
 <dd>
 <div class="block">Prints a boolean as <code>true</code> or <code>false</code> without a trailing line ending.</div>
@@ -7603,6 +7611,10 @@ for one direction, negative for the other, <code>0</code> lets it coast.</div>
 <div class="block">Makes <a href="io/github/jabrena/juno/hardware/MCU.html#getSpi()"><code>MCU.getSpi()</code></a> hand out <code>replacement</code>: for a
 whole-program emulator in a test, never on the board.</div>
 </dd>
+<dt><a href="io/github/jabrena/juno/hardware/internal/NativeHttpRequests.html#setSpkiPins(java.lang.String,int,java.lang.String,int)" class="member-name-link">setSpkiPins(String, int, String, int)</a> - Static method in class io.github.jabrena.juno.hardware.internal.<a href="io/github/jabrena/juno/hardware/internal/NativeHttpRequests.html" title="class in io.github.jabrena.juno.hardware.internal">NativeHttpRequests</a></dt>
+<dd>
+<div class="block">Sets the optional primary and backup base64 SHA-256 SPKI pins for later HTTPS requests.</div>
+</dd>
 <dt><a href="io/github/jabrena/juno/robotics/navigation/GyroDifferentialPilot.html#setSteering(int,int)" class="member-name-link">setSteering(int, int)</a> - Method in class io.github.jabrena.juno.robotics.navigation.<a href="io/github/jabrena/juno/robotics/navigation/GyroDifferentialPilot.html" title="class in io.github.jabrena.juno.robotics.navigation">GyroDifferentialPilot</a></dt>
 <dd>
 <div class="block">How hard a travel steers to its heading: <code>correctionAtQuarterTurn</code> is the power correction a 90 degree error
@@ -7874,6 +7886,12 @@ millisecond counter.</div>
 <dd>
 <div class="block">Full-duplex SPI on the board's primary bus (SCK, MOSI and MISO).</div>
 </dd>
+<dt><a href="io/github/jabrena/juno/javax/net/ssl/SpkiPinningTrustManager.html" class="type-name-link" title="class in io.github.jabrena.juno.javax.net.ssl">SpkiPinningTrustManager</a> - Class in <a href="io/github/jabrena/juno/javax/net/ssl/package-summary.html">io.github.jabrena.juno.javax.net.ssl</a></dt>
+<dd>
+<div class="block">A JDK-style trust-manager marker that adds one primary and one backup SubjectPublicKeyInfo pin.</div>
+</dd>
+<dt><a href="io/github/jabrena/juno/javax/net/ssl/SpkiPinningTrustManager.html#%3Cinit%3E(java.lang.String,java.lang.String)" class="member-name-link">SpkiPinningTrustManager(String, String)</a> - Constructor for class io.github.jabrena.juno.javax.net.ssl.<a href="io/github/jabrena/juno/javax/net/ssl/SpkiPinningTrustManager.html" title="class in io.github.jabrena.juno.javax.net.ssl">SpkiPinningTrustManager</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="io/github/jabrena/juno/jdk/net/http/HttpClient.html#sslContext()" class="member-name-link">sslContext()</a> - Method in class io.github.jabrena.juno.jdk.net.http.<a href="io/github/jabrena/juno/jdk/net/http/HttpClient.html" title="class in io.github.jabrena.juno.jdk.net.http">HttpClient</a></dt>
 <dd>
 <div class="block">The <code>SSLContext</code> the client checks servers against: its own, or the board's default.</div>

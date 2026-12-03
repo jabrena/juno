@@ -78,6 +78,8 @@ initTheme();
 <li><a href="#boardDefault()" tabindex="0">boardDefault()</a></li>
 <li><a href="#getProtocol()" tabindex="0">getProtocol()</a></li>
 <li><a href="#init(io.github.jabrena.juno.javax.net.ssl.KeyManager%5B%5D,io.github.jabrena.juno.javax.net.ssl.TrustManager%5B%5D,io.github.jabrena.juno.jdk.security.SecureRandom)" tabindex="0">init(KeyManager[], TrustManager[], SecureRandom)</a></li>
+<li><a href="#primarySpkiPin()" tabindex="0">primarySpkiPin()</a></li>
+<li><a href="#backupSpkiPin()" tabindex="0">backupSpkiPin()</a></li>
 <li><a href="#trustedCertificates()" tabindex="0">trustedCertificates()</a></li>
 <li><a href="#serverCertificate()" tabindex="0">serverCertificate()</a></li>
 <li><a href="#serverPrivateKey()" tabindex="0">serverPrivateKey()</a></li>
@@ -120,33 +122,43 @@ Raspberry Pi Pico 2 W; elsewhere a request through a client with an <code>SSLCon
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#boardDefault()" class="member-name-link">boardDefault</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block"><a href="#getDefault()"><code>getDefault()</code></a> without its checked exception.</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#backupSpkiPin()" class="member-name-link">backupSpkiPin</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The backup SPKI pin used during certificate rotation, or <code>null</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefault()" class="member-name-link">getDefault</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#boardDefault()" class="member-name-link">boardDefault</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">The context that trusts the board's own roots.</div>
+<div class="block"><a href="#getDefault()"><code>getDefault()</code></a> without its checked exception.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getInstance(java.lang.String)" class="member-name-link">getInstance</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;protocol)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDefault()" class="member-name-link">getDefault</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">The context that trusts the board's own roots.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getInstance(java.lang.String)" class="member-name-link">getInstance</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;protocol)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">An uninitialised context for <code>protocol</code>, such as <code>"TLS"</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getProtocol()" class="member-name-link">getProtocol</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getProtocol()" class="member-name-link">getProtocol</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The protocol the context was created for.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#init(io.github.jabrena.juno.javax.net.ssl.KeyManager%5B%5D,io.github.jabrena.juno.javax.net.ssl.TrustManager%5B%5D,io.github.jabrena.juno.jdk.security.SecureRandom)" class="member-name-link">init</a><wbr>(<a href="KeyManager.html" title="interface in io.github.jabrena.juno.javax.net.ssl">KeyManager</a> @Nullable []&nbsp;keyManagers,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#init(io.github.jabrena.juno.javax.net.ssl.KeyManager%5B%5D,io.github.jabrena.juno.javax.net.ssl.TrustManager%5B%5D,io.github.jabrena.juno.jdk.security.SecureRandom)" class="member-name-link">init</a><wbr>(<a href="KeyManager.html" title="interface in io.github.jabrena.juno.javax.net.ssl">KeyManager</a> @Nullable []&nbsp;keyManagers,
  <a href="TrustManager.html" title="interface in io.github.jabrena.juno.javax.net.ssl">TrustManager</a> @Nullable []&nbsp;trustManagers,
  @Nullable <a href="../../../jdk/security/SecureRandom.html" title="class in io.github.jabrena.juno.jdk.security">SecureRandom</a>&nbsp;random)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Trusts the certificates of the first trust manager in <code>trustManagers</code>, or the board's own roots when there
 is none.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#primarySpkiPin()" class="member-name-link">primarySpkiPin</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The primary SPKI pin, or <code>null</code> when no pin is configured.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCertificate()" class="member-name-link">serverCertificate</a>()</code></div>
@@ -245,6 +257,24 @@ is none. <code>random</code> is not used.</div>
 <dt>Throws:</dt>
 <dd><code><a href="../../../jdk/security/KeyManagementException.html" title="class in io.github.jabrena.juno.jdk.security">KeyManagementException</a></code> - when <code>keyManagers</code> asks for a client certificate</dd>
 </dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="primarySpkiPin()">
+<h3>primarySpkiPin</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">primarySpkiPin</span>()</div>
+<div class="block">The primary SPKI pin, or <code>null</code> when no pin is configured.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="backupSpkiPin()">
+<h3>backupSpkiPin</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">backupSpkiPin</span>()</div>
+<div class="block">The backup SPKI pin used during certificate rotation, or <code>null</code>.</div>
 </div>
 </section>
 </li>

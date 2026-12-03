@@ -213,7 +213,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String httpsInclude() {
-        return "#include <WiFiClientSecure.h>\n";
+        return "#include <WiFiClientSecure.h>\n#include \"mbedtls/x509_crt.h\"\n#include \"mbedtls/pk.h\"\n#include \"mbedtls/sha256.h\"\n";
     }
 
     /**
@@ -244,6 +244,18 @@ final class Esp32CoreRuntime implements CoreRuntime {
                           return 0;
                         }
                         int result = WiFiClientSecure::connect(host, port);
+                        if (result != 0 && juno_tls_spki_pinning_configured()) {
+                          const mbedtls_x509_crt* peer = getPeerCertificate();
+                          uint8_t der[1024];
+                          int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                          uint8_t digest[32];
+                          if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                              || !juno_tls_spki_matches(digest)) {
+                            juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                            stop();
+                            return 0;
+                          }
+                        }
                         juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
                         return result;
                       }
@@ -284,6 +296,18 @@ final class Esp32CoreRuntime implements CoreRuntime {
                       return 0;
                     }
                     int result = WiFiClientSecure::connect(host, port);
+                    if (result != 0 && juno_tls_spki_pinning_configured()) {
+                      const mbedtls_x509_crt* peer = getPeerCertificate();
+                      uint8_t der[1024];
+                      int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                      uint8_t digest[32];
+                      if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                          || !juno_tls_spki_matches(digest)) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                        stop();
+                        return 0;
+                      }
+                    }
                     juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
                     return result;
                   }
@@ -328,6 +352,10 @@ final class Esp32CoreRuntime implements CoreRuntime {
                   juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
                   juno_tls_set_error(JUNO_TLS_OK);
                   return 1;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t* primary, int32_t primaryLength,
+                    const uint8_t* backup, int32_t backupLength) {
+                  return juno_tls_configure_spki_pins(primary, primaryLength, backup, backupLength) ? 1 : 0;
                 }
                 """;
     }

@@ -60,7 +60,13 @@ removing the old anchor in a later firmware release.
 
 TLS runtimes also keep a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
 acceptable again, and native clients expose stable categories for invalid time, invalid trust, untrusted roots,
-certificate validity failures and handshake failures. These diagnostics do not provide a trust-all fallback.
+certificate validity failures, handshake failures and SPKI pin mismatches. These diagnostics do not provide a trust-all
+fallback.
+
+Applications may add SPKI pinning with the JDK-style `SpkiPinningTrustManager`. The pins are SHA-256 digests of the
+canonical DER SubjectPublicKeyInfo, encoded as base64, and are checked only after ordinary CA, hostname and date
+validation. Two pins support overlap during certificate rotation. The implementation is available on the ESP32-family
+and Portenta runtimes; unsupported runtimes reject a configured pin rather than silently ignoring it.
 
 ## Post-quantum cryptography
 

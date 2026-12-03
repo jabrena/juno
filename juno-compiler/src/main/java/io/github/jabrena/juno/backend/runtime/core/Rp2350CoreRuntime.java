@@ -290,6 +290,9 @@ final class Rp2350CoreRuntime implements CoreRuntime {
                   juno_tls_set_error(JUNO_TLS_OK);
                   return 1;
                 }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t*, int32_t, const uint8_t*, int32_t) {
+                  return 0;
+                }
                 """;
     }
 

@@ -236,6 +236,34 @@ host name against the board's trusted root certificates. A certificate that fail
 
 On the UNO R4 WiFi and the Nano ESP32, an expired certificate that chains to a trusted root is rejected, as tested on the board.
 
+### Pinning the server public key
+
+For defense in depth, wrap the normal trust manager with `SpkiPinningTrustManager`. Each value is the standard base64
+encoding of the SHA-256 digest of the server certificate's DER SubjectPublicKeyInfo. Pinning runs after normal CA-chain,
+hostname and validity-date checks; it never replaces trust validation. Keep the backup while rotating a certificate,
+then promote it to primary in a later firmware release:
+
+```java
+TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
+store.load(null, null);
+factory.init(store);
+TrustManager pinned = new SpkiPinningTrustManager("<primary-SPKI-SHA256-base64>",
+        "<backup-SPKI-SHA256-base64>");
+SSLContext context = SSLContext.getInstance("TLS");
+// On boards, use an empty key-manager array; the runtime supplies its own SecureRandom.
+TrustManager[] managers = new TrustManager[2];
+managers[0] = factory.getTrustManagers()[0];
+managers[1] = pinned;
+context.init(new KeyManager[0], managers, null);
+HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+```
+
+SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W and
+other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
+form Juno can inspect. See `HttpsSpkiPinning` for a complete example; the pins must be provisioned for the endpoint
+before deploying it.
+
 ### Trusting your own certificate
 
 A program can trust its own certificate, such as the CA of a server on the local network, the way the JDK does it: load
