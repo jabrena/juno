@@ -1,6 +1,6 @@
 ## 1. Contract and capability model
 
-- [ ] 1.1 Evaluate wolfSSL/wolfCrypt as the first provider target and decide GPLv3 versus commercial licensing; do not assume Arduino R4 TLS support implies PQC support.
+- [ ] 1.1 Select and evaluate a maintained native provider, including licensing and maintenance constraints; do not assume Arduino R4 TLS support implies PQC support.
 - [ ] 1.2 Define board-independent algorithm, parameter-set, operation, encoding, and buffer-size value types for ML-KEM, ML-DSA, and SLH-DSA.
 - [ ] 1.3 Add explicit PQC provider capabilities separate from TLS capabilities, including unsupported-board diagnostics.
 - [ ] 1.4 Add API architecture and zero-allocation rules for the new board-side security packages.
@@ -14,7 +14,7 @@
 
 ## 3. Native provider integration
 
-- [ ] 3.1 Build a standalone wolfSSL/wolfCrypt footprint spike for the UNO R4 RA4M1 and document ML-KEM/ML-DSA memory, entropy, timing, and code-size evidence.
+- [ ] 3.1 Build a standalone provider footprint spike for the UNO R4 RA4M1 and document ML-KEM/ML-DSA memory, entropy, timing, and code-size evidence.
 - [ ] 3.2 Obtain explicit approval before adding any Maven, native, or Arduino dependency.
 - [ ] 3.3 Add the provider adapter and generated shim only for boards with verified provider support.
 - [ ] 3.4 Add board capability entries and fail-closed behavior for unsupported parameter sets and operations.

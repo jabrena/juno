@@ -4,7 +4,7 @@ Phase 1 and Phase 2 make classical HTTPS properties and failures explicit. The c
 
 Juno's board API is zero-allocation and its compiler is closed-world: unsupported operations must be rejected during linking or fail explicitly at runtime. There are currently no PQC APIs or provider implementations in `juno-api` or `juno-compiler`.
 
-The initial provider evaluation target is wolfSSL/wolfCrypt through the official Arduino-wolfSSL distribution. It advertises ML-KEM and ML-DSA APIs and the upstream library documents ML-KEM, ML-DSA, and SLH-DSA support. This is only a candidate until licensing, footprint, entropy, and RA4M1 feasibility are accepted.
+The provider target remains open. Any candidate must provide maintained, reviewed implementations for the required algorithms and pass licensing, footprint, entropy, and RA4M1 feasibility checks before integration.
 
 ## Goals / Non-Goals
 
@@ -32,12 +32,12 @@ The initial provider evaluation target is wolfSSL/wolfCrypt through the official
 - **Use provider-owned opaque handles with caller-owned byte arrays.** The API may use small immutable descriptors and opaque provider handles, but key material, ciphertext, signatures, and messages remain in caller-provided buffers. No per-loop collections, streams, or hidden heap allocation are permitted on the board.
 - **Support only NIST-standard algorithm names.** The first contracts cover ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA (FIPS 205). Parameter-set and encoding names must be provider metadata, not inferred from TLS version.
 - **Prefer fail-closed behavior.** No fallback to classical algorithms, insecure providers, or software implementations is allowed unless explicitly selected and reported by a future capability contract.
-- **Evaluate wolfSSL before integrating it.** The UNO R4 WiFi's RA4M1 provides 32 KB SRAM and 256 KB flash, so the first proof must measure the smallest ML-KEM/ML-DSA configuration with `WOLFSSL_NO_MALLOC`-style settings and caller-owned buffers. wolfSSL's Arduino distribution is GPLv3 or commercial; no source or binary may be added until the repository's licensing decision is made.
+- **Evaluate a provider before integrating it.** The UNO R4 WiFi's RA4M1 provides 32 KB SRAM and 256 KB flash, so the first proof must measure the smallest ML-KEM/ML-DSA configuration with no hidden allocation and caller-owned buffers. No source or binary may be added until the provider's license and maintenance decision is made.
 
 ## Risks / Trade-offs
 
 - [Risk] No current Arduino board/provider may satisfy the Phase 3 capability contract. → Mitigation: ship capability discovery and deterministic unsupported diagnostics first; do not claim a board is PQC-capable.
-- [Risk] wolfSSL may not fit the UNO R4 RA4M1 or may require a commercial license. → Mitigation: run a standalone footprint/benchmark spike first; keep the provider optional and do not merge it without license approval.
+- [Risk] The selected provider may not fit the UNO R4 RA4M1 or may have unacceptable licensing terms. → Mitigation: run a standalone footprint/benchmark spike first; keep the provider optional and do not merge it without license approval.
 - [Risk] Standard Java KEM and Signature APIs are object-oriented and allocation-heavy. → Mitigation: define only the subset that maps to fixed buffers and provider handles, and test allocation behavior on board-side examples.
 - [Risk] Native provider APIs differ across boards. → Mitigation: keep adapters behind a provider SPI and require generated shims to be board-specific while the API and compiler remain board-neutral.
 - [Risk] PQC API availability could be confused with PQC HTTPS. → Mitigation: separate `PQC` capabilities from `HTTPS/TLS` capabilities and document that TLS 1.2 boards remain classical for HTTPS.

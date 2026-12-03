@@ -15,7 +15,7 @@ The change is needed now to establish stable API and capability contracts before
 - Add conformance tests, compiler/linker reachability checks, and documentation for supported boards and providers.
 - Report that these APIs provide standalone cryptographic operations only; do not advertise PQC HTTPS while a board's TLS stack remains TLS 1.2-only.
 - Do not add a Maven dependency or vendor a cryptographic implementation as part of this proposal without a separate approved decision.
-- Evaluate wolfSSL/wolfCrypt as the first native provider candidate for the UNO R4 RA4M1, subject to footprint and GPLv3/commercial-license approval.
+- Evaluate a maintained native provider for the UNO R4 RA4M1, subject to footprint, licensing, entropy, and maintenance approval.
 
 ## Capabilities
 
