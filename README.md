@@ -486,6 +486,8 @@ single instruction. That is also why there is no dynamic class loading, reflecti
 - https://docs.arduino.cc/hardware/uno-rev3/
 - https://docs.arduino.cc/hardware/portenta-h7/
 - https://docs.arduino.cc/hardware/nano-esp32/
+- https://github.com/pq-code-package/mlkem-native
+- https://github.com/pq-code-package/mldsa-native
 - https://docs.m5stack.com/en/core/Cardputer-Adv
 - https://lejos.sourceforge.io/
 - https://lejos.sourceforge.io/ev3/docs/index.html
