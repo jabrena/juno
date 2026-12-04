@@ -11,6 +11,6 @@
   <extension>
     <groupId>com.github.seregamorph</groupId>
     <artifactId>maven-timeline-extension</artifactId>
-    <version>0.8</version>
+    <version>1.0</version>
   </extension>
 </extensions>
