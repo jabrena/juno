@@ -10,10 +10,11 @@ Juno API or compiler dependency.
 - `native/mlkem-native/` — ML-KEM, FIPS 203.
 - `native/mldsa-native/` — ML-DSA, FIPS 204.
 
-Only the provider library sources are vendored. Upstream tests, examples,
-platform-specific assembly, and binaries are not included. The provider
-adapter, entropy hook, and generated Juno shim will be added only after the
-standalone integration is reviewed.
+Only the provider library source trees are vendored. Upstream tests, examples,
+and binaries are not included. The snapshots retain upstream platform-specific
+files for source provenance, but the UNO R4 build selects the portable C path.
+The provider adapter, entropy hook, and generated Juno shim will be added only
+after the standalone integration is reviewed.
 
 ## Reproducibility
 

@@ -10,8 +10,9 @@ the future provider adapter.
 | `mldsa-native` | `9c64c0f20528aa0393b374c0ed4e992aadf52219` | <https://github.com/pq-code-package/mldsa-native> | Apache-2.0 OR ISC OR MIT, per file |
 
 The source snapshots under `native/` contain only the provider library source
-trees. Test-only code, examples, generated binaries, and platform-specific
-backends outside the portable C path were not imported.
+trees. Test-only code, examples, and generated binaries were not imported. The
+snapshots retain upstream platform-specific files, although the UNO R4 build
+selects only the portable C path.
 
 The license texts are preserved in:
 
