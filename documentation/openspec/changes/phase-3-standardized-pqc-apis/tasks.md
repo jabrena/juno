@@ -14,8 +14,8 @@
 
 ## 3. Native provider integration
 
-- [ ] 3.1 Build a standalone `mlkem-native` footprint spike for the UNO R4 RA4M1 and document ML-KEM memory, entropy, timing, and code-size evidence. The deterministic experiment is complete; hardware-entropy evidence remains.
-- [ ] 3.2 Build the corresponding `mldsa-native` spike only if the ML-KEM result is viable; record the same evidence and licensing inventory. The deterministic experiment is complete; hardware-entropy evidence remains.
+- [x] 3.1 Build a standalone `mlkem-native` footprint spike for the UNO R4 RA4M1 and document ML-KEM memory, entropy, timing, and code-size evidence.
+- [x] 3.2 Build the corresponding `mldsa-native` spike only if the ML-KEM result is viable; record the same evidence and licensing inventory.
 - [x] 3.3 Keep `slhdsa-c` out of the board runtime until its production-readiness status changes and a separate review approves it.
 - [x] 3.4 Use `liboqs` only as an optional host-side conformance/reference implementation unless a later board study proves it suitable.
 - [x] 3.5 Obtain explicit approval before adding any Maven, native, or Arduino dependency.
