@@ -10,14 +10,15 @@ the future provider adapter.
 | `mldsa-native` | `9c64c0f20528aa0393b374c0ed4e992aadf52219` | <https://github.com/pq-code-package/mldsa-native> | Apache-2.0 OR ISC OR MIT, per file |
 
 The source snapshots under `native/` contain only the provider library source
-trees. Test-only code, examples, and generated binaries were not imported. The
-snapshots retain upstream platform-specific files, although the UNO R4 build
-selects only the portable C path.
+trees. Test-only code, examples, documentation, and generated binaries were
+not imported. The snapshots retain upstream platform-specific implementation
+files, although the UNO R4 build selects only the portable C path.
 
 The license texts are preserved in:
 
 - [`LICENSE-mlkem-native`](LICENSE-mlkem-native)
 - [`LICENSE-mldsa-native`](LICENSE-mldsa-native)
+- [`NOTICE`](NOTICE)
 
 The inventory must be updated whenever either revision changes. A future
 adapter change must also identify the exact source files compiled into each
