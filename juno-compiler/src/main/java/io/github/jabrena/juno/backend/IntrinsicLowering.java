@@ -178,6 +178,7 @@ public final class IntrinsicLowering {
         registerMonitors();
         registerConcurrency();
         registerSerial();
+        registerMlKem();
         registerStrings();
         registerSystem();
         registerStorage();
@@ -186,6 +187,15 @@ public final class IntrinsicLowering {
         registerEmail();
         registerJson();
         registerHttpServer();
+    }
+
+    private void registerMlKem() {
+        shim(Intrinsic.ML_KEM_KEY_PAIR, "juno_mlkem_key_pair", Result.WORD,
+                List.of(arg(0), arg(1)), ShimFeature.ML_KEM);
+        shim(Intrinsic.ML_KEM_ENCAPSULATE, "juno_mlkem_encapsulate", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.ML_KEM);
+        shim(Intrinsic.ML_KEM_DECAPSULATE, "juno_mlkem_decapsulate", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.ML_KEM);
     }
 
     public void emit(StringBuilder output, FrameLayout frame, IrInstruction.IntrinsicCall call) {

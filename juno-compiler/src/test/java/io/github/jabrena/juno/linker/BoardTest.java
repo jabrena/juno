@@ -84,6 +84,7 @@ class BoardTest {
                 arguments(Board.UNO_R4_WIFI, Capability.WATCHDOG, true),
                 arguments(Board.UNO_R4_WIFI, Capability.WIFI, true),
                 arguments(Board.UNO_R4_WIFI, Capability.HTTPS_CLIENT, true),
+                arguments(Board.UNO_R4_WIFI, Capability.ML_KEM_512, false),
                 arguments(Board.UNO_R4_WIFI, Capability.LED_MATRIX, true),
                 arguments(Board.UNO_R4_WIFI, Capability.USB_HID, true),
                 arguments(Board.UNO_R4_WIFI, Capability.HTTPS_SERVER, false),
@@ -899,7 +900,8 @@ class BoardTest {
                         && capability != Capability.M5_BATTERY && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM
-                        && capability != Capability.ONBOARD_SD_CARD)
+                        && capability != Capability.ONBOARD_SD_CARD
+                        && capability != Capability.ML_KEM_512)
                 .allMatch(Board.UNO_R4_WIFI::supports);
     }
 
