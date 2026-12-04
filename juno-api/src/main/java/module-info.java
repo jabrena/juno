@@ -42,6 +42,7 @@ module io.github.jabrena.juno.api {
     exports io.github.jabrena.juno.hardware.time;
     exports io.github.jabrena.juno.hardware.touch;
     exports io.github.jabrena.juno.javax.net.ssl;
+    exports io.github.jabrena.juno.javax.crypto;
     exports io.github.jabrena.juno.jdk.lang;
     exports io.github.jabrena.juno.jdk.net;
     exports io.github.jabrena.juno.jdk.net.http;

@@ -8,20 +8,19 @@ import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
+import io.github.jabrena.juno.javax.net.ssl.KeyManager;
+import io.github.jabrena.juno.javax.net.ssl.SSLContext;
 import io.github.jabrena.juno.javax.net.ssl.SpkiPinningTrustManager;
+import io.github.jabrena.juno.javax.net.ssl.TrustManager;
+import io.github.jabrena.juno.javax.net.ssl.TrustManagerFactory;
+import io.github.jabrena.juno.jdk.net.URI;
+import io.github.jabrena.juno.jdk.net.http.HttpClient;
+import io.github.jabrena.juno.jdk.net.http.HttpRequest;
+import io.github.jabrena.juno.jdk.net.http.HttpResponse;
+import io.github.jabrena.juno.jdk.security.KeyStore;
 import io.github.jabrena.juno.util.Delay;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.security.KeyStore;
-import javax.net.ssl.KeyManager;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.TrustManagerFactory;
-
 /**
  * Demonstrates HTTPS certificate pinning. Replace the two example values with the base64 SHA-256 digests of the
  * server certificate's DER SubjectPublicKeyInfo, keeping both during a planned certificate rotation. The normal CA,

@@ -55,6 +55,8 @@ final class CapabilityRequirements {
     private static Map<Intrinsic, Capability> intrinsicCapabilities() {
         Map<Intrinsic, Capability> required = new EnumMap<>(Intrinsic.class);
         require(required, Capability.UUID_RANDOM, Intrinsic.UUID_RANDOM);
+        require(required, Capability.ML_KEM_512, Intrinsic.ML_KEM_KEY_PAIR, Intrinsic.ML_KEM_ENCAPSULATE,
+                Intrinsic.ML_KEM_DECAPSULATE);
         require(required, Capability.LED_MATRIX, Intrinsic.LED_MATRIX_BEGIN, Intrinsic.LED_MATRIX_LOAD_FRAME,
                 Intrinsic.LED_MATRIX_COLUMNS, Intrinsic.LED_MATRIX_CLEAR);
         require(required, Capability.M5_DISPLAY, Intrinsic.M5_DISPLAY_BEGIN, Intrinsic.M5_DISPLAY_WIDTH,

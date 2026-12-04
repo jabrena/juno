@@ -440,7 +440,13 @@ This is a multi-module Maven build:
 - [`juno-third-parties/`](juno-third-parties) — integrations maintained outside the core compiler:
   [`juno-rcx-firmware/`](juno-third-parties/juno-rcx-firmware) generates the independent H8/300
   firmware for the LEGO RCX, and [`juno-pico-secure/`](juno-third-parties/juno-pico-secure) builds
-  the Raspberry Pi Pico 2 W TrustZone secure firmware.
+  the Raspberry Pi Pico 2 W TrustZone secure firmware; [`juno-pqc/`](juno-third-parties/juno-pqc)
+  contains pinned portable-C ML-KEM and ML-DSA provider sources for board-specific integration.
+
+The current PQC integration is limited to standalone ML-KEM-512 operations on the UNO R4 WiFi. It does not make
+HTTPS post-quantum: the board's TLS path remains separate and current non-R4 board integrations remain TLS 1.2-only
+where documented. ML-DSA and SLH-DSA APIs, and hybrid TLS negotiation, remain future work tracked in
+[Issue #566](https://github.com/jabrena/juno/issues/566).
 - [`coverage-aggregator/`](coverage-aggregator) — collects JaCoCo coverage reports from the modules
   during the coverage profile.
 
@@ -486,6 +492,8 @@ single instruction. That is also why there is no dynamic class loading, reflecti
 - https://docs.arduino.cc/hardware/uno-rev3/
 - https://docs.arduino.cc/hardware/portenta-h7/
 - https://docs.arduino.cc/hardware/nano-esp32/
+- https://github.com/pq-code-package/mlkem-native
+- https://github.com/pq-code-package/mldsa-native
 - https://docs.m5stack.com/en/core/Cardputer-Adv
 - https://lejos.sourceforge.io/
 - https://lejos.sourceforge.io/ev3/docs/index.html

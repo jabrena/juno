@@ -58,6 +58,14 @@ final class ArduinoCli {
         if (PORTENTA_H7_FQBN.equals(requiredFqbn)) {
             arguments.addAll(List.of("--build-property", SDFAT_BLOCK_DEVICE_INTERFACE));
         }
+        Path provider = sketchDirectory.resolve("juno-pqc/mlkem-native");
+        if (java.nio.file.Files.isDirectory(provider)) {
+            String include = provider.toAbsolutePath().normalize().toString();
+            arguments.addAll(List.of("--build-property",
+                    "compiler.c.extra_flags=-DMLK_CONFIG_PARAMETER_SET=512 -I" + include,
+                    "--build-property",
+                    "compiler.cpp.extra_flags=-DMLK_CONFIG_PARAMETER_SET=512 -I" + include));
+        }
         arguments.add(absolute(sketchDirectory));
         run(captured(arguments.toArray(String[]::new)));
     }

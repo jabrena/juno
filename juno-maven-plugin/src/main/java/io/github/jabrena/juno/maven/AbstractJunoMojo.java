@@ -42,6 +42,13 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     @Parameter(property = "juno.outputDirectory", defaultValue = "${project.build.directory}/juno", required = true)
     private File outputDirectory;
 
+    /** Reviewed native provider source root, copied only into sketches that reach a PQC intrinsic. */
+    @Parameter(property = "juno.pqc.source", defaultValue = "${project.basedir}/../juno-third-parties/juno-pqc/native",
+            required = true)
+    private File pqcSource;
+
+    private final PqcSourceInstaller pqcSourceInstaller = new PqcSourceInstaller();
+
     /**
      * Have the generated garbage collector print one Serial line per collection (arena bytes used
      * before/after), visible via {@code juno:monitor}. Off by default: costs no extra
@@ -154,6 +161,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
                 layout.assembly(), layout.runtimeShim());
         result.sketchWrapper().writeTo(layout.wrapper());
         result.writeCbomTo(layout.cbom());
+        pqcSourceInstaller.install(layout.directory(), result.runtimeShim(), pqcSource.toPath());
 
         CompilationReport report = result.report();
         String targetFqbn = targetFqbn(result.fqbn());

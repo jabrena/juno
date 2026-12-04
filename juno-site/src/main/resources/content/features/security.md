@@ -75,10 +75,34 @@ TLS stack to provide post-quantum key exchange or signatures, suitable certifica
 flash, and a compatible server. Hybrid TLS 1.3 negotiation is the likely transition path: a classical algorithm keeps
 interoperability while a post-quantum algorithm protects against future quantum attacks.
 
-Juno currently tracks PQC as a runtime and firmware capability rather than a supported board feature. The ESP32,
-Arduino-Pico and Portenta cores tested so far do not expose a production-ready PQC HTTPS path. Any future support must
-be measured separately from ordinary TLS 1.2 or TLS 1.3 support, because a successful TLS handshake does not prove
-post-quantum protection. Follow [Issue #566](https://github.com/jabrena/juno/issues/566) for the PQC and TLS roadmap.
+Juno currently tracks PQC as a runtime and firmware capability rather than a general HTTPS feature. The UNO R4 WiFi
+is the first supported board for an experimental, standalone ML-KEM-512 API backed by the pinned
+[`mlkem-native`](https://github.com/pq-crystals/mlkem-native) provider and the RA4M1 hardware entropy source. The
+allocation-free [`KEM`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/javax/crypto/KEM.java)
+API currently exposes ML-KEM-512 with caller-owned buffers: an 800-byte public key, 1,632-byte private key,
+768-byte ciphertext and 32-byte shared secret. It is application-level key establishment only: it does not change
+the board's HTTPS implementation or negotiate post-quantum TLS. The standalone example is
+[`MlKem512Exchange`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/MlKem512Exchange.java).
+
+For an application-layer diagnostic, [`UnoR4MlKemHttpLoopback`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/UnoR4MlKemHttpLoopback.java)
+starts an UNO R4 `HttpServer`, generates an ML-KEM-512 key pair and exposes `/pqc/public-key`, `/pqc/exchange` and
+`/pqc/status`. After flashing it, query the diagnostic endpoint with `curl http://<board-ip>/pqc/status`. The board
+uses a reduced arena and keeps the KEM operation outside the HTTP worker because the UNO R4 carrier stack is too small
+for reliable native decapsulation inside a request handler. The example uses plain HTTP only to exercise the API on a
+trusted local network; it does not authenticate the server, encrypt an application payload or provide PQC TLS. A real
+deployment must use authenticated HTTPS (including certificate or SPKI pinning where appropriate) and an explicit,
+reviewed KDF and AEAD scheme before treating the ML-KEM shared secret as application protection.
+
+The UNO R4 integration was verified on hardware with randomized RA4M1 SCE5 entropy. ML-KEM-512 key generation,
+encapsulation and decapsulation completed successfully, using 67,712 bytes of flash and 10,160 bytes of global SRAM.
+The vendored ML-DSA-44 provider also passed key generation, signing and verification at the native-provider level,
+but ML-DSA is not yet exposed as a Juno API. These measurements establish toolchain, entropy and footprint
+feasibility; they do not establish side-channel resistance, secure key storage or PQC HTTPS support.
+
+Other boards remain unsupported until a provider is integrated and verified for that board. The ESP32, Arduino-Pico
+and Portenta cores tested so far do not expose a production-ready PQC HTTPS path. Any future support must be measured
+separately from ordinary TLS 1.2 or TLS 1.3 support, because a successful TLS handshake does not prove post-quantum
+protection. Follow [Issue #566](https://github.com/jabrena/juno/issues/566) for the PQC and TLS roadmap.
 
 ## Secret storage
 

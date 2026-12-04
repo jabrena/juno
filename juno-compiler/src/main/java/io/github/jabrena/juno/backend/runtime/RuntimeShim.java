@@ -488,6 +488,7 @@ public final class RuntimeShim {
                 new ShimFeatureBlock(ShimFeature.ATOMICS, atomicRuntime::helpers),
                 new ShimFeatureBlock(ShimFeature.DURATION, () -> runtimeSource.load("common/duration.cpp")),
                 new ShimFeatureBlock(ShimFeature.UUID_RANDOM, core::uuidRandomHelpers),
+                new ShimFeatureBlock(ShimFeature.ML_KEM, () -> runtimeSource.load("common/mlkem.cpp")),
                 new ShimFeatureBlock(ShimFeature.UUID, () -> uuidRuntime.helpers(
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"),
                         uses(ShimFeature.UUID_RANDOM)))));

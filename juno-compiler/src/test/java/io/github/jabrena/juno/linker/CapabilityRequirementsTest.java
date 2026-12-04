@@ -70,4 +70,15 @@ class CapabilityRequirementsTest {
     void shouldNotRequireCapabilityForPortableIntrinsics() {
         assertThat(requirements.forIntrinsic(Intrinsic.GPIO_DIGITAL_WRITE)).isEmpty();
     }
+
+    @Test
+    @DisplayName("ML-KEM operations require the standalone ML-KEM-512 capability")
+    void shouldRequireMlKemCapabilityForEveryOperation() {
+        assertThat(requirements.forIntrinsic(Intrinsic.ML_KEM_KEY_PAIR))
+                .contains(Capability.ML_KEM_512);
+        assertThat(requirements.forIntrinsic(Intrinsic.ML_KEM_ENCAPSULATE))
+                .contains(Capability.ML_KEM_512);
+        assertThat(requirements.forIntrinsic(Intrinsic.ML_KEM_DECAPSULATE))
+                .contains(Capability.ML_KEM_512);
+    }
 }
