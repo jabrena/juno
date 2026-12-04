@@ -440,7 +440,8 @@ This is a multi-module Maven build:
 - [`juno-third-parties/`](juno-third-parties) — integrations maintained outside the core compiler:
   [`juno-rcx-firmware/`](juno-third-parties/juno-rcx-firmware) generates the independent H8/300
   firmware for the LEGO RCX, and [`juno-pico-secure/`](juno-third-parties/juno-pico-secure) builds
-  the Raspberry Pi Pico 2 W TrustZone secure firmware.
+  the Raspberry Pi Pico 2 W TrustZone secure firmware; [`juno-pqc/`](juno-third-parties/juno-pqc)
+  contains pinned portable-C ML-KEM and ML-DSA provider sources for board-specific integration.
 - [`coverage-aggregator/`](coverage-aggregator) — collects JaCoCo coverage reports from the modules
   during the coverage profile.
 
