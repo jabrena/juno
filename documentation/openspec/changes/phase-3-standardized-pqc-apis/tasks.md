@@ -7,10 +7,10 @@
 
 ## 2. Standard API adapters
 
-- [ ] 2.1 Implement the constrained `javax.crypto.KEM`-shaped ML-KEM API contract with caller-owned buffers.
+- [x] 2.1 Implement the constrained `javax.crypto.KEM`-shaped ML-KEM-512 API contract with caller-owned buffers; extend it for additional parameter sets only after provider review.
 - [ ] 2.2 Implement the constrained `java.security.Signature`-shaped ML-DSA and SLH-DSA API contract.
-- [ ] 2.3 Implement static provider selection and deterministic unsupported-operation exceptions.
-- [ ] 2.4 Register compiler intrinsics and linker reachability rules for only the supported API subset.
+- [x] 2.3 Implement static ML-KEM-512 provider selection and deterministic unsupported-operation exceptions; signature-provider selection remains open.
+- [x] 2.4 Register compiler intrinsics and linker reachability rules for the supported ML-KEM-512 subset.
 
 ## 3. Native provider integration
 
@@ -19,13 +19,17 @@
 - [x] 3.3 Keep `slhdsa-c` out of the board runtime until its production-readiness status changes and a separate review approves it.
 - [x] 3.4 Use `liboqs` only as an optional host-side conformance/reference implementation unless a later board study proves it suitable.
 - [x] 3.5 Obtain explicit approval before adding any Maven, native, or Arduino dependency.
-- [ ] 3.6 Add the provider adapter and generated shim only for boards with verified provider support.
-- [ ] 3.7 Add board capability entries and fail-closed behavior for unsupported parameter sets and operations.
+- [x] 3.6 Add the `mlkem-native` provider adapter and generated shim only for the hardware-verified UNO R4 WiFi path.
+- [x] 3.7 Add the UNO R4 WiFi capability entry and fail-closed behavior for unsupported boards, parameter sets and operations.
 
 ## 4. Verification and documentation
 
 - [ ] 4.1 Add host-side conformance tests for encodings, parameter sets, invalid inputs, and deterministic failures.
-- [ ] 4.2 Add compiler/linker tests for reachable and unreachable PQC operations and generated shim determinism.
+- [x] 4.2 Add compiler/linker tests for reachable ML-KEM operations and generated shim determinism; add unreachable-operation cases with the remaining APIs.
 - [ ] 4.3 Add zero-allocation and caller-buffer tests for board-side paths.
-- [ ] 4.4 Add documentation and support-matrix entries that distinguish standalone PQC APIs from TLS 1.2-only HTTPS.
-- [ ] 4.5 Validate that Phase 3 does not claim PQC or hybrid HTTPS; defer TLS integration to Phase 4.
+- [x] 4.4 Add documentation and support-matrix entries that distinguish standalone ML-KEM APIs from TLS 1.2-only HTTPS.
+- [x] 4.5 Validate that Phase 3 does not claim PQC or hybrid HTTPS; defer TLS integration to Phase 4.
+
+The completed work is the ML-KEM-512 slice of Phase 3. ML-DSA and SLH-DSA standard-shaped APIs, broader parameter-set
+value types, signature-provider integration, and the remaining conformance/zero-allocation cases are intentionally
+still open.
