@@ -764,6 +764,64 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("A UNO R4 program can combine HTTP client, HTTP server and standalone ML-KEM")
+    void shouldCompileHttpClientServerAndMlKemTogetherOnTheUnoR4Wifi() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import com.sun.net.httpserver.HttpServer;
+                import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.javax.crypto.KEM;
+                import java.net.InetSocketAddress;
+                import java.net.URI;
+                import java.net.http.HttpClient;
+                import java.net.http.HttpRequest;
+                import java.net.http.HttpResponse;
+                @Board(ArduinoUnoR4WiFiBoard.class)
+                public final class AsmPqcHttp {
+                    public static void main(String[] args) throws Exception {
+                        byte[] publicKey = new byte[KEM.ML_KEM_512_PUBLIC_KEY_BYTES];
+                        byte[] privateKey = new byte[KEM.ML_KEM_512_PRIVATE_KEY_BYTES];
+                        byte[] ciphertext = new byte[KEM.ML_KEM_512_CIPHERTEXT_BYTES];
+                        byte[] encapsulated = new byte[KEM.SHARED_SECRET_BYTES];
+                        byte[] decapsulated = new byte[KEM.SHARED_SECRET_BYTES];
+                        KEM.generateKeyPair(KEM.ML_KEM_512, publicKey, privateKey);
+
+                        HttpServer server = HttpServer.create(new InetSocketAddress(80), 1);
+                        server.createContext("/key", exchange -> exchange.sendResponseHeaders(200, 0));
+                        server.start();
+
+                        HttpClient client = HttpClient.newHttpClient();
+                        HttpResponse<String> response = client.send(
+                                HttpRequest.newBuilder(URI.create("http://example.com/key")).build(),
+                                HttpResponse.BodyHandlers.ofString());
+                        KEM.encapsulate(KEM.ML_KEM_512, ciphertext, encapsulated, publicKey);
+                        KEM.decapsulate(KEM.ML_KEM_512, decapsulated, ciphertext, privateKey);
+                        response.statusCode();
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmPqcHttp", source);
+
+        // When
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.AsmPqcHttp");
+        Path shim = temporaryDirectory.resolve("AsmPqcHttpShim.cpp");
+        Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
+
+        // Then
+        assertThat(result.runtimeShim())
+                .contains("juno_mlkem_key_pair")
+                .contains("juno_mlkem_encapsulate")
+                .contains("juno_mlkem_decapsulate")
+                .contains("juno_http_request")
+                .contains("juno_http_server_begin");
+        syntaxCheckCpp(compiler, shim);
+    }
+
+    @Test
     @DisplayName("Portable UDP shims are valid C++ on the UNO R4 WiFi")
     void shouldCompilePortableUdpShimsOnTheUnoR4Wifi() throws Exception {
         // Given

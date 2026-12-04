@@ -84,7 +84,7 @@ class BoardTest {
                 arguments(Board.UNO_R4_WIFI, Capability.WATCHDOG, true),
                 arguments(Board.UNO_R4_WIFI, Capability.WIFI, true),
                 arguments(Board.UNO_R4_WIFI, Capability.HTTPS_CLIENT, true),
-                arguments(Board.UNO_R4_WIFI, Capability.ML_KEM_512, false),
+                arguments(Board.UNO_R4_WIFI, Capability.ML_KEM_512, true),
                 arguments(Board.UNO_R4_WIFI, Capability.LED_MATRIX, true),
                 arguments(Board.UNO_R4_WIFI, Capability.USB_HID, true),
                 arguments(Board.UNO_R4_WIFI, Capability.HTTPS_SERVER, false),
@@ -900,9 +900,34 @@ class BoardTest {
                         && capability != Capability.M5_BATTERY && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM
-                        && capability != Capability.ONBOARD_SD_CARD
-                        && capability != Capability.ML_KEM_512)
+                        && capability != Capability.ONBOARD_SD_CARD)
                 .allMatch(Board.UNO_R4_WIFI::supports);
+    }
+
+    @Test
+    @DisplayName("ML-KEM generates the provider shim deterministically on the UNO R4 WiFi")
+    void shouldGenerateMlKemShimDeterministically() throws Exception {
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.javax.crypto.KEM;
+                @Board(ArduinoUnoR4WiFiBoard.class)
+                public final class MlKem {
+                    public static void main(String[] args) {
+                        byte[] publicKey = new byte[KEM.ML_KEM_512_PUBLIC_KEY_BYTES];
+                        byte[] privateKey = new byte[KEM.ML_KEM_512_PRIVATE_KEY_BYTES];
+                        KEM.generateKeyPair(KEM.ML_KEM_512, publicKey, privateKey);
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.MlKem", source);
+
+        CompilationResult first = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.MlKem");
+        CompilationResult second = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.MlKem");
+
+        assertThat(first.runtimeShim()).isEqualTo(second.runtimeShim())
+                .contains("juno_mlkem_key_pair");
     }
 
     @ParameterizedTest(name = "{0} supports {1}: {2}")

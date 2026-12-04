@@ -21,6 +21,23 @@
 #ifndef MLK_CONFIG_H
 #define MLK_CONFIG_H
 
+/* Juno's UNO R4 integration provides the large ML-KEM working buffers from
+ * the native heap. The default provider configuration puts up to 10 KB on the
+ * caller's stack, which is not safe after the HTTP runtime has started its
+ * carrier. */
+#define MLK_CONFIG_CUSTOM_ALLOC_FREE
+#define MLK_CUSTOM_ALLOC(v, T, N) T *v = (T *)juno_mlkem_alloc(sizeof(T) * (N))
+#define MLK_CUSTOM_FREE(v, T, N) juno_mlkem_free((v), sizeof(T) * (N))
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void *juno_mlkem_alloc(size_t size);
+void juno_mlkem_free(void *pointer, size_t size);
+#ifdef __cplusplus
+}
+#endif
+
 /**
  * Specifies the parameter set for ML-KEM:
  *  - MLK_CONFIG_PARAMETER_SET=512 corresponds to ML-KEM-512
