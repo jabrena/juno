@@ -1,0 +1,10 @@
+Juno PQC native provider sources
+
+This module includes source code from:
+
+  mlkem-native project authors, https://github.com/pq-code-package/mlkem-native
+  mldsa-native project authors, https://github.com/pq-code-package/mldsa-native
+
+The implementation source files are available under the alternative terms
+Apache-2.0, ISC, or MIT as identified by their SPDX headers. The applicable
+license texts are preserved in LICENSE-mlkem-native and LICENSE-mldsa-native.

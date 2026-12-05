@@ -73,6 +73,17 @@ class SSLContextTest {
     }
 
     @Test
+    void carriesPrimaryAndBackupSpkiPinsThroughTheTrustManager() throws Exception {
+        SSLContext context = SSLContext.getInstance("TLS");
+        SpkiPinningTrustManager pinning = new SpkiPinningTrustManager(
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", null);
+        context.init(null, new TrustManager[] {pinning}, null);
+
+        assertThat(context.primarySpkiPin()).isEqualTo("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+        assertThat(context.backupSpkiPin()).isNull();
+    }
+
+    @Test
     @DisplayName("an unknown protocol, client certificates and an uninitialised context or factory are rejected")
     void rejectsWhatTheBoardCannotDo() throws Exception {
         SSLContext context = SSLContext.getInstance("TLS");

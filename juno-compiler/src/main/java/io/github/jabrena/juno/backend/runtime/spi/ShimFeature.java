@@ -73,6 +73,7 @@ public enum ShimFeature {
     HTTP_REQUEST_TEXT_BODY,
     HTTP_TIMEOUT,
     HTTPS_TRUSTED_CERTIFICATE,
+    HTTPS_SPKI_PINNING,
     HTTP_SERVER,
     HTTP_SERVER_HEADERS,
     /** {@code HttpExchange.getRequestBody()}: {@code common/http-server-request-body.cpp} over the streams table. */
@@ -112,6 +113,8 @@ public enum ShimFeature {
     UUID,
     /** A board-native cryptographic random source used by {@code UUID.randomUUID()}. */
     UUID_RANDOM,
+    /** ML-KEM provider adapter and its approved native implementation. */
+    ML_KEM,
     /** {@code java.time.LocalDateTime}: immutable calendar values represented by one-word handles. */
     LOCAL_DATE_TIME,
     /** Internet-backed UTC synchronization used by {@code LocalDateTime.now()}. */

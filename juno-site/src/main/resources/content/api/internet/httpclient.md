@@ -236,6 +236,34 @@ host name against the board's trusted root certificates. A certificate that fail
 
 On the UNO R4 WiFi and the Nano ESP32, an expired certificate that chains to a trusted root is rejected, as tested on the board.
 
+### Pinning the server public key
+
+For defense in depth, wrap the normal trust manager with `SpkiPinningTrustManager`. Each value is the standard base64
+encoding of the SHA-256 digest of the server certificate's DER SubjectPublicKeyInfo. Pinning runs after normal CA-chain,
+hostname and validity-date checks; it never replaces trust validation. Keep the backup while rotating a certificate,
+then promote it to primary in a later firmware release:
+
+```java
+TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
+store.load(null, null);
+factory.init(store);
+TrustManager pinned = new SpkiPinningTrustManager("<primary-SPKI-SHA256-base64>",
+        "<backup-SPKI-SHA256-base64>");
+SSLContext context = SSLContext.getInstance("TLS");
+// On boards, use an empty key-manager array; the runtime supplies its own SecureRandom.
+TrustManager[] managers = new TrustManager[2];
+managers[0] = factory.getTrustManagers()[0];
+managers[1] = pinned;
+context.init(new KeyManager[0], managers, null);
+HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+```
+
+SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W and
+other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
+form Juno can inspect. See `HttpsSpkiPinning` for a complete example; the pins must be provisioned for the endpoint
+before deploying it.
+
 ### Trusting your own certificate
 
 A program can trust its own certificate, such as the CA of a server on the local network, the way the JDK does it: load
@@ -259,6 +287,26 @@ The context carries only trust anchors. The board's TLS client does the handshak
 supported. A program that calls `sslContext(...)` uses its own anchors only: on the ESP32 boards, the bundled Mozilla
 roots are then left out of the program. On a board that cannot change its trust at runtime, a request through such a
 client fails with an `IOException`.
+
+Juno validates the custom material at the native boundary before replacing the active trust store. It must contain at
+least one complete `BEGIN CERTIFICATE` / `END CERTIFICATE` PEM block; malformed or truncated material is rejected and
+the previously active trust store remains selected. Keep the `SSLContext` and its certificate strings reachable for as
+long as the client can issue requests, because the board retains a caller-owned pointer rather than copying the PEM.
+
+### Rotating the bundled roots
+
+The ESP32 bundle is pinned by SHA-256 in the compiler's board capability model and is emitted into the generated
+firmware. To rotate it, update `juno-compiler/src/main/resources/runtime/esp32/ca-certificates.pem`, calculate its
+hash with `shasum -a 256`, update the corresponding `Board.tlsCapabilities()` value, and run the compiler/runtime test
+suite. The CBOM records the bundle identity and hash so a generated firmware can be matched to the source bundle.
+
+For a private CA, rotate the CA in the `KeyStore` and rebuild the `SSLContext`; do not disable certificate validation or
+fall back to the board roots during a rotation. Test the new CA before removing the old one from the service, then
+remove the old anchor in a subsequent firmware release.
+
+TLS handshakes use a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again. Native runtimes classify invalid time, invalid trust material, untrusted roots, certificate validity
+failures and handshake failures without weakening certificate validation.
 
 ## Examples
 

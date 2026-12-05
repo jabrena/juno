@@ -28,7 +28,7 @@ public enum Board {
             ArduinoCore.CLASSIC_AVR, UnoGeneration.R3, new BoardMemoryProfile(2048, 1024, 1024, 512, 512, MemoryAuthority.LINKER, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.BIG_NUMBERS,
                     Capability.WATCHDOG)),
     UNO_R4_WIFI("io/github/jabrena/juno/annotations/ArduinoUnoR4WiFiBoard", "arduino-uno-r4-wifi", "UNO R4 WiFi",
-            "arduino:renesas_uno:unor4wifi", ArduinoCore.RENESAS_UNO, UnoGeneration.R4, new BoardMemoryProfile(32768, 8192, 25736, 2048, 8192, MemoryAuthority.LINKER, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.LED_MATRIX, Capability.DISPLAY, Capability.WIFI, Capability.ONBOARD_WIFI,
+            "arduino:renesas_uno:unor4wifi", ArduinoCore.RENESAS_UNO, UnoGeneration.R4, new BoardMemoryProfile(32768, 8192, 25736, 2048, 8192, MemoryAuthority.LINKER, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.ML_KEM_512, Capability.LED_MATRIX, Capability.DISPLAY, Capability.WIFI, Capability.ONBOARD_WIFI,
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.TLS_EMAIL,
                     Capability.HTTP_SERVER, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.WATCHDOG,
@@ -177,6 +177,35 @@ public enum Board {
      */
     public BoardModel boardModel() {
         return BoardModel.valueOf(name());
+    }
+
+    /** The compiler's current, explicitly classified TLS properties for this board. */
+    public TlsCapabilities tlsCapabilities() {
+        return switch (this) {
+            case UNO_R3 -> TlsCapabilities.unavailable();
+            case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.TrustAnchors.UNKNOWN, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "coprocessor-native", "unknown");
+            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER -> new TlsCapabilities("ESP32 TLS client",
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED,
+                    TlsCapabilities.ClientCertificates.UNKNOWN, "mozilla-root-bundle",
+                    "sha256:796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe");
+            case PICO_2_W -> new TlsCapabilities("BearSSL secure client", TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "arduino-pico-native",
+                    "sha256:796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe");
+            case PORTENTA_H7 -> new TlsCapabilities("Mbed TLS", TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.GUARANTEED,
+                    TlsCapabilities.TrustAnchors.BUNDLED_ROOTS, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "portenta-shared-roots", "unknown");
+        };
     }
 
     /** The Arduino core this board's sketches are built with, which decides how generated code calls into it. */

@@ -24,6 +24,12 @@ public enum Capability {
             return board.displayName() + " has no board-native cryptographic entropy source";
         }
     },
+    ML_KEM_512("ML-KEM-512 standalone key encapsulation") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no approved ML-KEM-512 provider; HTTPS remains classical TLS";
+        }
+    },
     LED_MATRIX("LedMatrix") {
         @Override
         public String unsupportedReason(Board board) {
