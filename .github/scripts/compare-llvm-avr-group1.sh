@@ -34,43 +34,46 @@ examples=(
 
 printf '%s\n' "${examples[@]}" > "$reports/examples.txt"
 
+# Generates one example with one backend, compiles it with arduino-cli and records its flash and SRAM use.
+# Every step checks its own status: compile_one calls this from an if, where bash ignores set -e.
 compile_backend() {
-  local main="$1" backend="$2" name out log sketch docker_log flash ram status
+  local main="$1" backend="$2" name out log sketch docker_log flash ram
+  local backend_args=(-Djuno.backend="$backend")
   name="${main##*.}"
   out="$reports/sketches/$name/$backend"
   log="$reports/sketches/$name/$backend-maven.log"
+  docker_log="$reports/sketches/$name/$backend-arduino.log"
   mkdir -p "$out"
-
   if [[ "$backend" == llvm ]]; then
-    ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
-      -Djuno.main="$main" -Djuno.board=arduino-uno-r3 -Djuno.backend=llvm \
-      -Djuno.llvm.home="$llvm_home" -Djuno.outputDirectory="$out" > "$log" 2>&1
-  else
-    ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
-      -Djuno.main="$main" -Djuno.board=arduino-uno-r3 -Djuno.backend=asm \
-      -Djuno.outputDirectory="$out" > "$log" 2>&1
+    backend_args+=(-Djuno.llvm.home="$llvm_home")
   fi
 
+  ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
+    -Djuno.main="$main" -Djuno.board=arduino-uno-r3 "${backend_args[@]}" \
+    -Djuno.outputDirectory="$out" > "$log" 2>&1 || { echo "juno:compile failed, see $log" >&2; return 1; }
+
   sketch="$(find "$out" -mindepth 1 -maxdepth 1 -type d -name "${name}*" -print -quit)"
-  docker_log="$reports/sketches/$name/$backend-arduino.log"
-  docker run --rm -v "$sketch:/sketch:ro" "$arduino_cli_image" \
-    arduino-cli compile --fqbn arduino:avr:uno "/sketch/$(basename "$sketch")" > "$docker_log" 2>&1
+  [[ -n "$sketch" ]] || { echo "no sketch generated under $out" >&2; return 1; }
+  # Mount the output directory, so the sketch is a folder named like its .ino inside it.
+  docker run --rm -v "$out:/sketches:ro" "$arduino_cli_image" \
+    arduino-cli compile --fqbn arduino:avr:uno "/sketches/$(basename "$sketch")" > "$docker_log" 2>&1 \
+    || { echo "arduino-cli compile failed, see $docker_log" >&2; return 1; }
 
   flash="$(sed -n 's/^Sketch uses \([0-9][0-9]* bytes ([0-9][0-9]*%)\).*/\1/p' "$docker_log")"
-  ram="$(sed -n 's/^Global variables use \([0-9][0-9]* bytes ([0-9][0-9]*%), leaving [0-9][0-9]* bytes\).*/\1/p' "$docker_log")"
+  ram="$(sed -n 's/^Global variables use \([0-9][0-9]* bytes ([0-9][0-9]*%)\).*/\1/p' "$docker_log")"
+  [[ -n "$flash" && -n "$ram" ]] || { echo "no flash/SRAM report in $docker_log" >&2; return 1; }
   printf 'OK\t%s\t%s\t%s\t%s\n' "$name" "$backend" "$flash" "$ram" >> "$reports/results.tsv"
 }
 
 compile_one() {
-  local main="$1" name
+  local main="$1" name backend
   name="${main##*.}"
-  {
-    compile_backend "$main" asm
-    compile_backend "$main" llvm
-  } || {
-    printf 'FAIL\t%s\n' "$name" >> "$reports/results.tsv"
-    return 0
-  }
+  for backend in asm llvm; do
+    if ! compile_backend "$main" "$backend"; then
+      printf 'FAIL\t%s\t%s\n' "$name" "$backend" >> "$reports/results.tsv"
+    fi
+  done
+  return 0
 }
 
 : > "$reports/results.tsv"
