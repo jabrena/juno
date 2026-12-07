@@ -2130,6 +2130,37 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("A Nano ESP32 HTTPS program hands the const peer key to the pin check through a cast")
+        void shouldCastTheConstPeerKeyOnTheEsp32() throws Exception {
+            // Given: plain HTTPS, which links the pin check whether or not the program configures pins
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoPlainHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(ArduinoNanoEsp32Board.class)
+                    public final class NanoPlainHttps {
+                        public static void main(String[] args) throws Exception {
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(HttpClient.newHttpClient().send(request,
+                                    HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """);
+
+            // When
+            String shim = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoPlainHttps").runtimeShim();
+
+            // Then: the ESP32 core's mbedtls_pk_write_pubkey_der takes a non-const key, so the const one needs a cast
+            assertThat(shim).contains("const_cast<mbedtls_pk_context*>(&peer->pk)");
+            assertThat(shim).doesNotContain("mbedtls_pk_write_pubkey_der(&peer->pk");
+        }
+
+        @Test
         @DisplayName("A Portenta HTTPS client sets the clock and checks each certificate's dates after the handshake")
         void shouldCheckCertificateDatesOnThePortenta() throws Exception {
             // Given: the Mbed TLS date helpers are prebuilt without working dates, so the shim compares them itself

@@ -247,7 +247,8 @@ final class Esp32CoreRuntime implements CoreRuntime {
                         if (result != 0 && juno_tls_spki_pinning_configured()) {
                           const mbedtls_x509_crt* peer = getPeerCertificate();
                           uint8_t der[1024];
-                          int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                          int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                              const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
                           uint8_t digest[32];
                           if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
                               || !juno_tls_spki_matches(digest)) {
@@ -299,7 +300,8 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     if (result != 0 && juno_tls_spki_pinning_configured()) {
                       const mbedtls_x509_crt* peer = getPeerCertificate();
                       uint8_t der[1024];
-                      int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                      int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                          const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
                       uint8_t digest[32];
                       if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
                           || !juno_tls_spki_matches(digest)) {
