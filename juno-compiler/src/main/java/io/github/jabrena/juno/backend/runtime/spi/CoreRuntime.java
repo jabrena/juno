@@ -286,6 +286,9 @@ public interface CoreRuntime {
                 extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t*, int32_t) {
                   return 0;
                 }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t*, int32_t, const uint8_t*, int32_t) {
+                  return 0;
+                }
                 """;
     }
 

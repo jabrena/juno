@@ -115,7 +115,18 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                 #include "MbedSSLClient.h"
                 #include "mbedtls/ssl.h"
                 #include "mbedtls/x509_crt.h"
+                #include "mbedtls/pk.h"
+                #include "mbedtls/sha256.h"
                 """;
+    }
+
+    /**
+     * The shared TLS state (accepted-time lower bound, diagnostics, SPKI pins): emitted for every HTTPS, SMTP and POP3
+     * program, ahead of {@link #httpsTrustHelpers} and {@link #httpsHelpers}, which both use it.
+     */
+    @Override
+    public String tlsClockHelpers() {
+        return runtimeSource.load("common/tls-state.cpp");
     }
 
     /**
@@ -133,7 +144,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String httpsHelpers() {
         SntpServer server = SntpServer.from(System.getenv());
-        return trustedRootsDefinition() + runtimeSource.load("common/tls-state.cpp") + """
+        return trustedRootsDefinition() + """
                 // Sets the system clock over SNTP unless it is already set; false when it cannot be set.
                 static bool juno_portenta_tls_clock_once() {
                   WiFiUDP juno_tls_clock_udp;
@@ -239,6 +250,24 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                     return true;
                   }
 
+                  bool juno_spki_matches() {
+                    if (!juno_tls_spki_pinning_configured() || !client) return true;
+                    TLSSocket* tls = static_cast<TLSSocket*>(client->getSocket());
+                    const mbedtls_x509_crt* peer = tls == nullptr ? nullptr
+                        : mbedtls_ssl_get_peer_cert(tls->get_ssl_context());
+                    uint8_t der[1024];
+                    // Mbed TLS 2.x declares the key non-const although it only reads it; the peer cert is const.
+                    int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                        const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
+                    uint8_t digest[32];
+                    if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                        || !juno_tls_spki_matches(digest)) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                      return false;
+                    }
+                    return true;
+                  }
+
                   int connect(const char* host, uint16_t port) override {
                     if (!juno_portenta_tls_clock()) {
                       juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
@@ -254,7 +283,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                       juno_tls_set_error(JUNO_TLS_ERROR_HANDSHAKE);
                       return 0;
                     }
-                    if (juno_certificates_current()) {
+                    if (juno_certificates_current() && juno_spki_matches()) {
                       juno_tls_set_error(JUNO_TLS_OK);
                       return 1;
                     }
@@ -263,6 +292,23 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                   }
                 };
                 """.replace("${HOST}", server.host()).replace("${PORT}", Integer.toString(server.port()));
+    }
+
+    @Override
+    public String httpsTrustHelpers() {
+        return """
+                // The shared chain is built once from the bundled roots, so a custom CA cannot replace it at runtime;
+                // a context without one (an SPKI-pinning context, say) keeps those roots and is accepted.
+                extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t* certificate, int32_t) {
+                  if (certificate == nullptr) return 1;
+                  juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
+                  return 0;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t* primary, int32_t primaryLength,
+                    const uint8_t* backup, int32_t backupLength) {
+                  return juno_tls_configure_spki_pins(primary, primaryLength, backup, backupLength) ? 1 : 0;
+                }
+                """;
     }
 
     /**
