@@ -14,6 +14,15 @@ public final class SpkiPinningTrustManager implements TrustManager, javax.net.ss
     private final @Nullable String primary;
     private final @Nullable String backup;
 
+    /**
+     * Creates a trust manager that pins the server's SubjectPublicKeyInfo.
+     *
+     * @param primary the base64 SHA-256 digest of the expected SubjectPublicKeyInfo (43 or 44 characters), or
+     *     {@code null} for no primary pin
+     * @param backup the base64 SHA-256 digest of a backup SubjectPublicKeyInfo (43 or 44 characters), or {@code null}
+     *     for no backup pin
+     * @throws IllegalArgumentException if a non-null pin is not 43 or 44 characters long
+     */
     public SpkiPinningTrustManager(@Nullable String primary, @Nullable String backup) {
         validate(primary);
         validate(backup);
