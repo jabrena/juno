@@ -44,7 +44,6 @@ sealed interface CliCommand permits CliCommand.Help, CliCommand.Version, Compile
                                             extra flash/RAM/time when omitted.
                   --metrics                 Print deterministic generated-code counts and fixed-frame sizes.
                                             Use the final ELF and target hardware for size/cycle measurements.
-                  --tls-policy <policy>     Report the TLS policy: default, audit, https-only, or strict-tls.
                   Also emits <Main>Shim.cpp and the matching <Main>.ino wrapper alongside it.
                   Runtime-risk resource estimates and structured findings are printed automatically
                   afterward (also true of juno-maven-plugin's compile/verify/flash goals).
@@ -62,7 +61,6 @@ sealed interface CliCommand permits CliCommand.Help, CliCommand.Version, Compile
                                             @Board annotation or when @Board declares more than one board
                   --ir                      Print the lowered/optimized Juno IR per reachable method
                   --cfg                     Print each reachable method's basic-block control flow graph
-                  --tls-policy <policy>     Report the TLS policy: default, audit, https-only, or strict-tls.
 
                 Global options:
                   --help, -h                Show this help

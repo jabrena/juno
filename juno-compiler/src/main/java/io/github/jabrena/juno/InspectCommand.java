@@ -1,7 +1,6 @@
 package io.github.jabrena.juno;
 
 import io.github.jabrena.juno.analysis.BasicBlock;
-import io.github.jabrena.juno.board.TlsPolicy;
 import io.github.jabrena.juno.ir.IrBasicBlock;
 import io.github.jabrena.juno.ir.IrInstruction;
 import io.github.jabrena.juno.ir.IrMethod;
@@ -12,14 +11,12 @@ import io.github.jabrena.juno.linker.Program;
 import java.io.PrintStream;
 
 /** {@code juno inspect}: prints what the compiler sees, optionally with each method's control flow graph and IR. */
-record InspectCommand(ProgramSelection program, boolean showIr, boolean showCfg, TlsPolicy tlsPolicy)
-        implements CliCommand {
+record InspectCommand(ProgramSelection program, boolean showIr, boolean showCfg) implements CliCommand {
 
     static InspectCommand parse(CommandLineArguments arguments) {
         ProgramSelection.Parser program = new ProgramSelection.Parser();
         boolean showIr = false;
         boolean showCfg = false;
-        TlsPolicy tlsPolicy = TlsPolicy.DEFAULT;
         while (arguments.hasNext()) {
             String option = arguments.next();
             if (program.accept(option, arguments)) {
@@ -28,11 +25,10 @@ record InspectCommand(ProgramSelection program, boolean showIr, boolean showCfg,
             switch (option) {
                 case "--ir" -> showIr = true;
                 case "--cfg" -> showCfg = true;
-                case "--tls-policy" -> tlsPolicy = TlsPolicy.fromId(arguments.valueFor(option));
                 default -> throw arguments.unknownOption(option);
             }
         }
-        return new InspectCommand(program.build(), showIr, showCfg, tlsPolicy);
+        return new InspectCommand(program.build(), showIr, showCfg);
     }
 
     @Override
@@ -41,8 +37,7 @@ record InspectCommand(ProgramSelection program, boolean showIr, boolean showCfg,
         Program linked = pipeline.link(program.classPath(), program.mainClass(), program.board());
         IrProgram lowered = pipeline.lower(linked);
         IrProgram optimized = pipeline.optimize(lowered);
-        CompilationReport report = CompilationReport.from(linked, lowered, optimized,
-                RuntimeConfig.DEFAULT.resolveFor(linked.board()), tlsPolicy);
+        CompilationReport report = CompilationReport.from(linked, lowered, optimized);
 
         out.println("Entry point: " + report.entryPoint().displayName());
         out.println("Board: " + report.board().displayName() + " (fqbn " + report.board().fqbn() + ")");

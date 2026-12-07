@@ -13,7 +13,6 @@ import java.util.HexFormat;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("TLS capability model")
 class TlsCapabilitiesTest {
@@ -46,18 +45,5 @@ class TlsCapabilitiesTest {
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bundle));
 
         assertThat(Board.NANO_ESP32.tlsCapabilities().trustBundleHash()).isEqualTo("sha256:" + hash);
-    }
-
-    @Test
-    void shouldParsePoliciesCaseInsensitively() {
-        assertThat(TlsPolicy.fromId("STRICT-TLS")).isEqualTo(TlsPolicy.STRICT_TLS);
-        assertThat(TlsPolicy.DEFAULT.id()).isEqualTo("default");
-    }
-
-    @Test
-    void shouldRejectUnknownPolicy() {
-        assertThatThrownBy(() -> TlsPolicy.fromId("trust-all"))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("Unknown TLS policy");
     }
 }

@@ -376,6 +376,45 @@ the URI scheme changes the transport security requirement.</p>
 1.6-compatible CBOM containing the HTTP and HTTPS operations reachable at link time, the HTTP client features in use,
 and explicit <code>unknown</code> values where the compiler cannot prove a TLS implementation or trust property. The CBOM is
 link-time evidence; it does not claim that a board, certificate chain or remote server will complete a connection.</p>
+<h2 id="tls-policy">TLS policy</h2>
+<p>As on the JDK, there is no build option that selects a TLS policy: the program's own code states it, and the compiler
+reads it from what the program does with <code>java.net.http</code>. Every <code>juno:compile</code>, <code>juno:verify</code> and <code>juno:flash</code> prints
+it with its findings (<code>TLS policy: …</code>, <code>TLS findings: […]</code>), and the CBOM records them as <code>juno.tls.policy</code> and
+<code>juno.tls.findings</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>What the program does</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code></td>
+<td>HTTPS through <code>HttpClient.newHttpClient()</code>: the board's roots, host name and date checks, no redirects</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyDefault.java"><code>TlsPolicyDefault</code></a></td>
+</tr>
+<tr>
+<td><code>audit</code></td>
+<td>Can leave HTTPS: a plain <code>http</code> request, a scheme known only at runtime, or <code>Redirect.ALWAYS</code>. It builds, and each finding is reported</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyAudit.java"><code>TlsPolicyAudit</code></a></td>
+</tr>
+<tr>
+<td><code>https-only</code></td>
+<td>HTTPS only, with a redirect policy of its own that stays on HTTPS: <code>Redirect.NORMAL</code> refuses an https→http downgrade</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyHttpsOnly.java"><code>TlsPolicyHttpsOnly</code></a></td>
+</tr>
+<tr>
+<td><code>strict-tls</code></td>
+<td>HTTPS only, with trust of its own through <code>HttpClient.Builder.sslContext</code>: SPKI pins or its own CA</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyStrictTls.java"><code>TlsPolicyStrictTls</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>When a program shows more than one, the weakest wins: any way out of HTTPS makes it <code>audit</code>. Findings never fail the
+build, with one exception: a program that can send HTTPS on a board without a TLS client (<code>NO_TLS_CLIENT</code>) is
+rejected, as a JDK client would fail its handshake.</p>
 <h2 id="certificate-validation-and-time">Certificate validation and time</h2>
 <p>Juno's HTTPS client validates the server certificate against the board runtime's trusted roots. Certificate validity
 dates cannot be checked reliably until the board has a correct clock, so the HTTPS and TLS email paths synchronise

@@ -52,20 +52,11 @@ public record CompilationReport(MethodRef entryPoint, Board board, int reachable
             }
         }
         RuntimeRiskReport runtimeRisks = new RuntimeRiskAnalyzer(runtimeConfig).analyze(program, optimized, lowered);
+        TlsPolicyEvaluation tls = TlsPolicyEvaluation.evaluate(program.httpReachability(),
+                program.board().tlsCapabilities());
         return new CompilationReport(program.entryPoint(), program.board(), program.methods().size(), irBlocks,
                 Set.copyOf(intrinsics), runtimeRisks,
                 new ConfigAnalyzer(runtimeConfig).analyze(runtimeRisks), runtimeConfig, program.httpReachability(),
-                program.board().tlsCapabilities(), TlsPolicy.DEFAULT,
-                TlsPolicyEvaluation.evaluate(TlsPolicy.DEFAULT, program.httpReachability(),
-                        program.board().tlsCapabilities()));
-    }
-
-    static CompilationReport from(Program program, IrProgram lowered, IrProgram optimized,
-                                  ResolvedRuntimeConfig runtimeConfig, TlsPolicy tlsPolicy) {
-        CompilationReport report = from(program, lowered, optimized, runtimeConfig);
-        return new CompilationReport(report.entryPoint(), report.board(), report.reachableMethods(), report.irBlocks(),
-                report.intrinsics(), report.runtimeRisks(), report.configSuggestions(), report.runtimeConfig(),
-                report.httpReachability(), report.tlsCapabilities(), tlsPolicy,
-                TlsPolicyEvaluation.evaluate(tlsPolicy, report.httpReachability(), report.tlsCapabilities()));
+                program.board().tlsCapabilities(), tls.policy(), tls);
     }
 }

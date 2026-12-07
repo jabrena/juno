@@ -42,6 +42,24 @@ Juno's compiler writes a deterministic `<Main>.cbom.json` beside the generated s
 and explicit `unknown` values where the compiler cannot prove a TLS implementation or trust property. The CBOM is
 link-time evidence; it does not claim that a board, certificate chain or remote server will complete a connection.
 
+## TLS policy
+
+As on the JDK, there is no build option that selects a TLS policy: the program's own code states it, and the compiler
+reads it from what the program does with `java.net.http`. Every `juno:compile`, `juno:verify` and `juno:flash` prints
+it with its findings (`TLS policy: …`, `TLS findings: […]`), and the CBOM records them as `juno.tls.policy` and
+`juno.tls.findings`.
+
+| Policy | What the program does | Example |
+| --- | --- | --- |
+| `default` | HTTPS through `HttpClient.newHttpClient()`: the board's roots, host name and date checks, no redirects | [`TlsPolicyDefault`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyDefault.java) |
+| `audit` | Can leave HTTPS: a plain `http` request, a scheme known only at runtime, or `Redirect.ALWAYS`. It builds, and each finding is reported | [`TlsPolicyAudit`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyAudit.java) |
+| `https-only` | HTTPS only, with a redirect policy of its own that stays on HTTPS: `Redirect.NORMAL` refuses an https→http downgrade | [`TlsPolicyHttpsOnly`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyHttpsOnly.java) |
+| `strict-tls` | HTTPS only, with trust of its own through `HttpClient.Builder.sslContext`: SPKI pins or its own CA | [`TlsPolicyStrictTls`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyStrictTls.java) |
+
+When a program shows more than one, the weakest wins: any way out of HTTPS makes it `audit`. Findings never fail the
+build, with one exception: a program that can send HTTPS on a board without a TLS client (`NO_TLS_CLIENT`) is
+rejected, as a JDK client would fail its handshake.
+
 ## Certificate validation and time
 
 Juno's HTTPS client validates the server certificate against the board runtime's trusted roots. Certificate validity

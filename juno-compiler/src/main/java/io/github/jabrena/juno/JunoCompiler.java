@@ -31,7 +31,7 @@ public final class JunoCompiler {
         IrProgram lowered = pipeline.lower(program);
         IrProgram optimized = pipeline.optimize(lowered);
         ResolvedRuntimeConfig runtimeConfig = request.runtimeConfig().resolveFor(program.board());
-        CompilationReport report = CompilationReport.from(program, lowered, optimized, runtimeConfig, request.tlsPolicy());
+        CompilationReport report = CompilationReport.from(program, lowered, optimized, runtimeConfig);
         report.tlsPolicyEvaluation().rejectIfNeeded();
         GeneratedCode code = backendFor(program.board(), request, runtimeConfig).generate(optimized);
         String runtimeShim = code.runtimeShim() + linkedDecisionModel(request, report)
