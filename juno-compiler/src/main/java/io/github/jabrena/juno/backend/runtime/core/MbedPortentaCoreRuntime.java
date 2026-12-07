@@ -12,6 +12,7 @@ import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -42,6 +43,24 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     public String i2cBus() {
         // The Portenta variant exposes its secondary I2C bus as Wire1.
         return "Wire1";
+    }
+
+    /**
+     * {@code Wire} is the H7's I2C0 (D11/D12, Hat Carrier header pins 27/28), {@code Wire1} its internal bus and
+     * {@code Wire2} its I2C2 (PH12/PH11, header pins 3/5, the Grove Base Hat's I2C sockets).
+     */
+    @Override
+    public List<String> i2cBuses() {
+        return List.of("Wire", "Wire1", "Wire2");
+    }
+
+    /**
+     * {@code Serial} is the USB console. {@code Serial1} is D13/D14 (Hat Carrier header pins 29/32), {@code Serial2}
+     * PA15/PF6 and {@code Serial3} PJ8/PJ9 (header pins 8/10, the Grove Base Hat's UART socket).
+     */
+    @Override
+    public List<String> uartPorts() {
+        return List.of("", "Serial1", "Serial2", "Serial3");
     }
 
     /**
