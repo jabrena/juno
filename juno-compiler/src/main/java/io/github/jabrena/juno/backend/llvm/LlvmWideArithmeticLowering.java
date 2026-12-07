@@ -95,11 +95,14 @@ final class LlvmWideArithmeticLowering {
                     conversion.target());
             case IrInstruction.DoubleToFloat conversion -> {
                 String value = llvm.loadDouble(output, conversion.value());
-                String result = architecture == Architecture.AVR
-                        ? llvm.call(output, "i32", "juno_d2f", List.of("i64"),
-                                List.of(llvm.cast(output, "bitcast", "double", value, "i64")))
-                        : llvm.cast(output, "fptrunc", "double", value, "float");
-                llvm.storeFloat(output, result, conversion.target());
+                if (architecture == Architecture.AVR) {
+                    // The AVR runtime returns the float's bits as an i32, already the word a float slot holds.
+                    llvm.store(output, llvm.call(output, "i32", "juno_d2f", List.of("i64"),
+                            List.of(llvm.cast(output, "bitcast", "double", value, "i64"))), conversion.target());
+                } else {
+                    llvm.storeFloat(output, llvm.cast(output, "fptrunc", "double", value, "float"),
+                            conversion.target());
+                }
             }
             case IrInstruction.LongToDouble conversion -> llvm.storeDouble(output, llvm.cast(output, "sitofp", "i64",
                     llvm.loadLong(output, conversion.valueLow(), conversion.valueHigh()), "double"),
