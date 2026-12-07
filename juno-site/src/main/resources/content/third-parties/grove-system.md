@@ -11,7 +11,7 @@ Seeed Studio's [Grove](https://wiki.seeedstudio.com/Grove_System/) system connec
 | Shield or carrier | UNO R3 | UNO R4 WiFi | Nano ESP32 | Portenta H7 | Pico 2 W | Grove sockets |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Grove Base Shield](grove-base-shield) | ✓ | ✓ |  |  |  | Digital D2 to D8, analog A0 to A3, I2C, UART |
-| [Grove Base Hat for Raspberry Pi](grove-base-hat) on the [Portenta Hat Carrier](../arduino-shields/portenta-hat-carrier) |  |  |  | ✓ |  | Digital D5, D16, D22, D24, D26; PWM |
+| [Grove Base Hat for Raspberry Pi](grove-base-hat) on the [Portenta Hat Carrier](../arduino-shields/portenta-hat-carrier) |  |  |  | ✓ |  | Digital D5, D16, D22, D24, D26; PWM; I2C; UART |
 | [Grove Shield for Pi Pico](grove-shield-for-pi-pico) |  |  |  |  | ✓ | Digital D16, D18, D20; analog A0 to A2; I2C0, I2C1, UART0, UART1, SPI0 |
 | [Nano Connector Carrier](nano-connector-carrier) |  |  | ✓ |  |  | Analog A0/A1 and A2/A3, UART, I2C and Qwiic |
 
@@ -29,6 +29,7 @@ Each sensor has its own page, with its wiring and examples.
 | [Sound Sensor v1.6](sound-sensor-v16) | Analog | [`GroveSoundV16`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveSoundV16.java) | Raw microphone level |
 | [Gas sensor](gas-sensor) | Analog | [`GroveAnalogGas`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveAnalogGas.java) | Raw gas reading |
 | [PIR Motion Sensor](pir-motion-sensor) | Digital | [`GrovePirMotion`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GrovePirMotion.java) | Motion detected or not |
+| [12-bit Magnetic Rotary Position Sensor (AS5600)](magnetic-rotary-position-sensor-as5600) | I2C | [`GroveAs5600`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveAs5600.java) | Magnet angle in 4096 steps, degrees and turned degrees (`Encoder`) |
 | [BMI088 accelerometer and gyroscope](bmi088-accelerometer-and-gyroscope) | I2C | [`Bmi088`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/imu/Bmi088.java) | Acceleration, angular velocity and integrated heading |
 | [Ultrasonic Ranger](ultrasonic-ranger) | Digital | [`GroveUltrasonicRanger`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveUltrasonicRanger.java) | Distance in metres |
 | [Infrared emitter and receiver](infrared-emitter-and-receiver) | Digital | [`GroveInfraredEmitter`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveInfraredEmitter.java), [`GroveInfraredReceiver`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveInfraredReceiver.java) | Infrared link to a LEGO RCX |
