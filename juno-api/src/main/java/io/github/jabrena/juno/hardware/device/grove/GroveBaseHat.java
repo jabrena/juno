@@ -10,8 +10,10 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  * for Raspberry Pi</a> on the 40-pin header of an Arduino Portenta Hat Carrier with a Portenta H7. The hat adds no
  * protocol for its digital, I2C and UART sockets: each one is an ordinary header pin or bus, so these resolved pins
  * can be passed directly to a Grove driver such as {@code GroveDht11} or to {@link Gpio}, {@link #getI2c()} to an I2C
- * driver such as {@code GroveAs5600}, and {@link #getUart()} to a serial one. Each pin getter returns the socket's
- * primary {@code SIG} pin.
+ * driver such as {@code GroveAs5600}, and {@link #getUart()} to a serial one. A socket carries two wires: the getter
+ * named after the socket returns its {@code SIG} pin, and the getter named after the next GPIO number its second wire
+ * ({@code getD5()} and {@code getD6()} for the {@code D5} socket), which a two-signal module such as
+ * {@code GroveDualButton} uses.
  *
  * <p>A digital socket's label is the Raspberry Pi GPIO number of its {@code SIG} wire ({@code D5} is GPIO5, header
  * pin 29), and the carrier routes that header pin to a Portenta pin:
@@ -117,6 +119,18 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  *   +-----------------+
  * </pre>
  *
+ * <p>A module that uses both wires, here the Dual Button on {@code D5}: pass {@link #getD5()} and {@link #getD6()}.
+ *
+ * <pre>
+ *    Hat socket D5           Grove cable        Dual Button module
+ *   +-----------------+
+ *   | SIG  GPIO5 (29) |---- yellow --------------- button 1
+ *   | 2nd  GPIO6 (31) |---- white  --------------- button 2
+ *   | VCC  3V3        |---- red    --------------- VCC
+ *   | GND             |---- black  --------------- GND
+ *   +-----------------+
+ * </pre>
+ *
  * <p>An I2C module, here the 12-bit Magnetic Rotary Position Sensor (AS5600), in any of the three {@code I2C}
  * sockets:
  *
@@ -148,6 +162,10 @@ public final class GroveBaseHat {
     private final int d24;
     private final int d26;
     private final int pwm;
+    private final int d6;
+    private final int d23;
+    private final int d25;
+    private final int d13;
 
     /** Creates the hat handle on a Portenta Hat Carrier on the board's own pins. Create it once, at startup. */
     public GroveBaseHat() {
@@ -168,6 +186,10 @@ public final class GroveBaseHat {
         d24 = gpio.digitalPin("GPIO161");
         d26 = gpio.digitalPin("D0");
         pwm = gpio.digitalPin("GPIO14");
+        d6 = gpio.digitalPin("D3");
+        d23 = gpio.digitalPin("GPIO159");
+        d25 = gpio.digitalPin("D5");
+        d13 = gpio.digitalPin("D2");
     }
 
     /**
@@ -217,5 +239,25 @@ public final class GroveBaseHat {
     /** The Portenta pin behind the PWM socket: header pin 32, the H7's {@code Serial1} TX, D14 (PA9). */
     public int getPwm() {
         return pwm;
+    }
+
+    /** The second wire of the D5 socket: Raspberry Pi GPIO6, header pin 31, PWM3, D3. */
+    public int getD6() {
+        return d6;
+    }
+
+    /** The second wire of the D22 socket: Raspberry Pi GPIO23, header pin 16, PI5 (raw index 159). */
+    public int getD23() {
+        return d23;
+    }
+
+    /** The second wire of the D24 socket: Raspberry Pi GPIO25, header pin 22, PWM1, D5. */
+    public int getD25() {
+        return d25;
+    }
+
+    /** The second wire of the PWM socket: Raspberry Pi GPIO13, header pin 33, PWM4, D2. */
+    public int getD13() {
+        return d13;
     }
 }

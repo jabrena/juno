@@ -27,6 +27,16 @@ class GroveBaseHatTest {
     }
 
     @Test
+    @DisplayName("Maps each socket's second wire for two-signal modules")
+    void shouldMapTheSocketsSecondWires() {
+        // Given
+        GroveBaseHat hat = new GroveBaseHat(new PortentaHatCarrier(pins(), null, mock(I2c.class), mock(Uart.class)));
+
+        // When & Then
+        assertThat(new int[] {hat.getD6(), hat.getD23(), hat.getD25(), hat.getD13()}).containsExactly(3, 159, 5, 2);
+    }
+
+    @Test
     @DisplayName("Hands drivers the I2C bus and serial port behind the hat's I2C and UART sockets")
     void shouldProvideTheI2cAndUartSockets() {
         // Given
