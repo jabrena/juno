@@ -585,6 +585,33 @@ host name against the board's trusted root certificates. A certificate that fail
 </tbody>
 </table>
 <p>On the UNO R4 WiFi and the Nano ESP32, an expired certificate that chains to a trusted root is rejected, as tested on the board.</p>
+<h3 id="pinning-the-server-public-key">Pinning the server public key</h3>
+<p>For defense in depth, add an <code>SpkiPinningTrustManager</code> to the client's <code>SSLContext</code>. Each value is the standard base64
+encoding of the SHA-256 digest of the server certificate's DER SubjectPublicKeyInfo. Pinning runs after the board's
+normal CA-chain, hostname and validity-date checks; it never replaces trust validation. Keep the backup while rotating
+a certificate, then promote it to primary in a later firmware release:</p>
+<pre><code class="language-java">TrustManager pinned = new SpkiPinningTrustManager(&quot;&lt;primary-SPKI-SHA256-base64&gt;&quot;,
+        &quot;&lt;backup-SPKI-SHA256-base64&gt;&quot;);
+SSLContext context = SSLContext.getInstance(&quot;TLS&quot;);
+// On boards, use an empty key-manager array; the runtime supplies its own SecureRandom.
+TrustManager[] managers = new TrustManager[1];
+managers[0] = pinned;
+context.init(new KeyManager[0], managers, null);
+HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+</code></pre>
+<p>With only the pinning trust manager, the board's own roots validate the chain. Do not add the trust managers of an
+empty <code>KeyStore</code>: that asks the board to trust no roots, and every request fails before a pin is compared. To pin a
+server whose CA is your own, put the pinning trust manager next to the ones from a <code>KeyStore</code> holding that CA, on the
+boards that support their own trust anchors.</p>
+<p>To compute a pin from a live server:</p>
+<pre><code class="language-bash">openssl s_client -connect example.com:443 -servername example.com &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der \
+  | openssl dgst -sha256 -binary | base64
+</code></pre>
+<p>SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W and
+other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
+form Juno can inspect. See <code>HttpsSpkiPinning</code> for a complete example; the pins must be provisioned for the endpoint
+before deploying it.</p>
 <h3 id="trusting-your-own-certificate">Trusting your own certificate</h3>
 <p>A program can trust its own certificate, such as the CA of a server on the local network, the way the JDK does it: load
 the PEM certificate into a <code>KeyStore</code>, turn it into trust managers, and give the client an <code>SSLContext</code>:</p>
@@ -604,6 +631,21 @@ HttpClient client = HttpClient.newBuilder().sslContext(context).build();
 supported. A program that calls <code>sslContext(...)</code> uses its own anchors only: on the ESP32 boards, the bundled Mozilla
 roots are then left out of the program. On a board that cannot change its trust at runtime, a request through such a
 client fails with an <code>IOException</code>.</p>
+<p>Juno validates the custom material at the native boundary before replacing the active trust store. It must contain at
+least one complete <code>BEGIN CERTIFICATE</code> / <code>END CERTIFICATE</code> PEM block; malformed or truncated material is rejected and
+the previously active trust store remains selected. Keep the <code>SSLContext</code> and its certificate strings reachable for as
+long as the client can issue requests, because the board retains a caller-owned pointer rather than copying the PEM.</p>
+<h3 id="rotating-the-bundled-roots">Rotating the bundled roots</h3>
+<p>The ESP32 bundle is pinned by SHA-256 in the compiler's board capability model and is emitted into the generated
+firmware. To rotate it, update <code>juno-compiler/src/main/resources/runtime/esp32/ca-certificates.pem</code>, calculate its
+hash with <code>shasum -a 256</code>, update the corresponding <code>Board.tlsCapabilities()</code> value, and run the compiler/runtime test
+suite. The CBOM records the bundle identity and hash so a generated firmware can be matched to the source bundle.</p>
+<p>For a private CA, rotate the CA in the <code>KeyStore</code> and rebuild the <code>SSLContext</code>; do not disable certificate validation or
+fall back to the board roots during a rotation. Test the new CA before removing the old one from the service, then
+remove the old anchor in a subsequent firmware release.</p>
+<p>TLS handshakes use a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again. Native runtimes classify invalid time, invalid trust material, untrusted roots, certificate validity
+failures and handshake failures without weakening certificate validation.</p>
 <h2 id="examples">Examples</h2>
 <ul>
 <li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpWeather.java"><code>JdkHttpWeather</code></a>
