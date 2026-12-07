@@ -78,6 +78,11 @@ initTheme();
 <li><a href="#boardDefault()" tabindex="0">boardDefault()</a></li>
 <li><a href="#getProtocol()" tabindex="0">getProtocol()</a></li>
 <li><a href="#init(io.github.jabrena.juno.javax.net.ssl.KeyManager%5B%5D,io.github.jabrena.juno.javax.net.ssl.TrustManager%5B%5D,io.github.jabrena.juno.jdk.security.SecureRandom)" tabindex="0">init(KeyManager[], TrustManager[], SecureRandom)</a></li>
+<li><a href="#primarySpkiPin()" tabindex="0">primarySpkiPin()</a></li>
+<li><a href="#backupSpkiPin()" tabindex="0">backupSpkiPin()</a></li>
+<li><a href="#primarySpkiPinLength()" tabindex="0">primarySpkiPinLength()</a></li>
+<li><a href="#backupSpkiPinLength()" tabindex="0">backupSpkiPinLength()</a></li>
+<li><a href="#hasSpkiPins()" tabindex="0">hasSpkiPins()</a></li>
 <li><a href="#trustedCertificates()" tabindex="0">trustedCertificates()</a></li>
 <li><a href="#serverCertificate()" tabindex="0">serverCertificate()</a></li>
 <li><a href="#serverPrivateKey()" tabindex="0">serverPrivateKey()</a></li>
@@ -120,6 +125,16 @@ Raspberry Pi Pico 2 W; elsewhere a request through a client with an <code>SSLCon
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#backupSpkiPin()" class="member-name-link">backupSpkiPin</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The backup SPKI pin used during certificate rotation, or <code>null</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#backupSpkiPinLength()" class="member-name-link">backupSpkiPinLength</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The length of <a href="#backupSpkiPin()"><code>backupSpkiPin()</code></a>, or <code>0</code> when there is none.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="SSLContext.html" title="class in io.github.jabrena.juno.javax.net.ssl">SSLContext</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#boardDefault()" class="member-name-link">boardDefault</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
@@ -140,32 +155,47 @@ Raspberry Pi Pico 2 W; elsewhere a request through a client with an <code>SSLCon
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The protocol the context was created for.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#init(io.github.jabrena.juno.javax.net.ssl.KeyManager%5B%5D,io.github.jabrena.juno.javax.net.ssl.TrustManager%5B%5D,io.github.jabrena.juno.jdk.security.SecureRandom)" class="member-name-link">init</a><wbr>(<a href="KeyManager.html" title="interface in io.github.jabrena.juno.javax.net.ssl">KeyManager</a> @Nullable []&nbsp;keyManagers,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasSpkiPins()" class="member-name-link">hasSpkiPins</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Whether a primary or backup SPKI pin is configured.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#init(io.github.jabrena.juno.javax.net.ssl.KeyManager%5B%5D,io.github.jabrena.juno.javax.net.ssl.TrustManager%5B%5D,io.github.jabrena.juno.jdk.security.SecureRandom)" class="member-name-link">init</a><wbr>(<a href="KeyManager.html" title="interface in io.github.jabrena.juno.javax.net.ssl">KeyManager</a> @Nullable []&nbsp;keyManagers,
  <a href="TrustManager.html" title="interface in io.github.jabrena.juno.javax.net.ssl">TrustManager</a> @Nullable []&nbsp;trustManagers,
  @Nullable <a href="../../../jdk/security/SecureRandom.html" title="class in io.github.jabrena.juno.jdk.security">SecureRandom</a>&nbsp;random)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Trusts the certificates of the first trust manager in <code>trustManagers</code>, or the board's own roots when there
 is none.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCertificate()" class="member-name-link">serverCertificate</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Board-side access to the server certificate installed by a key manager.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>byte @Nullable []</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverPrivateKey()" class="member-name-link">serverPrivateKey</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#primarySpkiPin()" class="member-name-link">primarySpkiPin</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Board-side access to the PKCS#8 server key installed by a key manager.</div>
+<div class="block">The primary SPKI pin, or <code>null</code> when no pin is configured.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverPrivateKeyLength()" class="member-name-link">serverPrivateKeyLength</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#primarySpkiPinLength()" class="member-name-link">primarySpkiPinLength</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">The length of the key's DER encoding within <a href="#serverPrivateKey()"><code>serverPrivateKey()</code></a>.</div>
+<div class="block">The length of <a href="#primarySpkiPin()"><code>primarySpkiPin()</code></a>, or <code>0</code> when there is none.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trustedCertificates()" class="member-name-link">trustedCertificates</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverCertificate()" class="member-name-link">serverCertificate</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Board-side access to the server certificate installed by a key manager.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>byte @Nullable []</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverPrivateKey()" class="member-name-link">serverPrivateKey</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Board-side access to the PKCS#8 server key installed by a key manager.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverPrivateKeyLength()" class="member-name-link">serverPrivateKeyLength</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The length of the key's DER encoding within <a href="#serverPrivateKey()"><code>serverPrivateKey()</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#trustedCertificates()" class="member-name-link">trustedCertificates</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The trusted certificates as one PEM chain, or <code>null</code> for the board's own roots.</div>
 </div>
 </div>
@@ -245,6 +275,51 @@ is none. <code>random</code> is not used.</div>
 <dt>Throws:</dt>
 <dd><code><a href="../../../jdk/security/KeyManagementException.html" title="class in io.github.jabrena.juno.jdk.security">KeyManagementException</a></code> - when <code>keyManagers</code> asks for a client certificate</dd>
 </dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="primarySpkiPin()">
+<h3>primarySpkiPin</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">primarySpkiPin</span>()</div>
+<div class="block">The primary SPKI pin, or <code>null</code> when no pin is configured.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="backupSpkiPin()">
+<h3>backupSpkiPin</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">@Nullable <a href="https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">backupSpkiPin</span>()</div>
+<div class="block">The backup SPKI pin used during certificate rotation, or <code>null</code>.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="primarySpkiPinLength()">
+<h3>primarySpkiPinLength</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">primarySpkiPinLength</span>()</div>
+<div class="block">The length of <a href="#primarySpkiPin()"><code>primarySpkiPin()</code></a>, or <code>0</code> when there is none. Board-side only.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="backupSpkiPinLength()">
+<h3>backupSpkiPinLength</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">backupSpkiPinLength</span>()</div>
+<div class="block">The length of <a href="#backupSpkiPin()"><code>backupSpkiPin()</code></a>, or <code>0</code> when there is none. Board-side only.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="hasSpkiPins()">
+<h3>hasSpkiPins</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">hasSpkiPins</span>()</div>
+<div class="block">Whether a primary or backup SPKI pin is configured. Board-side only.</div>
 </div>
 </section>
 </li>

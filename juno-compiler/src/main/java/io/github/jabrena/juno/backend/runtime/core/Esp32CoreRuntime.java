@@ -213,7 +213,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String httpsInclude() {
-        return "#include <WiFiClientSecure.h>\n";
+        return "#include <WiFiClientSecure.h>\n#include \"mbedtls/x509_crt.h\"\n#include \"mbedtls/pk.h\"\n#include \"mbedtls/sha256.h\"\n";
     }
 
     /**
@@ -239,8 +239,25 @@ final class Esp32CoreRuntime implements CoreRuntime {
                       }
                       using WiFiClientSecure::connect;
                       int connect(const char* host, uint16_t port) override {
-                        if (!juno_esp_tls_clock()) return 0;
-                        return WiFiClientSecure::connect(host, port);
+                        if (!juno_esp_tls_clock()) {
+                          juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                          return 0;
+                        }
+                        int result = WiFiClientSecure::connect(host, port);
+                        if (result != 0 && juno_tls_spki_pinning_configured()) {
+                          const mbedtls_x509_crt* peer = getPeerCertificate();
+                          uint8_t der[1024];
+                          int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                          uint8_t digest[32];
+                          if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                              || !juno_tls_spki_matches(digest)) {
+                            juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                            stop();
+                            return 0;
+                          }
+                        }
+                        juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
+                        return result;
                       }
                     };
                     """;
@@ -274,8 +291,25 @@ final class Esp32CoreRuntime implements CoreRuntime {
                   }
                   using WiFiClientSecure::connect;
                   int connect(const char* host, uint16_t port) override {
-                    if (!juno_esp_tls_clock()) return 0;
-                    return WiFiClientSecure::connect(host, port);
+                    if (!juno_esp_tls_clock()) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                      return 0;
+                    }
+                    int result = WiFiClientSecure::connect(host, port);
+                    if (result != 0 && juno_tls_spki_pinning_configured()) {
+                      const mbedtls_x509_crt* peer = getPeerCertificate();
+                      uint8_t der[1024];
+                      int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                      uint8_t digest[32];
+                      if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                          || !juno_tls_spki_matches(digest)) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                        stop();
+                        return 0;
+                      }
+                    }
+                    juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
+                    return result;
                   }
                 };
                 """.replace("${JUNO_DEFAULT_TRUST}", defaultTrustConfiguration);
@@ -288,13 +322,14 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     @Override
     public String tlsClockHelpers() {
-        return """
+        return runtimeSource.load("common/tls-state.cpp") + """
                 static bool juno_esp_tls_clock() {
-                  if (time(nullptr) < 1700000000) {
+                  if (juno_tls_accept_time(time(nullptr))) return true;
+                  if (time(nullptr) < JUNO_TLS_MIN_VALID_TIME) {
                     configTime(0, 0, "pool.ntp.org", "time.google.com");
-                    for (int attempt = 0; attempt < 100 && time(nullptr) < 1700000000; attempt++) delay(100);
+                    for (int attempt = 0; attempt < 100 && !juno_tls_accept_time(time(nullptr)); attempt++) delay(100);
                   }
-                  return time(nullptr) >= 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
                 """;
     }
@@ -310,9 +345,17 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     juno_runtime_trusted_ca = nullptr;
                     return 1;
                   }
-                  if (!juno_https_pem_certificate_chain(certificate, length)) return 0;
+                  if (!juno_https_pem_certificate_chain(certificate, length)) {
+                    juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
+                    return 0;
+                  }
                   juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
+                  juno_tls_set_error(JUNO_TLS_OK);
                   return 1;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t* primary, int32_t primaryLength,
+                    const uint8_t* backup, int32_t backupLength) {
+                  return juno_tls_configure_spki_pins(primary, primaryLength, backup, backupLength) ? 1 : 0;
                 }
                 """;
     }
@@ -331,7 +374,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
     @Override
     public String smtpStarttlsTrust() {
         return CertificateBundle.cPem("juno_smtp_ca", runtimeSource.load("esp32/ca-certificates.pem")) + """
-                  if (!juno_esp_tls_clock()) return -13;
+                  if (!juno_esp_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;
                   client.setCACert(juno_smtp_ca);""";
     }
 

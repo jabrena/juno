@@ -2054,9 +2054,79 @@ class JunoCompilerTest {
             assertThat(board.runtimeShim()).contains("setCACertBundle(juno_ca_bundle)");
             assertThat(board.runtimeShim()).contains(
                     "static bool juno_esp_tls_clock() {",
+                    "JUNO_TLS_ERROR_INVALID_TIME",
                     "configTime(0, 0, \"pool.ntp.org\", \"time.google.com\");",
-                    "if (!juno_esp_tls_clock()) return 0;",
-                    "return WiFiClientSecure::connect(host, port);");
+                    "if (!juno_esp_tls_clock()) {",
+                    "int result = WiFiClientSecure::connect(host, port);");
+        }
+
+        @Test
+        @DisplayName("A Portenta HTTPS program defines the shared TLS state once, before its clock uses it, with or without pins")
+        void shouldDefineTheTlsStateBeforeThePortentaClock() throws Exception {
+            // Given: plain HTTPS, and an SSLContext holding only an SPKI pinning trust manager (board roots + pins)
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaPlainHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaPlainHttps {
+                        public static void main(String[] args) throws Exception {
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(HttpClient.newHttpClient().send(request,
+                                    HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaPinnedHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import io.github.jabrena.juno.javax.net.ssl.SpkiPinningTrustManager;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    import javax.net.ssl.KeyManager;
+                    import javax.net.ssl.SSLContext;
+                    import javax.net.ssl.TrustManager;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaPinnedHttps {
+                        public static void main(String[] args) throws Exception {
+                            SpkiPinningTrustManager pinning = new SpkiPinningTrustManager(
+                                    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", null);
+                            SSLContext context = SSLContext.getInstance("TLS");
+                            context.init(new KeyManager[0], new TrustManager[] {pinning}, null);
+                            HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(client.send(request, HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """);
+
+            // When
+            CompilationResult plain = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaPlainHttps");
+            CompilationResult pinned = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaPinnedHttps");
+
+            // Then
+            for (CompilationResult result : new CompilationResult[] {plain, pinned}) {
+                String shim = result.runtimeShim();
+                int definition = shim.indexOf("static bool juno_tls_accept_time(");
+                assertThat(definition).isNotNegative();
+                assertThat(shim.indexOf("static bool juno_tls_accept_time(", definition + 1)).isNegative();
+                assertThat(shim.indexOf("juno_tls_accept_time(time(nullptr))")).isGreaterThan(definition);
+            }
+            assertThat(pinned.assembly()).contains("juno_http_set_spki_pins");
+            assertThat(pinned.runtimeShim()).contains("juno_tls_configure_spki_pins(primary, primaryLength",
+                    // the Portenta's Mbed TLS 2.x takes a non-const key: passing the const peer key does not compile
+                    "const_cast<mbedtls_pk_context*>(&peer->pk)",
+                    // a context without its own CA keeps the bundled roots instead of failing every request
+                    "if (certificate == nullptr) return 1;");
         }
 
         @Test
@@ -2089,7 +2159,8 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains("static bool juno_portenta_tls_clock()", "set_time(static_cast<time_t>(",
                     "gmtime_r(&nowSeconds, &now);", "bool juno_certificates_current() {",
                     "mbedtls_ssl_get_peer_cert(tls->get_ssl_context())",
-                    "if (WiFiSSLClient::connect(host, port) != 1) return 0;")
+                    "if (WiFiSSLClient::connect(host, port) != 1) {",
+                    "JUNO_TLS_ERROR_CERTIFICATE_EXPIRED")
                     .doesNotContain("mbedtls_x509_time_is_past(");
             // and the roots are parsed once and shared by every socket, so several sessions fit the Mbed heap at once
             assertThat(result.runtimeShim()).contains("static mbedtls_x509_crt* juno_portenta_ca_chain() {",
@@ -4434,7 +4505,7 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains(
                     "static const char juno_smtp_ca[]", "-----BEGIN CERTIFICATE-----",
                     "static bool juno_esp_tls_clock() {",
-                    "if (!juno_esp_tls_clock()) return -13;",
+                    "if (!juno_esp_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;",
                     "client.setCACert(juno_smtp_ca);")
                     .doesNotContain("client.setInsecure();");
         }
@@ -4464,8 +4535,8 @@ class JunoCompilerTest {
             // Then
             assertThat(result.runtimeShim()).contains(
                     "static bool juno_pico_tls_clock()",
-                    "if (!juno_pico_tls_clock()) return 0;",
-                    "return BearSSL::WiFiClientSecure::connect(host, port);")
+                    "if (!juno_pico_tls_clock()) {",
+                    "int result = BearSSL::WiFiClientSecure::connect(host, port);")
                     .doesNotContain("client.setInsecure();");
         }
 
