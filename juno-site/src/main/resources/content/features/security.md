@@ -52,6 +52,22 @@ an invalid certificate chain, an unavailable root, DNS failure or unsupported TL
 Do not disable certificate validation to make a connection succeed. Fix the clock, trust roots, hostname or board TLS
 configuration instead.
 
+Custom trust material is checked at the native boundary before it replaces the active trust store. It must contain at
+least one complete PEM certificate, and malformed or truncated material is rejected without discarding the previous
+trust configuration. The ESP32 root bundle is pinned by SHA-256 in the compiler and its identity is included in each
+generated CBOM. Rotate a private CA by building a new `SSLContext` with the new anchor, testing it, and only then
+removing the old anchor in a later firmware release.
+
+TLS runtimes also keep a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again, and native clients expose stable categories for invalid time, invalid trust, untrusted roots,
+certificate validity failures, handshake failures and SPKI pin mismatches. These diagnostics do not provide a trust-all
+fallback.
+
+Applications may add SPKI pinning with the JDK-style `SpkiPinningTrustManager`. The pins are SHA-256 digests of the
+canonical DER SubjectPublicKeyInfo, encoded as base64, and are checked only after ordinary CA, hostname and date
+validation. Two pins support overlap during certificate rotation. The implementation is available on the ESP32-family
+and Portenta runtimes; unsupported runtimes reject a configured pin rather than silently ignoring it.
+
 ## Post-quantum cryptography
 
 Post-quantum cryptography (PQC) is not a switch that can be enabled in the Java API. It requires the complete board

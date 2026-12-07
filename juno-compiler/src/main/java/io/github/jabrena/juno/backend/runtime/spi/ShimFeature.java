@@ -73,6 +73,7 @@ public enum ShimFeature {
     HTTP_REQUEST_TEXT_BODY,
     HTTP_TIMEOUT,
     HTTPS_TRUSTED_CERTIFICATE,
+    HTTPS_SPKI_PINNING,
     HTTP_SERVER,
     HTTP_SERVER_HEADERS,
     /** {@code HttpExchange.getRequestBody()}: {@code common/http-server-request-body.cpp} over the streams table. */
