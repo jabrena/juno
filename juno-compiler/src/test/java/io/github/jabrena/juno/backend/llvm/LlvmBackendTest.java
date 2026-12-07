@@ -657,6 +657,8 @@ class LlvmBackendTest {
         assertThat(result.assembly()).containsPattern(
                 "(%t\\d+) = call i32 \\(i64\\) @juno_d2f\\(i64 %t\\d+\\)\\n  store i32 \\1, ptr")
                 .doesNotContain("fptrunc");
+        // and the AVR runtime that defines juno_d2f is linked, or the sketch fails with an undefined reference
+        assertThat(result.runtimeShim()).contains("extern \"C\" juno_f32 juno_d2f(juno_f64 value)");
     }
 
     @Test

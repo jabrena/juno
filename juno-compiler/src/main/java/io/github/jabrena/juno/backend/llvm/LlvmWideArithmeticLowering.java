@@ -1,10 +1,12 @@
 package io.github.jabrena.juno.backend.llvm;
 
+import io.github.jabrena.juno.backend.runtime.spi.ShimFeature;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.ir.FloatBinaryOp;
 import io.github.jabrena.juno.ir.IrInstruction;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * {@code long}, {@code float} and {@code double} instructions as native LLVM operations, where the assembly backends
@@ -20,11 +22,14 @@ final class LlvmWideArithmeticLowering {
     private final LlvmEmitter llvm;
     private final LlvmIntArithmeticLowering ints;
     private final Architecture architecture;
+    private final Set<ShimFeature> features;
 
-    LlvmWideArithmeticLowering(LlvmEmitter llvm, LlvmIntArithmeticLowering ints, Architecture architecture) {
+    LlvmWideArithmeticLowering(LlvmEmitter llvm, LlvmIntArithmeticLowering ints, Architecture architecture,
+            Set<ShimFeature> features) {
         this.llvm = llvm;
         this.ints = ints;
         this.architecture = architecture;
+        this.features = features;
     }
 
     void emit(StringBuilder output, IrInstruction instruction) {
@@ -96,7 +101,9 @@ final class LlvmWideArithmeticLowering {
             case IrInstruction.DoubleToFloat conversion -> {
                 String value = llvm.loadDouble(output, conversion.value());
                 if (architecture == Architecture.AVR) {
-                    // The AVR runtime returns the float's bits as an i32, already the word a float slot holds.
+                    // The AVR runtime returns the float's bits as an i32, already the word a float slot holds;
+                    // avr-gcc's libgcc has no binary64 truncation for fptrunc to call.
+                    features.add(ShimFeature.DOUBLE);
                     llvm.store(output, llvm.call(output, "i32", "juno_d2f", List.of("i64"),
                             List.of(llvm.cast(output, "bitcast", "double", value, "i64"))), conversion.target());
                 } else {
