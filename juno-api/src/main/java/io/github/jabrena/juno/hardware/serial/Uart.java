@@ -2,8 +2,8 @@ package io.github.jabrena.juno.hardware.serial;
 
 /**
  * A hardware serial port, such as a carrier's or a Grove socket's UART: bytes in and out over the board's RX and TX
- * pins, apart from the USB console that {@link Serial} prints to. Get the board's ports from
- * {@code MCU.getUart(port)}; mock this interface in a unit test. Every operation allocates nothing.
+ * pins, apart from the USB console that {@link Serial} prints to. Get one from the carrier or HAT that owns the
+ * socket, such as {@code PortentaHatCarrier.getUart()}; mock this interface in a unit test. Every operation allocates nothing.
  */
 public interface Uart {
     /** Opens the port at {@code baud} bits per second, eight data bits, no parity and one stop bit. */
