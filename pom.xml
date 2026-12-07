@@ -449,10 +449,14 @@
                                          with jacoco.skip, since its board programs need hardware to run. -->
                                     <haltOnFailure>true</haltOnFailure>
                                     <!-- The language model's PSRAM kernels and runtime are native calls that only run on
-                                         the board; JlmLanguageModelTest covers the Java engine over heap memory. -->
+                                         the board; JlmLanguageModelTest covers the Java engine over heap memory. The
+                                         numbered I2C bus and serial port only forward to native calls too; drivers are
+                                         tested against mocks of I2c and Uart. -->
                                     <excludes>
                                         <exclude>io/github/jabrena/juno/hardware/internal/PsramModelMemory*</exclude>
                                         <exclude>io/github/jabrena/juno/hardware/internal/PsramJlmRuntime*</exclude>
+                                        <exclude>io/github/jabrena/juno/hardware/internal/NativeI2cBus*</exclude>
+                                        <exclude>io/github/jabrena/juno/hardware/internal/NativeUart*</exclude>
                                     </excludes>
                                     <rules>
                                         <rule>

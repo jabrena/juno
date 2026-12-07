@@ -2,7 +2,7 @@ package io.github.jabrena.juno.api.hardware.device.grove.sensors;
 
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
-import io.github.jabrena.juno.hardware.MCU;
+import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
 import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveDht11;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -19,9 +19,9 @@ public final class PortentaGroveHatDht11 {
     private static final int HUMIDITY = 1;
 
     public static void main(String[] args) {
-        Serial.begin(BaudRate.BAUD_9600);
+        Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
-        GroveBaseHat hat = new GroveBaseHat(MCU.getGpio());
+        GroveBaseHat hat = new GroveBaseHat(new PortentaHatCarrier());
         GroveDht11 dht11 = new GroveDht11(hat.getD5());
         float[] sample = new float[dht11.sampleSize()];
         while (true) {
