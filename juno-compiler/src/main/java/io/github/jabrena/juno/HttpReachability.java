@@ -29,6 +29,8 @@ public record HttpReachability(Set<Scheme> schemes, Set<Feature> features) {
     public enum Feature {
         RESPONSE_HEADERS,
         REDIRECTS,
+        /** Redirects followed with {@code Redirect.ALWAYS}, which may leave {@code https} for {@code http}. */
+        DOWNGRADING_REDIRECTS,
         CUSTOM_METHODS,
         TIMEOUTS,
         CUSTOM_TRUST

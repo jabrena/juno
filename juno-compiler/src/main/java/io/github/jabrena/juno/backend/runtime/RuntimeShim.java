@@ -457,12 +457,14 @@ public final class RuntimeShim {
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"))),
                 new ShimFeatureBlock(ShimFeature.INPUT_STREAMS, shimLibraries::inputStreamHelpers),
                 new ShimFeatureBlock(ShimFeature.STRING_FROM_BYTES, shimLibraries::stringFromBytesHelpers)));
-        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.SMTP, ShimFeature.SMTP_TLS,
+        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING,
+                ShimFeature.SMTP, ShimFeature.SMTP_TLS,
                 ShimFeature.POP3)) {
             shim.append(core.tlsClockHelpers());
         }
-        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.SMTP_TLS, ShimFeature.POP3)) {
-            if (uses(ShimFeature.HTTPS_TRUSTED_CERTIFICATE)) {
+        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING,
+                ShimFeature.SMTP_TLS, ShimFeature.POP3)) {
+            if (usesAny(ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING)) {
                 shim.append(core.httpsTrustHelpers());
             }
             shim.append(core.httpsHelpers(uses(ShimFeature.HTTPS_TRUSTED_CERTIFICATE)));

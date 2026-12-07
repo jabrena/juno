@@ -55,6 +55,9 @@ record CompileCommand(ProgramSelection program, Path assemblyOutput, boolean gcL
         new RuntimeConfigurationFormatter().format(result.report().runtimeConfig()).forEach(out::println);
         new RuntimeRiskReportFormatter().format(result.report().runtimeRisks()).forEach(out::println);
         new ConfigSuggestionFormatter().format(result.report().configSuggestions()).forEach(out::println);
+        out.println("TLS policy: " + result.report().tlsPolicy().id());
+        out.println("TLS findings: " + result.report().tlsPolicyEvaluation().findings());
+        out.println("TLS capabilities: " + result.report().tlsCapabilities());
         if (showMetrics) {
             out.println();
             result.metrics().summary().forEach(out::println);

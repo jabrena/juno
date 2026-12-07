@@ -38,6 +38,31 @@ class SSLContextTest {
     }
 
     @Test
+    @DisplayName("the server key length is read from the DER header, in short and long form, ignoring buffer padding")
+    void readsTheServerKeyLengthFromItsDerHeader() throws Exception {
+        byte[] shortForm = {0x30, 0x01, 0x05, 0, 0, 0};
+        byte[] longForm = {0x30, (byte) 0x81, 0x02, 0x05, 0x06, 0, 0, 0};
+
+        assertThat(serverKeyLengthOf(shortForm)).isEqualTo(3);
+        assertThat(serverKeyLengthOf(longForm)).isEqualTo(5);
+        assertThat(serverKeyLengthOf(new byte[] {1, 2, 3})).isEqualTo(3);
+    }
+
+    private static int serverKeyLengthOf(byte[] der) throws Exception {
+        KeyStore store = KeyStore.getInstance("PKCS12");
+        store.load(null, new char[0]);
+        Certificate certificate = CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(PEM.getBytes(StandardCharsets.US_ASCII)));
+        store.setKeyEntry("server", KeyFactory.getInstance("EC")
+                .generatePrivate(new PKCS8EncodedKeySpec(der)), new char[0], new Certificate[]{certificate});
+        KeyManagerFactory factory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        factory.init(store, new char[0]);
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(factory.getKeyManagers(), null, null);
+        return context.serverPrivateKeyLength();
+    }
+
+    @Test
     @DisplayName("the JDK's trust-my-CA recipe gives a context that trusts that CA")
     void trustsTheCertificatesOfItsTrustManagers() throws Exception {
         KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
@@ -70,6 +95,62 @@ class SSLContextTest {
         assertThat(SSLContext.getDefault()).isSameAs(SSLContext.boardDefault());
         assertThat(SSLContext.getDefault().trustedCertificates()).isNull();
         assertThat(SSLContext.getInstance("Default").getProtocol()).isEqualTo("Default");
+    }
+
+    @Test
+    void carriesPrimaryAndBackupSpkiPinsThroughTheTrustManager() throws Exception {
+        SSLContext context = SSLContext.getInstance("TLS");
+        SpkiPinningTrustManager pinning = new SpkiPinningTrustManager(
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", null);
+        context.init(null, new TrustManager[] {pinning}, null);
+
+        assertThat(context.primarySpkiPin()).isEqualTo("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+        assertThat(context.backupSpkiPin()).isNull();
+        assertThat(context.hasSpkiPins()).isTrue();
+        assertThat(context.primarySpkiPinLength()).isEqualTo(44);
+        assertThat(context.backupSpkiPinLength()).isZero();
+    }
+
+    @Test
+    @DisplayName("a context without pins, the board default included, reports none, so the board clears earlier pins")
+    void reportsNoSpkiPinsWithoutAPinningTrustManager() throws Exception {
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(null, null, null);
+        SSLContext backupOnly = SSLContext.getInstance("TLS");
+        backupOnly.init(null, new TrustManager[] {new SpkiPinningTrustManager(null,
+                "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB")}, null);
+
+        assertThat(context.hasSpkiPins()).isFalse();
+        assertThat(context.primarySpkiPinLength()).isZero();
+        assertThat(SSLContext.boardDefault().hasSpkiPins()).isFalse();
+        assertThat(backupOnly.hasSpkiPins()).isTrue();
+        assertThat(backupOnly.backupSpkiPinLength()).isEqualTo(43);
+    }
+
+    @Test
+    @DisplayName("SPKI pins sit next to a CA trust manager, fit a JDK TrustManager[] and must be 43 or 44 characters")
+    void combinesSpkiPinsWithTrustedCertificatesAndValidatesThem() throws Exception {
+        KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
+        store.load(null, null);
+        store.setCertificateEntry("ca", CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(PEM.getBytes(StandardCharsets.US_ASCII))));
+        TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        factory.init(store);
+        String unpadded = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+        SpkiPinningTrustManager pinning = new SpkiPinningTrustManager(
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", unpadded);
+        SSLContext context = SSLContext.getInstance("TLS");
+
+        context.init(null, new TrustManager[] {factory.getTrustManagers()[0], pinning}, null);
+
+        assertThat(context.trustedCertificates()).isEqualTo(PEM);
+        assertThat(context.primarySpkiPin()).isEqualTo("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+        assertThat(context.backupSpkiPin()).isEqualTo(unpadded);
+        assertThat(pinning).isInstanceOf(javax.net.ssl.TrustManager.class);
+        assertThatThrownBy(() -> new SpkiPinningTrustManager("too-short", null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new SpkiPinningTrustManager(null, "x".repeat(45)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

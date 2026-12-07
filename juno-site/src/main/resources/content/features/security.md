@@ -42,6 +42,24 @@ Juno's compiler writes a deterministic `<Main>.cbom.json` beside the generated s
 and explicit `unknown` values where the compiler cannot prove a TLS implementation or trust property. The CBOM is
 link-time evidence; it does not claim that a board, certificate chain or remote server will complete a connection.
 
+## TLS policy
+
+As on the JDK, there is no build option that selects a TLS policy: the program's own code states it, and the compiler
+reads it from what the program does with `java.net.http`. Every `juno:compile`, `juno:verify` and `juno:flash` prints
+it with its findings (`TLS policy: …`, `TLS findings: […]`), and the CBOM records them as `juno.tls.policy` and
+`juno.tls.findings`.
+
+| Policy | What the program does | Example |
+| --- | --- | --- |
+| `default` | HTTPS through `HttpClient.newHttpClient()`: the board's roots, host name and date checks, no redirects | [`TlsPolicyDefault`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyDefault.java) |
+| `audit` | Can leave HTTPS: a plain `http` request, a scheme known only at runtime, or `Redirect.ALWAYS`. It builds, and each finding is reported | [`TlsPolicyAudit`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyAudit.java) |
+| `https-only` | HTTPS only, with a redirect policy of its own that stays on HTTPS: `Redirect.NORMAL` refuses an https→http downgrade | [`TlsPolicyHttpsOnly`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyHttpsOnly.java) |
+| `strict-tls` | HTTPS only, with trust of its own through `HttpClient.Builder.sslContext`: SPKI pins or its own CA | [`TlsPolicyStrictTls`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/TlsPolicyStrictTls.java) |
+
+When a program shows more than one, the weakest wins: any way out of HTTPS makes it `audit`. Findings never fail the
+build, with one exception: a program that can send HTTPS on a board without a TLS client (`NO_TLS_CLIENT`) is
+rejected, as a JDK client would fail its handshake.
+
 ## Certificate validation and time
 
 Juno's HTTPS client validates the server certificate against the board runtime's trusted roots. Certificate validity
@@ -51,6 +69,22 @@ an invalid certificate chain, an unavailable root, DNS failure or unsupported TL
 
 Do not disable certificate validation to make a connection succeed. Fix the clock, trust roots, hostname or board TLS
 configuration instead.
+
+Custom trust material is checked at the native boundary before it replaces the active trust store. It must contain at
+least one complete PEM certificate, and malformed or truncated material is rejected without discarding the previous
+trust configuration. The ESP32 root bundle is pinned by SHA-256 in the compiler and its identity is included in each
+generated CBOM. Rotate a private CA by building a new `SSLContext` with the new anchor, testing it, and only then
+removing the old anchor in a later firmware release.
+
+TLS runtimes also keep a monotonic lower bound for trustworthy time. A clock rollback cannot make an expired certificate
+acceptable again, and native clients expose stable categories for invalid time, invalid trust, untrusted roots,
+certificate validity failures, handshake failures and SPKI pin mismatches. These diagnostics do not provide a trust-all
+fallback.
+
+Applications may add SPKI pinning with the JDK-style `SpkiPinningTrustManager`. The pins are SHA-256 digests of the
+canonical DER SubjectPublicKeyInfo, encoded as base64, and are checked only after ordinary CA, hostname and date
+validation. Two pins support overlap during certificate rotation. The implementation is available on the ESP32-family
+and Portenta runtimes; unsupported runtimes reject a configured pin rather than silently ignoring it.
 
 ## Post-quantum cryptography
 

@@ -37,6 +37,12 @@ final class BoardRequests {
         if (!NativeHttpRequests.setTrustedCertificate(pem, pem == null ? 0 : pem.length())) {
             throw new IOException("This board cannot change its trusted certificates at runtime");
         }
+        // Always set, so a client without pins clears those of an earlier pinned client.
+        SSLContext pins = context == null ? SSLContext.boardDefault() : context;
+        if (!NativeHttpRequests.setSpkiPins(pins.primarySpkiPin(), pins.primarySpkiPinLength(), pins.backupSpkiPin(),
+                pins.backupSpkiPinLength()) && pins.hasSpkiPins()) {
+            throw new IOException("This board cannot inspect peer certificates for SPKI pinning");
+        }
     }
 
     /** Sends the request with the body received into {@code body}, and returns how many bytes it holds. */

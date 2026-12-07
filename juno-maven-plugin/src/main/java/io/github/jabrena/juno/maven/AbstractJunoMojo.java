@@ -159,6 +159,8 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
                 + ", and " + layout.cbom()
                 + " for " + report.board().displayName() + " with the " + backend.toUpperCase(Locale.ROOT)
                 + " backend (fqbn " + targetFqbn + ")");
+        getLog().info("TLS policy: " + report.tlsPolicy().id() + "; capabilities: " + report.tlsCapabilities());
+        getLog().info("TLS findings: " + report.tlsPolicyEvaluation().findings());
         configurationFormatter.format(report.runtimeConfig()).forEach(getLog()::info);
         riskFormatter.format(report.runtimeRisks()).forEach(getLog()::info);
         suggestionFormatter.format(report.configSuggestions()).forEach(getLog()::info);

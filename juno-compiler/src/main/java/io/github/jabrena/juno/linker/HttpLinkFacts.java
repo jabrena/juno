@@ -28,6 +28,8 @@ record HttpLinkFacts(Set<Fact> facts) {
         RESPONSE_HEADERS,
         /** The program asks a client to follow redirects. */
         REDIRECTS,
+        /** The program names {@code Redirect.ALWAYS}, which follows a redirect from {@code https} to {@code http}. */
+        REDIRECT_ALWAYS,
         /** The program sets a method of its own with {@code HttpRequest.Builder.method}, the one way to CONNECT. */
         CUSTOM_METHODS,
         /** The program sets a request or connect timeout. */
@@ -69,6 +71,7 @@ record HttpLinkFacts(Set<Fact> facts) {
                 case UNKNOWN_SCHEME -> schemes.add(HttpReachability.Scheme.UNKNOWN);
                 case RESPONSE_HEADERS -> features.add(HttpReachability.Feature.RESPONSE_HEADERS);
                 case REDIRECTS -> features.add(HttpReachability.Feature.REDIRECTS);
+                case REDIRECT_ALWAYS -> features.add(HttpReachability.Feature.DOWNGRADING_REDIRECTS);
                 case CUSTOM_METHODS -> features.add(HttpReachability.Feature.CUSTOM_METHODS);
                 case TIMEOUTS -> features.add(HttpReachability.Feature.TIMEOUTS);
                 case CUSTOM_TRUST -> features.add(HttpReachability.Feature.CUSTOM_TRUST);

@@ -60,6 +60,13 @@ public final class NativeHttpRequests {
      */
     public static native boolean setTrustedCertificate(@Nullable String pem, int length);
 
+    /**
+     * Sets the optional primary and backup base64 SHA-256 SPKI pins for later HTTPS requests. Passing two null values
+     * clears pinning. The native runtime keeps references to the strings, so they must remain reachable while used.
+     */
+    public static native boolean setSpkiPins(@Nullable String primary, int primaryLength,
+            @Nullable String backup, int backupLength);
+
     /** The HTTPS counterpart of {@link #requestHttp}. */
     public static native int requestHttps(String host, int port, String method, String target,
             byte[] requestHeadersBuffer, int requestHeadersLength,

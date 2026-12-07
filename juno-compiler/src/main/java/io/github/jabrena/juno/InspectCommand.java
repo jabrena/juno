@@ -44,6 +44,9 @@ record InspectCommand(ProgramSelection program, boolean showIr, boolean showCfg)
         out.println("Reachable methods: " + report.reachableMethods());
         out.println("IR basic blocks: " + report.irBlocks());
         out.println("Intrinsics used: " + (report.intrinsics().isEmpty() ? "(none)" : report.intrinsics()));
+        out.println("TLS policy: " + report.tlsPolicy().id());
+        out.println("TLS findings: " + report.tlsPolicyEvaluation().findings());
+        out.println("TLS capabilities: " + report.tlsCapabilities());
         if (showCfg) {
             printControlFlowGraphs(out, linked);
         }

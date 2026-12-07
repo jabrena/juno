@@ -21,6 +21,8 @@ public final class SSLContext {
     private @Nullable String serverCertificate;
     private byte @Nullable [] serverPrivateKey;
     private int serverPrivateKeyLength;
+    private @Nullable String primarySpkiPin;
+    private @Nullable String backupSpkiPin;
     private boolean initialized;
 
     private SSLContext(String protocol) {
@@ -84,15 +86,46 @@ public final class SSLContext {
             }
         }
         pem = null;
+        primarySpkiPin = null;
+        backupSpkiPin = null;
         if (trustManagers != null) {
             for (TrustManager manager : trustManagers) {
-                if (manager instanceof PemTrustManager pemManager) {
+                if (manager instanceof SpkiPinningTrustManager pinning) {
+                    primarySpkiPin = SpkiPinningTrustManager.primaryOf(pinning);
+                    backupSpkiPin = SpkiPinningTrustManager.backupOf(pinning);
+                } else if (manager instanceof PemTrustManager pemManager) {
                     pem = PemTrustManager.pemOf(pemManager);
-                    break;
                 }
             }
         }
         initialized = true;
+    }
+
+    /** The primary SPKI pin, or {@code null} when no pin is configured. */
+    public @Nullable String primarySpkiPin() {
+        return primarySpkiPin;
+    }
+
+    /** The backup SPKI pin used during certificate rotation, or {@code null}. */
+    public @Nullable String backupSpkiPin() {
+        return backupSpkiPin;
+    }
+
+    /** The length of {@link #primarySpkiPin()}, or {@code 0} when there is none. Board-side only. */
+    public int primarySpkiPinLength() {
+        String pin = primarySpkiPin;
+        return pin == null ? 0 : pin.length();
+    }
+
+    /** The length of {@link #backupSpkiPin()}, or {@code 0} when there is none. Board-side only. */
+    public int backupSpkiPinLength() {
+        String pin = backupSpkiPin;
+        return pin == null ? 0 : pin.length();
+    }
+
+    /** Whether a primary or backup SPKI pin is configured. Board-side only. */
+    public boolean hasSpkiPins() {
+        return primarySpkiPin != null || backupSpkiPin != null;
     }
 
     /**

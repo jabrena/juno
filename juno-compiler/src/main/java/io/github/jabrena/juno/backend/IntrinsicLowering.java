@@ -1001,6 +1001,8 @@ public final class IntrinsicLowering {
                 ShimFeature.HTTP_TIMEOUT);
         shim(Intrinsic.HTTP_SET_TRUSTED_CERTIFICATE_TEXT, "juno_http_set_trusted_certificate", Result.WORD,
                 List.of(arg(0), arg(1)), ShimFeature.HTTPS_TRUSTED_CERTIFICATE);
+        shim(Intrinsic.HTTP_SET_SPKI_PINS, "juno_http_set_spki_pins", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.HTTPS_SPKI_PINNING);
     }
 
     private void registerEmail() {
