@@ -60,6 +60,11 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
     <td align="center">—</td>
     <td>480x320 ILI9486 display with resistive XPT2046 touch, driven through <code>Mhs35TftDisplay</code> on the Hat Carrier's header.</td>
   </tr>
+  <tr>
+    <td><strong>Grove Base Hat for Raspberry Pi</strong></td>
+    <td align="center"><img src="./juno-site/src/main/resources/public/images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" width="220"></td>
+    <td>Grove digital sockets D5, D16, D22, D24, D26 and PWM, named by <code>GroveBaseHat</code> on the Hat Carrier's header.</td>
+  </tr>
   </tbody>
 </table>
 
