@@ -2,6 +2,7 @@ package io.github.jabrena.juno.linker;
 
 import io.github.jabrena.juno.bytecode.Instruction;
 import io.github.jabrena.juno.classfile.ConstantPool;
+import io.github.jabrena.juno.classfile.FieldRef;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.linker.HttpLinkFacts.Fact;
 import org.jspecify.annotations.Nullable;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import static io.github.jabrena.juno.bytecode.Opcodes.GETSTATIC;
 import static io.github.jabrena.juno.bytecode.Opcodes.INVOKEINTERFACE;
 import static io.github.jabrena.juno.bytecode.Opcodes.INVOKESPECIAL;
 import static io.github.jabrena.juno.bytecode.Opcodes.INVOKESTATIC;
@@ -33,6 +35,7 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
  *       {@code HttpClient.Builder.connectTimeout(...)}), or gives a client trust anchors of its own
  *       ({@code HttpClient.Builder.sslContext(...)}). Only the program's own calls count: the board-side
  *       {@code java.*} and {@code javax.*} classes never decide this for it.</li>
+ *   <li>Whether it names {@code HttpClient.Redirect.ALWAYS}, the one redirect policy that can leave {@code https}.</li>
  * </ul>
  */
 final class HttpLinkScan {
@@ -48,6 +51,7 @@ final class HttpLinkScan {
             "(Ljava/lang/String;)Ljava/net/URI;");
     private static final String CLIENT_BUILDER = "java/net/http/HttpClient$Builder";
     private static final String REQUEST_BUILDER = "java/net/http/HttpRequest$Builder";
+    private static final String REDIRECT = "java/net/http/HttpClient$Redirect";
     /** The program calls that ask for optional client code, and what each asks for. */
     private static final Map<MethodRef, HttpLinkFacts> FEATURE_CALLS = Map.of(
             new MethodRef("java/net/http/HttpResponse", "headers", "()Ljava/net/http/HttpHeaders;"),
@@ -111,6 +115,8 @@ final class HttpLinkScan {
                             : HttpLinkFacts.of(Fact.HTTP, Fact.HTTPS));
                 } else if (resolvesConstant(instruction, pool, index > 0 ? instructions.get(index - 1) : null)) {
                     facts = facts.with(schemeOf(instructions.get(index - 1), pool));
+                } else if (namesAlwaysRedirect(instruction, pool)) {
+                    facts = facts.with(HttpLinkFacts.of(Fact.REDIRECT_ALWAYS));
                 } else if (instruction.opcode() == INVOKEINTERFACE) {
                     facts = facts.with(FEATURE_CALLS.getOrDefault(pool.methodRef(instruction.operandA()),
                             HttpLinkFacts.NONE));
@@ -118,6 +124,15 @@ final class HttpLinkScan {
             }
         }
         return facts;
+    }
+
+    /** Whether {@code instruction} reads {@code HttpClient.Redirect.ALWAYS}. */
+    private boolean namesAlwaysRedirect(Instruction instruction, ConstantPool pool) {
+        if (instruction.opcode() != GETSTATIC) {
+            return false;
+        }
+        FieldRef field = pool.fieldRef(instruction.operandA());
+        return field.owner().equals(REDIRECT) && field.name().equals("ALWAYS");
     }
 
     /** Whether {@code instruction} is a {@code URI.create(String)} or {@code new URI(String)} call. */

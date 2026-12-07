@@ -249,11 +249,11 @@ public interface CoreRuntime {
     }
 
     /**
-     * The STARTTLS client's trust setup, placed before it connects. Cores that do not check the server's certificate
-     * chain yet keep {@code setInsecure()}; a core that checks it overrides this with its trust anchors.
+     * The STARTTLS client's trust setup, placed before it connects. A core without a verified trust setup fails closed
+     * instead of allowing an unauthenticated TLS session.
      */
     default String smtpStarttlsTrust() {
-        return "client.setInsecure();";
+        return "return -13;";
     }
 
     /** The includes the STARTTLS client needs, emitted with the shim's other includes. */
@@ -284,6 +284,9 @@ public interface CoreRuntime {
     default String httpsTrustHelpers() {
         return """
                 extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t*, int32_t) {
+                  return 0;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t*, int32_t, const uint8_t*, int32_t) {
                   return 0;
                 }
                 """;

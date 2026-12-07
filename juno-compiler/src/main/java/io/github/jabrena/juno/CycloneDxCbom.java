@@ -1,5 +1,7 @@
 package io.github.jabrena.juno;
 
+import io.github.jabrena.juno.board.TlsCapabilities;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -31,19 +33,23 @@ public final class CycloneDxCbom {
                     property("juno.evidence", "runtime-generated-uri"))));
         }
         if (reachability.usesHttps()) {
-            TlsSecurityProfile profile = TlsSecurityProfile.forBoard(report.board());
+            TlsCapabilities capabilities = report.tlsCapabilities();
             List<String> properties = new ArrayList<>();
             properties.add(property("juno.security.scheme", "https"));
             properties.add(property("juno.evidence", "reachable-linker-operation"));
-            properties.add(property("juno.tls.protocol", "unknown"));
-            properties.add(property("juno.tls.implementation", profile.implementation()));
+            properties.add(property("juno.tls.minimum-version", capabilities.minimumVersion().name().toLowerCase(Locale.ROOT)));
+            properties.add(property("juno.tls.maximum-version", capabilities.maximumVersion().name().toLowerCase(Locale.ROOT)));
+            properties.add(property("juno.tls.implementation", capabilities.implementation()));
             properties.add(property("juno.tls.trust-source", reachability.features().contains(
-                    HttpReachability.Feature.CUSTOM_TRUST) ? "program-supplied-trust-anchor" : profile.trustSource()));
+                    HttpReachability.Feature.CUSTOM_TRUST) ? "program-supplied-trust-anchor" : capabilities.trustAnchors().name().toLowerCase(Locale.ROOT)));
             properties.add(property("juno.tls.root-bundle-hash", reachability.features().contains(
-                    HttpReachability.Feature.CUSTOM_TRUST) ? "unknown" : profile.rootBundleHash()));
-            properties.add(property("juno.tls.certificate-date-validation", profile.certificateDateValidation()));
-            properties.add(property("juno.tls.hostname-verification", profile.hostnameVerification()));
-            properties.add(property("juno.tls.evidence", profile.evidence()));
+                    HttpReachability.Feature.CUSTOM_TRUST) ? "unknown" : capabilities.trustBundleHash()));
+            properties.add(property("juno.tls.certificate-chain-validation", capabilities.certificateChainValidation().name().toLowerCase(Locale.ROOT)));
+            properties.add(property("juno.tls.certificate-date-validation", capabilities.certificateValidityDates().name().toLowerCase(Locale.ROOT)));
+            properties.add(property("juno.tls.hostname-verification", capabilities.hostnameVerification().name().toLowerCase(Locale.ROOT)));
+            properties.add(property("juno.tls.client-certificates", capabilities.clientCertificates().name().toLowerCase(Locale.ROOT)));
+            properties.add(property("juno.tls.trust-bundle-identity", capabilities.trustBundleIdentity()));
+            properties.add(property("juno.tls.evidence", "compiler-board-capability-model"));
             for (HttpReachability.Feature feature : HttpReachability.Feature.values()) {
                 if (reachability.features().contains(feature)) {
                     properties.add(property("juno.http.feature",
@@ -64,7 +70,9 @@ public final class CycloneDxCbom {
         json.append("\"bom-ref\": \"juno:program\", ");
         json.append("\"name\": \"").append(escape(report.entryPoint().displayName())).append("\"},\n");
         json.append("    \"properties\": [\n");
-        json.append("      ").append(property("juno.board", report.board().displayName())).append("\n");
+        json.append("      ").append(property("juno.board", report.board().displayName())).append(',').append('\n');
+        json.append("      ").append(property("juno.tls.policy", report.tlsPolicy().id())).append(',').append('\n');
+        json.append("      ").append(property("juno.tls.findings", report.tlsPolicyEvaluation().findings().toString())).append('\n');
         json.append("    ]\n");
         json.append("  },\n");
         json.append("  \"components\": [\n");

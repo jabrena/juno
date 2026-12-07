@@ -5,6 +5,8 @@ import io.github.jabrena.juno.analysis.ConfigSuggestion;
 import io.github.jabrena.juno.analysis.RuntimeRiskAnalyzer;
 import io.github.jabrena.juno.analysis.RuntimeRiskReport;
 import io.github.jabrena.juno.board.Board;
+import io.github.jabrena.juno.board.TlsCapabilities;
+import io.github.jabrena.juno.board.TlsPolicy;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
 import io.github.jabrena.juno.ir.IrBasicBlock;
@@ -21,7 +23,8 @@ import java.util.Set;
 public record CompilationReport(MethodRef entryPoint, Board board, int reachableMethods, int irBlocks,
                                 Set<Intrinsic> intrinsics, RuntimeRiskReport runtimeRisks,
                                 List<ConfigSuggestion> configSuggestions, ResolvedRuntimeConfig runtimeConfig,
-                                HttpReachability httpReachability) {
+                                HttpReachability httpReachability, TlsCapabilities tlsCapabilities,
+                                TlsPolicy tlsPolicy, TlsPolicyEvaluation tlsPolicyEvaluation) {
     /**
      * Whether the program uses the Pico 2 W's TrustZone secret store, so its sketch has to be built and flashed with
      * Juno's secure firmware in the boot slot.
@@ -49,8 +52,11 @@ public record CompilationReport(MethodRef entryPoint, Board board, int reachable
             }
         }
         RuntimeRiskReport runtimeRisks = new RuntimeRiskAnalyzer(runtimeConfig).analyze(program, optimized, lowered);
+        TlsPolicyEvaluation tls = TlsPolicyEvaluation.evaluate(program.httpReachability(),
+                program.board().tlsCapabilities());
         return new CompilationReport(program.entryPoint(), program.board(), program.methods().size(), irBlocks,
                 Set.copyOf(intrinsics), runtimeRisks,
-                new ConfigAnalyzer(runtimeConfig).analyze(runtimeRisks), runtimeConfig, program.httpReachability());
+                new ConfigAnalyzer(runtimeConfig).analyze(runtimeRisks), runtimeConfig, program.httpReachability(),
+                program.board().tlsCapabilities(), tls.policy(), tls);
     }
 }
