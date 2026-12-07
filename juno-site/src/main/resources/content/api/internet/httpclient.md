@@ -238,25 +238,33 @@ On the UNO R4 WiFi and the Nano ESP32, an expired certificate that chains to a t
 
 ### Pinning the server public key
 
-For defense in depth, wrap the normal trust manager with `SpkiPinningTrustManager`. Each value is the standard base64
-encoding of the SHA-256 digest of the server certificate's DER SubjectPublicKeyInfo. Pinning runs after normal CA-chain,
-hostname and validity-date checks; it never replaces trust validation. Keep the backup while rotating a certificate,
-then promote it to primary in a later firmware release:
+For defense in depth, add an `SpkiPinningTrustManager` to the client's `SSLContext`. Each value is the standard base64
+encoding of the SHA-256 digest of the server certificate's DER SubjectPublicKeyInfo. Pinning runs after the board's
+normal CA-chain, hostname and validity-date checks; it never replaces trust validation. Keep the backup while rotating
+a certificate, then promote it to primary in a later firmware release:
 
 ```java
-TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
-store.load(null, null);
-factory.init(store);
 TrustManager pinned = new SpkiPinningTrustManager("<primary-SPKI-SHA256-base64>",
         "<backup-SPKI-SHA256-base64>");
 SSLContext context = SSLContext.getInstance("TLS");
 // On boards, use an empty key-manager array; the runtime supplies its own SecureRandom.
-TrustManager[] managers = new TrustManager[2];
-managers[0] = factory.getTrustManagers()[0];
-managers[1] = pinned;
+TrustManager[] managers = new TrustManager[1];
+managers[0] = pinned;
 context.init(new KeyManager[0], managers, null);
 HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+```
+
+With only the pinning trust manager, the board's own roots validate the chain. Do not add the trust managers of an
+empty `KeyStore`: that asks the board to trust no roots, and every request fails before a pin is compared. To pin a
+server whose CA is your own, put the pinning trust manager next to the ones from a `KeyStore` holding that CA, on the
+boards that support their own trust anchors.
+
+To compute a pin from a live server:
+
+```bash
+openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null \
+  | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der \
+  | openssl dgst -sha256 -binary | base64
 ```
 
 SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W and

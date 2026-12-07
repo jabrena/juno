@@ -478,9 +478,14 @@ class CoreRuntimeTest {
                     "JUNO_TLS_ERROR_INVALID_TIME", "juno_tls_last_error_code");
         }
         CoreRuntime portenta = coreRuntimes.of(ArduinoCore.MBED_PORTENTA);
-        assertThat(portenta.httpsHelpers() + portenta.httpsTrustHelpers())
+        // The shared state comes with the clock helpers, emitted for every TLS program, not with the trust helpers,
+        // which only an SSLContext or SPKI-pinning program links.
+        assertThat(portenta.tlsClockHelpers())
                 .contains("JUNO_TLS_ERROR_CERTIFICATE_EXPIRED", "JUNO_TLS_ERROR_CERTIFICATE_NOT_YET_VALID",
-                        "JUNO_TLS_ERROR_UNTRUSTED_ROOT", "JUNO_TLS_ERROR_HANDSHAKE", "juno_tls_time_lower_bound");
+                        "JUNO_TLS_ERROR_UNTRUSTED_ROOT", "JUNO_TLS_ERROR_HANDSHAKE", "juno_tls_time_lower_bound",
+                        "static bool juno_tls_accept_time(");
+        assertThat(portenta.httpsTrustHelpers()).doesNotContain("static bool juno_tls_accept_time(");
+        assertThat(portenta.httpsHelpers()).contains("juno_tls_accept_time(time(nullptr))");
     }
 
     @Test

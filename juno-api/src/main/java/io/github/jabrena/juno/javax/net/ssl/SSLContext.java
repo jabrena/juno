@@ -111,6 +111,23 @@ public final class SSLContext {
         return backupSpkiPin;
     }
 
+    /** The length of {@link #primarySpkiPin()}, or {@code 0} when there is none. Board-side only. */
+    public int primarySpkiPinLength() {
+        String pin = primarySpkiPin;
+        return pin == null ? 0 : pin.length();
+    }
+
+    /** The length of {@link #backupSpkiPin()}, or {@code 0} when there is none. Board-side only. */
+    public int backupSpkiPinLength() {
+        String pin = backupSpkiPin;
+        return pin == null ? 0 : pin.length();
+    }
+
+    /** Whether a primary or backup SPKI pin is configured. Board-side only. */
+    public boolean hasSpkiPins() {
+        return primarySpkiPin != null || backupSpkiPin != null;
+    }
+
     /**
      * The trusted certificates as one PEM chain, or {@code null} for the board's own roots. Board-side only.
      *

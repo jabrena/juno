@@ -16,16 +16,17 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.security.KeyStore;
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
-import javax.net.ssl.TrustManagerFactory;
 
 /**
  * Demonstrates HTTPS certificate pinning. Replace the two example values with the base64 SHA-256 digests of the
- * server certificate's DER SubjectPublicKeyInfo, keeping both during a planned certificate rotation. The normal CA,
- * hostname and validity-date checks still run before the pin check.
+ * server certificate's DER SubjectPublicKeyInfo, keeping both during a planned certificate rotation. The board's own
+ * roots still check the chain, hostname and validity dates before the pin check, so the context holds only the pinning
+ * trust manager: adding one from an empty {@code KeyStore} would ask the board to trust no roots at all, and the
+ * request would fail before any pin is compared. Prints the status, or why the connection was refused, every 30
+ * seconds at 115200 baud.
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class})
 public final class HttpsSpkiPinning {
@@ -35,28 +36,29 @@ public final class HttpsSpkiPinning {
 
     public static void main(String[] args) throws Exception {
         Serial.begin(BaudRate.BAUD_115200);
+        Delay.millis(2000);
         if (!connectWifi()) return;
 
         SSLContext context = createSslContext();
         HttpClient client = HttpClient.newBuilder().sslContext(context).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
-        try {
-            int status = client.send(request, HttpResponse.BodyHandlers.ofByteArray()).statusCode();
-            Serial.print("SPKI pinning status: ");
-            Serial.println(status);
-        } catch (IOException exception) {
-            Serial.println("SPKI pinning rejected the connection");
+        while (true) {
+            try {
+                int status = client.send(request, HttpResponse.BodyHandlers.ofByteArray()).statusCode();
+                Serial.print("SPKI pinning status: ");
+                Serial.println(status);
+            } catch (IOException exception) {
+                Serial.print("SPKI pinning rejected the connection: ");
+                Serial.println(exception.getMessage());
+            }
+            Delay.millis(30000);
         }
     }
 
     private static SSLContext createSslContext() throws Exception {
-        TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-        KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
-        store.load(null, null);
-        factory.init(store);
         SpkiPinningTrustManager pinning = new SpkiPinningTrustManager(PRIMARY_PIN, BACKUP_PIN);
         SSLContext context = SSLContext.getInstance("TLS");
-        context.init(new KeyManager[0], new TrustManager[] {factory.getTrustManagers()[0], pinning}, null);
+        context.init(new KeyManager[0], new TrustManager[] {pinning}, null);
         return context;
     }
 

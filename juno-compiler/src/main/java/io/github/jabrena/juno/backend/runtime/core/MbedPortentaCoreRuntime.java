@@ -121,6 +121,15 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     }
 
     /**
+     * The shared TLS state (accepted-time lower bound, diagnostics, SPKI pins): emitted for every HTTPS, SMTP and POP3
+     * program, ahead of {@link #httpsTrustHelpers} and {@link #httpsHelpers}, which both use it.
+     */
+    @Override
+    public String tlsClockHelpers() {
+        return runtimeSource.load("common/tls-state.cpp");
+    }
+
+    /**
      * The Portenta Mbed Wi-Fi library otherwise looks for its CA file on the module's {@code /wlan} filesystem.
      * That filesystem is not present on every board, so keep the same Mozilla root set used by the Nano ESP32 in the
      * generated image, as DER in flash (see {@link #trustedRootsDefinition}). Every TLS socket shares one chain built
@@ -247,7 +256,9 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                     const mbedtls_x509_crt* peer = tls == nullptr ? nullptr
                         : mbedtls_ssl_get_peer_cert(tls->get_ssl_context());
                     uint8_t der[1024];
-                    int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(&peer->pk, der, sizeof(der));
+                    // Mbed TLS 2.x declares the key non-const although it only reads it; the peer cert is const.
+                    int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                        const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
                     uint8_t digest[32];
                     if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
                         || !juno_tls_spki_matches(digest)) {
@@ -285,8 +296,12 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     @Override
     public String httpsTrustHelpers() {
-        return runtimeSource.load("common/tls-state.cpp") + """
-                extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t*, int32_t) {
+        return """
+                // The shared chain is built once from the bundled roots, so a custom CA cannot replace it at runtime;
+                // a context without one (an SPKI-pinning context, say) keeps those roots and is accepted.
+                extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t* certificate, int32_t) {
+                  if (certificate == nullptr) return 1;
+                  juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
                   return 0;
                 }
                 extern "C" int32_t juno_http_set_spki_pins(const uint8_t* primary, int32_t primaryLength,

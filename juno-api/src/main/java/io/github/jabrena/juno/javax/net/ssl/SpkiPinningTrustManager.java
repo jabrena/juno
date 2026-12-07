@@ -5,8 +5,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * A JDK-style trust-manager marker that adds one primary and one backup SubjectPublicKeyInfo pin. The board TLS runtime
  * still performs its normal certificate-chain, hostname and date validation before checking these pins.
+ *
+ * <p>It has no JDK counterpart, so a program names this class directly while everything around it stays JDK types. It
+ * therefore also implements the JDK's {@link javax.net.ssl.TrustManager}, so javac accepts it in the
+ * {@code javax.net.ssl.TrustManager[]} given to {@code SSLContext.init}; on the board both names are the same interface.
  */
-public final class SpkiPinningTrustManager implements TrustManager {
+public final class SpkiPinningTrustManager implements TrustManager, javax.net.ssl.TrustManager {
     private final @Nullable String primary;
     private final @Nullable String backup;
 
