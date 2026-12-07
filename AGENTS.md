@@ -98,8 +98,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
 # Coverage reports for every module (target/site/jacoco); fails if juno-compiler drops below coverage.level (80%)
 ./mvnw clean verify -Pjacoco
 
-# Generate the juno-api module's Javadoc HTML into docs/javadocs/<version>/apidocs
-./mvnw -pl juno-api javadoc:aggregate
+# Generate the juno-api module's Javadoc HTML into juno-api/target/reports/apidocs (local preview only: every release
+# publishes the -javadoc.jar files to Maven Central, served by javadoc.io, so docs/ holds no Javadoc)
+./mvnw -pl juno-api javadoc:javadoc
 
 # Install reactor artifacts so the example module can resolve the development plugin
 ./mvnw install
@@ -151,8 +152,8 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # Live-preview the documentation site while editing juno-site/src/main/resources/content/*.md
 ./mvnw -f juno-site/pom.xml quarkus:dev
 
-# Regenerate docs/ completely: wipes it, rebuilds the site, then the Javadoc on top — in order,
-# in one command (see README's Documentation site section)
+# Regenerate docs/ completely: wipes it and rebuilds the site in one command (see README's Documentation site
+# section); the Javadoc is published with each release on javadoc.io, not into docs/
 ./mvnw clean verify -Psite
 
 # Site-only change (juno-site content, templates, footer, CSS): regenerate docs/ without the unit suite, then run the

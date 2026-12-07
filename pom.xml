@@ -358,7 +358,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <configuration>
-                    <outputDirectory>${project.basedir}/docs/javadocs/${project.version}</outputDirectory>
                     <doclint>none</doclint>
                     <bottom>Copyright &#169; 2026 Juan Antonio Breña Moral. Licensed under the Apache License 2.0.</bottom>
                 </configuration>
@@ -580,8 +579,8 @@
         <!--
           Paired with the "site" profile in juno-site/pom.xml: this half wipes docs/ once, at the
           very start of the reactor build (root builds before juno-site), so it isn't affected by
-          javadoc:javadoc's internal lifecycle fork inside juno-site's own build later on. See
-          juno-site/pom.xml for the rest of the pipeline (site generation, copy, Javadoc). Usage:
+          the rest of the build. See juno-site/pom.xml for the rest of the pipeline (site generation and
+          copy). Usage:
 
             ./mvnw clean verify -Psite
 
@@ -672,9 +671,6 @@
                                     <!-- An explicit skip wins over the maven.javadoc.skip the firmware modules set
                                          for the documentation site: Central needs their -javadoc.jar too. -->
                                     <skip>${maven.deploy.skip}</skip>
-                                    <!-- The plugin-wide outputDirectory writes the site's docs/javadocs; the jar is
-                                         built from target/ instead and never touches docs/. -->
-                                    <outputDirectory>${project.build.directory}/apidocs</outputDirectory>
                                 </configuration>
                             </execution>
                         </executions>
