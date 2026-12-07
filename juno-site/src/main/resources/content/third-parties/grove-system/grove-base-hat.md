@@ -97,6 +97,21 @@ sockets, which share one bus.
   +-----------------+
 ```
 
+## Connect the Dual Button
+
+The Grove [Dual Button](../dual-button) uses both signal wires of a digital socket. Plug it into `D5` and pass
+`getD5()` and `getD6()`:
+
+```text
+   Hat socket D5           Grove cable        Dual Button module
+  +-----------------+
+  | SIG  GPIO5 (29) |---- yellow --------------- button 1
+  | 2nd  GPIO6 (31) |---- white  --------------- button 2
+  | VCC  3V3        |---- red    --------------- VCC
+  | GND             |---- black  --------------- GND
+  +-----------------+
+```
+
 ## Connect the Temperature and Humidity Sensor v1.2
 
 The Grove [Temperature and Humidity Sensor (DHT11)](../temperature-and-humidity-sensor-dht11) uses only `SIG`, and
@@ -119,6 +134,7 @@ works at the hat's 3.3 V. Plug its cable into `D5`:
 | `GroveBaseHat(carrier)`, `GroveBaseHat()` | Creates the hat handle once, at startup, on the Portenta Hat Carrier it plugs into (`new PortentaHatCarrier()` by default). |
 | `getD5()`, `getD16()`, `getD22()`, `getD24()`, `getD26()` | The Portenta pin behind each digital socket's `SIG` wire. |
 | `getPwm()` | The Portenta pin behind the PWM socket's `SIG` wire. |
+| `getD6()`, `getD23()`, `getD25()`, `getD13()` | The second wire of the `D5`, `D22`, `D24` and `PWM` sockets, for a two-signal module such as `GroveDualButton`. |
 | `getI2c()` | The I2C bus behind the three I2C sockets (`Wire2`), for an I2C driver such as `GroveAs5600`. |
 | `getUart()` | The serial port behind the UART socket (`Serial3`); call its `begin(baud)` before use. |
 
