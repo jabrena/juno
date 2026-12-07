@@ -3174,7 +3174,7 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaRawPinDemo");
 
             // Then
-            assertThat(result.runtimeShim()).contains("juno_gpio_additional_digital_pins[] = {\n159, 160, 161, -1}",
+            assertThat(result.runtimeShim()).contains("juno_gpio_additional_digital_pins[] = {\n14, 159, 160, 161, -1}",
                     "if (digit == 3 ||");
         }
     }

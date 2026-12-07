@@ -46,12 +46,14 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     /**
      * The Hat Carrier's Raspberry Pi header reaches STM32 pins that have no Arduino number, so the core's raw pin
-     * indices are accepted under the names {@code GPIO159} (PI5), {@code GPIO160} (PI6) and {@code GPIO161} (PI7).
-     * Those are the variant's own indices into its pin table, which the core's {@code digitalWrite} also takes.
+     * indices are accepted under the names {@code GPIO159} (PI5, pin 16), {@code GPIO160} (PI6, pin 15) and
+     * {@code GPIO161} (PI7, pin 18). {@code GPIO14} is the variant's D14 (PA9, {@code Serial1} TX, pin 32), past the
+     * {@code D0}..{@code D13} names. Those are the variant's own indices into its pin table, which the core's
+     * {@code digitalWrite} also takes.
      */
     @Override
     public String gpioAdditionalDigitalPins() {
-        return "159, 160, 161, -1";
+        return "14, 159, 160, 161, -1";
     }
 
     /** The H7's SPI FIFO fed directly: the core's own transfer sends one byte per driver call. */
