@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.hardware.device;
 
+import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
 import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
 import io.github.jabrena.juno.hardware.device.grove.GrovePicoShield;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveAnalogGas;
@@ -61,7 +62,7 @@ class McuConvenienceBehaviorTest {
         NativeGpio.setGpio(board);
         new GroveBaseHat();
         Gpio explicit = mock(Gpio.class);
-        new GroveBaseHat(explicit);
+        new GroveBaseHat(new PortentaHatCarrier(explicit));
 
         assertThat(interactions(board)).isEqualTo(interactions(explicit));
     }

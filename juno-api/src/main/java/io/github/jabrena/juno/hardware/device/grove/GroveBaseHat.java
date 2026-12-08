@@ -1,14 +1,19 @@
 package io.github.jabrena.juno.hardware.device.grove;
 
-import io.github.jabrena.juno.hardware.MCU;
+import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.i2c.I2c;
+import io.github.jabrena.juno.hardware.serial.Uart;
 
 /**
  * Pin map for Seeed's passive <a href="https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/">Grove Base Hat
  * for Raspberry Pi</a> on the 40-pin header of an Arduino Portenta Hat Carrier with a Portenta H7. The hat adds no
- * protocol for its digital sockets: each one is an ordinary header pin, so these resolved pins can be passed directly
- * to a Grove driver such as {@code GroveDht11} or to {@link Gpio}. Each getter returns the socket's primary
- * {@code SIG} pin.
+ * protocol for its digital, I2C and UART sockets: each one is an ordinary header pin or bus, so these resolved pins
+ * can be passed directly to a Grove driver such as {@code GroveDht11} or to {@link Gpio}, {@link #getI2c()} to an I2C
+ * driver such as {@code GroveAs5600}, and {@link #getUart()} to a serial one. A socket carries two wires: the getter
+ * named after the socket returns its {@code SIG} pin, and the getter named after the next GPIO number its second wire
+ * ({@code getD5()} and {@code getD6()} for the {@code D5} socket), which a two-signal module such as
+ * {@code GroveDualButton} uses.
  *
  * <p>A digital socket's label is the Raspberry Pi GPIO number of its {@code SIG} wire ({@code D5} is GPIO5, header
  * pin 29), and the carrier routes that header pin to a Portenta pin:
@@ -24,10 +29,13 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  *  PWM     GPIO12  32      TX1           PA9  (Serial1 TX)   GPIO14      GPIO13 = pin 33 = D2
  * </pre>
  *
+ * <p>The three {@code I2C} sockets share one bus, header pins 3 (SDA) and 5 (SCL): the H7's I2C2 (PH12/PH11), the
+ * core's {@code Wire2}. The {@code UART} socket is header pins 10 (RX) and 8 (TX), the H7's {@code Serial3}. Both
+ * belong to the carrier's header, so the hat takes them from {@link PortentaHatCarrier#getI2c()} and
+ * {@link PortentaHatCarrier#getUart()} and hands them on as {@link #getI2c()} and {@link #getUart()}.
+ *
  * <p>Not mapped: the {@code D18} socket's {@code SIG} is header pin 12, the carrier's I2S clock, which has no pin in
- * the H7 core's table. The {@code A0}..{@code A6} sockets are read by the hat's own microcontroller over I2C, and the
- * three {@code I2C} sockets are on header pins 3 and 5, the H7's third I2C bus ({@code Wire2}), which Juno does not
- * drive on the Portenta. The {@code UART} socket is header pins 8 and 10, the H7's {@code Serial3}.
+ * the H7 core's table, and the {@code A0}..{@code A6} sockets are read by the hat's own microcontroller.
  *
  * <p>How the boards stack, side view. The hat's female header goes on the carrier's 40-pin header (J5), pin 1 on pin
  * 1; the carrier's DIP switch and microSD slot are unaffected. The MHS-3.5 display uses the same header, so the two
@@ -59,13 +67,13 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  * |  [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]           |
  * |  [GND ]    [GND ]    [GND ]    [GND ]    [GND ]    [GND ]           |
  * |                                                                     |
- * |  UART      D22 *     D24 *     D26 *     A4        A6               |
+ * |  UART *    D22 *     D24 *     D26 *     A4        A6               |
  * |  [RX  ]    [22  ]    [24  ]    [26  ]    [A4  ]    [A6  ]           |
  * |  [TX  ]    [23  ]    [25  ]    [27  ]    [A5  ]    [A7  ]           |
  * |  [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]           |
  * |  [GND ]    [GND ]    [GND ]    [GND ]    [GND ]    [GND ]           |
  * |                                                                     |
- * |            I2C       I2C       I2C            SWD  3V3 10 9 11 GND  |
+ * |            I2C *     I2C *     I2C *          SWD  3V3 10 9 11 GND  |
  * |            [SCL ]    [SCL ]    [SCL ]              3V3 RST DIO CLK  |
  * |            [SDA ]    [SDA ]    [SDA ]                               |
  * |            [3V3 ]    [3V3 ]    [3V3 ]                               |
@@ -77,10 +85,10 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  *
  * <pre>
  *                    3V3  1 o o 2   5V
- *        I2C2 SDA  (I2C)  3 o o 4   5V
- *        I2C2 SCL  (I2C)  5 o o 6   GND
- *              PWM0 = D6  7 o o 8   TX3  (UART)
- *                    GND  9 o o 10  RX3  (UART)
+ *  I2C2 SDA PH12     I2C  3 o o 4   5V
+ *  I2C2 SCL PH11     I2C  5 o o 6   GND
+ *              PWM0 = D6  7 o o 8   TX3 PJ8    UART TX
+ *                    GND  9 o o 10  RX3 PJ9    UART RX
  *        GPIO2   D16 2nd 11 o o 12  I2S CK  D18, not mapped
  *        GPIO6   D26 2nd 13 o o 14  GND
  *       SAI D0 PI6   D22 15 o o 16  SAI CK PI5   D22 2nd
@@ -111,29 +119,93 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  *   +-----------------+
  * </pre>
  *
- * <p>Create it once, at startup, and pass its pins to the modules' drivers.
+ * <p>A module that uses both wires, here the Dual Button on {@code D5}: pass {@link #getD5()} and {@link #getD6()}.
+ *
+ * <pre>
+ *    Hat socket D5           Grove cable        Dual Button module
+ *   +-----------------+
+ *   | SIG  GPIO5 (29) |---- yellow --------------- button 1
+ *   | 2nd  GPIO6 (31) |---- white  --------------- button 2
+ *   | VCC  3V3        |---- red    --------------- VCC
+ *   | GND             |---- black  --------------- GND
+ *   +-----------------+
+ * </pre>
+ *
+ * <p>An I2C module, here the 12-bit Magnetic Rotary Position Sensor (AS5600), in any of the three {@code I2C}
+ * sockets:
+ *
+ * <pre>
+ *    Hat socket I2C          Grove cable        AS5600 module
+ *   +-----------------+
+ *   | SCL  pin 5      |---- yellow --------------- SCL
+ *   | SDA  pin 3      |---- white  --------------- SDA
+ *   | VCC  3V3        |---- red    --------------- VCC
+ *   | GND             |---- black  --------------- GND
+ *   +-----------------+
+ * </pre>
+ *
+ * <p>Create it once, at startup, on the carrier it is plugged into, and pass its pins and ports to the modules'
+ * drivers:
+ *
+ * <pre>{@code
+ * GroveBaseHat hat = new GroveBaseHat(new PortentaHatCarrier());
+ * GroveDht11 dht11 = new GroveDht11(hat.getD5());
+ * GroveAs5600 encoder = new GroveAs5600(hat.getI2c());
+ * }</pre>
  */
 public final class GroveBaseHat {
+    private final I2c i2c;
+    private final Uart uart;
     private final int d5;
     private final int d16;
     private final int d22;
     private final int d24;
     private final int d26;
     private final int pwm;
+    private final int d6;
+    private final int d23;
+    private final int d25;
+    private final int d13;
 
-    /** Creates the hat handle on the Portenta's own GPIO pins ({@link MCU#getGpio()}). Create it once, at startup. */
+    /** Creates the hat handle on a Portenta Hat Carrier on the board's own pins. Create it once, at startup. */
     public GroveBaseHat() {
-        this(MCU.getGpio());
+        this(new PortentaHatCarrier());
     }
 
-    /** Creates the hat handle for the Portenta's GPIO context. Create it once, at startup, and reuse it. */
-    public GroveBaseHat(Gpio gpio) {
+    /**
+     * Creates the hat handle on {@code carrier}: its GPIO pins, and the I2C bus and serial port on its header, which
+     * may be mocked in a unit test. Create it once, at startup, and reuse it.
+     */
+    public GroveBaseHat(PortentaHatCarrier carrier) {
+        Gpio gpio = carrier.getGpio();
+        i2c = carrier.getI2c();
+        uart = carrier.getUart();
         d5 = gpio.digitalPin("D13");
         d16 = gpio.digitalPin("D1");
         d22 = gpio.digitalPin("GPIO160");
         d24 = gpio.digitalPin("GPIO161");
         d26 = gpio.digitalPin("D0");
         pwm = gpio.digitalPin("GPIO14");
+        d6 = gpio.digitalPin("D3");
+        d23 = gpio.digitalPin("GPIO159");
+        d25 = gpio.digitalPin("D5");
+        d13 = gpio.digitalPin("D2");
+    }
+
+    /**
+     * The I2C bus behind the hat's three I2C sockets: header pins 3 and 5, the H7's I2C2 ({@code Wire2}). The same
+     * instance on every call; a driver such as {@code GroveAs5600} starts it.
+     */
+    public I2c getI2c() {
+        return i2c;
+    }
+
+    /**
+     * The serial port behind the hat's UART socket: header pins 10 (RX) and 8 (TX), the H7's {@code Serial3}. The same
+     * instance on every call; call its {@link Uart#begin(int)} with the module's baud rate once before using it.
+     */
+    public Uart getUart() {
+        return uart;
     }
 
     /** The Portenta pin behind the D5 socket: header pin 29, the H7's {@code Serial1} RX, D13 (PA10). */
@@ -167,5 +239,25 @@ public final class GroveBaseHat {
     /** The Portenta pin behind the PWM socket: header pin 32, the H7's {@code Serial1} TX, D14 (PA9). */
     public int getPwm() {
         return pwm;
+    }
+
+    /** The second wire of the D5 socket: Raspberry Pi GPIO6, header pin 31, PWM3, D3. */
+    public int getD6() {
+        return d6;
+    }
+
+    /** The second wire of the D22 socket: Raspberry Pi GPIO23, header pin 16, PI5 (raw index 159). */
+    public int getD23() {
+        return d23;
+    }
+
+    /** The second wire of the D24 socket: Raspberry Pi GPIO25, header pin 22, PWM1, D5. */
+    public int getD25() {
+        return d25;
+    }
+
+    /** The second wire of the PWM socket: Raspberry Pi GPIO13, header pin 33, PWM4, D2. */
+    public int getD13() {
+        return d13;
     }
 }

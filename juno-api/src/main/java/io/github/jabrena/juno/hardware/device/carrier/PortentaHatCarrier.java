@@ -3,7 +3,11 @@ package io.github.jabrena.juno.hardware.device.carrier;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.i2c.I2c;
+import io.github.jabrena.juno.hardware.internal.NativeI2cBus;
 import io.github.jabrena.juno.hardware.internal.NativeSdCard;
+import io.github.jabrena.juno.hardware.internal.NativeUart;
+import io.github.jabrena.juno.hardware.serial.Uart;
 import io.github.jabrena.juno.hardware.spi.Spi;
 import org.jspecify.annotations.Nullable;
 
@@ -19,6 +23,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>Pin 22, a display's reset: {@link #getLcdReset()}, D5.</li>
  *   <li>Pin 24, the display's chip select: {@link #getLcdChipSelect()}, D7.</li>
  *   <li>Pin 26, a touch controller's chip select: {@link #getTouchChipSelect()}, D4.</li>
+ *   <li>Pins 3 (SDA) and 5 (SCL): the H7's I2C2, the core's {@code Wire2}, {@link #getI2c()}.</li>
+ *   <li>Pins 8 (TX) and 10 (RX): the H7's {@code Serial3} (PJ8/PJ9), {@link #getUart()}.</li>
  * </ul>
  *
  * <p>The carrier's microSD slot is not on the header: it is the H7's SDMMC2 bus, which needs no Juno pin name, and
@@ -31,9 +37,15 @@ import org.jspecify.annotations.Nullable;
 public final class PortentaHatCarrier {
     /** The SDMMC slot is selected by its bus, not a pin; the SD runtime ignores this value on the Portenta. */
     private static final int SDMMC_NO_CHIP_SELECT = 0;
+    /** The core's {@code Wire2}: the H7's I2C2 on header pins 3 and 5. */
+    private static final int HEADER_I2C_BUS = 2;
+    /** The core's {@code Serial3}: PJ8/PJ9 on header pins 8 and 10. */
+    private static final int HEADER_UART_PORT = 3;
 
     private final Gpio gpio;
     private final @Nullable Spi spi;
+    private final I2c i2c;
+    private final Uart uart;
     private final int lcdChipSelect;
     private final int lcdDataCommand;
     private final int lcdReset;
@@ -53,10 +65,23 @@ public final class PortentaHatCarrier {
         this(gpio, null);
     }
 
-    /** Creates the carrier handle for {@code gpio} and the header's {@code spi} bus: mocked ones in a unit test. */
+    /**
+     * Creates the carrier handle for {@code gpio} and the header's {@code spi} bus, its I2C and serial port being the
+     * board's {@code Wire2} and {@code Serial3}.
+     */
     public PortentaHatCarrier(Gpio gpio, @Nullable Spi spi) {
+        this(gpio, spi, NativeI2cBus.of(HEADER_I2C_BUS), NativeUart.of(HEADER_UART_PORT));
+    }
+
+    /**
+     * Creates the carrier handle for {@code gpio} and the header's {@code spi} bus, {@code i2c} bus and {@code uart}
+     * port: mocked ones in a unit test.
+     */
+    public PortentaHatCarrier(Gpio gpio, @Nullable Spi spi, I2c i2c, Uart uart) {
         this.gpio = gpio;
         this.spi = spi;
+        this.i2c = i2c;
+        this.uart = uart;
         lcdChipSelect = gpio.digitalPin("D7");
         lcdDataCommand = gpio.digitalPin("GPIO161");
         lcdReset = gpio.digitalPin("D5");
@@ -89,6 +114,22 @@ public final class PortentaHatCarrier {
     public Spi getSpi() {
         Spi bus = spi;
         return bus != null ? bus : MCU.getSpi();
+    }
+
+    /**
+     * The I2C bus on the header's pins 3 (SDA) and 5 (SCL): the H7's I2C2, the core's {@code Wire2}, not the board's
+     * primary bus ({@link MCU#getI2c()}). The same instance on every call; the first driver on it starts it.
+     */
+    public I2c getI2c() {
+        return i2c;
+    }
+
+    /**
+     * The serial port on the header's pins 8 (TX) and 10 (RX): the H7's {@code Serial3}. The same instance on every
+     * call; call its {@link Uart#begin(int)} with the device's baud rate once before using it.
+     */
+    public Uart getUart() {
+        return uart;
     }
 
     /** The chip select of a display on the header's SPI bus, pin 24 (D7). */
