@@ -3174,8 +3174,45 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaRawPinDemo");
 
             // Then
-            assertThat(result.runtimeShim()).contains("juno_gpio_additional_digital_pins[] = {\n159, 160, 161, -1}",
+            assertThat(result.runtimeShim()).contains("juno_gpio_additional_digital_pins[] = {\n14, 159, 160, 161, -1}",
                     "if (digit == 3 ||");
+        }
+
+        @Test
+        @DisplayName("Portenta H7 reaches the Hat Carrier header's I2C bus (Wire2) and serial port (Serial3)")
+        void shouldDispatchPortentaNumberedI2cBusesAndUarts() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+                    import io.github.jabrena.juno.hardware.i2c.I2c;
+                    import io.github.jabrena.juno.hardware.serial.Uart;
+                    @Board(io.github.jabrena.juno.annotations.ArduinoPortentaH7Board.class)
+                    public final class PortentaHeaderBusDemo {
+                        public static void main(String[] args) {
+                            PortentaHatCarrier carrier = new PortentaHatCarrier();
+                            I2c i2c = carrier.getI2c();
+                            i2c.begin();
+                            Uart uart = carrier.getUart();
+                            uart.begin(9600);
+                            uart.write(i2c.readRegister16(0x36, 0x0E));
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaHeaderBusDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaHeaderBusDemo");
+
+            // Then
+            assertThat(result.runtimeShim()).contains("#include <Wire.h>",
+                    "    case 2:\n      Wire2.begin();\n      break;",
+                    "    case 2:\n      return action(Wire2);",
+                    "extern \"C\" int32_t juno_i2c_bus_read_register16(int32_t bus, int32_t address, int32_t reg)",
+                    "    case 3:\n      return action(Serial3);",
+                    "extern \"C\" void juno_uart_begin(int32_t port, int32_t baud)");
+            assertThat(result.runtimeShim()).doesNotContain("action(Serial)");
         }
     }
 

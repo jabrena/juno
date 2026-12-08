@@ -3,6 +3,7 @@ package io.github.jabrena.juno.backend.runtime.spi;
 import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.board.ArduinoCore;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -489,6 +490,22 @@ public interface CoreRuntime {
     /** The Arduino {@code TwoWire} instance used by Juno's primary I2C API. */
     default String i2cBus() {
         return "Wire";
+    }
+
+    /**
+     * The core's numbered I2C instances, index n naming its Wire n, behind {@code NativeI2cBus}; an empty name marks a
+     * number the core lacks. Most cores have only {@code Wire}.
+     */
+    default List<String> i2cBuses() {
+        return List.of("Wire");
+    }
+
+    /**
+     * The core's numbered hardware serial ports, index n naming its {@code Serial n}, behind {@code NativeUart}; an
+     * empty name marks a number the core lacks or that Juno's own {@code Serial} console holds. None by default.
+     */
+    default List<String> uartPorts() {
+        return List.of();
     }
 
     /** Whether this core targets the Portenta H7 variant with an onboard NXP SE050C2. */

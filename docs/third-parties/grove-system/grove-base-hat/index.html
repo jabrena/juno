@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+
+<meta charset="utf-8">
+
+<!-- Prevent flash of unstyled content for dark mode -->
+<script>
+  const savedTheme = localStorage.getItem('darkMode');
+  const isDark = savedTheme !== null
+    ? savedTheme === 'true'
+    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (isDark) {
+    document.documentElement.classList.add('dark');
+  }
+</script>
+
+
+
+  <!-- SEO TITLE -->
+  
+  <title>Grove Base Hat for Raspberry Pi - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="Grove Base Hat for Raspberry Pi" />
+  <meta name="twitter:title" content="Grove Base Hat for Raspberry Pi">
+  <meta property="og:site_name" content="Juno: Java for Microcontrollers">
+  <!-- SEO DESCRIPTION -->
+  <meta name="description" content="Grove Base Hat for Raspberry Pi on the Portenta Hat Carrier: Grove sockets for the Portenta H7, named by GroveBaseHat.">
+  <meta property="og:description" content="Grove Base Hat for Raspberry Pi on the Portenta Hat Carrier: Grove sockets for the Portenta H7, named by GroveBaseHat." />
+  <meta name="twitter:description" content="Grove Base Hat for Raspberry Pi on the Portenta Hat Carrier: Grove sockets for the Portenta H7, named by GroveBaseHat.">
+
+  <!-- SEO URL -->
+  <link rel="canonical" href="https://jabrena.github.io/juno/third-parties/grove-system/grove-base-hat/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/third-parties/grove-system/grove-base-hat/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/third-parties/grove-system/grove-base-hat/">
+
+
+  <!-- SEO TYPE -->
+  <meta property="og:type" content="website" />
+
+  <!-- SEO IMAGE -->
+  <meta name="twitter:card" content="summary">
+  <!-- SEO LOCALE -->
+  <meta property="og:locale" content="es_ES" />
+  <!-- SEO GENERATOR -->
+  <meta name="generator" content="Quarkus Roq v2.2.1" />
+
+<!-- Favicon -->
+
+<base href="/juno/third-parties/grove-system/grove-base-hat/">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+<meta name="theme-color" content="#ffcd03">
+<meta name="msapplication-navbutton-color" content="#ffcd03">
+<meta name="apple-mobile-web-app-status-bar-style" content="#ffcd03">
+
+
+    <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+
+</head>
+<body>
+
+
+
+<div class="wrapper default">
+<!-- Site chrome shared by the home page and the docs pages: top navigation bar and footer. -->
+<header class="juno-topbar">
+  <div class="juno-topbar-inner">
+    <a class="juno-brand" href="/juno/">JUno</a>
+    <nav class="juno-topnav" id="juno-topnav" aria-label="Main">
+<form class="juno-search juno-search-mobile" role="search" autocomplete="off">
+  <i class="fa-solid fa-magnifying-glass juno-search-icon" aria-hidden="true"></i>
+  <input type="search" class="juno-search-input" placeholder="Search" aria-label="Search the site"
+         aria-controls="juno-search-results-mobile" aria-autocomplete="list"
+         data-index-src="/juno/search-index.js">
+  <ul class="juno-search-results" id="juno-search-results-mobile" role="listbox" hidden></ul>
+</form>
+      <a class="" href="/juno/getting-started" >Getting Started</a>
+      <div class="juno-topnav-children">
+        <a class="" href="/juno/getting-started">Getting Started</a>
+        <a class="" href="/juno/getting-started/create-your-first-project">Create your first project</a>
+      </div>
+      <a class="" href="/juno/features" >Features</a>
+      <div class="juno-topnav-children">
+        <a class="" href="/juno/features">Overview</a>
+        <a class="" href="/juno/features/java-subset">Java subset</a>
+        <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
+        <a class="" href="/juno/features/memory-model">Memory Model</a>
+        <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
+        <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
+        <a class="" href="/juno/features/javadocs">Javadocs</a>
+      </div>
+      <a class="" href="/juno/boards" >Boards</a>
+      <div class="juno-topnav-children">
+        <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
+        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
+        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
+        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+      </div>
+      <a class="" href="/juno/api" >APIs</a>
+      <div class="juno-topnav-children">
+        <a class="" href="/juno/api">Overview</a>
+        <a class="" href="/juno/api/ai">AI</a>
+        <a class="" href="/juno/api/observability">Observability</a>
+        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/internet">Internet</a>
+        <a class="" href="/juno/api/utils">Utils</a>
+        <a class="" href="/juno/api/hardware">Hardware</a>
+      </div>
+      <a class="" href="/juno/third-parties" >Third parties</a>
+      <div class="juno-topnav-children">
+        <a class="" href="/juno/third-parties">Overview</a>
+        <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/grove-system">Grove system</a>
+        <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+      </div>
+      <a class="" href="/juno/blog" >Blog</a>
+      <div class="juno-topnav-children">
+        <a class="" href="/juno/blog">Overview</a>
+      </div>
+    </nav>
+    <div class="juno-topbar-actions">
+<form class="juno-search juno-search-desktop" role="search" autocomplete="off">
+  <i class="fa-solid fa-magnifying-glass juno-search-icon" aria-hidden="true"></i>
+  <input type="search" class="juno-search-input" placeholder="Search" aria-label="Search the site"
+         aria-controls="juno-search-results-desktop" aria-autocomplete="list"
+         data-index-src="/juno/search-index.js">
+  <ul class="juno-search-results" id="juno-search-results-desktop" role="listbox" hidden></ul>
+</form>
+      <a class="juno-icon-link" href="https://github.com/jabrena/juno" target="_blank" rel="noopener" aria-label="Juno on GitHub"><i class="fa-brands fa-github"></i></a>
+    </div>
+    <button type="button" class="juno-menu-toggle" aria-controls="juno-topnav" aria-expanded="false" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+</header>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var toggle = document.querySelector('.juno-menu-toggle');
+  var nav = document.getElementById('juno-topnav');
+  if (!toggle || !nav) return;
+  toggle.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    toggle.querySelector('i').className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+  });
+});
+</script>
+<script>
+(function () {
+  var MAX_RESULTS = 8;
+  var entries = null;
+  var loading = null;
+
+  // Loads search-index.js once: a plain script tag, so it also works when the site is opened from disk.
+  function loadIndex(src) {
+    if (entries) return Promise.resolve(entries);
+    if (!loading) {
+      loading = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = src;
+        script.onload = function () { resolve(window.JUNO_SEARCH_INDEX || []); };
+        script.onerror = function () { reject(new Error('Search index failed to load')); };
+        document.head.appendChild(script);
+      }).then(function (list) {
+        entries = list;
+        return list;
+      });
+    }
+    return loading;
+  }
+
+  // Score = 0 when some term is missing; otherwise a higher score for matches in the title than in the body.
+  function score(entry, terms) {
+    var title = entry.title.toLowerCase();
+    var description = entry.description.toLowerCase();
+    var text = entry.text.toLowerCase();
+    var total = 0;
+    for (var i = 0; i < terms.length; i++) {
+      if (title.indexOf(terms[i]) !== -1) total += 10;
+      else if (description.indexOf(terms[i]) !== -1) total += 4;
+      else if (text.indexOf(terms[i]) !== -1) total += 1;
+      else return 0;
+    }
+    return total;
+  }
+
+  // The index keeps the page's HTML text, so entities such as &lt; come through escaped.
+  function snippet(entry, term) {
+    var text = entry.text
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ');
+    var at = text.toLowerCase().indexOf(term);
+    if (at === -1) return entry.description;
+    var start = Math.max(0, at - 50);
+    return (start > 0 ? '…' : '') + text.slice(start, at + 90).trim() + '…';
+  }
+
+  function search(query) {
+    var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    return entries
+      .map(function (entry) { return { entry: entry, score: score(entry, terms), term: terms[0] }; })
+      .filter(function (hit) { return hit.score > 0; })
+      .sort(function (a, b) { return b.score - a.score || a.entry.title.localeCompare(b.entry.title); })
+      .slice(0, MAX_RESULTS);
+  }
+
+  function render(form, query) {
+    var list = form.querySelector('.juno-search-results');
+    list.textContent = '';
+    if (!query.trim()) {
+      list.hidden = true;
+      return;
+    }
+    var hits = search(query);
+    if (!hits.length) {
+      var empty = document.createElement('li');
+      empty.className = 'juno-search-empty';
+      empty.textContent = 'No results for “' + query + '”';
+      list.appendChild(empty);
+    }
+    hits.forEach(function (hit) {
+      var item = document.createElement('li');
+      var link = document.createElement('a');
+      var title = document.createElement('span');
+      var excerpt = document.createElement('span');
+      link.href = hit.entry.url;
+      link.setAttribute('role', 'option');
+      title.className = 'juno-search-title';
+      title.textContent = hit.entry.title;
+      excerpt.className = 'juno-search-excerpt';
+      excerpt.textContent = snippet(hit.entry, hit.term);
+      link.appendChild(title);
+      link.appendChild(excerpt);
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+    list.hidden = false;
+  }
+
+  function hide(form) {
+    form.querySelector('.juno-search-results').hidden = true;
+  }
+
+  function attach(form) {
+    var input = form.querySelector('.juno-search-input');
+    var src = input.getAttribute('data-index-src');
+    input.addEventListener('focus', function () { loadIndex(src).catch(function () {}); });
+    input.addEventListener('input', function () {
+      loadIndex(src).then(function () { render(form, input.value); }).catch(function () {});
+    });
+    // Keys are handled on the form so they work from the input and from the result links alike.
+    form.addEventListener('keydown', function (event) {
+      var links = Array.prototype.slice.call(form.querySelectorAll('.juno-search-results a'));
+      var current = links.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!links.length) return;
+        event.preventDefault();
+        var step = event.key === 'ArrowDown' ? 1 : -1;
+        links[(current + step + links.length) % links.length].focus();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        var target = current !== -1 ? links[current] : links[0];
+        if (target) window.location.href = target.href;
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        input.value = '';
+        hide(form);
+        input.focus();
+      }
+    });
+    // On touch screens a tap on a result moves focus off the input before the click lands, and the list would hide
+    // first. Keeping the press on the input stops that blur; the click still reaches the link.
+    form.querySelector('.juno-search-results').addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+    });
+    form.addEventListener('focusout', function (event) {
+      if (!form.contains(event.relatedTarget)) hide(form);
+    });
+    form.addEventListener('submit', function (event) { event.preventDefault(); });
+  }
+
+  document.querySelectorAll('.juno-search').forEach(attach);
+})();
+</script>
+<!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
+<main class="juno-docs">
+
+<article class="page-content">
+
+  <section class="content-main">
+<header class="juno-page-header">
+  <h1>Grove Base Hat for Raspberry Pi</h1>
+</header>
+    <div class="content-prose">
+<p>Seeed's Grove adapter for the Raspberry Pi 40-pin header, used on the Portenta H7 through the
+<a href="../../arduino-shields/portenta-hat-carrier">Portenta Hat Carrier</a>. <code>GroveBaseHat</code> names its digital and PWM sockets.</p>
+<img src="../../../images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" width="320">
+<h2 id="sockets">Sockets</h2>
+<p>The <a href="https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/">Grove Base Hat for Raspberry Pi</a> plugs into the
+carrier's 40-pin header (J5), pin 1 on pin 1. A digital socket's label is the Raspberry Pi GPIO number of its <code>SIG</code>
+wire: <code>D5</code> is GPIO5, header pin 29. The carrier routes each header pin to a Portenta pin, and
+<a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/GroveBaseHat.java"><code>GroveBaseHat</code></a>
+resolves it. Every socket takes 3.3 V.</p>
+<p>The hat seen from above, 40-pin header at the top. Sockets marked <code>*</code> have a getter; the others are not reachable
+from Juno yet.</p>
+<pre><code class="language-text">+-[ 1 o o o o o o o o o o o o o o o o o o o o 39 ]---------------------+
+|  PWM *     D5 *      D16 *     D18       A0        A2               |
+|  [12  ]    [5   ]    [16  ]    [18  ]    [A0  ]    [A2  ]           |
+|  [13  ]    [6   ]    [17  ]    [19  ]    [A1  ]    [A3  ]           |
+|  [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]           |
+|  [GND ]    [GND ]    [GND ]    [GND ]    [GND ]    [GND ]           |
+|                                                                     |
+|  UART      D22 *     D24 *     D26 *     A4        A6               |
+|  [RX  ]    [22  ]    [24  ]    [26  ]    [A4  ]    [A6  ]           |
+|  [TX  ]    [23  ]    [25  ]    [27  ]    [A5  ]    [A7  ]           |
+|  [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]           |
+|  [GND ]    [GND ]    [GND ]    [GND ]    [GND ]    [GND ]           |
+|                                                                     |
+|            I2C       I2C       I2C            SWD  3V3 10 9 11 GND  |
+|            [SCL ]    [SCL ]    [SCL ]              3V3 RST DIO CLK  |
+|            [SDA ]    [SDA ]    [SDA ]                               |
+|            [3V3 ]    [3V3 ]    [3V3 ]                               |
+|            [GND ]    [GND ]    [GND ]                               |
++---------------------------------------------------------------------+
+</code></pre>
+<p>How the boards stack, side view. The MHS-3.5 display uses the same header, so the two hats do not stack together.</p>
+<pre><code class="language-text">              Grove module (e.g. Temperature &amp; Humidity Sensor v1.2, DHT11)
+                     |  4-wire Grove cable
+                     v
+  +--[ D5 ]------------------------------------------+   Grove Base Hat for Raspberry Pi
+  +=====================||||||||||||||||||||=========+   2x20 female header
+                        ||||||||||||||||||||
+  +=====================||||||||||||||||||||=========+   J5: Raspberry Pi 40-pin header
+  |  Portenta Hat Carrier (ASX00049)                 |
+  |        +---------------------------+             |
+  |        |  Portenta H7 (J1/J2, HD)  |   [USB-C]   |
+  |        +---------------------------+             |
+  +--------------------------------------------------+
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Socket</th>
+<th><code>GroveBaseHat</code> getter</th>
+<th>Header pin</th>
+<th>Carrier net</th>
+<th>Portenta pin</th>
+<th>Second wire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PWM</td>
+<td><code>getPwm()</code></td>
+<td>32</td>
+<td>TX1</td>
+<td>D14, PA9, <code>Serial1</code> TX (raw index 14)</td>
+<td>GPIO13, pin 33, D2</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><code>getD5()</code></td>
+<td>29</td>
+<td>RX1</td>
+<td>D13, PA10, <code>Serial1</code> RX</td>
+<td>GPIO6, pin 31, D3</td>
+</tr>
+<tr>
+<td>D16</td>
+<td><code>getD16()</code></td>
+<td>36</td>
+<td>PWM5</td>
+<td>D1 (PK1)</td>
+<td>GPIO17, pin 11</td>
+</tr>
+<tr>
+<td>D22</td>
+<td><code>getD22()</code></td>
+<td>15</td>
+<td>SAI D0</td>
+<td>PI6 (raw index 160)</td>
+<td>GPIO23, pin 16, PI5</td>
+</tr>
+<tr>
+<td>D24</td>
+<td><code>getD24()</code></td>
+<td>18</td>
+<td>SAI FS</td>
+<td>PI7 (raw index 161)</td>
+<td>GPIO25, pin 22, D5</td>
+</tr>
+<tr>
+<td>D26</td>
+<td><code>getD26()</code></td>
+<td>37</td>
+<td>PWM6</td>
+<td>D0 (PH15)</td>
+<td>GPIO27, pin 13</td>
+</tr>
+</tbody>
+</table>
+<p>Not mapped yet:</p>
+<ul>
+<li><code>D18</code>: its <code>SIG</code> is header pin 12, the carrier's I2S clock, which has no pin in the H7 core's table.</li>
+<li><code>A0</code> to <code>A6</code>: the hat's own microcontroller reads them and reports the values over I2C.</li>
+<li>The three <code>I2C</code> sockets: header pins 3 and 5, the H7's third I2C bus (<code>Wire2</code>), which Juno does not use on the
+Portenta.</li>
+<li><code>UART</code>: header pins 8 and 10, the H7's <code>Serial3</code>.</li>
+</ul>
+<h2 id="connect-the-temperature-and-humidity-sensor-v12">Connect the Temperature and Humidity Sensor v1.2</h2>
+<p>The Grove <a href="../temperature-and-humidity-sensor-dht11">Temperature and Humidity Sensor (DHT11)</a> uses only <code>SIG</code>, and
+works at the hat's 3.3 V. Plug its cable into <code>D5</code>:</p>
+<pre><code class="language-text">   Hat socket D5           Grove cable        DHT11 module (v1.2)
+  +-----------------+
+  | SIG  GPIO5 (29) |---- yellow --------------- SIG
+  | 2nd  GPIO6 (31) |---- white  --------------- NC
+  | VCC  3V3        |---- red    --------------- VCC
+  | GND             |---- black  --------------- GND
+  +-----------------+
+</code></pre>
+<h2 id="api">API</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GroveBaseHat()</code>, <code>GroveBaseHat(gpio)</code></td>
+<td>Creates the hat handle once, at startup, on the Portenta's own pins or a given <code>Gpio</code>.</td>
+</tr>
+<tr>
+<td><code>getD5()</code>, <code>getD16()</code>, <code>getD22()</code>, <code>getD24()</code>, <code>getD26()</code></td>
+<td>The Portenta pin behind each digital socket's <code>SIG</code> wire.</td>
+</tr>
+<tr>
+<td><code>getPwm()</code></td>
+<td>The Portenta pin behind the PWM socket's <code>SIG</code> wire.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="example">Example</h2>
+<pre><code class="language-java">import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
+import io.github.jabrena.juno.hardware.device.grove.sensors.GroveDht11;
+import io.github.jabrena.juno.hardware.serial.BaudRate;
+import io.github.jabrena.juno.hardware.serial.Serial;
+import io.github.jabrena.juno.util.Delay;
+
+public final class PortentaGroveHatDht11 {
+    public static void main(String[] args) {
+        Serial.begin(BaudRate.BAUD_9600);
+        Delay.millis(2000);
+        GroveBaseHat hat = new GroveBaseHat();
+        GroveDht11 dht11 = new GroveDht11(hat.getD5());
+        float[] sample = new float[dht11.sampleSize()];
+
+        while (true) {
+            dht11.fetchSample(sample, 0);
+            // A failed read leaves NaN, the only value not equal to itself.
+            if (sample[0] == sample[0]) {
+                Serial.print(&quot;DHT11 temperature C: &quot;);
+                Serial.print((int) sample[0]);
+                Serial.print(&quot;  humidity %: &quot;);
+                Serial.println((int) (sample[1] * 100f + 0.5f));
+            } else {
+                Serial.println(&quot;DHT11 read failed&quot;);
+            }
+            Delay.millis(2000);
+        }
+    }
+}
+</code></pre>
+<p>The full example is <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/PortentaGroveHatDht11.java"><code>PortentaGroveHatDht11</code></a>.
+Build and flash it with:</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.device.grove.sensors.PortentaGroveHatDht11 \
+  -Djuno.board=arduino-portenta-h7 -Djuno.port=&lt;PORT&gt;
+</code></pre>
+    </div>
+  </section>
+</article>
+
+
+
+</main>
+
+<footer class="juno-footer">
+  <div class="juno-footer-inner">
+    <div class="juno-footer-links">
+      <a href="https://github.com/jabrena/juno" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="/juno/features/javadocs" aria-label="Javadocs"><i class="fa-solid fa-book"></i></a>
+      <a href="https://github.com/jabrena/juno/issues" target="_blank" rel="noopener" aria-label="Issues"><i class="fa-solid fa-bug"></i></a>
+    </div>
+    <p>&copy; 2026 Juan Antonio Breña Moral. Java for Microcontrollers</p>
+  </div>
+</footer>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FPC5GLQPGY"></script>
+<script src="/juno/gtag.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.juno-docs pre > code.language-bash').forEach(function (code) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'roq-copy-btn juno-copy-btn';
+    button.setAttribute('aria-label', 'Copy command');
+    button.title = 'Copy to clipboard';
+    button.innerHTML = '<i class="fa-regular fa-copy"></i>';
+    code.parentElement.appendChild(button);
+  });
+});
+</script>
+
+</div>
+
+</body>
+</html>
