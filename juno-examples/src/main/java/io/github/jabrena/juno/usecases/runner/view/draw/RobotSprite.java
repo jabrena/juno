@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.runner.view;
+package io.github.jabrena.juno.usecases.runner.view.draw;
 
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.runner.model.Robot;
@@ -8,7 +8,7 @@ import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
  * Draws the model's robot. The sprite paints every pixel of its box, sky included, so moving it only has to clear the
  * strip it left behind.
  */
-final class RobotSprite {
+public final class RobotSprite {
     private static final int X = Robot.X;
     private static final int WIDTH = Robot.WIDTH;
     private static final int HEIGHT = Robot.HEIGHT;
@@ -62,19 +62,19 @@ final class RobotSprite {
     private int drawnTop = -1;
     private String drawnLegs = TUCKED;
 
-    RobotSprite(Display display, RunnerModel model, Palette palette) {
+    public RobotSprite(Display display, RunnerModel model, Palette palette) {
         this.display = display;
         this.palette = palette;
         this.robot = model.robot();
     }
 
     /** Forgets what was drawn: the screen was repainted. */
-    void reset() {
+    public void reset() {
         drawnTop = -1;
     }
 
     /** Draws this frame's robot, repainting only when it moved or its legs changed. */
-    void draw() {
+    public void draw() {
         int top = robot.spriteTop();
         String legs = robot.isAirborne() ? TUCKED : (robot.frame() / 4) % 2 == 0 ? STRIDE_A : STRIDE_B;
         if (top == drawnTop && legs == drawnLegs) {
@@ -94,7 +94,7 @@ final class RobotSprite {
     }
 
     /** Turns the eye and visor red where the robot stopped. */
-    void drawCrashed() {
+    public void drawCrashed() {
         display.fillRect(X + 4, robot.spriteTop() + 6, WIDTH - 8, 4, Display.RED);
     }
 

@@ -1,11 +1,11 @@
-package io.github.jabrena.juno.usecases.runner.view;
+package io.github.jabrena.juno.usecases.runner.view.draw;
 
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.runner.model.Obstacles;
 import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
 
 /** Draws the model's obstacles, clearing the strip each one left behind since the previous frame. */
-final class ObstacleSprites {
+public final class ObstacleSprites {
     private static final int WOOD = Display.color(170, 100, 40);
     private static final int WOOD_DARK = Display.color(110, 60, 20);
     private static final int STONE = Display.color(150, 150, 160);
@@ -20,20 +20,20 @@ final class ObstacleSprites {
     private final int[] drawnX = new int[Obstacles.SLOTS];
     private final int[] drawnKind = new int[Obstacles.SLOTS];
 
-    ObstacleSprites(Display display, RunnerModel model, Palette palette) {
+    public ObstacleSprites(Display display, RunnerModel model, Palette palette) {
         this.display = display;
         this.palette = palette;
         this.obstacles = model.obstacles();
     }
 
     /** Forgets what was drawn: the screen was repainted. */
-    void reset() {
+    public void reset() {
         for (int i = 0; i < Obstacles.SLOTS; i++) {
             drawnX[i] = NOT_DRAWN;
         }
     }
 
-    void update() {
+    public void update() {
         for (int i = 0; i < Obstacles.SLOTS; i++) {
             boolean active = obstacles.isActive(i);
             // An obstacle that left the screen, or whose slot was reused at the right edge, is gone from the model
@@ -64,16 +64,12 @@ final class ObstacleSprites {
         int top = obstacles.top(slot);
         switch (kind) {
             case Obstacles.CRATE -> drawCrate(left, top);
-            case Obstacles.CRATE_PAIR -> {
-                drawCrate(left, top);
-                drawCrate(left + 16, top);
+            case Obstacles.CRATE_PAIR, Obstacles.CRATE_ROW -> {
+                for (int x = 0; x < Obstacles.width(kind); x += 16) {
+                    drawCrate(left + x, top);
+                }
             }
-            case Obstacles.PILLAR -> {
-                display.fillRect(left, top, 12, 32, STONE);
-                display.fillRect(left + 3, top + 4, 2, 24, STONE_DARK);
-                display.fillRect(left + 8, top + 4, 2, 24, STONE_DARK);
-                display.fillRect(left, top, 12, 3, STONE_DARK);
-            }
+            case Obstacles.PILLAR, Obstacles.TALL_PILLAR -> drawPillar(left, top, Obstacles.height(kind));
             default -> {
                 display.fillRect(left, top + 3, 22, 7, DRONE_BODY);
                 display.fillRect(left + 4, top + 5, 4, 3, ROTOR);
@@ -83,6 +79,13 @@ final class ObstacleSprites {
                 display.fillRect(left + (spin ? 14 : 10), top, 8, 2, ROTOR);
             }
         }
+    }
+
+    private void drawPillar(int left, int top, int height) {
+        display.fillRect(left, top, 12, height, STONE);
+        display.fillRect(left + 3, top + 4, 2, height - 8, STONE_DARK);
+        display.fillRect(left + 8, top + 4, 2, height - 8, STONE_DARK);
+        display.fillRect(left, top, 12, 3, STONE_DARK);
     }
 
     private void drawCrate(int left, int top) {
