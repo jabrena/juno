@@ -96,11 +96,14 @@ while the board resets enters the ESP32-S3's download mode, so press it only onc
 ### Juno Run
 
 [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java)
-is an endless runner written for this board: a small robot runs across the desert and jumps over crates, stone pillars
-and low-flying drones while near and far clouds drift past slower than the ground, in parallax, and either button jumps: a tap gives a short hop over a crate, and holding the button longer
-jumps higher, up to a full jump over a pillar. The speed rises with the score. It is organized as
-[model, views and a router](../../api/utils/mvc): a `ButtonViewRouter` hands each press to the title, play or game-over
-screen. Every object is created at startup, so
+is an endless runner written for this board: a small robot runs across the desert and jumps over rows of one, two or
+three crates, a stone pillar and a taller one, and low-flying drones while near and far clouds drift past slower than
+the ground, in parallax. Either button jumps: a tap gives a short hop over a crate, and holding the button longer jumps
+higher, up to a full jump over the tall pillar. The speed rises with the score, and the frame rate shows at the top right. It is
+organized as
+[model, views and a router](../../api/utils/mvc): a `ButtonViewRouter` hands each press to the splash, title, mode,
+play, pause or game-over screen, and the screens draw through one shared set of renderers. The machine player lives
+apart in the `ai` package, which reads the game's model; the game never depends on it. Every object is created at startup, so
 the 40-frames-per-second loop allocates nothing.
 
 ## Build and run
@@ -111,8 +114,20 @@ supported board cores and libraries. Then compile and upload the game:
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.runner.Runner \
-  -Djuno.board=lilygo-t-display-s3
+  -Djuno.board=lilygo-t-display-s3 \
+  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV
 ```
+
+`-Djuno.dm.model` links the machine player into the firmware: before each run, KEY switches between HUMAN and
+MACHINE and BOOT starts it. In a machine run BOOT pauses: KEY then chooses CONTINUE or TITLE and BOOT confirms.
+Left alone for 15 seconds, the title replays the splash's four parts of the day; a press skips it.
+MACHINE is a [JEV1 decision model](../../api/ai/jev) that sees the robot's phase
+(on the ground, how high it has climbed, or falling), the next obstacle's kind, and how many frames until it arrives
+or, while climbing, until it has passed; it answers each frame whether the button is down, so it hops over crates and
+holds on for the pillars. It was trained against an oracle that plays copies of the real game ahead and keeps the
+least effort that still survives. The training (`RunnerJevTraining`, `RunnerOracle`) sits in the `ai` package of the
+example's test sources; `RunnerMachinePlayerTest` checks that the tracked `RUNNER.JEV` is reproducible and
+survives long runs at every speed.
 
 The board's native USB reports only Espressif's vendor ID, which Arduino CLI lists as a generic
 `esp32:esp32:esp32_family` device; the plugin recognizes it by that ID, so it is found without `-Djuno.port`.
