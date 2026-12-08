@@ -1,14 +1,18 @@
 package io.github.jabrena.juno.hardware.device.grove.sensors;
 
 import io.github.jabrena.juno.hardware.MCU;
+import io.github.jabrena.juno.hardware.button.Button;
+import io.github.jabrena.juno.hardware.button.GpioButton;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 import io.github.jabrena.juno.robotics.SampleProvider;
 
 /**
  * Seeed's <a href="https://wiki.seeedstudio.com/Grove-Dual-Button/">Grove Dual Button</a>: two push buttons on one
  * Grove digital socket, one on each signal wire. A button reads {@code LOW} while it is pressed and {@code HIGH} when
- * released; the pins are configured with the board's pull-up so a released button never floats. Polling allocates
- * nothing.
+ * released; the pins are configured with the board's pull-up so a released button never floats. Each one is a
+ * {@link Button} ({@link #getButton1()}, {@link #getButton2()}), the interface a board's own buttons
+ * ({@link MCU#getButtons()}) implement, so code written against {@link Button} reads
+ * the module's the same way. Polling allocates nothing.
  *
  * <pre>
  *    Grove digital socket    Grove cable        Dual Button module
@@ -24,9 +28,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  * {@code new GroveDualButton(hat.getD5(), hat.getD6())}.
  */
 public final class GroveDualButton implements SampleProvider {
-    private final Gpio gpio;
-    private final int button1Pin;
-    private final int button2Pin;
+    private final Button button1;
+    private final Button button2;
 
     /** The module on the board's own pins ({@link MCU#getGpio()}); see {@link #GroveDualButton(Gpio, int, int)}. */
     public GroveDualButton(int button1Pin, int button2Pin) {
@@ -38,21 +41,18 @@ public final class GroveDualButton implements SampleProvider {
      * through {@code gpio}; both pins are configured as inputs with pull-ups here. Create it once, at startup.
      */
     public GroveDualButton(Gpio gpio, int button1Pin, int button2Pin) {
-        this.gpio = gpio;
-        this.button1Pin = button1Pin;
-        this.button2Pin = button2Pin;
-        gpio.pinMode(button1Pin, gpio.getInputPullup());
-        gpio.pinMode(button2Pin, gpio.getInputPullup());
+        button1 = new GpioButton(gpio, button1Pin);
+        button2 = new GpioButton(gpio, button2Pin);
     }
 
-    /** Whether button 1, on the socket's first ({@code SIG}, yellow) wire, is held down. */
-    public boolean isButton1Pressed() {
-        return !gpio.digitalRead(button1Pin);
+    /** Button 1, on the socket's first ({@code SIG}, yellow) wire; the same object on every call. */
+    public Button getButton1() {
+        return button1;
     }
 
-    /** Whether button 2, on the socket's second (white) wire, is held down. */
-    public boolean isButton2Pressed() {
-        return !gpio.digitalRead(button2Pin);
+    /** Button 2, on the socket's second (white) wire; the same object on every call. */
+    public Button getButton2() {
+        return button2;
     }
 
     /** Returns 2: button 1, then button 2. */
@@ -64,7 +64,7 @@ public final class GroveDualButton implements SampleProvider {
     /** Writes 1 for a pressed button and 0 for a released one: button 1 at {@code offset}, button 2 after it. */
     @Override
     public void fetchSample(float[] sample, int offset) {
-        sample[offset] = isButton1Pressed() ? 1f : 0f;
-        sample[offset + 1] = isButton2Pressed() ? 1f : 0f;
+        sample[offset] = button1.isPressed() ? 1f : 0f;
+        sample[offset + 1] = button2.isPressed() ? 1f : 0f;
     }
 }

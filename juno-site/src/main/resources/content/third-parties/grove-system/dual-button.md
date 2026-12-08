@@ -32,12 +32,13 @@ Plug it into a digital socket whose two wires both reach a board pin, for exampl
 | Method | What it does |
 |---|---|
 | `GroveDualButton(button1Pin, button2Pin)`, `GroveDualButton(gpio, button1Pin, button2Pin)` | Creates the driver once, at startup, on the socket's first and second wires, and configures both as inputs with pull-ups. |
-| `isButton1Pressed()`, `isButton2Pressed()` | Whether each button is held down. |
+| `getButton1()`, `getButton2()` | The `Button` on the socket's first (yellow) and second (white) wire, created once. Each answers `isPressed()` (held down now) and `wasPressed()` (went down since the last call): the same `Button` interface `MCU.getButtons()` returns for a board's own buttons. |
 | `fetchSample(sample, offset)` | Writes 1 for pressed and 0 for released: button 1, then button 2. |
 
 ## Example
 
 ```java
+import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
 import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveDualButton;
@@ -50,13 +51,15 @@ public final class PortentaGroveHatDualButton {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
         GroveBaseHat hat = new GroveBaseHat(new PortentaHatCarrier());
-        GroveDualButton buttons = new GroveDualButton(hat.getD5(), hat.getD6());
+        GroveDualButton dualButton = new GroveDualButton(hat.getD5(), hat.getD6());
+        Button button1 = dualButton.getButton1();
+        Button button2 = dualButton.getButton2();
 
         while (true) {
             Serial.print("button 1: ");
-            Serial.print(buttons.isButton1Pressed() ? "pressed " : "released");
+            Serial.print(button1.isPressed() ? "pressed " : "released");
             Serial.print("  button 2: ");
-            Serial.println(buttons.isButton2Pressed() ? "pressed" : "released");
+            Serial.println(button2.isPressed() ? "pressed" : "released");
             Delay.millis(500);
         }
     }
