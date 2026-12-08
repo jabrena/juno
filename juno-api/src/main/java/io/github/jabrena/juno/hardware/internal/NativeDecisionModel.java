@@ -5,7 +5,8 @@ import io.github.jabrena.juno.hardware.ExternalMemory;
 
 /**
  * The board's {@link DecisionModelRuntime}: compiler intrinsics for the native JEV1 evaluator, which reads either the
- * table the build linked into flash or a PSRAM copy of an SD-card file in place, and {@link Psram} for that copy.
+ * table the build linked into flash or an external-memory copy of an SD-card file in place, and
+ * {@link ExternalMemory} for that copy.
  */
 public final class NativeDecisionModel implements DecisionModelRuntime {
     private static final DecisionModel INSTANCE = new JevDecisionModel(new NativeDecisionModel());
