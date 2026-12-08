@@ -49,7 +49,7 @@ public class RcxRegulatedTravelAndTurn {
     private static final int IDLE_SECONDS = 5;
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         RcxLink link = new RcxLink(new GroveInfraredEmitter(shield.getD3()), new GroveInfraredReceiver(shield.getD4()),
                 MCU.getClock());
         DriveGeometry geometry = new DriveGeometry(WHEEL_DIAMETER_MILLIMETRES, TRACK_WIDTH_MILLIMETRES,

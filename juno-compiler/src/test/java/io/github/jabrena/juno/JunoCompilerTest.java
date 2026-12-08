@@ -3269,6 +3269,35 @@ class JunoCompilerTest {
                     "extern \"C\" void juno_uart_begin(int32_t port, int32_t baud)");
             assertThat(result.runtimeShim()).doesNotContain("action(Serial)");
         }
+
+        @Test
+        @DisplayName("UNO R4 reaches the Grove Base Shield's UART socket (Serial1 on D0/D1)")
+        void shouldDispatchUnoR4GroveShieldUart() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.grove.GroveBaseShield;
+                    import io.github.jabrena.juno.hardware.serial.Uart;
+                    @Board(io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard.class)
+                    public final class UnoR4GroveUartDemo {
+                        public static void main(String[] args) {
+                            Uart uart = new GroveBaseShield().getUart();
+                            uart.begin(57600);
+                            uart.write(uart.read());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoR4GroveUartDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoR4GroveUartDemo");
+
+            // Then
+            assertThat(result.runtimeShim()).contains("    case 1:\n      return action(Serial1);",
+                    "extern \"C\" void juno_uart_begin(int32_t port, int32_t baud)");
+            assertThat(result.runtimeShim()).doesNotContain("action(Serial)");
+        }
     }
 
     @Nested

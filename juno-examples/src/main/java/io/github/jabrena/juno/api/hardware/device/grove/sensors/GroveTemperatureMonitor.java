@@ -15,7 +15,7 @@ import io.github.jabrena.juno.util.Delay;
 public final class GroveTemperatureMonitor {
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         Serial.begin(BaudRate.BAUD_115200);
         GroveTemperatureV12 thermistor = new GroveTemperatureV12(MCU.getGpio());
         Delay.millis(1000);

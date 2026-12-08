@@ -8,6 +8,8 @@ import io.github.jabrena.juno.backend.runtime.ThreadRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 
+import java.util.List;
+
 /**
  * The UNO R4's {@code arduino:renesas_uno} core: {@code delay()}/{@code delayMicroseconds()} are real
  * symbols the assembly calls directly, and the shim overrides the core's weak {@code yield()} to keep
@@ -19,6 +21,14 @@ class RenesasCoreRuntime implements CoreRuntime {
     private final ThreadRuntime threadRuntime = new ThreadRuntime();
     private final ShimLibraries shimLibraries = new ShimLibraries();
 
+
+    /**
+     * {@code Serial} is the USB console. {@code Serial1} is D0/D1, the Grove Base Shield's UART socket.
+     */
+    @Override
+    public List<String> uartPorts() {
+        return List.of("", "Serial1");
+    }
 
     @Override
     public String delayMillisFunction() {

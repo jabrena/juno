@@ -21,7 +21,7 @@ public final class GroveUltrasonicMonitor {
     private static final float MILLIMETRES_PER_METRE = 1000f;
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         GroveUltrasonicRanger ranger = new GroveUltrasonicRanger(MCU.getGpio(), MCU.getClock(),
                 shield.getD5());
         Serial.begin(BaudRate.BAUD_115200);
