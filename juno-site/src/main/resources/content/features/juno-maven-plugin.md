@@ -49,7 +49,7 @@ many programs, so every `compile`, `verify` or `flash` names one, for example
 | `juno.main` | `compile`, `verify`, `flash` | *(required)* | Fully qualified entry-point class. |
 | `juno.outputDirectory` | `compile`, `verify`, `flash` | `${project.build.directory}/juno` | Where generated sketch directories are written.
 | `juno.gcLog` | `compile`, `verify`, `flash` | `false` | Emit one `Serial` line per garbage collection (see [docs/FEATURES.md](../)). |
-| `juno.board` | `compile`, `verify`, `flash`, `monitor` | *(required without a single-board `@Board` declaration)* | Which board to build for (`arduino-uno-r4-wifi`, `arduino-uno-r3`, `arduino-nano-esp32`, `m5stack-cardputer`). |
+| `juno.board` | `compile`, `verify`, `flash`, `monitor` | *(required without a single-board `@Board` declaration)* | Which board to build for (`arduino-uno-r4-wifi`, `arduino-uno-r3`, `arduino-nano-esp32`, `m5stack-cardputer`, `lilygo-t-display-s3`). |
 | `juno.arduinoCli` | `verify`, `flash`, `boards`, `monitor`, `install-deps` | `arduino-cli` | Executable name or path. |
 | `juno.fqbn` | `compile`, `verify`, `flash`, `monitor` | derived from `@Board` | Overrides the target FQBN. |
 | `juno.port` | `flash`, `monitor` | auto-detected | Serial port, when more than one matching board is connected. |
@@ -87,6 +87,7 @@ The board ids you pass as `-Djuno.board` are:
 | Arduino Nano ESP32 | `arduino-nano-esp32` |
 | AI Thinker ESP32-CAM | `ai-thinker-esp32-cam` |
 | M5Stack Cardputer | `m5stack-cardputer` |
+| LILYGO T-Display-S3 | `lilygo-t-display-s3` |
 | Raspberry Pi Pico 2 W | `raspberry-pi-pico-2-w` |
 
 ### 2. Compile and check with arduino-cli (no board needed)

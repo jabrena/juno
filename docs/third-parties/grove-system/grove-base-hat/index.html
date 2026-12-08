@@ -98,6 +98,7 @@
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -303,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </header>
     <div class="content-prose">
 <p>Seeed's Grove adapter for the Raspberry Pi 40-pin header, used on the Portenta H7 through the
-<a href="../../arduino-shields/portenta-hat-carrier">Portenta Hat Carrier</a>. <code>GroveBaseHat</code> names its digital and PWM sockets.</p>
+<a href="../../arduino-shields/portenta-hat-carrier">Portenta Hat Carrier</a>. <code>GroveBaseHat</code> names its digital and PWM sockets and hands on the I2C bus and serial port behind its I2C and UART sockets.</p>
 <img src="../../../images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" width="320">
 <h2 id="sockets">Sockets</h2>
 <p>The <a href="https://wiki.seeedstudio.com/Grove_Base_Hat_for_Raspberry_Pi/">Grove Base Hat for Raspberry Pi</a> plugs into the
@@ -320,13 +321,13 @@ from Juno yet.</p>
 |  [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]           |
 |  [GND ]    [GND ]    [GND ]    [GND ]    [GND ]    [GND ]           |
 |                                                                     |
-|  UART      D22 *     D24 *     D26 *     A4        A6               |
+|  UART *    D22 *     D24 *     D26 *     A4        A6               |
 |  [RX  ]    [22  ]    [24  ]    [26  ]    [A4  ]    [A6  ]           |
 |  [TX  ]    [23  ]    [25  ]    [27  ]    [A5  ]    [A7  ]           |
 |  [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]    [3V3 ]           |
 |  [GND ]    [GND ]    [GND ]    [GND ]    [GND ]    [GND ]           |
 |                                                                     |
-|            I2C       I2C       I2C            SWD  3V3 10 9 11 GND  |
+|            I2C *     I2C *     I2C *          SWD  3V3 10 9 11 GND  |
 |            [SCL ]    [SCL ]    [SCL ]              3V3 RST DIO CLK  |
 |            [SDA ]    [SDA ]    [SDA ]                               |
 |            [3V3 ]    [3V3 ]    [3V3 ]                               |
@@ -409,14 +410,59 @@ from Juno yet.</p>
 </tr>
 </tbody>
 </table>
+<table>
+<thead>
+<tr>
+<th>Socket</th>
+<th><code>GroveBaseHat</code> getter</th>
+<th>Header pins</th>
+<th>Portenta bus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I2C (all three)</td>
+<td><code>getI2c()</code></td>
+<td>3 (SDA), 5 (SCL)</td>
+<td>I2C2, the core's <code>Wire2</code></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><code>getUart()</code></td>
+<td>10 (RX), 8 (TX)</td>
+<td><code>Serial3</code> (PJ9/PJ8)</td>
+</tr>
+</tbody>
+</table>
+<p>Both buses belong to the carrier's header, so the hat takes them from the
+<a href="../../arduino-shields/portenta-hat-carrier">Portenta Hat Carrier</a>'s <code>getI2c()</code> and <code>getUart()</code>.</p>
 <p>Not mapped yet:</p>
 <ul>
 <li><code>D18</code>: its <code>SIG</code> is header pin 12, the carrier's I2S clock, which has no pin in the H7 core's table.</li>
 <li><code>A0</code> to <code>A6</code>: the hat's own microcontroller reads them and reports the values over I2C.</li>
-<li>The three <code>I2C</code> sockets: header pins 3 and 5, the H7's third I2C bus (<code>Wire2</code>), which Juno does not use on the
-Portenta.</li>
-<li><code>UART</code>: header pins 8 and 10, the H7's <code>Serial3</code>.</li>
 </ul>
+<h2 id="connect-the-12-bit-magnetic-rotary-position-sensor-as5600">Connect the 12-bit Magnetic Rotary Position Sensor (AS5600)</h2>
+<p>The Grove <a href="../magnetic-rotary-position-sensor-as5600">AS5600</a> is an I2C module: plug it into any of the three <code>I2C</code>
+sockets, which share one bus.</p>
+<pre><code class="language-text">   Hat socket I2C          Grove cable        AS5600 module
+  +-----------------+
+  | SCL  pin 5      |---- yellow --------------- SCL
+  | SDA  pin 3      |---- white  --------------- SDA
+  | VCC  3V3        |---- red    --------------- VCC
+  | GND             |---- black  --------------- GND
+  +-----------------+
+</code></pre>
+<h2 id="connect-the-dual-button">Connect the Dual Button</h2>
+<p>The Grove <a href="../dual-button">Dual Button</a> uses both signal wires of a digital socket. Plug it into <code>D5</code> and pass
+<code>getD5()</code> and <code>getD6()</code>:</p>
+<pre><code class="language-text">   Hat socket D5           Grove cable        Dual Button module
+  +-----------------+
+  | SIG  GPIO5 (29) |---- yellow --------------- button 1
+  | 2nd  GPIO6 (31) |---- white  --------------- button 2
+  | VCC  3V3        |---- red    --------------- VCC
+  | GND             |---- black  --------------- GND
+  +-----------------+
+</code></pre>
 <h2 id="connect-the-temperature-and-humidity-sensor-v12">Connect the Temperature and Humidity Sensor v1.2</h2>
 <p>The Grove <a href="../temperature-and-humidity-sensor-dht11">Temperature and Humidity Sensor (DHT11)</a> uses only <code>SIG</code>, and
 works at the hat's 3.3 V. Plug its cable into <code>D5</code>:</p>
@@ -438,8 +484,8 @@ works at the hat's 3.3 V. Plug its cable into <code>D5</code>:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>GroveBaseHat()</code>, <code>GroveBaseHat(gpio)</code></td>
-<td>Creates the hat handle once, at startup, on the Portenta's own pins or a given <code>Gpio</code>.</td>
+<td><code>GroveBaseHat(carrier)</code>, <code>GroveBaseHat()</code></td>
+<td>Creates the hat handle once, at startup, on the Portenta Hat Carrier it plugs into (<code>new PortentaHatCarrier()</code> by default).</td>
 </tr>
 <tr>
 <td><code>getD5()</code>, <code>getD16()</code>, <code>getD22()</code>, <code>getD24()</code>, <code>getD26()</code></td>
@@ -449,10 +495,23 @@ works at the hat's 3.3 V. Plug its cable into <code>D5</code>:</p>
 <td><code>getPwm()</code></td>
 <td>The Portenta pin behind the PWM socket's <code>SIG</code> wire.</td>
 </tr>
+<tr>
+<td><code>getD6()</code>, <code>getD23()</code>, <code>getD25()</code>, <code>getD13()</code></td>
+<td>The second wire of the <code>D5</code>, <code>D22</code>, <code>D24</code> and <code>PWM</code> sockets, for a two-signal module such as <code>GroveDualButton</code>.</td>
+</tr>
+<tr>
+<td><code>getI2c()</code></td>
+<td>The I2C bus behind the three I2C sockets (<code>Wire2</code>), for an I2C driver such as <code>GroveAs5600</code>.</td>
+</tr>
+<tr>
+<td><code>getUart()</code></td>
+<td>The serial port behind the UART socket (<code>Serial3</code>); call its <code>begin(baud)</code> before use.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="example">Example</h2>
-<pre><code class="language-java">import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
+<pre><code class="language-java">import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveDht11;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -460,9 +519,9 @@ import io.github.jabrena.juno.util.Delay;
 
 public final class PortentaGroveHatDht11 {
     public static void main(String[] args) {
-        Serial.begin(BaudRate.BAUD_9600);
+        Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
-        GroveBaseHat hat = new GroveBaseHat();
+        GroveBaseHat hat = new GroveBaseHat(new PortentaHatCarrier());
         GroveDht11 dht11 = new GroveDht11(hat.getD5());
         float[] sample = new float[dht11.sampleSize()];
 
