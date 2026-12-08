@@ -2,11 +2,13 @@ package io.github.jabrena.juno.hardware.device.carrier;
 
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
+import io.github.jabrena.juno.hardware.device.usb.UsbHost;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.NativeI2cBus;
 import io.github.jabrena.juno.hardware.internal.NativeSdCard;
 import io.github.jabrena.juno.hardware.internal.NativeUart;
+import io.github.jabrena.juno.hardware.internal.NativeUsbHost;
 import io.github.jabrena.juno.hardware.serial.Uart;
 import io.github.jabrena.juno.hardware.spi.Spi;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +30,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * <p>The carrier's microSD slot is not on the header: it is the H7's SDMMC2 bus, which needs no Juno pin name, and
- * {@link #getSdCard()} is its card.
+ * {@link #getSdCard()} is its card. Its USB-A socket is the H7's full-speed USB port in host mode, {@link #getUsbHost()},
+ * so a USB device such as a RPLIDAR adapter plugs straight in while the H7's USB-C port stays the serial monitor.
  *
  * <p>Create it once, at startup, and pass it to the HAT's driver.
  *
@@ -100,6 +103,16 @@ public final class PortentaHatCarrier {
             sdCard = card;
         }
         return card;
+    }
+
+    /**
+     * The carrier's USB-A socket: the H7's full-speed USB controller in host mode, through Arduino's
+     * {@code Arduino_USBHostMbed5} library ({@code arduino-cli lib install Arduino_USBHostMbed5}). One device, no hubs;
+     * {@link io.github.jabrena.juno.hardware.device.usb.Cp210xSerial} and the drivers built on it take it as their
+     * {@link UsbHost}. The same instance every call; allocates nothing.
+     */
+    public UsbHost getUsbHost() {
+        return NativeUsbHost.INSTANCE;
     }
 
     /** The GPIO context the carrier's header pins belong to; a HAT on the header drives its control lines through it. */

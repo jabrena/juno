@@ -166,6 +166,17 @@ public enum Intrinsic {
     SPI_SET_CLOCK,
     SPI_TRANSFER_BUFFER,
     SPI_WRITE_BUFFER,
+    USB_HOST_BEGIN,
+    USB_HOST_IS_DEVICE_CONNECTED,
+    USB_HOST_ATTACH,
+    USB_HOST_IS_ATTACHED,
+    USB_HOST_VENDOR_ID,
+    USB_HOST_PRODUCT_ID,
+    USB_HOST_CONFIGURATION_DESCRIPTOR,
+    USB_HOST_CONTROL_IN,
+    USB_HOST_CONTROL_OUT,
+    USB_HOST_BULK_IN,
+    USB_HOST_BULK_OUT,
     WIFI_BEGIN,
     WIFI_BEGIN_AP,
     WIFI_STATUS,
@@ -611,6 +622,15 @@ public enum Intrinsic {
     private static final Set<Intrinsic> CAMERA_OPERATIONS = EnumSet.of(CAMERA_BEGIN, CAMERA_CAPTURE,
             CAMERA_SET_FRAME_SIZE);
 
+    /**
+     * The USB host calls behind {@code NativeUsbHost}: the board has one full-speed host port, so they never read the
+     * port object they are called on, but they wait on the device, so they do not inline.
+     */
+    private static final Set<Intrinsic> USB_HOST_OPERATIONS = EnumSet.of(USB_HOST_BEGIN, USB_HOST_IS_DEVICE_CONNECTED,
+            USB_HOST_ATTACH, USB_HOST_IS_ATTACHED, USB_HOST_VENDOR_ID, USB_HOST_PRODUCT_ID,
+            USB_HOST_CONFIGURATION_DESCRIPTOR, USB_HOST_CONTROL_IN, USB_HOST_CONTROL_OUT, USB_HOST_BULK_IN,
+            USB_HOST_BULK_OUT);
+
     /** The explicit PSRAM operations behind the static {@code Psram} API; they have no Java receiver. */
     private static final Set<Intrinsic> PSRAM_OPERATIONS = EnumSet.of(PSRAM_AVAILABLE, PSRAM_NOMINAL_CAPACITY,
             PSRAM_TOTAL_BYTES, PSRAM_FREE_BYTES, PSRAM_LARGEST_FREE_BLOCK, PSRAM_ALLOCATE, PSRAM_CAPACITY,
@@ -667,6 +687,7 @@ public enum Intrinsic {
     public boolean ignoresReceiver() {
         return PORT_OPERATIONS.contains(this) || WIFI_OPERATIONS.contains(this)
                 || SD_CARD_OPERATIONS.contains(this) || CAMERA_OPERATIONS.contains(this) || PSRAM_OPERATIONS.contains(this)
+                || USB_HOST_OPERATIONS.contains(this)
                 || LANGUAGE_MODEL_OPERATIONS.contains(this) || DECISION_MODEL_OPERATIONS.contains(this)
                 || this == CLASS_GET_RESOURCE_AS_STREAM;
     }

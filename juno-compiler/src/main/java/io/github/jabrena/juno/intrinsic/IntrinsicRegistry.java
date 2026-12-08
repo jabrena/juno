@@ -11,6 +11,7 @@ import java.util.Set;
 public final class IntrinsicRegistry {
     private static final String PICO_TZ_TRANSPORT =
             "io/github/jabrena/juno/hardware/security/Pico2WTrustZoneStore$NativeTransport";
+    private static final String USB_HOST = "io/github/jabrena/juno/hardware/internal/NativeUsbHost";
     private static final String AVR_EEPROM_TRANSPORT =
             "io/github/jabrena/juno/hardware/security/AvrEeprom$NativeTransport";
 
@@ -411,6 +412,17 @@ public final class IntrinsicRegistry {
                     Intrinsic.SPI_TRANSFER_BUFFER),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeSpi", "write", "([BI)V"),
                     Intrinsic.SPI_WRITE_BUFFER),
+            Map.entry(new MethodRef(USB_HOST, "begin", "()Z"), Intrinsic.USB_HOST_BEGIN),
+            Map.entry(new MethodRef(USB_HOST, "isDeviceConnected", "()Z"), Intrinsic.USB_HOST_IS_DEVICE_CONNECTED),
+            Map.entry(new MethodRef(USB_HOST, "attach", "()Z"), Intrinsic.USB_HOST_ATTACH),
+            Map.entry(new MethodRef(USB_HOST, "isAttached", "()Z"), Intrinsic.USB_HOST_IS_ATTACHED),
+            Map.entry(new MethodRef(USB_HOST, "vendorId", "()I"), Intrinsic.USB_HOST_VENDOR_ID),
+            Map.entry(new MethodRef(USB_HOST, "productId", "()I"), Intrinsic.USB_HOST_PRODUCT_ID),
+            Map.entry(new MethodRef(USB_HOST, "configurationDescriptor", "([BI)I"), Intrinsic.USB_HOST_CONFIGURATION_DESCRIPTOR),
+            Map.entry(new MethodRef(USB_HOST, "controlIn", "(IIII[BI)I"), Intrinsic.USB_HOST_CONTROL_IN),
+            Map.entry(new MethodRef(USB_HOST, "controlOut", "(IIII[BI)I"), Intrinsic.USB_HOST_CONTROL_OUT),
+            Map.entry(new MethodRef(USB_HOST, "bulkIn", "(I[BII)I"), Intrinsic.USB_HOST_BULK_IN),
+            Map.entry(new MethodRef(USB_HOST, "bulkOut", "(I[BIII)I"), Intrinsic.USB_HOST_BULK_OUT),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeWifi", "begin",
                     "(Ljava/lang/String;Ljava/lang/String;)V"), Intrinsic.WIFI_BEGIN),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeWifi", "beginAP",

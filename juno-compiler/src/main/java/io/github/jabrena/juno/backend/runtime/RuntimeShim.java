@@ -207,6 +207,9 @@ public final class RuntimeShim {
         if (uses(ShimFeature.SE050)) {
             shim.append("#include <Arduino_SE05X.h>\n");
         }
+        if (uses(ShimFeature.USB_HOST)) {
+            shim.append(core.usbHostIncludes());
+        }
         if (uses(ShimFeature.NVS)) {
             shim.append("#include <Preferences.h>\n");
         }
@@ -406,6 +409,9 @@ public final class RuntimeShim {
         }
         if (uses(ShimFeature.SE050)) {
             shim.append(shimLibraries.se050Helpers());
+        }
+        if (uses(ShimFeature.USB_HOST)) {
+            shim.append(core.usbHostHelpers());
         }
         if (uses(ShimFeature.NVS)) {
             shim.append(core.nvsHelpers());

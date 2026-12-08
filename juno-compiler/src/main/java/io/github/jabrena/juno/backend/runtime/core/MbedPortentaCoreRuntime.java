@@ -104,6 +104,21 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
         return true;
     }
 
+    /**
+     * The H7's full-speed USB controller in host mode, the Hat Carrier's USB-A socket, through Arduino's
+     * {@code Arduino_USBHostMbed5} library (not bundled with the core: {@code arduino-cli lib install
+     * Arduino_USBHostMbed5}). The USB-C port keeps the serial monitor.
+     */
+    @Override
+    public String usbHostIncludes() {
+        return "#include <Arduino_USBHostMbed5.h>\n#include \"USBHost/USBHost.h\"\n";
+    }
+
+    @Override
+    public String usbHostHelpers() {
+        return runtimeSource.load("mbed/usb-host.cpp");
+    }
+
     /** The Portenta H7's 8 MiB external SDRAM backs the model-memory ABI used by the JLM1 engine. */
     @Override
     public String psramHelpers() {
