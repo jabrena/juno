@@ -147,6 +147,7 @@ class BoardTest {
                 arguments(Board.NANO_ESP32, Capability.M5_KEYBOARD, false),
                 arguments(Board.M5_CARDPUTER, Capability.M5_AUDIO, true),
                 arguments(Board.M5_CARDPUTER, Capability.M5_BATTERY, true),
+                arguments(Board.LILYGO_T_DISPLAY_S3, Capability.USB_HID, true),
                 arguments(Board.M5_CARDPUTER, Capability.WATCHDOG, true),
                 arguments(Board.M5_CARDPUTER, Capability.SECURE_ENTROPY, true),
                 arguments(Board.M5_CARDPUTER, Capability.STRUCTURED_CONCURRENCY, true),
