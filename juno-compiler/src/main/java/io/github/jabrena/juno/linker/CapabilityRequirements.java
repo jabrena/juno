@@ -81,8 +81,10 @@ final class CapabilityRequirements {
                 Intrinsic.DATAGRAM_SOCKET_SET_SO_TIMEOUT, Intrinsic.DATAGRAM_SOCKET_CLOSE, Intrinsic.SOCKET_NEW,
                 Intrinsic.SOCKET_GET_OUTPUT_STREAM, Intrinsic.SOCKET_GET_INPUT_STREAM,
                 Intrinsic.SOCKET_SET_SO_TIMEOUT, Intrinsic.SOCKET_CLOSE, Intrinsic.SOCKET_OUTPUT_STREAM_WRITE);
-        require(required, Capability.HTTPS_CLIENT, Intrinsic.HTTPS_REQUEST_TEXT, Intrinsic.HTTPS_REQUEST_TEXT_BODY);
-        require(required, Capability.HTTP_CLIENT, Intrinsic.HTTP_REQUEST_TEXT, Intrinsic.HTTP_REQUEST_TEXT_BODY);
+        require(required, Capability.HTTPS_CLIENT, Intrinsic.HTTPS_REQUEST_TEXT, Intrinsic.HTTPS_REQUEST_TEXT_BODY,
+                Intrinsic.HTTPS_RESPONSE_OPEN);
+        require(required, Capability.HTTP_CLIENT, Intrinsic.HTTP_REQUEST_TEXT, Intrinsic.HTTP_REQUEST_TEXT_BODY,
+                Intrinsic.HTTP_RESPONSE_OPEN);
         require(required, Capability.WIFI, Intrinsic.HTTP_SET_TIMEOUT);
         require(required, Capability.TLS_EMAIL, Intrinsic.SMTP_SEND_TLS, Intrinsic.POP3_MESSAGE_COUNT,
                 Intrinsic.POP3_READ_LATEST, Intrinsic.POP3_READ_SUBJECT);

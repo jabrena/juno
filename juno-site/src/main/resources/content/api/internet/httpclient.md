@@ -38,7 +38,8 @@ Create the client and requests once, before a loop, and send the same request as
 - **A header that changes between sends:** not in the JDK, `header(name, byte[] value)` reads the value from the
   program's buffer, up to its first 0 byte, each time the request is sent, so a request built once at startup can ask
   for a different `Range` each time without allocating. One such header per request; a value holding CR or LF makes
-  `send` throw `IllegalArgumentException`. Like `ofByteArray(buffer)`, it needs the board-side imports.
+  `send` throw `IllegalArgumentException`. As it is not in the JDK, a program that uses it imports the board-side
+  classes from `io.github.jabrena.juno.jdk.net.http` rather than `java.net.http`.
 - **Bodies:** `BodyPublishers.ofString` (up to 512 bytes), `ofByteArray(bytes)`, `ofByteArray(bytes, 0, length)` and
   `noBody()`. `ofByteArray(bytes, 0, length)` sends the first `length` bytes of a buffer the program allocated once.
   Unlike the JDK, its offset must be 0. A body without a `Content-Type` header is sent as `application/json`.
@@ -58,13 +59,29 @@ How the body arrives depends on the body handler:
 |---|---|---|
 | `BodyHandlers.ofString()` | A `String` of every byte received, sized to the response. | Allocates one `String` per response. There is no fixed limit, but a body that does not fit in the free memory makes `send` throw an `IOException`. |
 | `BodyHandlers.ofByteArray()` | The client's own 384-byte buffer, refilled by every request. A longer body is truncated, and `body().length` is the buffer's size, not the size received. | Allocates nothing per request. |
-| `BodyHandlers.ofByteArray(buffer)` | Not in the JDK: the program's own buffer, of any size, refilled by every request given this handler; `length()` on the handler is the number of bytes received. A longer body is truncated. | Create the handler once: it owns its response, so a request allocates nothing for the body. |
+| `BodyHandlers.ofInputStream()` | An `InputStream` read from the connection: `read(buffer, offset, length)` fills the program's own buffer, a piece at a time, so the body has no size limit. `available()`, `read()` and `close()` work too. | Allocates nothing per request: the response and its stream are reused. |
 
 Use `ofString()` to read a response. Use `ofByteArray()` when only the status matters, or when a page might be larger
-than the board's memory: the buffer keeps the first bytes of a page of any size. Use `ofByteArray(buffer)` for binary
-data larger than 384 bytes, such as one `Range` of a file: `ofString()` would stop at its first NUL byte. As it is not in
-the JDK, a program that uses it imports the board-side classes from `io.github.jabrena.juno.jdk.net.http` rather than
-`java.net.http`.
+than the board's memory: the buffer keeps the first bytes of a page of any size. Use `ofInputStream()` for a body
+larger than 384 bytes, binary data included (`ofString()` would stop at its first NUL byte), such as a file
+downloaded one `Range` at a time:
+
+```java
+byte[] buffer = new byte[1024];
+HttpResponse<InputStream> reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+try (InputStream body = reply.body()) {
+    for (int read = body.read(buffer, 0, buffer.length); read > 0; read = body.read(buffer, 0, buffer.length)) {
+        // use the read bytes
+    }
+}
+```
+
+The board keeps one such body open at a time: read it and close the stream before the next `ofInputStream()` request,
+which otherwise closes it. The connection is also closed once the body has been read to its end, or when no byte
+arrives within the request's timeout, after which `read` returns `-1`. `readNBytes` and `transferTo` are not supported:
+call `read(buffer, offset, length)` in a loop. The
+[`JdkHttpStreamDownload`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpStreamDownload.java)
+example reads a sized and a chunked body this way.
 
 The body is not decoded: a runtime `String` holds bytes, so UTF-8 text stays UTF-8.
 

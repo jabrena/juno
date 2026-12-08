@@ -257,6 +257,15 @@ public enum Intrinsic {
     HTTPS_REQUEST_TEXT_BODY,
     /** {@code NativeHttpRequests.requestHttpForText}: the plain-HTTP counterpart of {@link #HTTPS_REQUEST_TEXT_BODY}. */
     HTTP_REQUEST_TEXT_BODY,
+    /**
+     * {@code NativeHttpRequests.openHttps}: a {@link #HTTPS_REQUEST_TEXT} that stops at the body, left on the
+     * connection for {@code BodyHandlers.ofInputStream()}.
+     */
+    HTTPS_RESPONSE_OPEN,
+    /** {@code NativeHttpRequests.openHttp}: the plain-HTTP counterpart of {@link #HTTPS_RESPONSE_OPEN}. */
+    HTTP_RESPONSE_OPEN,
+    /** {@code NativeHttpRequests.registerResponseStream}: the board-side {@code InputStream} over the open body. */
+    HTTP_RESPONSE_STREAM,
     /** {@code NativeHttpRequests.setTimeout}: the connect and response timeout of every later HTTP/HTTPS request. */
     HTTP_SET_TIMEOUT,
     /**

@@ -8,6 +8,7 @@ import io.github.jabrena.juno.jdk.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.Duration;
 
 /**
@@ -44,6 +45,10 @@ public final class HttpClient implements AutoCloseable {
     private final @Nullable HttpHeaders responseHeaders;
     /** The byte-array body buffer and its reused response, made on the first {@code ofByteArray()} response. */
     private @Nullable ByteArrayResponse response;
+    /** The reused response to {@code ofInputStream()} requests, made on the first one. */
+    private @Nullable StreamResponse streamResponse;
+    /** The board's one open body, shared by every client's {@code ofInputStream()} requests. */
+    private static @Nullable ResponseBody openBody;
     /** The body of the last {@code ofString()} request. */
     private @Nullable String textBody;
     /** The redirect policy, or {@code null} for {@link Redirect#NEVER}, so a program without redirects needs no enum. */
@@ -109,8 +114,8 @@ public final class HttpClient implements AutoCloseable {
         byte[] bodyBytes = request.bodyBytes();
         int bodyLength = request.bodyLength();
         boolean text = responseBodyHandler.receivesText();
-        byte[] into = text ? null : responseBodyHandler.buffer();
-        int length = exchange(request, target, method, bodyBytes, bodyLength, text, into);
+        boolean streams = responseBodyHandler.streams();
+        int length = exchange(request, target, method, bodyBytes, bodyLength, text, streams);
         int hops = 0;
         // Decided when the program is linked: a program that never calls followRedirects links none of this loop.
         while (NativeHttpFeatures.redirects() && redirect != null && redirect != Redirect.NEVER
@@ -128,7 +133,7 @@ public final class HttpClient implements AutoCloseable {
             }
             target = next;
             hops++;
-            length = exchange(request, target, method, bodyBytes, bodyLength, text, into);
+            length = exchange(request, target, method, bodyBytes, bodyLength, text, streams);
         }
         return responseBodyHandler.respond(this, statusCode(), length, target);
     }
@@ -179,12 +184,24 @@ public final class HttpClient implements AutoCloseable {
         return reused;
     }
 
-    /** {@code reused}, a caller's buffer response, updated for the request just received. */
-    HttpResponse<byte[]> bufferResponse(ByteArrayResponse reused, int statusCode, URI uri) {
-        reused.headers = responseHeaders;
-        reused.statusCode = statusCode;
-        reused.uri = uri;
-        return reused;
+    /** The client's reused stream response, over the body the last {@code ofInputStream()} request left open. */
+    HttpResponse<InputStream> streamResponse(int statusCode, URI uri) {
+        StreamResponse reused = streamResponse;
+        if (reused == null) {
+            reused = new StreamResponse(responseBody(), responseHeaders);
+            streamResponse = reused;
+        }
+        return reused.refill(statusCode, uri);
+    }
+
+    /** The board's one registered body stream, made the first time a program reads a body as a stream. */
+    private static ResponseBody responseBody() {
+        ResponseBody body = openBody;
+        if (body == null) {
+            body = new ResponseBody();
+            openBody = body;
+        }
+        return body;
     }
 
     /** A new response holding the body the last {@code ofString()} request received. */
@@ -221,11 +238,12 @@ public final class HttpClient implements AutoCloseable {
     }
 
     /**
-     * Sends one request and returns the body bytes received into {@code into}, or the client's own byte-array buffer
-     * when it is {@code null}; with {@code text}, the body is kept in {@link #textBody} instead, at its own size.
+     * Sends one request and returns the body bytes received into the byte-array buffer; with {@code text}, the body
+     * is kept in {@link #textBody} instead, at its own size; with {@code streams}, it is left on the connection and
+     * its {@code Content-Length} returned, or {@code -1}.
      */
     private int exchange(HttpRequest request, URI uri, String method, byte[] bodyBytes, int bodyLength, boolean text,
-            byte @Nullable [] into) throws IOException {
+            boolean streams) throws IOException {
         // Decided when the program is linked: a program that sets no timeout keeps the board's own.
         if (NativeHttpFeatures.timeouts()) {
             NativeHttpRequests.setTimeout(timeoutMillis(request));
@@ -245,16 +263,20 @@ public final class HttpClient implements AutoCloseable {
             target = uri.authorityTarget();
         }
         int length;
-        if (text) {
+        if (streams) {
+            // Registered again by every request, which only replaces its hooks: the stream reads the body just opened.
+            NativeHttpRequests.registerResponseStream(responseBody());
+            length = BoardRequests.openBody(request, uri, host, method, target, bodyBytes, bodyLength, headers,
+                    statusAndHeadersLength);
+        } else if (text) {
             textBody = null;
             String received = BoardRequests.receiveText(request, uri, host, method, target, bodyBytes, bodyLength,
                     headers, statusAndHeadersLength);
             textBody = received;
             length = received.length();
         } else {
-            byte[] body = into != null ? into : byteArrayState().body;
             length = BoardRequests.receiveBytes(request, uri, host, method, target, bodyBytes, bodyLength,
-                    body, headers, statusAndHeadersLength);
+                    byteArrayState().body, headers, statusAndHeadersLength);
         }
         // Decided when the program is linked: in a program that sets a timeout, no response within it throws; any
         // other program answers status 0, as the board's own client does.
@@ -388,13 +410,10 @@ public final class HttpClient implements AutoCloseable {
         }
     }
 
-    /**
-     * The one response a client owns, or the one a {@link HttpResponse.BodyHandlers#ofByteArray(byte[])} handler
-     * owns: its status, its URI, and its body buffer.
-     */
-    static final class ByteArrayResponse implements HttpResponse<byte[]> {
+    /** The one response a client owns: its status, its URI, and its body buffer. */
+    private static final class ByteArrayResponse implements HttpResponse<byte[]> {
         private final byte[] body;
-        private @Nullable HttpHeaders headers;
+        private final @Nullable HttpHeaders headers;
         private int statusCode;
         private @Nullable URI uri;
 
@@ -410,6 +429,55 @@ public final class HttpClient implements AutoCloseable {
 
         @Override
         public byte[] body() {
+            return body;
+        }
+
+        @Override
+        public HttpHeaders headers() {
+            // Never null when this can be called: a program that calls headers() links the full header buffer.
+            HttpHeaders read = headers;
+            if (read == null) {
+                throw new IllegalStateException("This program links no response headers");
+            }
+            return read;
+        }
+
+        @Override
+        public URI uri() {
+            URI sent = uri;
+            if (sent == null) {
+                throw new IllegalStateException("No request was sent");
+            }
+            return sent;
+        }
+    }
+
+    /** The one {@link HttpResponse.BodyHandlers#ofInputStream()} response a client owns, over the board's open body. */
+    static final class StreamResponse implements HttpResponse<InputStream> {
+        private final InputStream body;
+        private final @Nullable HttpHeaders headers;
+        private int statusCode;
+        private @Nullable URI uri;
+
+        StreamResponse(InputStream body, @Nullable HttpHeaders headers) {
+            this.body = body;
+            this.headers = headers;
+        }
+
+        /** This response, now for the request just received. */
+        StreamResponse refill(int status, URI received) {
+            statusCode = status;
+            uri = received;
+            return this;
+        }
+
+        @Override
+        public int statusCode() {
+            return statusCode;
+        }
+
+        @Override
+        public InputStream body() {
             return body;
         }
 

@@ -96,4 +96,32 @@ final class BoardRequests {
         }
         return received;
     }
+
+    /**
+     * Sends the request and leaves its body open, to be read through the registered {@link ResponseBody}; returns
+     * the body's {@code Content-Length}, or {@code -1} when it is not known up front.
+     */
+    static int openBody(HttpRequest request, URI uri, String host, String method, String target,
+            byte[] bodyBytes, int bodyLength, byte[] headers, int[] statusAndHeadersLength) throws IOException {
+        int length;
+        if (uri.isSecure()) {
+            if (!NativeHttpSchemes.https()) {
+                throw new IOException(NO_HTTPS);
+            }
+            length = NativeHttpRequests.openHttps(host, uri.connectPort(), method, target,
+                    request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
+                    headers, headers.length, statusAndHeadersLength);
+        } else {
+            if (!NativeHttpSchemes.http()) {
+                throw new IOException(NO_HTTP);
+            }
+            length = NativeHttpRequests.openHttp(host, uri.connectPort(), method, target,
+                    request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
+                    headers, headers.length, statusAndHeadersLength);
+        }
+        if (length < -1) {
+            throw new IOException("The HTTP request failed");
+        }
+        return length;
+    }
 }
