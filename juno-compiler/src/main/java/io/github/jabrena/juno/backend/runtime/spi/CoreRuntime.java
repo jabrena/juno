@@ -396,6 +396,17 @@ public interface CoreRuntime {
         return false;
     }
 
+    /**
+     * Whether, with threads on more than one carrier, a blocking library call (a TLS handshake) gives the runtime lock
+     * up until it returns, so the other carrier's Java keeps running instead of stalling at its next runtime call. Only
+     * for a port whose carriers already run Java at the same time, each thread on a native stack of its own, and whose
+     * library tolerates two calls in flight at once; the call's carrier stays outside Java meanwhile, so a collection on
+     * the other carrier scans its stack without waiting for it.
+     */
+    default boolean releasesLockDuringNativeCalls() {
+        return false;
+    }
+
     /** Core-specific header the thread port needs ({@code ""} when the core brings none). */
     String threadIncludes();
 

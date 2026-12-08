@@ -13,7 +13,7 @@ package io.github.jabrena.juno.hardware;
  * <pre>{@code
  * return switch (MCU.getBoardModel()) {
  *     case PORTENTA_H7 -> new Se050C2();
- *     case NANO_ESP32, M5_CARDPUTER, AI_THINKER_ESP32_CAM, UNO_R4_WIFI -> new Esp32Nvs();
+ *     case NANO_ESP32, M5_CARDPUTER, AI_THINKER_ESP32_CAM, LILYGO_T_DISPLAY_S3, UNO_R4_WIFI -> new Esp32Nvs();
  *     case PICO_2_W -> new Pico2WTrustZoneStore();
  *     default -> throw new IllegalStateException("This board has no secret store");
  * };

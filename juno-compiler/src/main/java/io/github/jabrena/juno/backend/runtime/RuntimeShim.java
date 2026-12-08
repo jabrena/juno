@@ -319,7 +319,7 @@ public final class RuntimeShim {
     }
 
     private void appendPeripheralHelpers(StringBuilder shim) {
-        shim.append(ioRuntime.preludeFor(features, carrierCount, nativeCalls()));
+        shim.append(ioRuntime.preludeFor(features, carrierCount, nativeCalls(), lockReleasingCalls()));
         Optional<String> displayPanel = core.displayPanelHelpers();
         if (displayPanel.isPresent()) {
             if (uses(ShimFeature.M5_DISPLAY)) {
@@ -561,6 +561,12 @@ public final class RuntimeShim {
     /** Whether a blocking library call leaves the runtime: one carrier, a port that allows it, and I/O to make it. */
     private boolean nativeCalls() {
         return uses(ShimFeature.THREADS) && carrierCount == 1 && core.releasesDuringNativeCalls()
+                && ioRuntime.needed(features);
+    }
+
+    /** Whether a blocking library call gives the runtime lock up: several carriers and a core that allows it. */
+    private boolean lockReleasingCalls() {
+        return uses(ShimFeature.THREADS) && carrierCount > 1 && core.releasesLockDuringNativeCalls()
                 && ioRuntime.needed(features);
     }
 

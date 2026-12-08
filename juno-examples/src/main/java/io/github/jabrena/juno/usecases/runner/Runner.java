@@ -8,28 +8,42 @@ import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
+import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
+import io.github.jabrena.juno.usecases.runner.service.LocalTimeService;
+import io.github.jabrena.juno.usecases.runner.view.GameOverView;
+import io.github.jabrena.juno.usecases.runner.view.Palette;
+import io.github.jabrena.juno.usecases.runner.view.PlayView;
+import io.github.jabrena.juno.usecases.runner.view.RunnerViews;
+import io.github.jabrena.juno.usecases.runner.view.SplashView;
+import io.github.jabrena.juno.usecases.runner.view.TitleView;
+import io.github.jabrena.juno.util.Delay;
+import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
 
 /**
- * An endless runner on the T-Display-S3's 320x170 panel. Press either button to start and to jump; the run ends when the
- * robot hits an obstacle, and a press starts the next one. Every object is created here, once: the game loop allocates
+ * An endless runner on the T-Display-S3's 320x170 panel, in model-view-controller form: {@link RunnerModel} holds the
+ * game, a title, a play and a game-over view draw it, and a {@link ButtonViewRouter} runs the frames and hands each
+ * button press to the active view. Press either button to start and to jump, and hold it to jump higher; the run ends
+ * when the robot hits an obstacle, and a press starts the next one.
+ *
+ * <p>While a splash screen plays a time-lapse of the day, the board joins Wi-Fi with the {@code wifi.ssid} and {@code wifi.password} from its secret store,
+ * geolocates its public IP and asks for the local time there; the scenery is then painted for the morning, the
+ * afternoon, the evening or the night, and follows the clock from run to run. Without secrets, without a connection,
+ * or on any failure along the way, it stays at night. Every object is created here, once: the frame loop allocates
  * nothing.
  */
 @Board(LilygoTDisplayS3Board.class)
 public final class Runner {
     /** One frame every 25 ms: 40 frames per second. */
     private static final int FRAME_MILLIS = 25;
-    /** How long the game-over screen ignores the buttons, so the press that crashed does not restart at once. */
-    private static final int GAME_OVER_PAUSE_MILLIS = 600;
 
     private Runner() {
     }
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
-        Thread.sleep(1000);
+        Delay.millis(1000);
 
         Display display = MCU.getDisplay();
-        Clock clock = MCU.getClock();
         Button[] buttons = MCU.getButtons();
         Serial.print("Runner: ");
         Serial.print(display.width());
@@ -39,51 +53,16 @@ public final class Runner {
         Serial.print(buttons.length);
         Serial.println(" buttons");
 
-        Scene scene = new Scene(display);
-        Robot robot = new Robot(display, Scene.GROUND_Y);
-        Obstacles obstacles = new Obstacles(display, Scene.GROUND_Y);
-        Hud hud = new Hud(display);
-        Game game = new Game(scene, robot, obstacles, hud);
-
-        game.showTitle();
-        while (true) {
-            waitForPress(buttons);
-            game.start();
-            Serial.println("Run started");
-            int nextFrame = clock.millis();
-            while (game.isRunning()) {
-                game.step(anyPressed(buttons));
-                nextFrame += FRAME_MILLIS;
-                int wait = nextFrame - clock.millis();
-                if (wait > 0) {
-                    Thread.sleep(wait);
-                } else {
-                    nextFrame = clock.millis();
-                }
-            }
-            Serial.print("Game over, score ");
-            Serial.print(game.score());
-            Serial.print(", best ");
-            Serial.println(game.best());
-            Thread.sleep(GAME_OVER_PAUSE_MILLIS);
-            anyPressed(buttons);
-        }
-    }
-
-    /** Whether any button went down since the last frame. Every button is asked, so none keeps a stale press. */
-    private static boolean anyPressed(Button[] buttons) {
-        boolean pressed = false;
-        for (Button button : buttons) {
-            if (button.wasPressed()) {
-                pressed = true;
-            }
-        }
-        return pressed;
-    }
-
-    private static void waitForPress(Button[] buttons) throws InterruptedException {
-        while (!anyPressed(buttons)) {
-            Thread.sleep(10);
-        }
+        RunnerModel model = new RunnerModel(display.width());
+        Clock clock = MCU.getClock();
+        Palette palette = new Palette();
+        ButtonViewRouter router = new ButtonViewRouter(FRAME_MILLIS, buttons, clock);
+        router.register(RunnerViews.SPLASH, new SplashView(router, display, model, palette));
+        router.register(RunnerViews.TITLE, new TitleView(router, display, model, palette));
+        router.register(RunnerViews.PLAY, new PlayView(router, display, model, palette, buttons));
+        router.register(RunnerViews.GAME_OVER, new GameOverView(router, display, model, palette));
+        router.background(new LocalTimeService(MCU.getWifi(), MCU.getSecretStore(), model, clock));
+        router.start(RunnerViews.SPLASH);
+        router.run();
     }
 }
