@@ -119,7 +119,7 @@ public final class AvrRuntimeShim {
         if (uses(ShimFeature.SERVO)) {
             shim.append("#include <Servo.h>\n");
         }
-        if (uses(ShimFeature.I2C)) {
+        if (usesAny(ShimFeature.I2C, ShimFeature.I2C_BUS)) {
             shim.append("#include <Wire.h>\n");
         }
         if (uses(ShimFeature.SPI)) {
@@ -194,6 +194,9 @@ public final class AvrRuntimeShim {
                 new ShimFeatureBlock(ShimFeature.PARALLEL_BUS, core::parallelBusHelpers),
                 new ShimFeatureBlock(ShimFeature.INFRARED, shimLibraries::infraredHelpers),
                 new ShimFeatureBlock(ShimFeature.I2C, shimLibraries::i2cHelpers),
+                new ShimFeatureBlock(ShimFeature.I2C_BUS,
+                        () -> shimLibraries.i2cBusHelpers(core.i2cBuses(), core.i2cBus(), core.i2cPinSetup())),
+                new ShimFeatureBlock(ShimFeature.UART, () -> shimLibraries.uartHelpers(core.uartPorts())),
                 new ShimFeatureBlock(ShimFeature.SPI, () -> shimLibraries.spiHelpers(core)),
                 new ShimFeatureBlock(ShimFeature.EEPROM, shimLibraries::eepromHelpers),
                 new ShimFeatureBlock(ShimFeature.MEMORY, shimLibraries::memoryHelpers),

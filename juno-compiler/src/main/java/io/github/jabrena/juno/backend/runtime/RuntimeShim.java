@@ -201,7 +201,7 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleIncludes());
         }
-        if (uses(ShimFeature.I2C)) {
+        if (usesAny(ShimFeature.I2C, ShimFeature.I2C_BUS)) {
             shim.append("#include <Wire.h>\n");
         }
         if (uses(ShimFeature.SE050)) {
@@ -400,6 +400,12 @@ public final class RuntimeShim {
         }
         if (uses(ShimFeature.I2C)) {
             shim.append(shimLibraries.i2cHelpers(core.i2cPinSetup(), core.i2cBus()));
+        }
+        if (uses(ShimFeature.I2C_BUS)) {
+            shim.append(shimLibraries.i2cBusHelpers(core.i2cBuses(), core.i2cBus(), core.i2cPinSetup()));
+        }
+        if (uses(ShimFeature.UART)) {
+            shim.append(shimLibraries.uartHelpers(core.uartPorts()));
         }
         if (uses(ShimFeature.SE050)) {
             shim.append(shimLibraries.se050Helpers());

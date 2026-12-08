@@ -12,6 +12,7 @@ import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -45,13 +46,33 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     }
 
     /**
+     * {@code Wire} is the H7's I2C0 (D11/D12, Hat Carrier header pins 27/28), {@code Wire1} its internal bus and
+     * {@code Wire2} its I2C2 (PH12/PH11, header pins 3/5, the Grove Base Hat's I2C sockets).
+     */
+    @Override
+    public List<String> i2cBuses() {
+        return List.of("Wire", "Wire1", "Wire2");
+    }
+
+    /**
+     * {@code Serial} is the USB console. {@code Serial1} is D13/D14 (Hat Carrier header pins 29/32), {@code Serial2}
+     * PA15/PF6 and {@code Serial3} PJ8/PJ9 (header pins 8/10, the Grove Base Hat's UART socket).
+     */
+    @Override
+    public List<String> uartPorts() {
+        return List.of("", "Serial1", "Serial2", "Serial3");
+    }
+
+    /**
      * The Hat Carrier's Raspberry Pi header reaches STM32 pins that have no Arduino number, so the core's raw pin
-     * indices are accepted under the names {@code GPIO159} (PI5), {@code GPIO160} (PI6) and {@code GPIO161} (PI7).
-     * Those are the variant's own indices into its pin table, which the core's {@code digitalWrite} also takes.
+     * indices are accepted under the names {@code GPIO159} (PI5, pin 16), {@code GPIO160} (PI6, pin 15) and
+     * {@code GPIO161} (PI7, pin 18). {@code GPIO14} is the variant's D14 (PA9, {@code Serial1} TX, pin 32), past the
+     * {@code D0}..{@code D13} names. Those are the variant's own indices into its pin table, which the core's
+     * {@code digitalWrite} also takes.
      */
     @Override
     public String gpioAdditionalDigitalPins() {
-        return "159, 160, 161, -1";
+        return "14, 159, 160, 161, -1";
     }
 
     /** The H7's SPI FIFO fed directly: the core's own transfer sends one byte per driver call. */

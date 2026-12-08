@@ -1,7 +1,9 @@
 package io.github.jabrena.juno.hardware.device.carrier;
 
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.NativeUsbHost;
+import io.github.jabrena.juno.hardware.serial.Uart;
 import io.github.jabrena.juno.hardware.spi.Spi;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,5 +50,18 @@ class PortentaHatCarrierTest {
         PortentaHatCarrier carrier = new PortentaHatCarrier(mock(Gpio.class), mock(Spi.class));
 
         assertThat(carrier.getUsbHost()).isSameAs(NativeUsbHost.INSTANCE).isSameAs(carrier.getUsbHost());
+    }
+
+    @Test
+    @DisplayName("hands a HAT the I2C bus and serial port on its header")
+    void providesItsHeaderI2cAndUart() {
+        Gpio pins = mock(Gpio.class);
+        I2c i2c = mock(I2c.class);
+        Uart uart = mock(Uart.class);
+
+        PortentaHatCarrier carrier = new PortentaHatCarrier(pins, null, i2c, uart);
+
+        assertThat(carrier.getI2c()).isSameAs(i2c);
+        assertThat(carrier.getUart()).isSameAs(uart);
     }
 }

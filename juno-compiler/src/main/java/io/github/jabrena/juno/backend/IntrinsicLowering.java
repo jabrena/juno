@@ -938,6 +938,23 @@ public final class IntrinsicLowering {
                 ShimFeature.I2C);
         shim(Intrinsic.I2C_WRITE, "juno_i2c_write", Result.WORD, List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C);
         shim(Intrinsic.I2C_READ, "juno_i2c_read", Result.WORD, List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C);
+        shim(Intrinsic.I2C_BUS_BEGIN, "juno_i2c_bus_begin", Result.NONE, List.of(arg(0)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_WRITE_REGISTER, "juno_i2c_bus_write_register", Result.NONE,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_READ_REGISTER, "juno_i2c_bus_read_register", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_READ_REGISTER16, "juno_i2c_bus_read_register16", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_WRITE, "juno_i2c_bus_write", Result.WORD, List.of(arg(0), arg(1), arg(2), arg(3)),
+                ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_READ, "juno_i2c_bus_read", Result.WORD, List.of(arg(0), arg(1), arg(2), arg(3)),
+                ShimFeature.I2C_BUS);
+        shim(Intrinsic.UART_BEGIN, "juno_uart_begin", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.UART);
+        shim(Intrinsic.UART_AVAILABLE, "juno_uart_available", Result.WORD, List.of(arg(0)), ShimFeature.UART);
+        shim(Intrinsic.UART_READ, "juno_uart_read", Result.WORD, List.of(arg(0)), ShimFeature.UART);
+        shim(Intrinsic.UART_WRITE, "juno_uart_write", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.UART);
+        shim(Intrinsic.UART_WRITE_BUFFER, "juno_uart_write_buffer", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.UART);
         shim(Intrinsic.SE050_BEGIN, "juno_se050_begin", Result.WORD, List.of(), ShimFeature.SE050);
         shim(Intrinsic.SE050_READ, "juno_se050_read", Result.WORD,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.SE050);

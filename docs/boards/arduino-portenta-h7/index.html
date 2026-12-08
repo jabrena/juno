@@ -593,6 +593,10 @@ numbers:</p>
 </table>
 <p>The microSD slot is on the H7's SDMMC2 bus, not on SPI, so it does not share the header's SPI bus with a HAT display.
 The <a href="https://docs.arduino.cc/resources/datasheets/ASX00049-datasheet.pdf">ASX00049 datasheet</a> has the full pinout.</p>
+<p>The <a href="../../third-parties/grove-system/grove-base-hat">Grove Base Hat for Raspberry Pi</a> plugs onto the same header and
+gives the H7 Grove sockets: <code>GroveBaseHat</code> names D5, D16, D22, D24, D26 and PWM. The
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/PortentaGroveHatDht11.java"><code>PortentaGroveHatDht11</code></a>
+example reads a Grove DHT11 on its D5 socket.</p>
 <h4 id="features-1">Features</h4>
 <h5 id="draw-on-the-mhs-35-display">Draw on the MHS-3.5 display</h5>
 <p>The MHS-3.5-inch display is a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. It is a HAT,

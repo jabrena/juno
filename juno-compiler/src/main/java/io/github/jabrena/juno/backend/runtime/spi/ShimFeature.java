@@ -34,6 +34,10 @@ public enum ShimFeature {
     INFRARED,
     /** {@code I2c}: register access on the primary {@code Wire} bus, with the core-bundled library. */
     I2C,
+    /** {@code NativeI2cBus}: register access on one of the core's numbered {@code Wire} buses, chosen at run time. */
+    I2C_BUS,
+    /** {@code NativeUart}: one of the core's numbered hardware serial ports ({@code Serial1}...), chosen at run time. */
+    UART,
     /** Portenta H7's NXP SE050C2 through Arduino's SE05X library. */
     SE050,
     /** {@code NativeUsbHost}: the board's full-speed USB controller in host mode, through the core's USB host library. */
