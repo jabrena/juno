@@ -212,9 +212,25 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return "using JunoTcpClient = WiFiClient;\n";
     }
 
+    /**
+     * The TLS client's includes. mbedTLS 3 (the Espressif 3.x cores, such as the LILYGO T-Display-S3's) dropped
+     * {@code mbedtls_sha256_ret}, which mbedTLS 2 (Arduino's 2.x core on the Nano ESP32) still needs, so the SPKI pin
+     * check hashes through {@code JUNO_SHA256}, chosen by the version the core ships.
+     */
     @Override
     public String httpsInclude() {
-        return "#include <WiFiClientSecure.h>\n#include \"mbedtls/x509_crt.h\"\n#include \"mbedtls/pk.h\"\n#include \"mbedtls/sha256.h\"\n";
+        return """
+                #include <WiFiClientSecure.h>
+                #include "mbedtls/version.h"
+                #include "mbedtls/x509_crt.h"
+                #include "mbedtls/pk.h"
+                #include "mbedtls/sha256.h"
+                #if MBEDTLS_VERSION_MAJOR >= 3
+                #define JUNO_SHA256(input, length, output) mbedtls_sha256(input, length, output, 0)
+                #else
+                #define JUNO_SHA256(input, length, output) mbedtls_sha256_ret(input, length, output, 0)
+                #endif
+                """;
     }
 
     /**
@@ -251,7 +267,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
                           int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
                               const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
                           uint8_t digest[32];
-                          if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                          if (written <= 0 || JUNO_SHA256(der + sizeof(der) - written, written, digest) != 0
                               || !juno_tls_spki_matches(digest)) {
                             juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
                             stop();
@@ -304,7 +320,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
                       int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
                           const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
                       uint8_t digest[32];
-                      if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                      if (written <= 0 || JUNO_SHA256(der + sizeof(der) - written, written, digest) != 0
                           || !juno_tls_spki_matches(digest)) {
                         juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
                         stop();
