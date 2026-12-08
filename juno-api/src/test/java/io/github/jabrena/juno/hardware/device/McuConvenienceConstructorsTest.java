@@ -1,10 +1,13 @@
 package io.github.jabrena.juno.hardware.device;
 
+import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.device.carrier.NanoConnectorCarrier;
 import io.github.jabrena.juno.hardware.device.grove.GroveBaseShield;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveLightV12;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.NativeGpio;
+import io.github.jabrena.juno.hardware.serial.Uart;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,7 +30,7 @@ class McuConvenienceConstructorsTest {
     }
 
     @Test
-    @DisplayName("GroveBaseShield() reads the board's pins exactly as GroveBaseShield(MCU.getGpio()) does")
+    @DisplayName("GroveBaseShield() reads the board's pins exactly as GroveBaseShield(MCU.getGpio(), …) does")
     void shouldResolveTheShieldFromTheBoardGpio() {
         // Given
         Gpio gpio = mock(Gpio.class);
@@ -37,11 +40,12 @@ class McuConvenienceConstructorsTest {
 
         // When
         GroveBaseShield convenience = new GroveBaseShield();
-        GroveBaseShield explicit = new GroveBaseShield(gpio);
+        GroveBaseShield explicit = new GroveBaseShield(gpio, mock(I2c.class), mock(Uart.class));
 
         // Then
         assertThat(convenience.getA0()).isEqualTo(explicit.getA0()).isEqualTo(14);
         assertThat(convenience.getA1()).isEqualTo(explicit.getA1()).isEqualTo(15);
+        assertThat(convenience.getI2c()).isSameAs(MCU.getI2c());
         verify(gpio, org.mockito.Mockito.times(2)).analogPin("A0");
     }
 

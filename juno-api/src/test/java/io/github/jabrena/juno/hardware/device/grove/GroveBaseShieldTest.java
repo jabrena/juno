@@ -1,7 +1,8 @@
 package io.github.jabrena.juno.hardware.device.grove;
 
-import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.i2c.I2c;
+import io.github.jabrena.juno.hardware.serial.Uart;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ class GroveBaseShieldTest {
     @DisplayName("Maps the Grove sockets to UNO pins")
     void shouldMapTheGroveSocketsToUnoPins() {
         Gpio pins = pins();
-        GroveBaseShield shield = new GroveBaseShield(pins);
+        GroveBaseShield shield = new GroveBaseShield(pins, mock(I2c.class), mock(Uart.class));
         // When & Then
         assertThat(new int[] {
                 shield.getA0(),
@@ -31,13 +32,25 @@ class GroveBaseShieldTest {
     }
 
     @Test
-    @DisplayName("Returns the board's I2C bus, the same instance on every call")
-    void shouldReturnTheBoardsI2cBus() {
+    @DisplayName("Returns the I2C bus behind the I2C sockets, the same instance on every call")
+    void shouldReturnTheI2cSocketsBus() {
         // Given
-        GroveBaseShield shield = new GroveBaseShield(pins());
+        I2c i2c = mock(I2c.class);
+        GroveBaseShield shield = new GroveBaseShield(pins(), i2c, mock(Uart.class));
 
         // When & Then
-        assertThat(shield.getI2c()).isSameAs(shield.getI2c()).isSameAs(MCU.getI2c());
+        assertThat(shield.getI2c()).isSameAs(i2c).isSameAs(shield.getI2c());
+    }
+
+    @Test
+    @DisplayName("Returns the serial port behind the UART socket, the same instance on every call")
+    void shouldReturnTheUartSocketsSerialPort() {
+        // Given
+        Uart uart = mock(Uart.class);
+        GroveBaseShield shield = new GroveBaseShield(pins(), mock(I2c.class), uart);
+
+        // When & Then
+        assertThat(shield.getUart()).isSameAs(uart).isSameAs(shield.getUart());
     }
 
     private static Gpio pins() {
