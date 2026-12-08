@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.runner.view;
+package io.github.jabrena.juno.usecases.runner.view.draw;
 
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.runner.model.Backdrop;
@@ -10,7 +10,7 @@ import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
  * cloud only repaints itself and clears the strip it left behind: with the sun where that strip crosses it, and never
  * over the robot, so the cloud passes behind both.
  */
-final class Scenery {
+public final class Scenery {
     private static final int PEBBLE_Y = RunnerModel.GROUND_Y + 10;
     private static final int SUN_RADIUS = 14;
     private static final int SUN_Y = 34;
@@ -32,7 +32,7 @@ final class Scenery {
     private int robotTop;
     private int robotBottom;
 
-    Scenery(Display display, RunnerModel model, Palette palette) {
+    public Scenery(Display display, RunnerModel model, Palette palette) {
         this.display = display;
         this.palette = palette;
         this.backdrop = model.backdrop();
@@ -41,7 +41,7 @@ final class Scenery {
     }
 
     /** Paints the whole background from the model, as a screen does when it is entered. */
-    void drawAll() {
+    public void drawAll() {
         robotTop = 0;
         robotBottom = 0;
         display.fillRect(0, 0, display.width(), RunnerModel.GROUND_Y, palette.sky());
@@ -60,7 +60,7 @@ final class Scenery {
     }
 
     /** Repaints the clouds and pebbles that moved since the last frame. */
-    void update() {
+    public void update() {
         robotTop = robot.spriteTop();
         robotBottom = robot.bottom();
         for (int i = 0; i < Backdrop.CLOUDS; i++) {

@@ -1,14 +1,17 @@
 package io.github.jabrena.juno.usecases.runner.view;
 
-import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
+import io.github.jabrena.juno.usecases.runner.view.draw.Hud;
+import io.github.jabrena.juno.usecases.runner.view.draw.RobotSprite;
+import io.github.jabrena.juno.usecases.runner.view.draw.Stage;
 import io.github.jabrena.juno.util.mvc.ButtonView;
 import io.github.jabrena.juno.util.mvc.Navigator;
 
 /**
  * The end of a run, drawn over the frozen last frame: the robot's red visor, the final score and the banner. Presses
- * are ignored for a moment, so the one that crashed does not restart at once; then any button runs again.
+ * are ignored for a moment, so the one that crashed does not restart at once; then any button goes back to choose
+ * who plays the next run.
  */
 public final class GameOverView implements ButtonView {
     /** 600 ms at 25 ms a frame. */
@@ -20,11 +23,11 @@ public final class GameOverView implements ButtonView {
     private final Hud hud;
     private int frames;
 
-    public GameOverView(Navigator navigator, Display display, RunnerModel model, Palette palette) {
+    public GameOverView(Navigator navigator, Stage stage, RunnerModel model) {
         this.navigator = navigator;
         this.model = model;
-        this.robot = new RobotSprite(display, model, palette);
-        this.hud = new Hud(display, palette);
+        this.robot = stage.robot();
+        this.hud = stage.hud();
     }
 
     @Override
@@ -49,7 +52,7 @@ public final class GameOverView implements ButtonView {
     @Override
     public void pressed(int button) {
         if (frames >= PAUSE_FRAMES) {
-            navigator.show(RunnerViews.PLAY);
+            navigator.show(RunnerViews.MODE);
         }
     }
 }

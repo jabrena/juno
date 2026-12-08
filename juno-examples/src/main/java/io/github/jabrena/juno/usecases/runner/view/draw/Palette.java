@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.runner.view;
+package io.github.jabrena.juno.usecases.runner.view.draw;
 
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.runner.model.DayPeriod;
@@ -61,7 +61,7 @@ public final class Palette {
         this.period = period;
     }
 
-    int sky() {
+    public int sky() {
         return SKY[period];
     }
 

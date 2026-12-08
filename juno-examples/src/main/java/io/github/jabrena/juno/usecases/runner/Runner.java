@@ -8,14 +8,17 @@ import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
+import io.github.jabrena.juno.usecases.runner.ai.MachinePlayer;
 import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
 import io.github.jabrena.juno.usecases.runner.service.LocalTimeService;
 import io.github.jabrena.juno.usecases.runner.view.GameOverView;
-import io.github.jabrena.juno.usecases.runner.view.Palette;
+import io.github.jabrena.juno.usecases.runner.view.ModeView;
+import io.github.jabrena.juno.usecases.runner.view.PauseView;
 import io.github.jabrena.juno.usecases.runner.view.PlayView;
 import io.github.jabrena.juno.usecases.runner.view.RunnerViews;
 import io.github.jabrena.juno.usecases.runner.view.SplashView;
 import io.github.jabrena.juno.usecases.runner.view.TitleView;
+import io.github.jabrena.juno.usecases.runner.view.draw.Stage;
 import io.github.jabrena.juno.util.Delay;
 import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
 
@@ -23,7 +26,10 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
  * An endless runner on the T-Display-S3's 320x170 panel, in model-view-controller form: {@link RunnerModel} holds the
  * game, a title, a play and a game-over view draw it, and a {@link ButtonViewRouter} runs the frames and hands each
  * button press to the active view. Press either button to start and to jump, and hold it to jump higher; the run ends
- * when the robot hits an obstacle, and a press starts the next one.
+ * when the robot hits an obstacle. Before each run KEY chooses between HUMAN and MACHINE and BOOT starts it; in a
+ * machine run BOOT pauses, with the same two buttons to continue or go back to the title. MACHINE is a JEV1 decision
+ * model trained to survive the game, linked at build time with
+ * {@code -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV}.
  *
  * <p>While a splash screen plays a time-lapse of the day, the board joins Wi-Fi with the {@code wifi.ssid} and {@code wifi.password} from its secret store,
  * geolocates its public IP and asks for the local time there; the scenery is then painted for the morning, the
@@ -55,12 +61,16 @@ public final class Runner {
 
         RunnerModel model = new RunnerModel(display.width());
         Clock clock = MCU.getClock();
-        Palette palette = new Palette();
+        Stage stage = new Stage(display, model);
+        MachinePlayer machine = new MachinePlayer(MCU.getDecisionModel());
+        Serial.println(machine.begin() ? "Machine player: RUNNER.JEV loaded" : "Machine player: no model linked");
         ButtonViewRouter router = new ButtonViewRouter(FRAME_MILLIS, buttons, clock);
-        router.register(RunnerViews.SPLASH, new SplashView(router, display, model, palette));
-        router.register(RunnerViews.TITLE, new TitleView(router, display, model, palette));
-        router.register(RunnerViews.PLAY, new PlayView(router, display, model, palette, buttons));
-        router.register(RunnerViews.GAME_OVER, new GameOverView(router, display, model, palette));
+        router.register(RunnerViews.SPLASH, new SplashView(router, stage, model));
+        router.register(RunnerViews.TITLE, new TitleView(router, stage, model));
+        router.register(RunnerViews.MODE, new ModeView(router, stage, model, machine));
+        router.register(RunnerViews.PLAY, new PlayView(router, stage, model, buttons, machine, clock));
+        router.register(RunnerViews.PAUSE, new PauseView(router, stage, model));
+        router.register(RunnerViews.GAME_OVER, new GameOverView(router, stage, model));
         router.background(new LocalTimeService(MCU.getWifi(), MCU.getSecretStore(), model, clock));
         router.start(RunnerViews.SPLASH);
         router.run();

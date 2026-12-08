@@ -3,6 +3,11 @@ package io.github.jabrena.juno.usecases.runner.view;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.runner.model.DayPeriod;
 import io.github.jabrena.juno.usecases.runner.model.RunnerModel;
+import io.github.jabrena.juno.usecases.runner.view.draw.Hud;
+import io.github.jabrena.juno.usecases.runner.view.draw.Palette;
+import io.github.jabrena.juno.usecases.runner.view.draw.RobotSprite;
+import io.github.jabrena.juno.usecases.runner.view.draw.Scenery;
+import io.github.jabrena.juno.usecases.runner.view.draw.Stage;
 import io.github.jabrena.juno.util.mvc.ButtonView;
 import io.github.jabrena.juno.util.mvc.Navigator;
 
@@ -11,6 +16,7 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * evening and the night for a second and a half each, named under the game's name, with the robot running, the clouds
  * drifting and the lookup's progress in the corner. Once the lookup has ended and a whole day has played, venetian blinds close over the screen in
  * the sky color of the real part of the day, and the title scene, painted in that same sky, opens from behind them.
+ * The title plays it again when left idle; then a press skips straight to the blinds.
  */
 public final class SplashView implements ButtonView {
     private static final int FRAMES_PER_PERIOD = 60;
@@ -34,14 +40,14 @@ public final class SplashView implements ButtonView {
     private int blindFrame;
     private int blindHeight;
 
-    public SplashView(Navigator navigator, Display display, RunnerModel model, Palette palette) {
+    public SplashView(Navigator navigator, Stage stage, RunnerModel model) {
         this.navigator = navigator;
-        this.display = display;
+        this.display = stage.display();
         this.model = model;
-        this.palette = palette;
-        this.scenery = new Scenery(display, model, palette);
-        this.robot = new RobotSprite(display, model, palette);
-        this.hud = new Hud(display, palette);
+        this.palette = stage.palette();
+        this.scenery = stage.scenery();
+        this.robot = stage.robot();
+        this.hud = stage.hud();
     }
 
     @Override
@@ -101,7 +107,11 @@ public final class SplashView implements ButtonView {
 
     @Override
     public void pressed(int button) {
-        // The game starts from the title, once the lookup has ended.
+        // Once the lookup has ended, a press skips the rest of the day: the blinds close and the title opens. While
+        // it still runs, presses wait, since the title needs to know the part of the day.
+        if (model.isTimeLookupDone() && blindFrame < 0) {
+            startBlinds();
+        }
     }
 
     /** Paints the whole screen in the next part of the day. */

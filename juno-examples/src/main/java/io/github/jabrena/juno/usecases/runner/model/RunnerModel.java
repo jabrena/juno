@@ -31,6 +31,8 @@ public final class RunnerModel {
     private int period = DayPeriod.NIGHT;
     private String timeStatus = "Starting";
     private boolean timeLookupDone;
+    private boolean machine;
+    private boolean paused;
 
     /** A game on a field {@code fieldWidth} pixels wide: obstacles enter at its right edge. */
     public RunnerModel(int fieldWidth) {
@@ -48,6 +50,7 @@ public final class RunnerModel {
 
     public void start() {
         reset();
+        paused = false;
         frames = 0;
         score = 0;
         speed = START_SPEED;
@@ -59,7 +62,7 @@ public final class RunnerModel {
      * button is down now, which keeps the jump climbing.
      */
     public void step(boolean jump, boolean held) {
-        if (!running) {
+        if (!running || paused) {
             return;
         }
         if (jump) {
@@ -81,6 +84,43 @@ public final class RunnerModel {
                 best = score;
             }
         }
+    }
+
+    /**
+     * Takes {@code other}'s run: robot, obstacles with their random sequence, backdrop, score and speed. A copy then
+     * plays ahead, as a planner does to see whether a move survives, without touching the run on screen.
+     */
+    public void copyFrom(RunnerModel other) {
+        robot.copyFrom(other.robot);
+        obstacles.copyFrom(other.obstacles);
+        backdrop.copyFrom(other.backdrop);
+        running = other.running;
+        frames = other.frames;
+        score = other.score;
+        best = other.best;
+        speed = other.speed;
+    }
+
+    /** Holds the run where it is; {@link #step} leaves a paused run alone until {@link #resume()}. */
+    public void pause() {
+        paused = true;
+    }
+
+    public void resume() {
+        paused = false;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    /** Whether the decision model plays this run instead of the buttons. */
+    public void machine(boolean plays) {
+        machine = plays;
+    }
+
+    public boolean isMachine() {
+        return machine;
     }
 
     /** The local time is {@code minuteOfDay} minutes past midnight at {@code nowMillis} of the board's clock. */

@@ -152,6 +152,27 @@ class RunnerModelTest {
         assertThat(model.period()).isEqualTo(DayPeriod.NIGHT);
     }
 
+    @Test
+    @DisplayName("A paused run stands still and carries on from the same frame once resumed")
+    void shouldHoldAPausedRun() {
+        RunnerModel model = new RunnerModel(FIELD_WIDTH);
+        model.start();
+        model.step(false, false);
+        model.step(false, false);
+        int score = model.score();
+
+        model.pause();
+        model.step(true, true);
+        model.step(false, false);
+
+        assertThat(model.score()).isEqualTo(score);
+        assertThat(model.robot().isAirborne()).isFalse();
+        model.resume();
+        model.step(false, false);
+        model.step(false, false);
+        assertThat(model.score()).isEqualTo(score + 1);
+    }
+
     /** How many pixels the feet rise when the button is held for {@code heldFrames} frames after take-off. */
     private static int peakHeight(int heldFrames) {
         Robot robot = new Robot(RunnerModel.GROUND_Y);
