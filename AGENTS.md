@@ -77,8 +77,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   (on the UNO R3, which has no radio, `Wifi` comes from `new ArduinoWifiShield().getWifi()`), and `SdCard`, whose
   instances come from the `getSdCard()` of the shield holding the socket (`DataLoggerShield`, `TftTouchShield`,
   `LcdKeypadShield`, `ArduinoWifiShield`, `NanoConnectorCarrier`), so code using them can be unit-tested with a mock), and an example allocates its buffers and objects once at startup and never
-  inside its main loop. Follow `skills/juno-zero-allocation` when adding an API entry or an example, and
-  `skills/juno-debugging` when a program misbehaves between the source and the board.
+  inside its main loop. Follow `skills/juno-zero-allocation` when adding an API entry or an example,
+  `skills/juno-debugging` when a program misbehaves between the source and the board, and
+  `skills/juno-performance` when it is correct but too slow on the board.
 
 ## Commands
 
