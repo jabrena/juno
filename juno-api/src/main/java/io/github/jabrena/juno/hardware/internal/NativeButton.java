@@ -55,8 +55,16 @@ public final class NativeButton implements Button {
         return !NativeGpio.INSTANCE.digitalRead(pin);
     }
 
+    /**
+     * The first call only records the starting state: a pin read right after its pull-up is enabled can still be low,
+     * and a button held through boot is not a press.
+     */
     @Override
     public boolean wasPressed() {
+        if (!configured) {
+            wasDown = isPressed();
+            return false;
+        }
         boolean down = isPressed();
         boolean pressed = down && !wasDown;
         wasDown = down;
