@@ -95,7 +95,24 @@ public enum Board {
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
                     Capability.BLUETOOTH_LE, Capability.USB_HID, Capability.WATCHDOG, Capability.BIG_NUMBERS,
-                    Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM));
+                    Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM)),
+    /**
+     * LILYGO T-Display-S3: an ESP32-S3 with 8 MB of PSRAM, a 1.9" 320x170 ST7789 panel on an 8-bit parallel bus, drawn
+     * through {@code MCU.getDisplay()} in landscape, and two buttons (BOOT on GPIO0, KEY on GPIO14) read through
+     * {@code MCU.getButtons()}. It also runs GPIO, USB serial, the onboard Wi-Fi (station and access point), plain HTTP
+     * and HTTPS clients, an HTTP and HTTPS server, Bluetooth LE, {@code java.math}, double-precision math, structured
+     * concurrency and the task watchdog through Espressif's ESP32 core.
+     */
+    LILYGO_T_DISPLAY_S3("io/github/jabrena/juno/annotations/LilygoTDisplayS3Board", "lilygo-t-display-s3",
+            "LILYGO T-Display-S3", "esp32:esp32:lilygo_t_display_s3", ArduinoCore.ESP32_S3,
+            Esp32Family.LILYGO_T_DISPLAY_S3, new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768,
+                    MemoryAuthority.RUNTIME_HEAP, OptionalInt.of(8 * 1024 * 1024)),
+            EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
+                    Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT,
+                    Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
+                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE,
+                    Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
+                    Capability.WATCHDOG, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM));
 
     private final String apiClassName;
     private final String id;
@@ -188,7 +205,7 @@ public enum Board {
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.TrustAnchors.UNKNOWN, TlsCapabilities.ClientCertificates.UNKNOWN,
                     "coprocessor-native", "unknown");
-            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER -> new TlsCapabilities("ESP32 TLS client",
+            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, LILYGO_T_DISPLAY_S3 -> new TlsCapabilities("ESP32 TLS client",
                     TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED,

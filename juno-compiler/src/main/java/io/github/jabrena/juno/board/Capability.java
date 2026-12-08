@@ -30,17 +30,18 @@ public enum Capability {
             return board.displayName() + " has no onboard LED matrix";
         }
     },
-    /** {@code MCU.getDisplay()}: the Cardputer's panel, or the LED matrix on the UNO R4 WiFi. */
+    /** {@code MCU.getDisplay()}: the Cardputer's or the T-Display-S3's panel, or the LED matrix on the UNO R4 WiFi. */
     DISPLAY("MCU.getDisplay") {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + " has no display for MCU.getDisplay";
         }
     },
+    /** The color panel behind {@code MCU.getDisplay()}: the M5Stack Cardputer's or the LILYGO T-Display-S3's. */
     M5_DISPLAY("MCU.getDisplay") {
         @Override
         public String unsupportedReason(Board board) {
-            return board.displayName() + " has no M5Stack Cardputer display";
+            return board.displayName() + " has no color display panel";
         }
     },
     M5_KEYBOARD("MCU.getKeyboard") {
