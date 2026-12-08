@@ -17,7 +17,7 @@ Boards are ordered by clock speed, then flash, SRAM and PSRAM, highest first. PS
 module, slower than the SRAM inside the chip.
 
 Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32, LILYGO T-Display-S3 and AI Thinker ESP32-CAM expose the
-static `Psram` byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind `Camera`.
+static `ExternalMemory` byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind `Camera`.
 
 |  | Portenta H7 | Nano ESP32 | LILYGO T-Display-S3 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

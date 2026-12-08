@@ -14,7 +14,7 @@ language itself, see the [Java subset](../java-subset) page.
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | GPIO and board-context pin resolution | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `BigInteger`, `BigDecimal`, `MathContext` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Explicit PSRAM byte buffers (`Psram`) | — | ✓ | — | ✓ | — | — | — |
+| Explicit external-memory byte buffers (`ExternalMemory`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
 | Double-precision `Math` functions | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | Wi-Fi station | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
@@ -39,7 +39,7 @@ Legend: ✓ supported · — not available
 
 The AI Thinker ESP32-CAM supports Wi-Fi station and access-point modes, HTTPS server sessions, both implicit-TLS and
 STARTTLS email, the onboard microSD socket, Bluetooth LE for LEGO Powered Up, the OV2640 camera, HTTP response
-streaming, explicit PSRAM buffers, the task watchdog, hardware-random UUIDs and double-precision `Math`. It has no
+streaming, explicit external-memory buffers, the task watchdog, hardware-random UUIDs and double-precision `Math`. It has no
 native USB HID controller, onboard LED matrix or onboard IMU.
 
 The UNO R3 also supports `UUID.randomUUID()`, but its AVR implementation is non-cryptographic and suitable only for

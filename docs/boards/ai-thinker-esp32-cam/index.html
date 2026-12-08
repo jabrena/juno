@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function () {
 status LED on a small board. Its CPU is an Xtensa LX6, so Juno compiles for it with the same Xtensa
 backend as the Nano ESP32.</p>
 <p>The board has 4 MB of PSRAM. <code>Camera.begin()</code> leaves frame-buffer ownership inside the camera driver; application code
-receives copied bytes through <code>Camera.capture()</code>. For other large, caller-owned byte payloads use the static <code>Psram</code> API.
+receives copied bytes through <code>Camera.capture()</code>. For other large, caller-owned byte payloads use the static <code>ExternalMemory</code> API.
 PSRAM is not part of the Java arena and is not managed by the garbage collector.</p>
 <img src="../../images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" width="280">
 <h2 id="what-juno-supports">What Juno supports</h2>
@@ -425,9 +425,9 @@ PSRAM is not part of the Java arena and is not managed by the garbage collector.
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/camera/AiThinkerEsp32CamCapture.java"><code>AiThinkerEsp32CamCapture</code></a></td>
 </tr>
 <tr>
-<td>Explicit PSRAM buffers</td>
+<td>Explicit external-memory buffers</td>
 <td align="center">✓</td>
-<td>The static <code>Psram</code> API provides caller-owned byte buffers; PSRAM is outside the Java arena.</td>
+<td>The static <code>ExternalMemory</code> API provides caller-owned byte buffers; PSRAM is outside the Java arena.</td>
 <td></td>
 </tr>
 <tr>

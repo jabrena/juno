@@ -325,7 +325,7 @@ and <strong>Xtensa</strong> for the Nano ESP32, M5Stack Cardputer, LILYGO T-Disp
 <p>Boards are ordered by clock speed, then flash, SRAM and PSRAM, highest first. PSRAM is external RAM on the
 module, slower than the SRAM inside the chip.</p>
 <p>Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32, LILYGO T-Display-S3 and AI Thinker ESP32-CAM expose the
-static <code>Psram</code> byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind <code>Camera</code>.</p>
+static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind <code>Camera</code>.</p>
 <table>
 <thead>
 <tr>
