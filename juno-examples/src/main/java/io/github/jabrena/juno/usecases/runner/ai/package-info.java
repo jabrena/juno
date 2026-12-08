@@ -1,0 +1,7 @@
+/**
+ * The machine player: the feature encoder that describes a frame of the game to the JEV1 decision model, and the
+ * player that asks the linked {@code RUNNER.JEV} whether to press. It reads the game's model the way a player sees
+ * the screen; the game itself never depends on this package. The training that writes {@code RUNNER.JEV} lives
+ * beside it in the test sources.
+ */
+package io.github.jabrena.juno.usecases.runner.ai;

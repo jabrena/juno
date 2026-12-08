@@ -34,6 +34,16 @@ public final class Backdrop {
         }
     }
 
+    /** Takes {@code other}'s cloud and pebble positions. */
+    public void copyFrom(Backdrop other) {
+        for (int i = 0; i < CLOUDS; i++) {
+            cloudX[i] = other.cloudX[i];
+        }
+        for (int i = 0; i < PEBBLES; i++) {
+            pebbleX[i] = other.pebbleX[i];
+        }
+    }
+
     /** Scrolls the ground {@code speed} pixels left and each cloud by its fraction of that; both wrap round. */
     public void scroll(int speed) {
         for (int i = 0; i < CLOUDS; i++) {

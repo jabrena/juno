@@ -57,6 +57,18 @@ public final class Robot {
         frame++;
     }
 
+    /** Takes {@code other}'s jump, so a copy can play ahead without touching the original. */
+    public void copyFrom(Robot other) {
+        lift = other.lift;
+        velocity = other.velocity;
+        frame = other.frame;
+    }
+
+    /** Whether the robot is still climbing. */
+    public boolean isRising() {
+        return velocity < 0;
+    }
+
     public boolean isAirborne() {
         return lift > 0;
     }
@@ -64,6 +76,11 @@ public final class Robot {
     /** Frames since the run started: a view picks the running stride from it. */
     public int frame() {
         return frame;
+    }
+
+    /** How high the feet are above the ground, in whole pixels. */
+    public int altitude() {
+        return lift / 16;
     }
 
     /** The feet's y coordinate: the sprite's bottom edge. */
@@ -77,15 +94,15 @@ public final class Robot {
     }
 
     /** The collision box, a little inside the sprite so a graze does not count. */
-    int hitLeft() {
+    public int hitLeft() {
         return X + 3;
     }
 
-    int hitRight() {
+    public int hitRight() {
         return X + WIDTH - 3;
     }
 
-    int hitTop() {
+    public int hitTop() {
         return bottom() - HEIGHT + 4;
     }
 }
