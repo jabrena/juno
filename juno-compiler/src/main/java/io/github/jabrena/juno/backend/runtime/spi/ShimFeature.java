@@ -36,6 +36,8 @@ public enum ShimFeature {
     I2C,
     /** Portenta H7's NXP SE050C2 through Arduino's SE05X library. */
     SE050,
+    /** {@code NativeUsbHost}: the board's full-speed USB controller in host mode, through the core's USB host library. */
+    USB_HOST,
 
     /** Named secrets in an ESP32 board's non-volatile storage, through the core's Preferences library. */
     NVS,

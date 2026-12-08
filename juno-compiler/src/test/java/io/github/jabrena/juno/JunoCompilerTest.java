@@ -245,6 +245,61 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Drives the Portenta Hat Carrier's USB-A socket through the core's USB host library")
+        void shouldCompileUsbHostOnPortenta() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaUsbHost", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+                    import io.github.jabrena.juno.hardware.device.usb.Cp210xSerial;
+                    import io.github.jabrena.juno.hardware.device.usb.UsbHost;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaUsbHost {
+                        public static void main(String[] args) {
+                            UsbHost usb = new PortentaHatCarrier().getUsbHost();
+                            Cp210xSerial bridge = new Cp210xSerial(usb);
+                            if (usb.begin() && bridge.begin(115_200)) {
+                                bridge.write(0xA5);
+                                Serial.println(bridge.read());
+                            }
+                        }
+                    }
+                    """);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaUsbHost");
+
+            assertThat(result.runtimeShim()).contains("#include <Arduino_USBHostMbed5.h>",
+                    "class JunoUsbVendorDriver : public IUSBEnumerator", "juno_usb_host_attach",
+                    "juno_usb_host_configuration_descriptor", "juno_usb_host_bulk_in", "juno_usb_host_bulk_out");
+            assertThat(result.assembly()).contains("juno_usb_host_begin", "juno_usb_host_attach",
+                    "juno_usb_host_control_out", "juno_usb_host_bulk_in", "juno_usb_host_bulk_out");
+        }
+
+        @Test
+        @DisplayName("Rejects the Portenta's USB host port on a board without one")
+        void shouldRejectUsbHostWithoutTheController() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoUsbHost", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(ArduinoUnoR4WiFiBoard.class)
+                    public final class UnoUsbHost {
+                        public static void main(String[] args) {
+                            Serial.println(new PortentaHatCarrier().getUsbHost().begin());
+                        }
+                    }
+                    """);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoUsbHost"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("has no USB host port of its own");
+        }
+
+        @Test
         @DisplayName("Fails the build when LanguageModel.begin() has no juno.lm.model to link")
         void shouldRequireALanguageModelForBegin() throws Exception {
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoUnlinkedLanguageModel", """
