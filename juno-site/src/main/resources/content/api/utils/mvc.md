@@ -12,9 +12,9 @@ loop that runs them.
 | Part | Juno type | Responsibility |
 |---|---|---|
 | Model | your own class, such as `MailboxModel` | the program's state, in fixed-size arrays; no screen logic |
-| View | [`View`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/View.java) or `KeyboardView` | draws one screen from the model and turns touches or keys into actions |
+| View | [`View`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/View.java), `KeyboardView` or `ButtonView` | draws one screen from the model and turns touches, keys or button presses into actions |
 | Navigator | [`Navigator`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/Navigator.java) | `show(viewId)` and `back()`, the only way a view changes the screen |
-| Router | [`ViewRouter`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/ViewRouter.java) or `KeyboardViewRouter` | owns the views, runs the frame loop and applies navigation between frames |
+| Router | [`ViewRouter`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/ViewRouter.java), `KeyboardViewRouter` or `ButtonViewRouter` | owns the views, runs the frame loop and applies navigation between frames |
 | Background task | [`Task`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/Task.java) | work advanced one short step per frame, such as HTTP requests, without a thread |
 
 Views never refer to each other. A view knows only the integer id each screen was registered under, so a screen can be
@@ -160,6 +160,29 @@ Boards with a keyboard, such as the M5Stack Cardputer, use `KeyboardViewRouter` 
 `Keyboard` in place of the touch panel and calls `key(key, fnPressed)` for each key pressed in a transition. The rest
 of the layout is unchanged; [`MailboxCardputer`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/client/MailboxCardputer.java)
 follows this pattern.
+
+## Button boards
+
+Boards whose only input is a few push buttons, such as the LILYGO T-Display-S3, use `ButtonViewRouter` with
+`ButtonView` screens. The router takes the `Button[]` from `MCU.getButtons()`; each frame it asks every button whether
+it went down, so none keeps a stale press, and calls `pressed(button)` on the active view with the button's index. A
+view that needs to know whether a button is still held asks that `Button` directly. A `ButtonView` ignores touches, so
+it implements only `enter`, `render` and `pressed`:
+
+```java
+ButtonViewRouter router = new ButtonViewRouter(FRAME_MILLIS, MCU.getButtons());
+router.register(RunnerViews.TITLE, new TitleView(router, display, model));
+router.register(RunnerViews.PLAY, new PlayView(router, display, model, buttons));
+router.register(RunnerViews.GAME_OVER, new GameOverView(router, display, model));
+router.start(RunnerViews.TITLE);
+router.run();
+```
+
+The [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java)
+game follows this pattern. Its `model` package holds the robot, the obstacles, the scrolling backdrop and the score with
+no drawing code, so a unit test can check the jump physics and the scoring without a board. The `view` package holds
+the three screens and the renderers they share; because the panel has no frame buffer, each renderer remembers what it
+last drew and repaints only what moved.
 
 ## Limits
 

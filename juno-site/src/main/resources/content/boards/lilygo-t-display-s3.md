@@ -97,7 +97,10 @@ while the board resets enters the ESP32-S3's download mode, so press it only onc
 
 [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java)
 is an endless runner written for this board: a small robot runs across the desert and jumps over crates, stone pillars
-and low-flying drones, and either button jumps. The speed rises with the score. Every object is created at startup, so
+and low-flying drones while near and far clouds drift past slower than the ground, in parallax, and either button jumps: a tap gives a short hop over a crate, and holding the button longer
+jumps higher, up to a full jump over a pillar. The speed rises with the score. It is organized as
+[model, views and a router](../../api/utils/mvc): a `ButtonViewRouter` hands each press to the title, play or game-over
+screen. Every object is created at startup, so
 the 40-frames-per-second loop allocates nothing.
 
 ## Build and run
