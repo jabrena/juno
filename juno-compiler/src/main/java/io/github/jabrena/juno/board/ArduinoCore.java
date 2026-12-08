@@ -27,6 +27,11 @@ public enum ArduinoCore {
      */
     M5STACK_ESP32("M5Stack ESP32", Architecture.XTENSA),
     /**
+     * {@code esp32:esp32} built for an ESP32-S3 board (the LILYGO T-Display-S3): Espressif's ESP-IDF 5 core, like the
+     * ESP32-CAM's, with plain GPIO numbering and the S3's native USB serial.
+     */
+    ESP32_S3("ESP32-S3", Architecture.XTENSA),
+    /**
      * {@code rp2040:rp2040}: Earle Philhower's arduino-pico core, built for the RP2350's Cortex-M33 on the Raspberry Pi
      * Pico 2 W. Published on its own Boards Manager index, not Arduino's.
      */
@@ -55,7 +60,7 @@ public enum ArduinoCore {
     public Optional<String> llvmCpu() {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("atmega328p");
-            case ESP32, M5STACK_ESP32 -> Optional.of("esp32s3");
+            case ESP32, M5STACK_ESP32, ESP32_S3 -> Optional.of("esp32s3");
             case ESP32_CAM -> Optional.of("esp32");
             default -> Optional.empty();
         };
@@ -65,7 +70,7 @@ public enum ArduinoCore {
     public Optional<String> llvmTriple() {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("avr");
-            case ESP32, ESP32_CAM, M5STACK_ESP32 -> Optional.of("xtensa-esp-elf");
+            case ESP32, ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> Optional.of("xtensa-esp-elf");
             default -> Optional.empty();
         };
     }
@@ -73,7 +78,7 @@ public enum ArduinoCore {
     /** Number of physical carriers available to a runtime built for this core: the most {@code juno.carriers} accepts. */
     public int carrierCount() {
         return switch (this) {
-            case ESP32, ESP32_CAM, M5STACK_ESP32, RP2350, MBED_PORTENTA -> 2;
+            case ESP32, ESP32_CAM, M5STACK_ESP32, ESP32_S3, RP2350, MBED_PORTENTA -> 2;
             default -> 1;
         };
     }

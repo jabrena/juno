@@ -186,7 +186,7 @@ public final class RuntimeShim {
             shim.append(core.mouseIncludes());
         }
         if (uses(ShimFeature.M5_DEVICE)) {
-            shim.append("#include <M5Cardputer.h>\n");
+            shim.append(core.displayPanelIncludes().orElse("#include <M5Cardputer.h>\n"));
         }
         if (uses(ShimFeature.SERVO)) {
             shim.append("#include <Servo.h>\n");
@@ -320,11 +320,18 @@ public final class RuntimeShim {
 
     private void appendPeripheralHelpers(StringBuilder shim) {
         shim.append(ioRuntime.preludeFor(features, carrierCount, nativeCalls()));
-        if (uses(ShimFeature.M5_DEVICE)) {
-            shim.append(runtimeSource.load("common/m5-device.cpp"));
-        }
-        if (uses(ShimFeature.M5_DISPLAY)) {
-            shim.append(runtimeSource.load("common/m5-display.cpp"));
+        Optional<String> displayPanel = core.displayPanelHelpers();
+        if (displayPanel.isPresent()) {
+            if (uses(ShimFeature.M5_DISPLAY)) {
+                shim.append(displayPanel.get());
+            }
+        } else {
+            if (uses(ShimFeature.M5_DEVICE)) {
+                shim.append(runtimeSource.load("common/m5-device.cpp"));
+            }
+            if (uses(ShimFeature.M5_DISPLAY)) {
+                shim.append(runtimeSource.load("common/m5-display.cpp"));
+            }
         }
         if (uses(ShimFeature.M5_KEYBOARD)) {
             shim.append(runtimeSource.load("common/m5-keyboard.cpp"));

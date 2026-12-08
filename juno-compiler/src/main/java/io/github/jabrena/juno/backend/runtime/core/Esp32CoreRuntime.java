@@ -11,6 +11,7 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The Arduino ESP32-family core. {@code delay()}/{@code delayMicroseconds()} and {@code yield()} are
@@ -419,11 +420,24 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     private String taskWatchdogSetup(int timeoutSeconds) {
         return switch (core) {
-            case ESP32_CAM, M5STACK_ESP32 -> "esp_task_wdt_config_t config = {" + timeoutSeconds * 1000 + "u, 0u, true};\n"
+            case ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> "esp_task_wdt_config_t config = {" + timeoutSeconds * 1000 + "u, 0u, true};\n"
                     + "if (esp_task_wdt_init(&config) == ESP_ERR_INVALID_STATE) esp_task_wdt_reconfigure(&config);\n"
                     + "esp_task_wdt_add(nullptr);";
             default -> "esp_task_wdt_init(" + timeoutSeconds + "u, true);\nesp_task_wdt_add(nullptr);";
         };
+    }
+
+    /** The T-Display-S3's ST7789 panel, driven through M5GFX's LovyanGFX classes on the S3's 8-bit i80 bus. */
+    @Override
+    public Optional<String> displayPanelIncludes() {
+        return core == ArduinoCore.ESP32_S3 ? Optional.of("#include <M5GFX.h>\n#include <lgfx/v1/panel/Panel_ST7789.hpp>\n") : Optional.empty();
+    }
+
+    @Override
+    public Optional<String> displayPanelHelpers() {
+        return core == ArduinoCore.ESP32_S3
+                ? Optional.of(runtimeSource.load("esp32/t-display-s3-panel.cpp"))
+                : Optional.empty();
     }
 
     @Override

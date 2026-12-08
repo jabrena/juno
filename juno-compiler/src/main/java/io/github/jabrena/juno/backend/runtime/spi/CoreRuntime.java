@@ -444,6 +444,22 @@ public interface CoreRuntime {
         return BleNames.ARDUINO_BLE;
     }
 
+    /**
+     * The header of this core's own color display panel, or empty for the M5Stack Cardputer's, which the shim reaches
+     * through the {@code M5Cardputer} library.
+     */
+    default Optional<String> displayPanelIncludes() {
+        return Optional.empty();
+    }
+
+    /**
+     * This core's own color display panel: the {@code juno_m5_display_*} functions the display intrinsics call, or
+     * empty for the M5Stack Cardputer's. A core that has one supports no other {@code M5_DEVICE} intrinsic.
+     */
+    default Optional<String> displayPanelHelpers() {
+        return Optional.empty();
+    }
+
     /** Core-specific headers of the camera driver; only a core whose board declares {@code CAMERA} provides them. */
     default String cameraIncludes() {
         throw new IllegalStateException("This core has no camera; the linker should have rejected MCU.getCamera");

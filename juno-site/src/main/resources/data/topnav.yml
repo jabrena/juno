@@ -38,6 +38,8 @@ items:
         path: "/boards/arduino-nano-esp32"
       - title: "M5Stack Cardputer"
         path: "/boards/m5stack-cardputer"
+      - title: "T-Display-S3"
+        path: "/boards/lilygo-t-display-s3"
       - title: "ESP32-CAM"
         path: "/boards/ai-thinker-esp32-cam"
       - title: "Pico 2 W"

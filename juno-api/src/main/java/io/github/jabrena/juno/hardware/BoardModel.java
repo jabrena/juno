@@ -37,5 +37,7 @@ public enum BoardModel {
     /** Raspberry Pi Pico 2 W: an RP2350 with Wi-Fi. */
     PICO_2_W,
     /** Arduino Portenta H7: a Cortex-M7 with an onboard NXP SE050C2 secure element. */
-    PORTENTA_H7
+    PORTENTA_H7,
+    /** LILYGO T-Display-S3: an ESP32-S3 with a 320x170 ST7789 display and two buttons. */
+    LILYGO_T_DISPLAY_S3
 }

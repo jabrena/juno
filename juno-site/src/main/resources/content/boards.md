@@ -6,7 +6,7 @@ layout: page
 
 Juno compiles the same Java program for eight boards through four backends: **AVR** for the 8-bit
 UNO R3, **Thumb-2** for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and Portenta H7,
-and **Xtensa** for the Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
+and **Xtensa** for the Nano ESP32, M5Stack Cardputer, LILYGO T-Display-S3 and AI Thinker ESP32-CAM. Pick the target with the entry point's
 `@Board` annotation or with `-Djuno.board=<id>`.
 
 <img src="../images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
@@ -16,23 +16,23 @@ and **Xtensa** for the Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. P
 Boards are ordered by clock speed, then flash, SRAM and PSRAM, highest first. PSRAM is external RAM on the
 module, slower than the SRAM inside the chip.
 
-Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32 and AI Thinker ESP32-CAM expose the
+Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32, LILYGO T-Display-S3 and AI Thinker ESP32-CAM expose the
 static `Psram` byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind `Camera`.
 
-|  | Portenta H7 | Nano ESP32 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Microcontroller | STM32H747XI | ESP32-S3 (NORA-W106) | ESP32-S3 | ESP32 Q | RP2350A | Renesas RA4M1 | ATmega328P |
-| CPU | Cortex-M7 at 480 MHz; M4 at 240 MHz | Dual-core 32-bit Xtensa LX7 | Dual-core 32-bit Xtensa LX7 | Dual-core 32-bit Xtensa LX6 | Dual-core 32-bit Cortex-M33F | 32-bit Cortex-M4F | 8-bit AVR |
-| Clock | 480 MHz (M7) | 240 MHz | 240 MHz | 240 MHz | 150 MHz | 48 MHz | 16 MHz |
-| Flash | 2 MB internal + 16 MB NOR | 16 MB | 8 MB | 4 MB | 4 MB | 256 kB | 32 kB |
-| SRAM | 1 MB | 512 kB | 512 kB | 520 kB | 520 kB | 32 kB | 2 kB |
-| SDRAM | 8 MB | — | — | — | — | — | — |
-| PSRAM | — | 8 MB | — | 4 MB | — | — | — |
-| Logic level | 3.3 V | 3.3 V | 3.3 V | 3.3 V | 3.3 V | 5 V | 5 V |
-| Wi-Fi | Wi-Fi | Wi-Fi | Wi-Fi | Wi-Fi | CYW43439 Wi-Fi | ESP32-S3 Wi-Fi | None |
-| Bluetooth | BLE | BLE | BLE | BLE | CYW43439 BLE | ESP32-S3 BLE | None |
-| Display | — | — | 240 × 135 color display | — | — | 12×8 LED matrix display | — |
-| Keyboard | — | — | Built-in keyboard | — | — | — | — |
-| Speaker | — | — | Built-in speaker | — | — | — | — |
-| MicroSD reader | — | — | Built-in microSD reader | — | — | — | — |
-| Camera | — | — | — | OV2640 camera | — | — | — |
+|  | Portenta H7 | Nano ESP32 | LILYGO T-Display-S3 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Microcontroller | STM32H747XI | ESP32-S3 (NORA-W106) | ESP32-S3 | ESP32-S3 | ESP32 Q | RP2350A | Renesas RA4M1 | ATmega328P |
+| CPU | Cortex-M7 at 480 MHz; M4 at 240 MHz | Dual-core 32-bit Xtensa LX7 | Dual-core 32-bit Xtensa LX7 | Dual-core 32-bit Xtensa LX7 | Dual-core 32-bit Xtensa LX6 | Dual-core 32-bit Cortex-M33F | 32-bit Cortex-M4F | 8-bit AVR |
+| Clock | 480 MHz (M7) | 240 MHz | 240 MHz | 240 MHz | 240 MHz | 150 MHz | 48 MHz | 16 MHz |
+| Flash | 2 MB internal + 16 MB NOR | 16 MB | 16 MB | 8 MB | 4 MB | 4 MB | 256 kB | 32 kB |
+| SRAM | 1 MB | 512 kB | 512 kB | 512 kB | 520 kB | 520 kB | 32 kB | 2 kB |
+| SDRAM | 8 MB | — | — | — | — | — | — | — |
+| PSRAM | — | 8 MB | 8 MB | — | 4 MB | — | — | — |
+| Logic level | 3.3 V | 3.3 V | 3.3 V | 3.3 V | 3.3 V | 3.3 V | 5 V | 5 V |
+| Wi-Fi | Wi-Fi | Wi-Fi | Wi-Fi | Wi-Fi | Wi-Fi | CYW43439 Wi-Fi | ESP32-S3 Wi-Fi | None |
+| Bluetooth | BLE | BLE | BLE | BLE | BLE | CYW43439 BLE | ESP32-S3 BLE | None |
+| Display | — | — | 320 × 170 color display | 240 × 135 color display | — | — | 12×8 LED matrix display | — |
+| Keyboard | — | — | — | Built-in keyboard | — | — | — | — |
+| Speaker | — | — | — | Built-in speaker | — | — | — | — |
+| MicroSD reader | — | — | — | Built-in microSD reader | — | — | — | — |
+| Camera | — | — | — | — | OV2640 camera | — | — | — |

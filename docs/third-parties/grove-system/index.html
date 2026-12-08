@@ -98,6 +98,7 @@
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -341,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td align="center"></td>
 <td align="center">✓</td>
 <td align="center"></td>
-<td>Digital D5, D16, D22, D24, D26; PWM</td>
+<td>Digital D5, D16, D22, D24, D26; PWM; I2C; UART</td>
 </tr>
 <tr>
 <td><a href="grove-shield-for-pi-pico">Grove Shield for Pi Pico</a></td>
@@ -422,6 +423,18 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Digital</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GrovePirMotion.java"><code>GrovePirMotion</code></a></td>
 <td>Motion detected or not</td>
+</tr>
+<tr>
+<td><a href="dual-button">Dual Button</a></td>
+<td>Digital, both wires</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveDualButton.java"><code>GroveDualButton</code></a></td>
+<td>Two buttons, pressed or released</td>
+</tr>
+<tr>
+<td><a href="magnetic-rotary-position-sensor-as5600">12-bit Magnetic Rotary Position Sensor (AS5600)</a></td>
+<td>I2C</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveAs5600.java"><code>GroveAs5600</code></a></td>
+<td>Magnet angle in 4096 steps, degrees and turned degrees (<code>Encoder</code>)</td>
 </tr>
 <tr>
 <td><a href="bmi088-accelerometer-and-gyroscope">BMI088 accelerometer and gyroscope</a></td>

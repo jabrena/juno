@@ -975,6 +975,8 @@ jobs:
             board_id: raspberry-pi-pico-2-w
           - board: Portenta H7
             board_id: arduino-portenta-h7
+          - board: LILYGO T-Display-S3
+            board_id: lilygo-t-display-s3
     steps:
       - uses: actions/checkout@v7
         with:

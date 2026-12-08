@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.hardware.device.grove.sensors;
 
+import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,8 +40,35 @@ class GroveDualButtonTest {
         GroveDualButton buttons = new GroveDualButton(gpio, BUTTON1, BUTTON2);
 
         // When & Then
-        assertThat(buttons.isButton1Pressed()).isTrue();
-        assertThat(buttons.isButton2Pressed()).isFalse();
+        assertThat(buttons.getButton1().isPressed()).isTrue();
+        assertThat(buttons.getButton2().isPressed()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Hands out the same two buttons on every call")
+    void shouldHandOutTheSameButtons() {
+        // Given
+        GroveDualButton buttons = new GroveDualButton(gpio(), BUTTON1, BUTTON2);
+
+        // When & Then
+        assertThat(buttons.getButton1()).isSameAs(buttons.getButton1());
+        assertThat(buttons.getButton2()).isSameAs(buttons.getButton2()).isNotSameAs(buttons.getButton1());
+    }
+
+    @Test
+    @DisplayName("Reports a press once, however long the button is held")
+    void shouldReportEachPressOnce() {
+        // Given
+        Gpio gpio = gpio();
+        when(gpio.digitalRead(BUTTON1)).thenReturn(true, false, false, true, false);
+        Button button1 = new GroveDualButton(gpio, BUTTON1, BUTTON2).getButton1();
+
+        // When & Then
+        assertThat(button1.wasPressed()).isFalse();
+        assertThat(button1.wasPressed()).isTrue();
+        assertThat(button1.wasPressed()).isFalse();
+        assertThat(button1.wasPressed()).isFalse();
+        assertThat(button1.wasPressed()).isTrue();
     }
 
     @Test

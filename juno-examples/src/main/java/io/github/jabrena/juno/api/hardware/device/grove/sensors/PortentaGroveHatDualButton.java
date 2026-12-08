@@ -2,6 +2,7 @@ package io.github.jabrena.juno.api.hardware.device.grove.sensors;
 
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
 import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveDualButton;
@@ -22,13 +23,15 @@ public final class PortentaGroveHatDualButton {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
         GroveBaseHat hat = new GroveBaseHat(new PortentaHatCarrier());
-        GroveDualButton buttons = new GroveDualButton(hat.getD5(), hat.getD6());
+        GroveDualButton dualButton = new GroveDualButton(hat.getD5(), hat.getD6());
+        Button button1 = dualButton.getButton1();
+        Button button2 = dualButton.getButton2();
         boolean last1 = false;
         boolean last2 = false;
         int polls = POLLS_PER_REPORT;
         while (true) {
-            boolean pressed1 = buttons.isButton1Pressed();
-            boolean pressed2 = buttons.isButton2Pressed();
+            boolean pressed1 = button1.isPressed();
+            boolean pressed2 = button2.isPressed();
             if (pressed1 != last1 || pressed2 != last2 || polls == POLLS_PER_REPORT) {
                 Serial.print("Dual Button  button 1: ");
                 Serial.print(pressed1 ? "pressed " : "released");

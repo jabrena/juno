@@ -98,6 +98,7 @@
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -298,6 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -316,13 +318,13 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="content-prose">
 <p>Juno compiles the same Java program for eight boards through four backends: <strong>AVR</strong> for the 8-bit
 UNO R3, <strong>Thumb-2</strong> for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and Portenta H7,
-and <strong>Xtensa</strong> for the Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
+and <strong>Xtensa</strong> for the Nano ESP32, M5Stack Cardputer, LILYGO T-Display-S3 and AI Thinker ESP32-CAM. Pick the target with the entry point's
 <code>@Board</code> annotation or with <code>-Djuno.board=&lt;id&gt;</code>.</p>
 <img src="../images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
 <h2 id="hardware-at-a-glance">Hardware at a glance</h2>
 <p>Boards are ordered by clock speed, then flash, SRAM and PSRAM, highest first. PSRAM is external RAM on the
 module, slower than the SRAM inside the chip.</p>
-<p>Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32 and AI Thinker ESP32-CAM expose the
+<p>Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32, LILYGO T-Display-S3 and AI Thinker ESP32-CAM expose the
 static <code>Psram</code> byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind <code>Camera</code>.</p>
 <table>
 <thead>
@@ -330,6 +332,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <th></th>
 <th>Portenta H7</th>
 <th>Nano ESP32</th>
+<th>LILYGO T-Display-S3</th>
 <th>M5Stack Cardputer</th>
 <th>AI Thinker ESP32-CAM</th>
 <th>Raspberry Pi Pico 2 W</th>
@@ -343,6 +346,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>STM32H747XI</td>
 <td>ESP32-S3 (NORA-W106)</td>
 <td>ESP32-S3</td>
+<td>ESP32-S3</td>
 <td>ESP32 Q</td>
 <td>RP2350A</td>
 <td>Renesas RA4M1</td>
@@ -351,6 +355,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <tr>
 <td>CPU</td>
 <td>Cortex-M7 at 480 MHz; M4 at 240 MHz</td>
+<td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX6</td>
@@ -364,6 +369,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>240 MHz</td>
 <td>240 MHz</td>
 <td>240 MHz</td>
+<td>240 MHz</td>
 <td>150 MHz</td>
 <td>48 MHz</td>
 <td>16 MHz</td>
@@ -371,6 +377,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <tr>
 <td>Flash</td>
 <td>2 MB internal + 16 MB NOR</td>
+<td>16 MB</td>
 <td>16 MB</td>
 <td>8 MB</td>
 <td>4 MB</td>
@@ -381,6 +388,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <tr>
 <td>SRAM</td>
 <td>1 MB</td>
+<td>512 kB</td>
 <td>512 kB</td>
 <td>512 kB</td>
 <td>520 kB</td>
@@ -397,10 +405,12 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>—</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 </tr>
 <tr>
 <td>PSRAM</td>
 <td>—</td>
+<td>8 MB</td>
 <td>8 MB</td>
 <td>—</td>
 <td>4 MB</td>
@@ -415,10 +425,12 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>3.3 V</td>
 <td>3.3 V</td>
 <td>3.3 V</td>
+<td>3.3 V</td>
 <td>5 V</td>
 <td>5 V</td>
 </tr>
 <tr>
+<td>Wi-Fi</td>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
@@ -434,6 +446,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>BLE</td>
 <td>BLE</td>
 <td>BLE</td>
+<td>BLE</td>
 <td>CYW43439 BLE</td>
 <td>ESP32-S3 BLE</td>
 <td>None</td>
@@ -442,6 +455,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>Display</td>
 <td>—</td>
 <td>—</td>
+<td>320 × 170 color display</td>
 <td>240 × 135 color display</td>
 <td>—</td>
 <td>—</td>
@@ -450,6 +464,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 </tr>
 <tr>
 <td>Keyboard</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>Built-in keyboard</td>
@@ -462,6 +477,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>Speaker</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 <td>Built-in speaker</td>
 <td>—</td>
 <td>—</td>
@@ -472,6 +488,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 <td>MicroSD reader</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 <td>Built-in microSD reader</td>
 <td>—</td>
 <td>—</td>
@@ -480,6 +497,7 @@ static <code>Psram</code> byte-buffer API; the camera board also keeps its drive
 </tr>
 <tr>
 <td>Camera</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>

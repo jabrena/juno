@@ -2,7 +2,7 @@ package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.hardware.display.Display;
 
-/** The M5Stack Cardputer's {@link Display}, implemented by compiler intrinsics over the Cardputer keyboard. */
+/** The color panel {@link Display} of the M5Stack Cardputer and the LILYGO T-Display-S3, implemented by compiler intrinsics. */
 public final class NativeDisplay implements Display {
     public static final NativeDisplay INSTANCE;
 
