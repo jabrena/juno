@@ -3,6 +3,7 @@ package io.github.jabrena.juno.hardware;
 import io.github.jabrena.juno.ai.DecisionModel;
 import io.github.jabrena.juno.ai.LanguageModel;
 import io.github.jabrena.juno.hardware.audio.Audio;
+import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.device.camera.Camera;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import io.github.jabrena.juno.hardware.display.Display;
@@ -15,6 +16,7 @@ import io.github.jabrena.juno.hardware.internal.NativeBattery;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothLe;
 import io.github.jabrena.juno.hardware.internal.NativeBoardMemory;
 import io.github.jabrena.juno.hardware.internal.NativeBoardModel;
+import io.github.jabrena.juno.hardware.internal.NativeButton;
 import io.github.jabrena.juno.hardware.internal.NativeCamera;
 import io.github.jabrena.juno.hardware.internal.NativeClock;
 import io.github.jabrena.juno.hardware.internal.NativeDecisionModel;
@@ -112,7 +114,7 @@ public final class MCU {
     }
 
     /**
-     * The selected board's display: the Cardputer's panel, or the LED matrix on the UNO R4 WiFi as a
+     * The selected board's display: the Cardputer's or the T-Display-S3's panel, or the LED matrix on the UNO R4 WiFi as a
      * monochrome 12x8 {@link Display}. The board is asked here, so only the chosen display is linked.
      */
     public static Display getDisplay() {
@@ -120,6 +122,14 @@ public final class MCU {
             case UNO_R4_WIFI -> NativeLedMatrix.display();
             default -> NativeDisplay.display();
         };
+    }
+
+    /**
+     * The selected board's own push buttons, in the board's order (the LILYGO T-Display-S3: BOOT, then KEY), or an
+     * empty array on a board without any. The array and its buttons are created once; every call returns the same one.
+     */
+    public static Button[] getButtons() {
+        return NativeButton.buttons();
     }
 
     /** The selected board's onboard keyboard. */
