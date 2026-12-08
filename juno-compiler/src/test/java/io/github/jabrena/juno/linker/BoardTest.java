@@ -61,6 +61,8 @@ class BoardTest {
                 arguments(Board.UNO_R3, Capability.WIFI, false),
                 arguments(Board.PORTENTA_H7, Capability.BIG_NUMBERS, true),
                 arguments(Board.PORTENTA_H7, Capability.WIFI, true),
+                arguments(Board.PORTENTA_H7, Capability.USB_HOST, true),
+                arguments(Board.UNO_R4_WIFI, Capability.USB_HOST, false),
                 arguments(Board.PORTENTA_H7, Capability.ONBOARD_WIFI, true),
                 arguments(Board.PORTENTA_H7, Capability.WIFI_ACCESS_POINT, true),
                 arguments(Board.PORTENTA_H7, Capability.HTTP_CLIENT, true),
@@ -891,7 +893,7 @@ class BoardTest {
     }
 
     @Test
-    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM and the TLS server")
+    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM, the TLS server and a built-in USB host")
     void shouldSupportEveryGeneralCapabilityOnTheUnoR4WiFi() {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
@@ -899,7 +901,8 @@ class BoardTest {
                         && capability != Capability.M5_BATTERY && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM
-                        && capability != Capability.ONBOARD_SD_CARD)
+                        && capability != Capability.ONBOARD_SD_CARD
+                        && capability != Capability.USB_HOST)
                 .allMatch(Board.UNO_R4_WIFI::supports);
     }
 

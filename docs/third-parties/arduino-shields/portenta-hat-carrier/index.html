@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Portenta Hat Carrier">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot and the MHS-3.5 touch display.">
-  <meta property="og:description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot and the MHS-3.5 touch display." />
-  <meta name="twitter:description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot and the MHS-3.5 touch display.">
+  <meta name="description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot, a USB-A host socket and the MHS-3.5 touch display.">
+  <meta property="og:description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot, a USB-A host socket and the MHS-3.5 touch display." />
+  <meta name="twitter:description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot, a USB-A host socket and the MHS-3.5 touch display.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/third-parties/arduino-shields/portenta-hat-carrier/" />
@@ -327,6 +327,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>The carrier's own microSD slot, on the H7's SDMMC2 bus. Its <code>begin()</code> mounts the card.</td>
 </tr>
 <tr>
+<td><code>getUsbHost()</code></td>
+<td>The USB-A socket: the H7's full-speed USB port in host mode, a <code>UsbHost</code> for <code>Cp210xSerial</code> and the RPLIDAR drivers. Needs <code>arduino-cli lib install Arduino_USBHostMbed5</code>.</td>
+</tr>
+<tr>
 <td><code>getLcdChipSelect()</code>, <code>getLcdDataCommand()</code>, <code>getLcdReset()</code></td>
 <td>The header pins for a HAT display: chip select (D7), data/command (PI7) and reset (D5).</td>
 </tr>
@@ -384,7 +388,7 @@ public final class Mhs35Hello {
     }
 }
 </code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/tft/BouncingTrianglesTFT.java"><code>BouncingTrianglesTFT</code></a> is the typical first demo for the display.</p>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/tft/BouncingTrianglesTFT.java"><code>BouncingTrianglesTFT</code></a> is the typical first demo for the display. <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Radar.java"><code>PortentaHatCarrierRplidarA2Radar</code></a> uses both the display and the USB-A socket: it draws an RPLIDAR's revolutions as a live radar.</p>
     </div>
   </section>
 </article>

@@ -88,6 +88,10 @@ final class CapabilityRequirements {
                 Intrinsic.POP3_READ_LATEST, Intrinsic.POP3_READ_SUBJECT);
         require(required, Capability.SMTP_STARTTLS, Intrinsic.SMTP_SEND);
         require(required, Capability.USB_HID, Intrinsic.MOUSE_BEGIN, Intrinsic.MOUSE_MOVE);
+        require(required, Capability.USB_HOST, Intrinsic.USB_HOST_BEGIN, Intrinsic.USB_HOST_IS_DEVICE_CONNECTED,
+                Intrinsic.USB_HOST_ATTACH, Intrinsic.USB_HOST_IS_ATTACHED, Intrinsic.USB_HOST_VENDOR_ID,
+                Intrinsic.USB_HOST_PRODUCT_ID, Intrinsic.USB_HOST_CONFIGURATION_DESCRIPTOR, Intrinsic.USB_HOST_CONTROL_IN,
+                Intrinsic.USB_HOST_CONTROL_OUT, Intrinsic.USB_HOST_BULK_IN, Intrinsic.USB_HOST_BULK_OUT);
         require(required, Capability.STRUCTURED_CONCURRENCY, Intrinsic.TASK_JOINER_ALL_SUCCESSFUL,
                 Intrinsic.TASK_JOINER_ANY_SUCCESSFUL, Intrinsic.TASK_JOINER_AWAIT_ALL_SUCCESSFUL,
                 Intrinsic.TASK_SCOPE_OPEN_DEFAULT, Intrinsic.TASK_SCOPE_OPEN, Intrinsic.TASK_SCOPE_OPEN_CONFIG,

@@ -469,6 +469,12 @@ flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.</p>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java"><code>RatonLoco</code></a></td>
 </tr>
 <tr>
+<td>USB host</td>
+<td align="center">✓</td>
+<td>The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's <code>Arduino_USBHostMbed5</code> library (<code>arduino-cli lib install Arduino_USBHostMbed5</code>); the USB-C port keeps the serial monitor. <code>PortentaHatCarrier.getUsbHost()</code> takes the same <code>Cp210xSerial</code> and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java"><code>PortentaHatCarrierRplidarA2Scan</code></a></td>
+</tr>
+<tr>
 <td>Watchdog</td>
 <td align="center">✓</td>
 <td>Uses <code>mbed::Watchdog</code> behind <code>@Watchdog</code>.</td>
@@ -591,6 +597,11 @@ numbers:</p>
 <td>SDMMC2 bus, no pin</td>
 <td><code>getSdCard()</code></td>
 </tr>
+<tr>
+<td>USB-A socket</td>
+<td>The H7's full-speed USB port</td>
+<td><code>getUsbHost()</code></td>
+</tr>
 </tbody>
 </table>
 <p>The microSD slot is on the H7's SDMMC2 bus, not on SPI, so it does not share the header's SPI bus with a HAT display.
@@ -600,6 +611,35 @@ gives the H7 Grove sockets: <code>GroveBaseHat</code> names D5, D16, D22, D24, D
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/PortentaGroveHatDht11.java"><code>PortentaGroveHatDht11</code></a>
 example reads a Grove DHT11 on its D5 socket.</p>
 <h4 id="features-1">Features</h4>
+<h5 id="read-an-rplidar-through-the-usb-a-socket">Read an RPLIDAR through the USB-A socket</h5>
+<p>The carrier's USB-A socket is the H7's full-speed USB port in host mode, so a USB device plugs straight in while the
+USB-C port stays the serial monitor. <code>getUsbHost()</code> returns it as a <code>UsbHost</code>, the same interface the UNO R4's
+<a href="../../third-parties/arduino-shields/arduino-usb-host-shield">USB Host Shield</a> implements, so the <code>Cp210xSerial</code>, <code>RplidarA2</code>
+and <code>RplidarA1</code> drivers run unchanged. Install the host library once:</p>
+<pre><code class="language-bash">arduino-cli lib install Arduino_USBHostMbed5
+</code></pre>
+<pre><code class="language-java">UsbHost usb = new PortentaHatCarrier().getUsbHost();
+RplidarA2 lidar = new RplidarA2(new Cp210xSerial(usb));
+int[] scan = new int[RplidarA2.DEGREES];   // mm per whole degree, 0 = no return
+
+if (usb.begin() &amp;&amp; lidar.begin() &amp;&amp; lidar.startMotor() &amp;&amp; lidar.startScan()) {
+    while (true) {
+        if (lidar.poll(scan)) {
+            // a full revolution is in scan
+        }
+    }
+}
+</code></pre>
+<p>The library enumerates the device on its own thread; one device, no hubs. Bulk IN data is read continuously into a
+4 KiB buffer, so a program that spends a few milliseconds drawing between polls loses nothing.
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java"><code>PortentaHatCarrierRplidarA2Scan</code></a> prints each revolution to Serial and
+reconnects when the lidar is unplugged. <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Radar.java"><code>PortentaHatCarrierRplidarA2Radar</code></a>
+draws the revolutions as a live radar on the MHS-3.5 display, with range rings and a tap to zoom between 1, 2, 4 and 8
+metres; both are confirmed on hardware with an A2M8 at about 11 revolutions a second.
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA1Radar.java"><code>PortentaHatCarrierRplidarA1Radar</code></a> is the same radar for an RPLIDAR A1 (the
+development kit's A1M1-R1, later labelled A1M8-R1). The A1 has no PWM motor command: <code>RplidarA1</code> switches the motor with
+the adapter's DTR line where the adapter wires it there, and an adapter that ties the motor on keeps it turning. It is
+not yet confirmed on hardware: the A1M1-R1 tested so far powers up and spins but never answers on its serial line.</p>
 <h5 id="draw-on-the-mhs-35-display">Draw on the MHS-3.5 display</h5>
 <p>The MHS-3.5-inch display is a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. It is a HAT,
 so it plugs onto the carrier's header. <code>Mhs35TftDisplay</code> takes the carrier and draws in RGB565 colors:</p>

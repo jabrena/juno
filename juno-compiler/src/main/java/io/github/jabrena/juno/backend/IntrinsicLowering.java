@@ -987,6 +987,23 @@ public final class IntrinsicLowering {
                 ShimFeature.SPI);
         shim(Intrinsic.SPI_WRITE_BUFFER, "juno_spi_write_buffer", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.SPI);
+        shim(Intrinsic.USB_HOST_BEGIN, "juno_usb_host_begin", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_IS_DEVICE_CONNECTED, "juno_usb_host_is_device_connected", Result.WORD, List.of(),
+                ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_ATTACH, "juno_usb_host_attach", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_IS_ATTACHED, "juno_usb_host_is_attached", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_VENDOR_ID, "juno_usb_host_vendor_id", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_PRODUCT_ID, "juno_usb_host_product_id", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_CONFIGURATION_DESCRIPTOR, "juno_usb_host_configuration_descriptor", Result.WORD,
+                List.of(arg(0), arg(1)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_CONTROL_IN, "juno_usb_host_control_in", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_CONTROL_OUT, "juno_usb_host_control_out", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_BULK_IN, "juno_usb_host_bulk_in", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_BULK_OUT, "juno_usb_host_bulk_out", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4)), ShimFeature.USB_HOST);
         shim(Intrinsic.WIFI_BEGIN, "juno_wifi_begin", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_BEGIN_AP, "juno_wifi_begin_ap", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_STATUS, "juno_wifi_status", Result.WORD, List.of(), ShimFeature.WIFI);

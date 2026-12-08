@@ -2,6 +2,7 @@ package io.github.jabrena.juno.hardware.device.carrier;
 
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 import io.github.jabrena.juno.hardware.i2c.I2c;
+import io.github.jabrena.juno.hardware.internal.NativeUsbHost;
 import io.github.jabrena.juno.hardware.serial.Uart;
 import io.github.jabrena.juno.hardware.spi.Spi;
 import org.junit.jupiter.api.DisplayName;
@@ -41,6 +42,14 @@ class PortentaHatCarrierTest {
 
         assertThat(carrier.getGpio()).isSameAs(pins);
         assertThat(carrier.getSpi()).isSameAs(spi);
+    }
+
+    @Test
+    @DisplayName("hands out the H7's own USB host port behind the USB-A socket, the same instance every call")
+    void providesItsUsbHost() {
+        PortentaHatCarrier carrier = new PortentaHatCarrier(mock(Gpio.class), mock(Spi.class));
+
+        assertThat(carrier.getUsbHost()).isSameAs(NativeUsbHost.INSTANCE).isSameAs(carrier.getUsbHost());
     }
 
     @Test

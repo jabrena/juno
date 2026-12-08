@@ -46,6 +46,7 @@ flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.
 | Double-precision `java.lang.Math` | ✓ | The M7's floating-point toolchain assembles Juno's double runtime. | [`MathFunctionsDoublePrecision`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java) |
 | Threads, locks, structured concurrency and scoped values | ✓ | Uses the Portenta Mbed RTOS carrier for Java threads, locks, structured task scopes and scoped-value bindings. Confirmed on hardware with soak programs that repeated their concurrent work every round. | [`ThreadStartAndJoin`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ThreadStartAndJoin.java), [`Locks`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/Locks.java), [`StructuredRace`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/StructuredRace.java), [`Synchronization`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Synchronization.java) |
 | USB HID mouse | ✓ | Uses the Mbed core's `USBMouse`. | [`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) |
+| USB host | ✓ | The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's `Arduino_USBHostMbed5` library (`arduino-cli lib install Arduino_USBHostMbed5`); the USB-C port keeps the serial monitor. `PortentaHatCarrier.getUsbHost()` takes the same `Cp210xSerial` and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8. | [`PortentaHatCarrierRplidarA2Scan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java) |
 | Watchdog | ✓ | Uses `mbed::Watchdog` behind `@Watchdog`. | [`GcDemo`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/GcDemo.java) |
 | Cryptographic UUID | ✓ | Uses the Mbed hardware entropy provider behind `UUID.randomUUID()`. | [`UuidValues`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java) |
 | `SecretStore` / SE050C2 | ✓ | The board's onboard NXP SE050C2 holds each name as a binary object; `MCU.getSecretStore()` picks that provider for this board, and the values are not embedded in firmware. Confirmed on hardware: writes, updates, per-name clears and the 63-byte maximum with [`SecretStoreCheck`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java), a reboot that joins Wi-Fi from the stored credentials, and `clearAll()`, a whole-chip wipe that erases the Wi-Fi and SMTP credentials too, checked with [`SecretClearAllRead`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretClearAllRead.java). | [`SecretWifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java) |
@@ -146,6 +147,7 @@ numbers:
 | Header pin 22: reset | D5 | `getLcdReset()` |
 | Header pin 26: touch chip select | D4 | `getTouchChipSelect()` |
 | microSD slot (J7) | SDMMC2 bus, no pin | `getSdCard()` |
+| USB-A socket | The H7's full-speed USB port | `getUsbHost()` |
 
 The microSD slot is on the H7's SDMMC2 bus, not on SPI, so it does not share the header's SPI bus with a HAT display.
 The [ASX00049 datasheet](https://docs.arduino.cc/resources/datasheets/ASX00049-datasheet.pdf) has the full pinout.
@@ -156,6 +158,42 @@ gives the H7 Grove sockets: `GroveBaseHat` names D5, D16, D22, D24, D26 and PWM.
 example reads a Grove DHT11 on its D5 socket.
 
 #### Features
+
+##### Read an RPLIDAR through the USB-A socket
+
+The carrier's USB-A socket is the H7's full-speed USB port in host mode, so a USB device plugs straight in while the
+USB-C port stays the serial monitor. `getUsbHost()` returns it as a `UsbHost`, the same interface the UNO R4's
+[USB Host Shield](../../third-parties/arduino-shields/arduino-usb-host-shield) implements, so the `Cp210xSerial`, `RplidarA2`
+and `RplidarA1` drivers run unchanged. Install the host library once:
+
+```bash
+arduino-cli lib install Arduino_USBHostMbed5
+```
+
+```java
+UsbHost usb = new PortentaHatCarrier().getUsbHost();
+RplidarA2 lidar = new RplidarA2(new Cp210xSerial(usb));
+int[] scan = new int[RplidarA2.DEGREES];   // mm per whole degree, 0 = no return
+
+if (usb.begin() && lidar.begin() && lidar.startMotor() && lidar.startScan()) {
+    while (true) {
+        if (lidar.poll(scan)) {
+            // a full revolution is in scan
+        }
+    }
+}
+```
+
+The library enumerates the device on its own thread; one device, no hubs. Bulk IN data is read continuously into a
+4 KiB buffer, so a program that spends a few milliseconds drawing between polls loses nothing.
+[`PortentaHatCarrierRplidarA2Scan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java) prints each revolution to Serial and
+reconnects when the lidar is unplugged. [`PortentaHatCarrierRplidarA2Radar`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Radar.java)
+draws the revolutions as a live radar on the MHS-3.5 display, with range rings and a tap to zoom between 1, 2, 4 and 8
+metres; both are confirmed on hardware with an A2M8 at about 11 revolutions a second.
+[`PortentaHatCarrierRplidarA1Radar`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA1Radar.java) is the same radar for an RPLIDAR A1 (the
+development kit's A1M1-R1, later labelled A1M8-R1). The A1 has no PWM motor command: `RplidarA1` switches the motor with
+the adapter's DTR line where the adapter wires it there, and an adapter that ties the motor on keeps it turning. It is
+not yet confirmed on hardware: the A1M1-R1 tested so far powers up and spins but never answers on its serial line.
 
 ##### Draw on the MHS-3.5 display
 

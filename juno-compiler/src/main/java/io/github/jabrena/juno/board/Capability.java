@@ -166,6 +166,13 @@ public enum Capability {
             return board.displayName() + "'s " + board.core().displayName() + " core has no WDT library";
         }
     },
+    /** {@code PortentaHatCarrier.getUsbHost()}: a USB host port the board's own controller drives. */
+    USB_HOST("PortentaHatCarrier.getUsbHost") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no USB host port of its own; use a UsbHostShield";
+        }
+    },
     USB_HID("Mouse") {
         @Override
         public String unsupportedReason(Board board) {
