@@ -12,6 +12,10 @@ import java.time.Duration;
  * <p>Its headers are kept as the bytes the board sends, at most {@value #HEADERS_CAPACITY} of them, so a request
  * without headers allocates no header buffer. As in the JDK, {@code Connection}, {@code Content-Length},
  * {@code Expect}, {@code Host} and {@code Upgrade} are set by the client and rejected here.
+ *
+ * <p>Board-side, one header may instead take its value from a caller's buffer each time the request is sent
+ * ({@link Builder#header(String, byte[])}): a request built once and sent again and again with a value the program
+ * rewrites in place, such as a {@code Range}, allocates nothing per request.
  */
 public final class HttpRequest {
     /** The most bytes of header lines ({@code Name: value\r\n} each) a request can carry. */
@@ -29,15 +33,20 @@ public final class HttpRequest {
     private final byte[] headerBytes;
     private final int headersLength;
     private final int timeoutMillis;
+    /** The header whose value is read from {@link #liveValue} at each send, or {@code null}. */
+    private final @Nullable String liveName;
+    private final byte[] liveValue;
 
-    private HttpRequest(RequestBuilder builder, URI uri) {
+    private HttpRequest(RequestBuilder builder, URI uri, byte[] headerBytes) {
         this.uri = uri;
         this.method = builder.method;
         this.bodyBytes = builder.bodyBytes;
         this.bodyLength = builder.bodyLength;
-        this.headerBytes = builder.headerBytes;
+        this.headerBytes = headerBytes;
         this.headersLength = builder.headersLength;
         this.timeoutMillis = builder.timeoutMillis;
+        this.liveName = builder.liveName;
+        this.liveValue = builder.liveValue;
     }
 
     /** A builder with no URI yet. */
@@ -65,9 +74,33 @@ public final class HttpRequest {
         return headerBytes;
     }
 
-    /** How many bytes of {@link #headerBytes()} hold header lines. Board-side only. */
+    /**
+     * How many bytes of {@link #headerBytes()} hold header lines. Board-side only. With a header read from a buffer
+     * ({@link Builder#header(String, byte[])}), its line is written after the others first, from the buffer as it is
+     * now: so a request is not sent from two threads at once.
+     *
+     * @throws IllegalArgumentException if that value now holds a line break or no longer fits
+     */
     int headersLength() {
-        return headersLength;
+        String name = liveName;
+        if (name == null) {
+            return headersLength;
+        }
+        int index = RequestHeaders.copy(name, headerBytes, headersLength);
+        headerBytes[index] = ':';
+        headerBytes[index + 1] = ' ';
+        index = index + 2;
+        for (int i = 0; i < liveValue.length && liveValue[i] != 0; i++) {
+            byte character = liveValue[i];
+            if (character == '\r' || character == '\n') {
+                throw new IllegalArgumentException("Invalid header value for " + name);
+            }
+            headerBytes[index] = character;
+            index = index + 1;
+        }
+        headerBytes[index] = '\r';
+        headerBytes[index + 1] = '\n';
+        return index + 2;
     }
 
     /** The body bytes to send, valid up to {@link #bodyLength()}. Board-side only. */
@@ -111,6 +144,17 @@ public final class HttpRequest {
 
         /** Sets a header, replacing every header of that name added before. */
         Builder setHeader(String name, String value);
+
+        /**
+         * Board-side: adds a header whose value is the bytes of {@code value} up to its first zero byte (or all of it),
+         * read each time the built request is sent rather than when it is built: a value the program rewrites in place
+         * between sends, in a buffer allocated once, as {@link BodyPublishers#ofByteArray(byte[], int, int)} does for a
+         * body. A request has at most one such header; adding another replaces it. Not in the JDK.
+         *
+         * @throws IllegalArgumentException if the name is restricted or invalid, or the line could pass
+         *                                  {@value #HEADERS_CAPACITY} bytes with the request's other headers
+         */
+        Builder header(String name, byte[] value);
 
         /**
          * Sets how long the client waits for the response.
@@ -248,6 +292,8 @@ public final class HttpRequest {
         // Set when a built request shares headerBytes, so the next header copies them first.
         private boolean headersShared;
         private int timeoutMillis;
+        private @Nullable String liveName;
+        private byte[] liveValue = NO_HEADERS;
 
         @Override
         public Builder uri(URI uri) {
@@ -265,6 +311,14 @@ public final class HttpRequest {
         public Builder header(String name, String value) {
             RequestHeaders.check(name, value);
             appendHeader(name, value);
+            return this;
+        }
+
+        @Override
+        public Builder header(String name, byte[] value) {
+            RequestHeaders.check(name, "");
+            liveName = name;
+            liveValue = value;
             return this;
         }
 
@@ -347,8 +401,20 @@ public final class HttpRequest {
             if (chosen == null) {
                 throw new IllegalStateException("No URI was set");
             }
-            headersShared = headersLength > 0;
-            return new HttpRequest(this, chosen);
+            String name = liveName;
+            if (name == null) {
+                headersShared = headersLength > 0;
+                return new HttpRequest(this, chosen, headerBytes);
+            }
+            // The value's line is written at each send, after the others: into a buffer of the request's own.
+            if (headersLength + name.length() + 2 + liveValue.length + 2 > HEADERS_CAPACITY) {
+                throw new IllegalArgumentException("A request's headers hold at most 512 bytes");
+            }
+            byte[] own = new byte[HEADERS_CAPACITY];
+            for (int i = 0; i < headersLength; i++) {
+                own[i] = headerBytes[i];
+            }
+            return new HttpRequest(this, chosen, own);
         }
 
         private void appendHeader(String name, String value) {

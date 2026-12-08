@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.jdk.net.http;
 
 import io.github.jabrena.juno.jdk.net.URI;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The board-side {@code java.net.http.HttpResponse}: the status code and body of the last request a client sent. See
@@ -45,6 +46,14 @@ public interface HttpResponse<T> {
          * its fixed byte buffer. A program never calls this.
          */
         boolean receivesText();
+
+        /**
+         * Board-side only: the caller's own buffer the body is received into, or {@code null} for the client's fixed
+         * one. A program never calls this.
+         */
+        default byte @Nullable [] buffer() {
+            return null;
+        }
     }
 
     /**
@@ -72,6 +81,17 @@ public interface HttpResponse<T> {
             return StringHandler.INSTANCE;
         }
 
+        /**
+         * Not in the JDK: delivers the body into {@code buffer}, the caller's own, rather than the client's
+         * {@link HttpClient#BODY_CAPACITY}-byte one, so a program can receive a large binary body (one
+         * {@code Range} of a file, say) without a {@code String}'s NUL limit. A longer body is truncated to the
+         * buffer; {@link IntoBuffer#length()} tells how many bytes arrived, and bytes past them keep what was there.
+         * The handler owns one response, refilled by every request it is given to, so create it once, at startup.
+         */
+        public static IntoBuffer ofByteArray(byte[] buffer) {
+            return new IntoBuffer(buffer);
+        }
+
         /** {@link #ofByteArray()}: the client's own reused response. */
         private static final class ByteArrayHandler implements BodyHandler<byte[]> {
             static final ByteArrayHandler INSTANCE = new ByteArrayHandler();
@@ -84,6 +104,42 @@ public interface HttpResponse<T> {
             @Override
             public boolean receivesText() {
                 return false;
+            }
+        }
+
+        /**
+         * {@link #ofByteArray(byte[])}: the body in the caller's buffer, with the count of bytes received. Not in the
+         * JDK.
+         */
+        public static final class IntoBuffer implements BodyHandler<byte[]> {
+            private final HttpClient.ByteArrayResponse response;
+            private final byte[] buffer;
+            private int length;
+
+            IntoBuffer(byte[] buffer) {
+                this.buffer = buffer;
+                this.response = new HttpClient.ByteArrayResponse(buffer, null);
+            }
+
+            /** How many body bytes the last request received into the buffer, at most its length. */
+            public int length() {
+                return length;
+            }
+
+            @Override
+            public HttpResponse<byte[]> respond(HttpClient client, int statusCode, int length, URI uri) {
+                this.length = Math.min(length, buffer.length);
+                return client.bufferResponse(response, statusCode, uri);
+            }
+
+            @Override
+            public boolean receivesText() {
+                return false;
+            }
+
+            @Override
+            public byte[] buffer() {
+                return buffer;
             }
         }
 

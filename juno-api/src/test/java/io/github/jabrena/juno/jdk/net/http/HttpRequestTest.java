@@ -140,6 +140,45 @@ class HttpRequestTest {
         assertThat(headers(second)).isEqualTo("Accept: text/plain\r\nX-Board: uno\r\n");
     }
 
+    @Test
+    @DisplayName("a header from a buffer is read at each send, up to its first zero byte, after the other headers")
+    void bufferHeaderIsReadAtEachSend() {
+        byte[] range = new byte[32];
+        HttpRequest request = HttpRequest.newBuilder(URI_SENT)
+                .header("Accept", "*/*")
+                .header("Range", range)
+                .build();
+        HttpRequest plain = HttpRequest.newBuilder(URI_SENT).header("Accept", "*/*").build();
+
+        write(range, "bytes=0-16383");
+        assertThat(headers(request)).isEqualTo("Accept: */*\r\nRange: bytes=0-16383\r\n");
+        write(range, "bytes=4161536-4177919");
+        assertThat(headers(request)).isEqualTo("Accept: */*\r\nRange: bytes=4161536-4177919\r\n");
+        assertThat(headers(plain)).isEqualTo("Accept: */*\r\n");
+    }
+
+    @Test
+    @DisplayName("a header from a buffer is checked like any other: its name when added, its value when sent")
+    void bufferHeaderIsChecked() {
+        byte[] value = new byte[8];
+        HttpRequest request = HttpRequest.newBuilder(URI_SENT).header("X-Board", value).build();
+
+        assertThatThrownBy(() -> HttpRequest.newBuilder(URI_SENT).header("Host", value))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> HttpRequest.newBuilder(URI_SENT)
+                .header("X-Long", "v".repeat(HttpRequest.HEADERS_CAPACITY - 16))
+                .header("X-Board", new byte[32]).build())
+                .isInstanceOf(IllegalArgumentException.class);
+        write(value, "a\r\nb");
+        assertThatThrownBy(request::headersLength).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static void write(byte[] buffer, String text) {
+        for (int i = 0; i < buffer.length; i++) {
+            buffer[i] = i < text.length() ? (byte) text.charAt(i) : 0;
+        }
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"Host", "content-length", "Connection", "EXPECT", "Upgrade"})
     @DisplayName("the headers the client sets itself are restricted, as in the JDK")

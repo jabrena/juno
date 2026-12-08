@@ -35,6 +35,10 @@ Create the client and requests once, before a loop, and send the same request as
   `host:port` and reports its status, but opens no tunnel.
 - **Headers:** `header`, `headers(...)` and `setHeader`, up to 512 bytes per request. As in the JDK, the client sets
   `Connection`, `Content-Length`, `Expect`, `Host` and `Upgrade` itself, so the builder rejects them.
+- **A header that changes between sends:** not in the JDK, `header(name, byte[] value)` reads the value from the
+  program's buffer, up to its first 0 byte, each time the request is sent, so a request built once at startup can ask
+  for a different `Range` each time without allocating. One such header per request; a value holding CR or LF makes
+  `send` throw `IllegalArgumentException`. Like `ofByteArray(buffer)`, it needs the board-side imports.
 - **Bodies:** `BodyPublishers.ofString` (up to 512 bytes), `ofByteArray(bytes)`, `ofByteArray(bytes, 0, length)` and
   `noBody()`. `ofByteArray(bytes, 0, length)` sends the first `length` bytes of a buffer the program allocated once.
   Unlike the JDK, its offset must be 0. A body without a `Content-Type` header is sent as `application/json`.
@@ -54,9 +58,13 @@ How the body arrives depends on the body handler:
 |---|---|---|
 | `BodyHandlers.ofString()` | A `String` of every byte received, sized to the response. | Allocates one `String` per response. There is no fixed limit, but a body that does not fit in the free memory makes `send` throw an `IOException`. |
 | `BodyHandlers.ofByteArray()` | The client's own 384-byte buffer, refilled by every request. A longer body is truncated, and `body().length` is the buffer's size, not the size received. | Allocates nothing per request. |
+| `BodyHandlers.ofByteArray(buffer)` | Not in the JDK: the program's own buffer, of any size, refilled by every request given this handler; `length()` on the handler is the number of bytes received. A longer body is truncated. | Create the handler once: it owns its response, so a request allocates nothing for the body. |
 
 Use `ofString()` to read a response. Use `ofByteArray()` when only the status matters, or when a page might be larger
-than the board's memory: the buffer keeps the first bytes of a page of any size.
+than the board's memory: the buffer keeps the first bytes of a page of any size. Use `ofByteArray(buffer)` for binary
+data larger than 384 bytes, such as one `Range` of a file: `ofString()` would stop at its first NUL byte. As it is not in
+the JDK, a program that uses it imports the board-side classes from `io.github.jabrena.juno.jdk.net.http` rather than
+`java.net.http`.
 
 The body is not decoded: a runtime `String` holds bytes, so UTF-8 text stays UTF-8.
 

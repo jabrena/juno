@@ -27,6 +27,25 @@ class HttpClientTest {
     }
 
     @Test
+    @DisplayName("a caller-buffer handler answers with its own reused response over the caller's buffer")
+    void bufferHandlerAnswersOverTheCallersBuffer() {
+        HttpClient client = HttpClient.newHttpClient();
+        byte[] buffer = new byte[4096];
+        HttpResponse.BodyHandlers.IntoBuffer handler = HttpResponse.BodyHandlers.ofByteArray(buffer);
+
+        HttpResponse<byte[]> first = handler.respond(client, 206, 1200, URI_SENT);
+        HttpResponse<byte[]> second = handler.respond(client, 206, 9000, URI_SENT);
+
+        assertThat(second).isSameAs(first);
+        assertThat(second.body()).isSameAs(buffer);
+        assertThat(second.statusCode()).isEqualTo(206);
+        assertThat(handler.length()).isEqualTo(buffer.length);
+        assertThat(handler.buffer()).isSameAs(buffer);
+        assertThat(handler.receivesText()).isFalse();
+        assertThat(HttpResponse.BodyHandlers.ofByteArray().buffer()).isNull();
+    }
+
+    @Test
     @DisplayName("the String handler is one shared object, and answers with a new response of the bytes received")
     void stringHandlerAnswersWithItsOwnResponse() {
         HttpClient client = HttpClient.newHttpClient();

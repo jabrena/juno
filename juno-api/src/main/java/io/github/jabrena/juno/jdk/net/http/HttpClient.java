@@ -109,7 +109,8 @@ public final class HttpClient implements AutoCloseable {
         byte[] bodyBytes = request.bodyBytes();
         int bodyLength = request.bodyLength();
         boolean text = responseBodyHandler.receivesText();
-        int length = exchange(request, target, method, bodyBytes, bodyLength, text);
+        byte[] into = text ? null : responseBodyHandler.buffer();
+        int length = exchange(request, target, method, bodyBytes, bodyLength, text, into);
         int hops = 0;
         // Decided when the program is linked: a program that never calls followRedirects links none of this loop.
         while (NativeHttpFeatures.redirects() && redirect != null && redirect != Redirect.NEVER
@@ -127,7 +128,7 @@ public final class HttpClient implements AutoCloseable {
             }
             target = next;
             hops++;
-            length = exchange(request, target, method, bodyBytes, bodyLength, text);
+            length = exchange(request, target, method, bodyBytes, bodyLength, text, into);
         }
         return responseBodyHandler.respond(this, statusCode(), length, target);
     }
@@ -178,6 +179,14 @@ public final class HttpClient implements AutoCloseable {
         return reused;
     }
 
+    /** {@code reused}, a caller's buffer response, updated for the request just received. */
+    HttpResponse<byte[]> bufferResponse(ByteArrayResponse reused, int statusCode, URI uri) {
+        reused.headers = responseHeaders;
+        reused.statusCode = statusCode;
+        reused.uri = uri;
+        return reused;
+    }
+
     /** A new response holding the body the last {@code ofString()} request received. */
     HttpResponse<String> stringResponse(int statusCode, URI uri) {
         String received = textBody;
@@ -212,11 +221,11 @@ public final class HttpClient implements AutoCloseable {
     }
 
     /**
-     * Sends one request and returns the body bytes received into the byte-array buffer; with {@code text}, the body
-     * is kept in {@link #textBody} instead, at its own size.
+     * Sends one request and returns the body bytes received into {@code into}, or the client's own byte-array buffer
+     * when it is {@code null}; with {@code text}, the body is kept in {@link #textBody} instead, at its own size.
      */
-    private int exchange(HttpRequest request, URI uri, String method, byte[] bodyBytes, int bodyLength, boolean text)
-            throws IOException {
+    private int exchange(HttpRequest request, URI uri, String method, byte[] bodyBytes, int bodyLength, boolean text,
+            byte @Nullable [] into) throws IOException {
         // Decided when the program is linked: a program that sets no timeout keeps the board's own.
         if (NativeHttpFeatures.timeouts()) {
             NativeHttpRequests.setTimeout(timeoutMillis(request));
@@ -243,8 +252,9 @@ public final class HttpClient implements AutoCloseable {
             textBody = received;
             length = received.length();
         } else {
+            byte[] body = into != null ? into : byteArrayState().body;
             length = BoardRequests.receiveBytes(request, uri, host, method, target, bodyBytes, bodyLength,
-                    byteArrayState().body, headers, statusAndHeadersLength);
+                    body, headers, statusAndHeadersLength);
         }
         // Decided when the program is linked: in a program that sets a timeout, no response within it throws; any
         // other program answers status 0, as the board's own client does.
@@ -378,10 +388,13 @@ public final class HttpClient implements AutoCloseable {
         }
     }
 
-    /** The one response a client owns: its status, its URI, and its body buffer. */
-    private static final class ByteArrayResponse implements HttpResponse<byte[]> {
+    /**
+     * The one response a client owns, or the one a {@link HttpResponse.BodyHandlers#ofByteArray(byte[])} handler
+     * owns: its status, its URI, and its body buffer.
+     */
+    static final class ByteArrayResponse implements HttpResponse<byte[]> {
         private final byte[] body;
-        private final @Nullable HttpHeaders headers;
+        private @Nullable HttpHeaders headers;
         private int statusCode;
         private @Nullable URI uri;
 
