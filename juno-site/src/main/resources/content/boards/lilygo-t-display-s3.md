@@ -45,7 +45,7 @@ as the Nano ESP32 and the ESP32-CAM but have not yet been run on a T-Display-S3.
 | Bluetooth LE and Powered Up | ✓ | Not yet run on the board. | |
 | `@Watchdog` | ✓ | ESP32-S3 task watchdog; not yet run on the board. | |
 | Virtual threads and structured concurrency | ✓ | Dual-carrier scheduler; not yet run on the board. | |
-| PSRAM byte buffers | ✓ | The static `Psram` API; Java objects and stacks never live in PSRAM. Not yet run on the board. | |
+| External-memory byte buffers | ✓ | The static `ExternalMemory` API; Java objects and stacks never live in PSRAM. Not yet run on the board. | |
 | USB HID mouse | — | The board's USB port runs the hardware CDC serial console. | |
 | SD card | — | The board has no microSD socket. | |
 

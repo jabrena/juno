@@ -2,21 +2,19 @@ package io.github.jabrena.juno.api.hardware.memory;
 
 import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
-import io.github.jabrena.juno.hardware.Psram;
+import io.github.jabrena.juno.hardware.ExternalMemory;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
 /**
- * Stores a caller-owned UTF-8 payload in PSRAM while keeping the Java heap buffer small and reusable. Runs on every
- * board with Juno's explicit PSRAM support: the Nano ESP32 and the AI Thinker ESP32-CAM.
- *
- * <p>TODO: back {@link Psram} with the Portenta H7's 8 MB SDRAM (the Mbed core's {@code SDRAM.malloc}/{@code free}) and
- * add {@code ArduinoPortentaH7Board} here, so the same handle-based API covers every board with external RAM.
+ * Stores a caller-owned UTF-8 payload in external memory while keeping the Java heap buffer small and reusable. Runs on
+ * boards with Juno's explicit external-memory support: the Nano ESP32, AI Thinker ESP32-CAM, and Portenta H7.
  */
-@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class})
-public final class PsramPayload {
+@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class})
+public final class ExternalMemoryPayload {
     private static final int PAYLOAD_SIZE = 8192;
     private static final int CHUNK_SIZE = 128;
     private static final byte[] CHUNK = new byte[CHUNK_SIZE];
@@ -25,7 +23,7 @@ public final class PsramPayload {
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(1000);
-        int handle = Psram.allocate(PAYLOAD_SIZE);
+        int handle = ExternalMemory.allocate(PAYLOAD_SIZE);
         if (handle < 0) {
             Serial.print("PSRAM allocation failed: ");
             Serial.println(handle);
@@ -35,7 +33,7 @@ public final class PsramPayload {
         boolean success = fillPayload(handle);
         Serial.print("PSRAM payload bytes: ");
         Serial.println(success ? PAYLOAD_SIZE : -1);
-        Psram.release(handle);
+        ExternalMemory.release(handle);
         while (true) {
             Delay.millis(1000);
         }
@@ -46,7 +44,7 @@ public final class PsramPayload {
             for (int index = 0; index < CHUNK_SIZE; index = index + 1) {
                 CHUNK[index] = UTF8_PATTERN[(offset + index) % UTF8_PATTERN.length];
             }
-            if (Psram.write(handle, offset, CHUNK, 0, CHUNK_SIZE) != CHUNK_SIZE) {
+            if (ExternalMemory.write(handle, offset, CHUNK, 0, CHUNK_SIZE) != CHUNK_SIZE) {
                 return false;
             }
         }

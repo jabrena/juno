@@ -1,11 +1,12 @@
 package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.ai.DecisionModel;
-import io.github.jabrena.juno.hardware.Psram;
+import io.github.jabrena.juno.hardware.ExternalMemory;
 
 /**
  * The board's {@link DecisionModelRuntime}: compiler intrinsics for the native JEV1 evaluator, which reads either the
- * table the build linked into flash or a PSRAM copy of an SD-card file in place, and {@link Psram} for that copy.
+ * table the build linked into flash or an external-memory copy of an SD-card file in place, and
+ * {@link ExternalMemory} for that copy.
  */
 public final class NativeDecisionModel implements DecisionModelRuntime {
     private static final DecisionModel INSTANCE = new JevDecisionModel(new NativeDecisionModel());
@@ -39,16 +40,16 @@ public final class NativeDecisionModel implements DecisionModelRuntime {
 
     @Override
     public int allocate(int bytes) {
-        return Psram.allocate(bytes);
+        return ExternalMemory.allocate(bytes);
     }
 
     @Override
     public int write(int handle, int offset, byte[] source, int length) {
-        return Psram.write(handle, offset, source, 0, length);
+        return ExternalMemory.write(handle, offset, source, 0, length);
     }
 
     @Override
     public void free(int handle) {
-        Psram.release(handle);
+        ExternalMemory.release(handle);
     }
 }

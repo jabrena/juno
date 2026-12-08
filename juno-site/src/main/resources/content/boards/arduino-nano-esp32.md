@@ -27,7 +27,7 @@ own backend instead of the Thumb-2 or AVR one.
 | Juno board id | `arduino-nano-esp32` |
 
 The Nano ESP32 includes 8 MB of PSRAM. It is separate from the Java arena and garbage collector; use the static
-`Psram` API for caller-owned byte buffers when the fixed internal arena is too small.
+`ExternalMemory` API for caller-owned byte buffers when the fixed internal arena is too small.
 
 ## What Juno supports
 

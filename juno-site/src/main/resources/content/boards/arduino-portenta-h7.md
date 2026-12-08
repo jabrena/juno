@@ -37,6 +37,7 @@ flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.
 | `Gpio`, `DigitalOutput`, analog input | ✓ | `D0`–`D13` and `A0`–`A5` use the Portenta M7 pin context; `A0`–`A5` map to Arduino pins 15–20. | [`Blink`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java) |
 | Built-in RGB LED | ✓ | The Portenta variant exposes `LED_BUILTIN` as Arduino pin 24. | [`Blink`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java) |
 | `Delay`, `Clock`, `Serial` | ✓ | Serial output uses the native USB connection. | |
+| Explicit external-memory buffers | ✓ | `ExternalMemory` allocates caller-owned byte buffers in the board's 8 MB SDRAM. | [`ExternalMemoryPayload`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/memory/ExternalMemoryPayload.java) |
 | `BigInteger`, `BigDecimal`, `MathContext` | ✓ | Runs in Juno's fixed arena. | [`BigNumberValues`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/BigNumberValues.java) |
 | Objects, arrays, inheritance, static and interface calls | ✓ | | |
 | Wi-Fi station and access-point modes | ✓ | Uses the Mbed core's `WiFi.h` transport, including the Portenta-specific `beginAP(ssid, password)` overload. | [`WifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/WifiStatus.java) |

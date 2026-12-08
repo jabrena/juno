@@ -179,8 +179,8 @@ How big is the Juno arena on the Nano ESP32? | ESP32 arena? => 64 KiB.
 How big is the arena on the Portenta H7? => 64 KiB.
 How big is the arena on the Pico 2 W? => 64 KiB.
 How big can the arena be on the Nano ESP32? => Up to 296840 bytes.
-What is PSRAM? | How do I use PSRAM? => External RAM; Juno exposes it as explicit Psram buffers.
-Which boards support Psram? | Where can I use Psram? => The Nano ESP32 and the AI Thinker ESP32-CAM.
+What is PSRAM? | How do I use PSRAM? => External RAM; Juno exposes it as explicit ExternalMemory buffers.
+Which boards support ExternalMemory? | Where can I use ExternalMemory? => The Nano ESP32, the AI Thinker ESP32-CAM and the Portenta H7.
 How do static initializers run? | When do static blocks run? => At startup, before main, in a fixed order.
 
 # ===== Boards =====
@@ -391,7 +391,7 @@ Does the USB host shield support hubs? | Can I use a USB hub? => One device, str
 Which boards take the TFT touch shield? | Does the TFT shield work on the UNO R3? => Only the UNO R4 WiFi.
 Can I catch OutOfMemoryError? | Is there an OutOfMemoryError? => No. The program stops with a serial message.
 When does garbage collection run? | Can I choose when the GC runs? => When an allocation needs space; you cannot pick.
-Is PSRAM part of the arena? | Do objects go in PSRAM? | Are stacks in PSRAM? => No. PSRAM holds only explicit Psram buffers.
+Is external memory part of the arena? | Do objects go in external memory? | Are stacks in external memory? => No. External memory holds only explicit ExternalMemory buffers.
 How big can the arena be on the UNO R4? | UNO R4 max arena? => Up to 25736 bytes, if the program still links.
 What is the default stack size? | How big is a thread stack? | What is the default juno.Xss? => 512 B AVR, 2 KB UNO R4, 4 KB Pico, 8 KB others.
 When does millis() wrap? | Does millis overflow? | How long until the clock wraps? => After about 24.8 days; subtract to measure time.

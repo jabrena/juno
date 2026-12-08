@@ -46,14 +46,14 @@ class BoardProfileValuesTest {
 
     @DisplayName("Boards with external model memory record their capacity")
     @org.junit.jupiter.api.Test
-    void shouldRecordPsramOnlyWhereKnown() {
-        assertThat(Board.NANO_ESP32.memoryProfile().psramBytes()).isEqualTo(OptionalInt.of(8 * 1024 * 1024));
-        assertThat(Board.AI_THINKER_ESP32_CAM.memoryProfile().psramBytes()).isEqualTo(OptionalInt.of(4 * 1024 * 1024));
-        assertThat(Board.PORTENTA_H7.memoryProfile().psramBytes()).isEqualTo(OptionalInt.of(8 * 1024 * 1024));
-        assertThat(Board.M5_CARDPUTER.memoryProfile().psramBytes()).isEmpty();
-        assertThat(Board.UNO_R3.memoryProfile().psramBytes()).isEmpty();
-        assertThat(Board.UNO_R4_WIFI.memoryProfile().psramBytes()).isEmpty();
-        assertThat(Board.PICO_2_W.memoryProfile().psramBytes()).isEmpty();
+    void shouldRecordExternalMemoryOnlyWhereKnown() {
+        assertThat(Board.NANO_ESP32.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(8 * 1024 * 1024));
+        assertThat(Board.AI_THINKER_ESP32_CAM.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(4 * 1024 * 1024));
+        assertThat(Board.PORTENTA_H7.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(8 * 1024 * 1024));
+        assertThat(Board.M5_CARDPUTER.memoryProfile().externalMemoryBytes()).isEmpty();
+        assertThat(Board.UNO_R3.memoryProfile().externalMemoryBytes()).isEmpty();
+        assertThat(Board.UNO_R4_WIFI.memoryProfile().externalMemoryBytes()).isEmpty();
+        assertThat(Board.PICO_2_W.memoryProfile().externalMemoryBytes()).isEmpty();
     }
 
     @DisplayName("Only the ESP32-CAM's adapter resets the chip through the serial DTR and RTS lines")

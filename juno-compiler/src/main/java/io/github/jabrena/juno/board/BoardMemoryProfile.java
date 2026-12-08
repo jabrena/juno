@@ -10,8 +10,8 @@ import java.util.OptionalInt;
 
 /**
  * One board's memory budget: its internal SRAM, the arena and carrier-stack sizes it defaults to and the largest it
- * accepts, which component decides fit below that largest size, and the PSRAM it carries (metadata only: the arena
- * never uses PSRAM).
+ * accepts, which component decides fit below that largest size, and the external memory it carries (metadata only: the
+ * arena never uses external memory).
  *
  * <p>The maximums are hard ceilings for a minimal program on that board, not budgets for every program. Sizes are
  * multiples of 8.
@@ -22,18 +22,18 @@ import java.util.OptionalInt;
  * @param defaultStackBytes the carrier (on AVR, extra task) stack when {@code juno.Xss} is unset
  * @param maxStackBytes the largest stack {@code juno.Xss} accepts
  * @param authority the component that decides whether an arena below the maximum fits
- * @param psramBytes external PSRAM the board carries, or empty when none is recorded; metadata only
+ * @param externalMemoryBytes external memory the board carries, or empty when none is recorded; metadata only
  */
 public record BoardMemoryProfile(int internalSramBytes, int defaultArenaBytes, int maxArenaBytes,
                                  int defaultStackBytes, int maxStackBytes, MemoryAuthority authority,
-                                 OptionalInt psramBytes) {
+                                 OptionalInt externalMemoryBytes) {
 
     public static final int MIN_ARENA_BYTES = RuntimeConfig.MIN_ARENA_BYTES;
     public static final int MIN_STACK_BYTES = RuntimeConfig.MIN_STACK_BYTES;
 
     public BoardMemoryProfile {
         Objects.requireNonNull(authority, "authority");
-        Objects.requireNonNull(psramBytes, "psramBytes");
+        Objects.requireNonNull(externalMemoryBytes, "externalMemoryBytes");
         requireMultipleOf8("internalSramBytes", internalSramBytes);
         requireMultipleOf8("defaultArenaBytes", defaultArenaBytes);
         requireMultipleOf8("maxArenaBytes", maxArenaBytes);
@@ -60,6 +60,12 @@ public record BoardMemoryProfile(int internalSramBytes, int defaultArenaBytes, i
     /** The RAM the maximum arena leaves for the core, stacks and libraries: derived, never stored. */
     public int reservedBytes() {
         return internalSramBytes - maxArenaBytes;
+    }
+
+    /** @deprecated use {@link #externalMemoryBytes()}; the board may provide SDRAM rather than PSRAM. */
+    @Deprecated(forRemoval = false)
+    public OptionalInt psramBytes() {
+        return externalMemoryBytes;
     }
 
     /**
@@ -101,7 +107,7 @@ public record BoardMemoryProfile(int internalSramBytes, int defaultArenaBytes, i
         return "The " + board.displayName() + " has too little RAM for a " + arena + "-byte arena; juno.Xmx can be at"
                 + " most " + maxArenaBytes + " bytes there (" + internalSramBytes + " bytes internal SRAM, "
                 + reservedBytes() + " bytes reserved for the core, stacks and libraries; default "
-                + defaultArenaBytes + ")." + " The arena never uses PSRAM." + authoritySentence();
+                + defaultArenaBytes + ")." + " The arena never uses external memory." + authoritySentence();
     }
 
     private String stackMessage(Board board, int stack) {

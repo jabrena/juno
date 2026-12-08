@@ -158,6 +158,33 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles the generic external-memory API on the Portenta H7")
+        void shouldCompileExternalMemoryApiOnPortenta() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaExternalMemory {
+                        public static void main(String[] args) {
+                            int handle = ExternalMemory.allocate(32);
+                            byte[] bytes = new byte[4];
+                            ExternalMemory.write(handle, 0, bytes, 0, bytes.length);
+                            ExternalMemory.read(handle, 0, bytes, 0, bytes.length);
+                            ExternalMemory.release(handle);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaExternalMemory", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaExternalMemory");
+
+            assertThat(result.runtimeShim()).contains("#include <SDRAM.h>", "SDRAM.malloc", "juno_psram_allocate",
+                    "juno_psram_read", "juno_psram_write");
+        }
+
+        @Test
         @DisplayName("Rejects the static PSRAM API on a board without PSRAM")
         void shouldRejectStaticPsramApiOnCardputer() throws Exception {
             String source = """

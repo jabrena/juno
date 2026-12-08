@@ -161,8 +161,8 @@ Increase `juno.Xmx` when the program keeps large data sets in RAM. The compiler'
 when the default is too small (`JUNO-RISK-002`). Use `juno.gcLog` with `juno:monitor` to see how full the arena gets.
 The values that the examples need are noted in their Javadoc.
 
-`juno.Xmx` never sizes PSRAM. On the Nano ESP32 and AI Thinker ESP32-CAM, caller-owned bulk bytes can use the static
-`Psram` API, which reports negative results instead of triggering the Java garbage collector. Release each positive handle
+`juno.Xmx` never sizes external memory. On the Nano ESP32, AI Thinker ESP32-CAM and Portenta H7, caller-owned bulk bytes can use the static
+`ExternalMemory` API, which reports negative results instead of triggering the Java garbage collector. Release each positive handle
 exactly once; the collector only manages ordinary Java objects and arrays in the internal arena. Camera users should call
 `Camera.begin()` before networking or capture; the ESP32-CAM driver owns its PSRAM frame buffers and copies frames into a
 caller-owned Java array.
