@@ -76,6 +76,11 @@ selection. Reproduce without hardware:
 Compare the `--metrics` output and the generated shims for each `--board`. The Portenta H7 runs Mbed OS threads; the UNO R3 is AVR (8-bit, 1 KiB arena, no threads); capabilities
 (`Capability`) gate what each board accepts. Check the board's page under `juno-site/src/main/resources/content/`.
 
+## Correct but too slow
+
+A low frame rate, a slow loop or a program that slows down as it runs is not a failure of any layer above: follow
+the `juno-performance` skill (phase timers on the board, Java Flight Recorder on the JVM, behavior-preserving fixes).
+
 ## When changing the compiler
 
 - Compare against a **golden output** before trusting a refactoring: build `HEAD` in a separate worktree
