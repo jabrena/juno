@@ -142,6 +142,23 @@ class CoreRuntimeTest {
     }
 
     @Test
+    @DisplayName("Every ESP32 core hashes the pinned key through a macro that fits mbedTLS 2 and 3")
+    void shouldHashThePinnedKeyOnEitherMbedTlsVersion() {
+        for (ArduinoCore core : new ArduinoCore[] {
+                ArduinoCore.ESP32, ArduinoCore.ESP32_S3, ArduinoCore.ESP32_CAM, ArduinoCore.M5STACK_ESP32
+        }) {
+            CoreRuntime runtime = coreRuntimes.of(core);
+
+            assertThat(runtime.httpsInclude()).as(core.name())
+                    .contains("#include \"mbedtls/version.h\"", "#if MBEDTLS_VERSION_MAJOR >= 3",
+                            "mbedtls_sha256(input, length, output, 0)", "mbedtls_sha256_ret(input, length, output, 0)");
+            assertThat(runtime.httpsHelpers()).as(core.name())
+                    .contains("JUNO_SHA256(der + sizeof(der) - written, written, digest)")
+                    .doesNotContain("mbedtls_sha256_ret(");
+        }
+    }
+
+    @Test
     @DisplayName("The Renesas core needs no SSL helper code")
     void shouldNeedNoSslHelpersOnTheRenesasCore() {
         // Given
