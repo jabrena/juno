@@ -563,6 +563,15 @@ final class Esp32CoreRuntime implements CoreRuntime {
                 """;
     }
 
+    /**
+     * Both cores run Java at once and every Juno thread is a FreeRTOS task with its own stack, so a TLS handshake on
+     * one carrier gives the runtime lock up and the other carrier, typically the program's frame loop, keeps drawing.
+     */
+    @Override
+    public boolean releasesLockDuringNativeCalls() {
+        return true;
+    }
+
     /** FreeRTOS tasks carry the stacks; the backend preempts at safepoints rather than from a tick. */
     @Override
     public String threadPort(ResolvedRuntimeConfig config) {
