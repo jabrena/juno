@@ -112,7 +112,7 @@ public enum Board {
                     Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
                     Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
-                    Capability.WATCHDOG, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM));
+                    Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM));
 
     private final String apiClassName;
     private final String id;
