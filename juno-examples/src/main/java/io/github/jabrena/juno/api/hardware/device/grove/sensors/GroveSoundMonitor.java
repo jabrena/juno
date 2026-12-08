@@ -15,7 +15,7 @@ import io.github.jabrena.juno.util.Delay;
 public final class GroveSoundMonitor {
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         Serial.begin(BaudRate.BAUD_115200);
         GroveSoundV16 sound = new GroveSoundV16(MCU.getGpio());
         Delay.millis(1000);

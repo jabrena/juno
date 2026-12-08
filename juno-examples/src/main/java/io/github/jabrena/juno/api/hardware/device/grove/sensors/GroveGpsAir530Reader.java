@@ -18,7 +18,7 @@ public final class GroveGpsAir530Reader {
     public static void main(String[] args) {
         Gpio gpio = MCU.getGpio();
         Clock clock = MCU.getClock();
-        GroveBaseShield shield = new GroveBaseShield(gpio);
+        GroveBaseShield shield = new GroveBaseShield();
         GroveGpsAir530 gps = new GroveGpsAir530(gpio, clock, shield.getD2());
         byte[] sentence = new byte[GroveGpsAir530.SENTENCE_CAPACITY];
         int[] position = new int[GroveGpsAir530.POSITION_LENGTH];

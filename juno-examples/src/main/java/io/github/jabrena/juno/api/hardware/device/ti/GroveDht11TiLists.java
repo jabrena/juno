@@ -48,7 +48,7 @@ public final class GroveDht11TiLists {
             return;
         }
 
-        GroveBaseShield grove = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield grove = new GroveBaseShield();
         int dht11Pin = grove.getD4();
         GroveDht11 dht11 = new GroveDht11(dht11Pin);
         int[] reading = new int[GroveDht11.READING_LENGTH];
