@@ -57,14 +57,17 @@ public interface HttpResponse<T> {
     final class BodyHandlers {
         private BodyHandlers() {}
 
+        /** Delivers the response body as a byte array. */
         public static BodyHandler<byte[]> ofByteArray() {
             return ByteArrayHandler.INSTANCE;
         }
 
+        /** Delivers the response body as a string. */
         public static BodyHandler<String> ofString() {
             return StringHandler.INSTANCE;
         }
 
+        /** Delivers the response body as an input stream. */
         public static BodyHandler<InputStream> ofInputStream() {
             return InputStreamHandler.INSTANCE;
         }

@@ -4,6 +4,7 @@ package io.github.jabrena.juno.jdk.security.cert;
 public final class CertificateData {
     private CertificateData() {}
 
+    /** Returns the certificate's PEM representation. */
     public static String pem(Certificate certificate) {
         return certificate.pem();
     }
