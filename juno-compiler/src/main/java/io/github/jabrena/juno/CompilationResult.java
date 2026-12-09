@@ -1,6 +1,7 @@
 package io.github.jabrena.juno;
 
 import io.github.jabrena.juno.backend.runtime.spi.CoprocessorImage;
+import io.github.jabrena.juno.board.Fqbn;
 
 import java.nio.file.Path;
 import java.util.Optional;
@@ -20,7 +21,7 @@ public record CompilationResult(String assembly, String runtimeShim, String entr
 
     /** The FQBN the coprocessor image builds with: the program's board with the image's menu options. */
     public Optional<String> coprocessorFqbn() {
-        return coprocessor.map(image -> fqbn + image.fqbnOptions());
+        return coprocessor.map(image -> Fqbn.of(fqbn).withOptions(image.fqbnOptions()).value());
     }
 
     /** Deterministic structural measurements of the generated sources. */

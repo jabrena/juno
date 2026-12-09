@@ -615,16 +615,26 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
         return carrierCount > 1 ? Optional.of(runtimeSource.load("mbed/double-dual.cpp")) : Optional.empty();
     }
 
+    /**
+     * With two carriers the flash splits 1.5 MB M7 + 0.5 MB M4 instead of the core's default 1 MB + 1 MB: the M4 image
+     * is only a carrier, and a large program such as DOOM does not fit in the 768 KB the default leaves the M7 sketch.
+     * Both images build with the same split, so the M7 starts the M4 image where it is uploaded.
+     */
+    @Override
+    public String fqbnOptions(int carrierCount) {
+        return dualCarrier(carrierCount, ",split=75_25");
+    }
+
     /** With two carriers, main's setup() starts the M4 carrier image before it runs main. */
     @Override
     public String mainLauncher(int carrierCount) {
-        return carrierCount > 1 ? "juno_launch_main" : "";
+        return dualCarrier(carrierCount, "juno_launch_main");
     }
 
     @Override
     public Optional<CoprocessorImage> coprocessorImage(int carrierCount) {
         return carrierCount > 1
-                ? Optional.of(new CoprocessorImage(threadRuntime.mbedM4Carrier(), ":target_core=cm4"))
+                ? Optional.of(new CoprocessorImage(threadRuntime.mbedM4Carrier(), ",target_core=cm4"))
                 : Optional.empty();
     }
 
@@ -678,7 +688,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     @Override
     public String volatileLoadFence(int carrierCount) {
-        return carrierCount > 1 ? "bl juno_cache_acquire_saving" : "";
+        return dualCarrier(carrierCount, "bl juno_cache_acquire_saving");
     }
 
     @Override
@@ -805,5 +815,10 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     private CompileException unsupported(String feature) {
         return Architecture.THUMB2.unsupported(feature + " on the Portenta H7");
+    }
+
+    /** {@code text} when threads run on more than one carrier, else {@code ""}. */
+    private static String dualCarrier(int carrierCount, String text) {
+        return carrierCount > 1 ? text : "";
     }
 }

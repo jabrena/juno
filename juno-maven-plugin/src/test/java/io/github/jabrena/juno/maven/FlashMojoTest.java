@@ -83,15 +83,15 @@ class FlashMojoTest extends AbstractMojoTestCase {
         assertThat(output.resolve("PortentaThreadProgramAsmM4/PortentaThreadProgramAsmM4.ino")).exists();
         assertThat(executor.invocations()).hasSize(6);
         assertThat(executor.invocations().get(0).arguments()).contains("compile", "--fqbn",
-                "arduino:mbed_portenta:envie_m7:target_core=cm4",
+                "arduino:mbed_portenta:envie_m7:split=75_25,target_core=cm4",
                 output.resolve("PortentaThreadProgramAsmM4").toString());
         assertThat(executor.invocations().get(1).arguments()).contains("compile", "--fqbn",
-                "arduino:mbed_portenta:envie_m7", output.resolve("PortentaThreadProgramAsm").toString());
+                "arduino:mbed_portenta:envie_m7:split=75_25", output.resolve("PortentaThreadProgramAsm").toString());
         assertThat(executor.invocations().get(4).arguments()).contains("upload", "--fqbn",
-                "arduino:mbed_portenta:envie_m7:target_core=cm4").anySatisfy(argument -> assertThat(argument)
+                "arduino:mbed_portenta:envie_m7:split=75_25,target_core=cm4").anySatisfy(argument -> assertThat(argument)
                 .startsWith("upload.pattern=").doesNotContain(":leave"));
         assertThat(executor.invocations().get(5).arguments()).contains("upload", "--fqbn",
-                "arduino:mbed_portenta:envie_m7", output.resolve("PortentaThreadProgramAsm").toString())
+                "arduino:mbed_portenta:envie_m7:split=75_25", output.resolve("PortentaThreadProgramAsm").toString())
                 .doesNotContain("--upload-property");
     }
 
@@ -117,7 +117,7 @@ class FlashMojoTest extends AbstractMojoTestCase {
         // Then
         assertThat(executor.invocations()).hasSize(8);
         assertThat(executor.invocations().get(6).arguments()).contains("upload", "--fqbn",
-                "arduino:mbed_portenta:envie_m7:target_core=cm4");
+                "arduino:mbed_portenta:envie_m7:split=75_25,target_core=cm4");
     }
 
     private static final String PORTENTA_PORTS = """
