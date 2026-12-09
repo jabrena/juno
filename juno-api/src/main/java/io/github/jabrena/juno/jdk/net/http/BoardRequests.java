@@ -5,6 +5,7 @@ import io.github.jabrena.juno.hardware.internal.NativeHttpRequests;
 import io.github.jabrena.juno.hardware.internal.NativeHttpSchemes;
 import io.github.jabrena.juno.javax.net.ssl.SSLContext;
 import io.github.jabrena.juno.jdk.net.URI;
+import io.github.jabrena.juno.jdk.net.UriHttp;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -50,18 +51,18 @@ final class BoardRequests {
             byte[] bodyBytes, int bodyLength, byte[] body, byte[] headers, int[] statusAndHeadersLength)
             throws IOException {
         int length;
-        if (uri.isSecure()) {
+        if (UriHttp.isSecure(uri)) {
             if (!NativeHttpSchemes.https()) {
                 throw new IOException(NO_HTTPS);
             }
-            length = NativeHttpRequests.requestHttps(host, uri.connectPort(), method, target,
+            length = NativeHttpRequests.requestHttps(host, UriHttp.connectPort(uri), method, target,
                     request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
                     body, body.length, headers, headers.length, statusAndHeadersLength);
         } else {
             if (!NativeHttpSchemes.http()) {
                 throw new IOException(NO_HTTP);
             }
-            length = NativeHttpRequests.requestHttp(host, uri.connectPort(), method, target,
+            length = NativeHttpRequests.requestHttp(host, UriHttp.connectPort(uri), method, target,
                     request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
                     body, body.length, headers, headers.length, statusAndHeadersLength);
         }
@@ -75,18 +76,18 @@ final class BoardRequests {
     static String receiveText(HttpRequest request, URI uri, String host, String method, String target,
             byte[] bodyBytes, int bodyLength, byte[] headers, int[] statusAndHeadersLength) throws IOException {
         String received;
-        if (uri.isSecure()) {
+        if (UriHttp.isSecure(uri)) {
             if (!NativeHttpSchemes.https()) {
                 throw new IOException(NO_HTTPS);
             }
-            received = NativeHttpRequests.requestHttpsForText(host, uri.connectPort(), method, target,
+            received = NativeHttpRequests.requestHttpsForText(host, UriHttp.connectPort(uri), method, target,
                     request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
                     headers, headers.length, statusAndHeadersLength);
         } else {
             if (!NativeHttpSchemes.http()) {
                 throw new IOException(NO_HTTP);
             }
-            received = NativeHttpRequests.requestHttpForText(host, uri.connectPort(), method, target,
+            received = NativeHttpRequests.requestHttpForText(host, UriHttp.connectPort(uri), method, target,
                     request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
                     headers, headers.length, statusAndHeadersLength);
         }
@@ -104,18 +105,18 @@ final class BoardRequests {
     static int openBody(HttpRequest request, URI uri, String host, String method, String target,
             byte[] bodyBytes, int bodyLength, byte[] headers, int[] statusAndHeadersLength) throws IOException {
         int length;
-        if (uri.isSecure()) {
+        if (UriHttp.isSecure(uri)) {
             if (!NativeHttpSchemes.https()) {
                 throw new IOException(NO_HTTPS);
             }
-            length = NativeHttpRequests.openHttps(host, uri.connectPort(), method, target,
+            length = NativeHttpRequests.openHttps(host, UriHttp.connectPort(uri), method, target,
                     request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
                     headers, headers.length, statusAndHeadersLength);
         } else {
             if (!NativeHttpSchemes.http()) {
                 throw new IOException(NO_HTTP);
             }
-            length = NativeHttpRequests.openHttp(host, uri.connectPort(), method, target,
+            length = NativeHttpRequests.openHttp(host, UriHttp.connectPort(uri), method, target,
                     request.headerBytes(), request.headersLength(), bodyBytes, bodyLength,
                     headers, headers.length, statusAndHeadersLength);
         }

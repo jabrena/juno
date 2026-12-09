@@ -52,32 +52,7 @@ class JdkApiCompatibilityTest {
         mapping("util.OptionalLong", "java.util.OptionalLong")
     };
 
-    /*
-     * These are deliberately the only public methods that Juno adds to its JDK-shaped classes. They are either
-     * board-only implementation hooks or documented zero-allocation extensions. Keep this list exact: a newly added
-     * Juno method must be reviewed here instead of becoming an accidental part of the JDK-shaped API.
-     */
-    private static final Set<String> ALLOWED_JUNO_EXTENSIONS = Set.of(
-        method("net.URI", "authorityTarget", "java.lang.String"),
-        method("net.URI", "connectPort", "int"),
-        method("net.URI", "isHttp", "boolean"),
-        method("net.URI", "isSecure", "boolean"),
-        method("net.URI", "requestTarget", "java.lang.String"),
-        method("net.http.HttpRequest$Builder", "header", "java.net.http.HttpRequest$Builder", "java.lang.String",
-                "[B"),
-        method("net.http.HttpRequest$BodyPublisher", "bodyBytes", "[B"),
-        method("net.http.HttpResponse$BodyHandler", "receivesText", "boolean"),
-        method("net.http.HttpResponse$BodyHandler", "respond", "java.net.http.HttpResponse", "java.net.http.HttpClient",
-                "int", "int", "java.net.URI"),
-        method("net.http.HttpResponse$BodyHandler", "streams", "boolean"),
-        method("security.KeyFactory", "encodedLength", "int", "java.security.PrivateKey"),
-        method("security.KeyStore", "pem", "java.lang.String"),
-        method("security.KeyStore", "serverCertificate", "java.lang.String"),
-        method("security.KeyStore", "serverPrivateKey", "[B"),
-        method("security.KeyStore", "serverPrivateKeyLength", "int"),
-        method("security.cert.Certificate", "pem", "java.lang.String"),
-        method("security.spec.PKCS8EncodedKeySpec", "encodedLength", "int"),
-        method("util.Base64$Decoder", "decodedLength", "int"));
+    private static final Set<String> ALLOWED_JUNO_EXTENSIONS = Set.of();
 
     @Test
     void junoJdkClassesExposeOnlyJdkMethodsOrDocumentedExtensions() {

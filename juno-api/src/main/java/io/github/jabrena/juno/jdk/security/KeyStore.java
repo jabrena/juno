@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.jdk.security;
 
 import io.github.jabrena.juno.jdk.security.cert.Certificate;
+import io.github.jabrena.juno.jdk.security.cert.CertificateData;
 import io.github.jabrena.juno.jdk.security.cert.CertificateException;
 import org.jspecify.annotations.Nullable;
 
@@ -60,7 +61,8 @@ public final class KeyStore {
     public void setCertificateEntry(String alias, Certificate certificate) throws KeyStoreException {
         requireLoaded();
         String current = pem;
-        pem = current == null ? certificate.pem() : current + "\n" + certificate.pem();
+        String certificatePem = CertificateData.pem(certificate);
+        pem = current == null ? certificatePem : current + "\n" + certificatePem;
         size++;
     }
 
@@ -86,24 +88,24 @@ public final class KeyStore {
     }
 
     /** Board transport access to the key encoded in PKCS#8 DER. */
-    public byte @Nullable [] serverPrivateKey() {
+    byte @Nullable [] serverPrivateKey() {
         Key key = privateKey;
         return key == null ? null : key.getEncoded();
     }
 
     /** The length of the key's DER encoding within {@link #serverPrivateKey()}. */
-    public int serverPrivateKeyLength() {
+    int serverPrivateKeyLength() {
         return privateKeyLength;
     }
 
     /** Board transport access to the X.509 certificate PEM. */
-    public @Nullable String serverCertificate() {
+    @Nullable String serverCertificate() {
         Certificate certificate = identityCertificate;
-        return certificate == null ? null : certificate.pem();
+        return certificate == null ? null : CertificateData.pem(certificate);
     }
 
     /** Every certificate in the store, as one PEM chain, or {@code null} when it holds none. Board-side only. */
-    public @Nullable String pem() {
+    @Nullable String pem() {
         return pem;
     }
 

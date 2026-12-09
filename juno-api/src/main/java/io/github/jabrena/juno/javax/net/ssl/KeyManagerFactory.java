@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.javax.net.ssl;
 
 import io.github.jabrena.juno.jdk.security.KeyStore;
+import io.github.jabrena.juno.jdk.security.KeyStoreData;
 
 /** Server identity subset of the JDK key manager factory. */
 public final class KeyManagerFactory {
@@ -21,10 +22,10 @@ public final class KeyManagerFactory {
 
     /** Takes the server key and certificate from {@code keyStore}; the in-memory store needs no password. */
     public void init(KeyStore keyStore, char[] password) {
-        byte @org.jspecify.annotations.Nullable [] key = keyStore.serverPrivateKey();
-        String certificate = keyStore.serverCertificate();
+        byte @org.jspecify.annotations.Nullable [] key = KeyStoreData.serverPrivateKey(keyStore);
+        String certificate = KeyStoreData.serverCertificate(keyStore);
         if (key == null || certificate == null) throw new IllegalArgumentException("Server identity is missing");
-        managers = new KeyManager[]{new PemKeyManager(certificate, key, keyStore.serverPrivateKeyLength())};
+        managers = new KeyManager[]{new PemKeyManager(certificate, key, KeyStoreData.serverPrivateKeyLength(keyStore))};
     }
 
     /** The key manager holding the identity from {@link #init(KeyStore, char[])}. */

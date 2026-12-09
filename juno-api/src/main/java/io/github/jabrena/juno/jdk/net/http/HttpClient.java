@@ -4,6 +4,7 @@ import io.github.jabrena.juno.hardware.internal.NativeHttpFeatures;
 import io.github.jabrena.juno.hardware.internal.NativeHttpRequests;
 import io.github.jabrena.juno.javax.net.ssl.SSLContext;
 import io.github.jabrena.juno.jdk.net.URI;
+import io.github.jabrena.juno.jdk.net.UriHttp;
 import io.github.jabrena.juno.jdk.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -113,8 +114,8 @@ public final class HttpClient implements AutoCloseable {
         String method = request.method();
         byte[] bodyBytes = request.bodyBytes();
         int bodyLength = request.bodyLength();
-        boolean text = responseBodyHandler.receivesText();
-        boolean streams = responseBodyHandler.streams();
+        boolean text = HttpResponseSupport.receivesText(responseBodyHandler);
+        boolean streams = HttpResponseSupport.streams(responseBodyHandler);
         int length = exchange(request, target, method, bodyBytes, bodyLength, text, streams);
         int hops = 0;
         // Decided when the program is linked: a program that never calls followRedirects links none of this loop.
@@ -135,7 +136,7 @@ public final class HttpClient implements AutoCloseable {
             hops++;
             length = exchange(request, target, method, bodyBytes, bodyLength, text, streams);
         }
-        return responseBodyHandler.respond(this, statusCode(), length, target);
+        return HttpResponseSupport.respond(responseBodyHandler, this, statusCode(), length, target);
     }
 
     /** Shuts the client down: a later {@link #send} throws {@link IOException}. Shutting it down again does nothing. */
@@ -253,14 +254,14 @@ public final class HttpClient implements AutoCloseable {
         if (host == null) {
             throw new IOException("The URI has no host");
         }
-        if (uri.isSecure()) {
+        if (UriHttp.isSecure(uri)) {
             BoardRequests.installTrust(sslContext);
         }
-        String target = uri.requestTarget();
+        String target = UriHttp.requestTarget(uri);
         // Decided when the program is linked: only a program that calls HttpRequest.Builder.method can send a CONNECT.
         if (NativeHttpFeatures.customMethods() && method.equals("CONNECT")) {
             // A CONNECT names its tunnel's end, host:port, rather than a path.
-            target = uri.authorityTarget();
+            target = UriHttp.authorityTarget(uri);
         }
         int length;
         if (streams) {
@@ -314,10 +315,10 @@ public final class HttpClient implements AutoCloseable {
         } catch (IllegalArgumentException e) {
             throw new IOException("Cannot follow the redirect to " + location.get());
         }
-        if (!next.isHttp() || next.getHost() == null) {
+        if (!UriHttp.isHttp(next) || next.getHost() == null) {
             throw new IOException("Cannot follow the redirect to " + location.get());
         }
-        if (redirect == Redirect.NORMAL && current.isSecure() && !next.isSecure()) {
+        if (redirect == Redirect.NORMAL && UriHttp.isSecure(current) && !UriHttp.isSecure(next)) {
             return null;
         }
         return next;
