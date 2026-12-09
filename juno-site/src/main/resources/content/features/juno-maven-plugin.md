@@ -56,6 +56,8 @@ many programs, so every `compile`, `verify` or `flash` names one, for example
 | `juno.dfuSerial` | `flash`, `secret` | *(unset)* | USB serial number of the board to upload to, for boards that upload with `dfu-util` (Portenta H7, Nano ESP32). `dfu-util` stops when more than one DFU device is connected (a Nano ESP32 offers DFU whenever it is plugged in); this narrows it to one. `system_profiler SPUSBDataType` (macOS) or `lsusb -v` (Linux) shows the serial. |
 | `juno.baudRate` | `monitor` | `115200` | Must match the program's `Serial.begin(...)` rate (see [docs/SERIAL.md](../../api/observability/serial)). |
 | `juno.monitorDtr` / `juno.monitorRts` | `monitor` | on; off on the AI Thinker ESP32-CAM | Whether the monitor asserts the port's DTR / RTS lines. The ESP32-CAM's USB-serial adapter wires them to EN and GPIO0, so asserted lines hold it in reset or download mode; set `true` to override. |
+| `juno.backend` | `compile`, `verify`, `flash` | `asm` | `llvm` builds with the experimental [LLVM backend](#experimental-llvm-backend) instead of Juno's own assembly backend. |
+| `juno.llvm.home` | `compile`, `verify`, `flash` | *(required with `juno.backend=llvm`)* | The directory whose `bin/clang` is Espressif's clang (see [Installing esp-clang](#installing-esp-clang)). |
 | `juno.syslog` | `monitor` | *(unset: serial)* | UDP port to receive RFC 5424 syslog on, e.g. `5514`; no board or serial port is needed (see [Remote logging with syslog](../../api/internet/wifi#remote-logging-with-syslog)). |
 
 Every property can be set in `<configuration>` or passed with `-D` on the command line; `-D`
@@ -166,6 +168,47 @@ The values that the examples need are noted in their Javadoc.
 exactly once; the collector only manages ordinary Java objects and arrays in the internal arena. Camera users should call
 `Camera.begin()` before networking or capture; the ESP32-CAM driver owns its PSRAM frame buffers and copies frames into a
 caller-owned Java array.
+
+## Experimental LLVM backend
+
+With `-Djuno.backend=llvm`, Juno writes LLVM IR instead of assembly and has `clang -O2` turn it into the board's code.
+It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3) and
+the Arduino UNO R3. CPU-bound code runs about 1.4 to 2.3 times as fast as with the assembly backend.
+
+```bash
+./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
+  -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=$HOME/esp-clang-22.1.4
+```
+
+### Installing esp-clang
+
+The backend needs Espressif's fork of LLVM, which has the Xtensa target that upstream LLVM lacks. The plugin does not
+install it: download it once per machine. Use the release that CI uses, `esp-22.1.4_20260825`:
+
+1. From the [release page](https://github.com/espressif/llvm-project/releases/tag/esp-22.1.4_20260825), download the
+   `clang-esp-22.1.4_20260825-<platform>.tar.xz` archive for your machine: `aarch64-apple-darwin` (Apple silicon Mac),
+   `x86_64-apple-darwin` (Intel Mac), `x86_64-linux-gnu` or `aarch64-linux-gnu`. It is about 350 MB.
+2. Check it against the SHA-256 listed in the release's `clang-esp-22.1.4_20260825-checksum.sha256`:
+
+   ```bash
+   shasum -a 256 clang-esp-22.1.4_20260825-aarch64-apple-darwin.tar.xz
+   ```
+
+3. Extract only `clang`. The whole archive takes 2.4 GB, but Juno only runs `clang` on its IR, which needs no headers or
+   libraries, so 104 MB is enough:
+
+   ```bash
+   mkdir -p ~/esp-clang-22.1.4
+   tar -xJf clang-esp-22.1.4_20260825-aarch64-apple-darwin.tar.xz -C ~/esp-clang-22.1.4 \
+     --strip-components=1 esp-clang/bin/clang-22 esp-clang/bin/clang
+   ~/esp-clang-22.1.4/bin/clang --print-targets | grep xtensa
+   ```
+
+   If `clang` reports a missing shared library (a Linux build may link one from the archive's `lib/`), extract
+   `esp-clang/lib` as well.
+
+4. Delete the archive, and pass `-Djuno.llvm.home=$HOME/esp-clang-22.1.4` to `juno:compile`, `juno:verify` and
+   `juno:flash`.
 
 ## Runtime-risk inspection
 
