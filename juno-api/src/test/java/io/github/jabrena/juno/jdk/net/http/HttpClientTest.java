@@ -4,6 +4,8 @@ import io.github.jabrena.juno.jdk.net.URI;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -18,12 +20,67 @@ class HttpClientTest {
         HttpClient client = HttpClient.newHttpClient();
         HttpResponse.BodyHandler<byte[]> handler = HttpResponse.BodyHandlers.ofByteArray();
 
-        HttpResponse<byte[]> first = handler.respond(client, 200, 0, URI_SENT);
-        HttpResponse<byte[]> second = handler.respond(client, 404, 0, URI_SENT);
+        HttpResponse<byte[]> first = HttpResponse.BodyHandlers.respond(handler, client, 200, 0, URI_SENT);
+        HttpResponse<byte[]> second = HttpResponseSupport.respond(handler, client, 404, 0, URI_SENT);
 
         assertThat(second).isSameAs(first);
         assertThat(second.statusCode()).isEqualTo(404);
         assertThat(second.body()).hasSize(HttpClient.BODY_CAPACITY).containsOnly(0);
+    }
+
+    @Test
+    @DisplayName("the InputStream handler is one shared object that leaves the body on the connection")
+    void inputStreamHandlerStreamsTheBody() {
+        HttpResponse.BodyHandler<InputStream> handler = HttpResponse.BodyHandlers.ofInputStream();
+
+        assertThat(HttpResponse.BodyHandlers.ofInputStream()).isSameAs(handler);
+        assertThat(HttpResponseSupport.streams(handler)).isTrue();
+        assertThat(HttpResponseSupport.receivesText(handler)).isFalse();
+        assertThat(HttpResponseSupport.streams(HttpResponse.BodyHandlers.ofByteArray())).isFalse();
+        assertThat(HttpResponseSupport.streams(HttpResponse.BodyHandlers.ofString())).isFalse();
+    }
+
+    @Test
+    @DisplayName("every client's stream response reads the one shared body stream, empty on the JVM")
+    void streamResponsesShareTheOneBodyStream() throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+        HttpResponse.BodyHandler<InputStream> handler = HttpResponse.BodyHandlers.ofInputStream();
+
+        HttpResponse<InputStream> first = HttpResponseSupport.respond(handler, client, 200, 0, URI_SENT);
+        HttpResponse<InputStream> second = HttpResponseSupport.respond(handler, client, 206, 0, URI_SENT);
+        HttpResponse<InputStream> other =
+                HttpResponseSupport.respond(handler, HttpClient.newHttpClient(), 200, 0, URI_SENT);
+
+        assertThat(second).isSameAs(first);
+        assertThat(second.statusCode()).isEqualTo(206);
+        assertThat(other).isNotSameAs(first);
+        assertThat(other.body()).isSameAs(first.body());
+        assertThat(first.headers().firstValue("Location").isEmpty()).isTrue();
+        assertThat(first.body().read()).isEqualTo(-1);
+    }
+
+    @Test
+    @DisplayName("a timeout is an IOException, as in the JDK")
+    void timeoutIsAnIoException() {
+        HttpTimeoutException timeout = new HttpTimeoutException("No response within the timeout");
+
+        assertThat(timeout).isInstanceOf(java.io.IOException.class).hasMessage("No response within the timeout");
+    }
+
+    @Test
+    @DisplayName("a stream response is refilled by every request, over the same body stream")
+    void streamResponseIsRefilledOverTheSameStream() {
+        InputStream body = new ByteArrayInputStream(new byte[0]);
+        HttpClient.StreamResponse response = new HttpClient.StreamResponse(body, null);
+
+        assertThatThrownBy(response::uri).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(response::headers).isInstanceOf(IllegalStateException.class);
+        HttpClient.StreamResponse refilled = response.refill(206, URI_SENT);
+
+        assertThat(refilled).isSameAs(response);
+        assertThat(refilled.statusCode()).isEqualTo(206);
+        assertThat(refilled.uri()).isSameAs(URI_SENT);
+        assertThat(refilled.body()).isSameAs(body);
     }
 
     @Test
@@ -32,8 +89,8 @@ class HttpClientTest {
         HttpClient client = HttpClient.newHttpClient();
         HttpResponse.BodyHandler<String> handler = HttpResponse.BodyHandlers.ofString();
 
-        HttpResponse<String> first = handler.respond(client, 200, 0, URI_SENT);
-        HttpResponse<String> second = handler.respond(client, 503, 0, URI_SENT);
+        HttpResponse<String> first = HttpResponseSupport.respond(handler, client, 200, 0, URI_SENT);
+        HttpResponse<String> second = HttpResponseSupport.respond(handler, client, 503, 0, URI_SENT);
 
         assertThat(HttpResponse.BodyHandlers.ofString()).isSameAs(handler);
         assertThat(second).isNotSameAs(first);
@@ -48,8 +105,10 @@ class HttpClientTest {
         HttpClient client = HttpClient.newHttpClient();
         URI redirected = URI.create("https://example.com/next");
 
-        HttpResponse<byte[]> bytes = HttpResponse.BodyHandlers.ofByteArray().respond(client, 200, 0, redirected);
-        HttpResponse<String> text = HttpResponse.BodyHandlers.ofString().respond(client, 200, 0, URI_SENT);
+        HttpResponse<byte[]> bytes =
+                HttpResponseSupport.respond(HttpResponse.BodyHandlers.ofByteArray(), client, 200, 0, redirected);
+        HttpResponse<String> text =
+                HttpResponseSupport.respond(HttpResponse.BodyHandlers.ofString(), client, 200, 0, URI_SENT);
 
         assertThat(bytes.uri()).isSameAs(redirected);
         assertThat(text.uri()).isSameAs(URI_SENT);
@@ -131,7 +190,7 @@ class HttpClientTest {
     @Test
     @DisplayName("each handler says whether the body is received as a String sized to it or into the byte buffer")
     void handlersChooseHowTheBodyIsReceived() {
-        assertThat(HttpResponse.BodyHandlers.ofString().receivesText()).isTrue();
-        assertThat(HttpResponse.BodyHandlers.ofByteArray().receivesText()).isFalse();
+        assertThat(HttpResponseSupport.receivesText(HttpResponse.BodyHandlers.ofString())).isTrue();
+        assertThat(HttpResponseSupport.receivesText(HttpResponse.BodyHandlers.ofByteArray())).isFalse();
     }
 }

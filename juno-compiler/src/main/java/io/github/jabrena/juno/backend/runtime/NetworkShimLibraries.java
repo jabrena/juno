@@ -66,6 +66,15 @@ final class NetworkShimLibraries {
         if (features.contains(ShimFeature.HTTP_REQUEST_TEXT_BODY)) {
             helpers.append(runtimeSource.load("common/http-request-text-body.cpp"));
         }
+        if (features.contains(ShimFeature.HTTP_RESPONSE_STREAM)) {
+            helpers.append(runtimeSource.load("common/http-response-stream.cpp"));
+        }
+        if (features.contains(ShimFeature.HTTPS_RESPONSE_OPEN)) {
+            helpers.append(runtimeSource.load("common/https-response-open.cpp"));
+        }
+        if (features.contains(ShimFeature.HTTP_RESPONSE_OPEN)) {
+            helpers.append(runtimeSource.load("common/http-response-open.cpp"));
+        }
         return helpers.toString().replace("${JUNO_HTTP_CLIENT_TYPE}", httpClientType)
                 .replace("${JUNO_HTTPS_CLIENT_TYPE}", httpsClientType);
     }

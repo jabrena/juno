@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.javax.net.ssl;
 
 import io.github.jabrena.juno.jdk.security.KeyStore;
+import io.github.jabrena.juno.jdk.security.KeyStoreData;
 import io.github.jabrena.juno.jdk.security.KeyStoreException;
 import io.github.jabrena.juno.jdk.security.NoSuchAlgorithmException;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +36,7 @@ public final class TrustManagerFactory {
 
     /** Trusts the certificates in {@code store}, or the board's own roots when it is {@code null}. */
     public void init(@Nullable KeyStore store) throws KeyStoreException {
-        pem = store == null ? null : store.pem();
+        pem = store == null ? null : KeyStoreData.pem(store);
         initialized = true;
     }
 

@@ -21,7 +21,7 @@ final class UriRequestTarget {
         return target.toString();
     }
 
-    /** See {@link URI#authorityTarget()}. */
+    /** Board-only HTTP authority target. */
     static String authority(URI uri) {
         String name = uri.host;
         if (name == null) {

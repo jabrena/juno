@@ -1031,6 +1031,14 @@ public final class IntrinsicLowering {
         shim(Intrinsic.HTTP_REQUEST_TEXT_BODY, "juno_http_request_text_body", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
                 ShimFeature.HTTP, ShimFeature.HTTP_REQUEST_TEXT_BODY);
+        shim(Intrinsic.HTTPS_RESPONSE_OPEN, "juno_https_response_open", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
+                ShimFeature.HTTPS, ShimFeature.HTTPS_RESPONSE_OPEN, ShimFeature.HTTP_RESPONSE_STREAM);
+        shim(Intrinsic.HTTP_RESPONSE_OPEN, "juno_http_response_open", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
+                ShimFeature.HTTP, ShimFeature.HTTP_RESPONSE_OPEN, ShimFeature.HTTP_RESPONSE_STREAM);
+        shim(Intrinsic.HTTP_RESPONSE_STREAM, "juno_http_response_stream", Result.NONE, List.of(arg(0)),
+                ShimFeature.HTTP_RESPONSE_STREAM, ShimFeature.INPUT_STREAMS);
         shim(Intrinsic.HTTP_SET_TIMEOUT, "juno_http_set_timeout", Result.NONE, List.of(arg(0)),
                 ShimFeature.HTTP_TIMEOUT);
         shim(Intrinsic.HTTP_SET_TRUSTED_CERTIFICATE_TEXT, "juno_http_set_trusted_certificate", Result.WORD,

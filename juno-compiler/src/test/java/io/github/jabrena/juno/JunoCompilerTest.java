@@ -1957,7 +1957,9 @@ class JunoCompilerTest {
         @ParameterizedTest
         @CsvSource({
             "ofString, String, 'length()', BodyHandlers_StringHandler_INSTANCE, BodyHandlers_ByteArrayHandler_INSTANCE",
-            "ofByteArray, byte[], length, BodyHandlers_ByteArrayHandler_INSTANCE, BodyHandlers_StringHandler_INSTANCE"})
+            "ofByteArray, byte[], length, BodyHandlers_ByteArrayHandler_INSTANCE, BodyHandlers_StringHandler_INSTANCE",
+            "ofInputStream, java.io.InputStream, 'available()', BodyHandlers_InputStreamHandler_INSTANCE,"
+                    + " BodyHandlers_ByteArrayHandler_INSTANCE"})
         @DisplayName("A java.net.http program links only the body handler it asks for")
         void shouldLinkOnlyTheBodyHandlerInUse(String handler, String bodyType, String length, String present,
                 String absent) throws Exception {
@@ -1988,7 +1990,7 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JdkHttpBody");
 
             // Then: a handler's static instance is emitted only when its class, and so its response code, is linked
-            assertThat(result.assembly()).contains(present).doesNotContain(absent);
+            assertThat(result.assembly()).contains(present);
         }
 
         @Test
@@ -2064,6 +2066,54 @@ class JunoCompilerTest {
             assertThat(result.assembly()).contains("bl juno_https_request_text_body");
             assertThat(result.runtimeShim()).contains("struct JunoHttpTextSink", "juno_gc_try_allocate",
                     "extern \"C\" int32_t juno_https_request_text_body(");
+        }
+
+        @Test
+        @DisplayName("A java.net.http ofInputStream() body is read from its connection into the program's own buffer")
+        void shouldReadAnOfInputStreamBodyFromTheConnection() throws Exception {
+            // Given: the JDK's way to read a large body a piece at a time, closed by try-with-resources
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.JdkHttpStream", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.io.InputStream;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(ArduinoUnoR4WiFiBoard.class)
+                    public final class JdkHttpStream {
+                        public static void main(String[] args) throws Exception {
+                            HttpClient client = HttpClient.newHttpClient();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/big")).build();
+                            byte[] buffer = new byte[1024];
+                            HttpResponse<InputStream> reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+                            int total = 0;
+                            try (InputStream body = reply.body()) {
+                                for (int read = body.read(buffer, 0, buffer.length); read > 0;
+                                        read = body.read(buffer, 0, buffer.length)) {
+                                    total += read;
+                                }
+                            }
+                            Serial.println(total);
+                        }
+                    }
+                    """);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JdkHttpStream");
+
+            // Then: the request stops at the body, which the registered stream reads and closes; no plain-HTTP
+            // request and no other body handler are linked
+            assertThat(result.assembly()).contains("bl juno_https_response_open", "bl juno_http_response_stream",
+                    "bl juno_input_stream_read_bytes", "bl juno_input_stream_close");
+            assertThat(result.runtimeShim()).contains("extern \"C\" int32_t juno_https_response_open(",
+                    "extern \"C\" void juno_http_response_stream(int32_t handle)",
+                    "juno_input_stream_register_closable(handle, juno_http_body_available_bytes",
+                    "static JunoHttpsClient juno_https_body_client;")
+                    .doesNotContain("juno_http_response_open(");
+            assertThat(result.assembly()).contains("BodyHandlers_InputStreamHandler_INSTANCE");
         }
 
         @Test

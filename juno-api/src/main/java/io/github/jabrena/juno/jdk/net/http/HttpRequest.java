@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.jdk.net.http;
 
 import io.github.jabrena.juno.jdk.net.URI;
+import io.github.jabrena.juno.jdk.net.UriHttp;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -12,6 +13,7 @@ import java.time.Duration;
  * <p>Its headers are kept as the bytes the board sends, at most {@value #HEADERS_CAPACITY} of them, so a request
  * without headers allocates no header buffer. As in the JDK, {@code Connection}, {@code Content-Length},
  * {@code Expect}, {@code Host} and {@code Upgrade} are set by the client and rejected here.
+ *
  */
 public final class HttpRequest {
     /** The most bytes of header lines ({@code Name: value\r\n} each) a request can carry. */
@@ -29,7 +31,6 @@ public final class HttpRequest {
     private final byte[] headerBytes;
     private final int headersLength;
     private final int timeoutMillis;
-
     private HttpRequest(RequestBuilder builder, URI uri) {
         this.uri = uri;
         this.method = builder.method;
@@ -158,9 +159,6 @@ public final class HttpRequest {
     public interface BodyPublisher {
         /** The body's length in bytes. */
         long contentLength();
-
-        /** The bytes to send, valid up to {@link #contentLength()}. Board-side only: a program never calls this. */
-        byte[] bodyBytes();
     }
 
     /** The available {@link BodyPublisher}s. */
@@ -232,8 +230,7 @@ public final class HttpRequest {
             return length;
         }
 
-        @Override
-        public byte[] bodyBytes() {
+        byte[] bodyBytes() {
             return bytes;
         }
     }
@@ -251,7 +248,7 @@ public final class HttpRequest {
 
         @Override
         public Builder uri(URI uri) {
-            if (!uri.isHttp()) {
+            if (!UriHttp.isHttp(uri)) {
                 throw new IllegalArgumentException("Unsupported URI scheme: " + uri.toString());
             }
             if (uri.getHost() == null) {
@@ -329,7 +326,7 @@ public final class HttpRequest {
             method = name;
             // Read here, not when the request is sent: a program that never calls this, or POST or PUT, then needs no
             // body publisher at all, and the client calls none.
-            bodyBytes = publisher.bodyBytes();
+            bodyBytes = bodyBytes(publisher);
             bodyLength = (int) publisher.contentLength();
             return this;
         }
@@ -368,5 +365,9 @@ public final class HttpRequest {
                 headersShared = false;
             }
         }
+    }
+
+    static byte[] bodyBytes(BodyPublisher publisher) {
+        return ((ByteArrayPublisher) publisher).bodyBytes();
     }
 }

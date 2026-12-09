@@ -2,6 +2,8 @@ package io.github.jabrena.juno.hardware.internal;
 
 import org.jspecify.annotations.Nullable;
 
+import java.io.InputStream;
+
 /**
  * The board's HTTP and HTTPS requests behind the board-side {@code java.net.http} client. The request target
  * ({@code path?query}) is a {@code String}, so its length is limited only by the arena. Each method is a compiler
@@ -74,4 +76,31 @@ public final class NativeHttpRequests {
             byte[] bodyBuffer, int bodyBufferLength,
             byte[] headersBuffer, int headersBufferLength,
             int[] statusAndHeadersLength);
+
+    /**
+     * Sends a plain-HTTP request as {@link #requestHttp} does, but stops at the start of the body: the connection
+     * stays open, and the body is read through the {@code InputStream} given to {@link #registerResponseStream}, until
+     * it ends or the stream is closed. Returns the body's {@code Content-Length}, {@code -1} when it is not known up
+     * front (a chunked body, or one that ends when the server closes), or {@code -2} when the request could not be
+     * sent. The board keeps one such connection: a later call closes the one still open.
+     */
+    public static native int openHttp(String host, int port, String method, String target,
+            byte[] requestHeadersBuffer, int requestHeadersLength,
+            byte[] requestBodyBuffer, int requestBodyLength,
+            byte[] headersBuffer, int headersBufferLength,
+            int[] statusAndHeadersLength);
+
+    /** The HTTPS counterpart of {@link #openHttp}. */
+    public static native int openHttps(String host, int port, String method, String target,
+            byte[] requestHeadersBuffer, int requestHeadersLength,
+            byte[] requestBodyBuffer, int requestBodyLength,
+            byte[] headersBuffer, int headersBufferLength,
+            int[] statusAndHeadersLength);
+
+    /**
+     * Makes {@code stream} the board-side {@code InputStream} of the body {@link #openHttp} or {@link #openHttps}
+     * left open: its reads take the body's bytes from the connection, and closing it closes the connection. Called
+     * before each such request, with the one stream a program reuses: registering it again only replaces its hooks.
+     */
+    public static native void registerResponseStream(InputStream stream);
 }

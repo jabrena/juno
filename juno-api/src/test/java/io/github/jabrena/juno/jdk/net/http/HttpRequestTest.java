@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.jdk.net.http;
 
 import io.github.jabrena.juno.jdk.net.URI;
+import io.github.jabrena.juno.jdk.net.UriHttp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,7 +43,7 @@ class HttpRequestTest {
         HttpRequest.BodyPublisher body = HttpRequest.BodyPublishers.ofByteArray(buffer, 0, 2);
 
         assertThat(body.contentLength()).isEqualTo(2);
-        assertThat(body.bodyBytes()).isSameAs(buffer);
+        assertThat(HttpRequest.bodyBytes(body)).isSameAs(buffer);
         assertThatThrownBy(() -> HttpRequest.BodyPublishers.ofByteArray(buffer, 1, 2))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> HttpRequest.BodyPublishers.ofByteArray(buffer, 0, 5))
@@ -54,7 +55,8 @@ class HttpRequestTest {
     @Test
     @DisplayName("only an http or https URI with a host can be sent, as in the JDK")
     void requiresAnHttpUriWithAHost() {
-        assertThat(HttpRequest.newBuilder(URI.create("HTTPS://example.com/")).build().uri().isSecure()).isTrue();
+        assertThat(UriHttp.isSecure(HttpRequest.newBuilder(URI.create("HTTPS://example.com/")).build().uri()))
+                .isTrue();
         assertThatThrownBy(() -> HttpRequest.newBuilder(URI.create("ftp://example.com/")))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Unsupported URI scheme: ftp://example.com/");
@@ -76,7 +78,7 @@ class HttpRequestTest {
         HttpRequest head = HttpRequest.newBuilder(URI_SENT).HEAD().build();
 
         assertThat(post.method()).isEqualTo("POST");
-        assertThat(post.bodyBytes()).isSameAs(json.bodyBytes());
+        assertThat(post.bodyBytes()).isSameAs(HttpRequest.bodyBytes(json));
         assertThat(post.bodyLength()).isEqualTo(7);
         assertThat(put.method()).isEqualTo("PUT");
         assertThat(put.bodyLength()).isEqualTo(7);
@@ -183,9 +185,9 @@ class HttpRequestTest {
         HttpRequest.BodyPublisher none = HttpRequest.BodyPublishers.noBody();
 
         assertThat(text.contentLength()).isEqualTo(7);
-        assertThat(new String(text.bodyBytes(), 0, 7, StandardCharsets.US_ASCII)).isEqualTo("{\"a\":1}");
+        assertThat(new String(HttpRequest.bodyBytes(text), 0, 7, StandardCharsets.US_ASCII)).isEqualTo("{\"a\":1}");
         assertThat(bytes.contentLength()).isEqualTo(3);
-        assertThat(bytes.bodyBytes()).isSameAs(raw);
+        assertThat(HttpRequest.bodyBytes(bytes)).isSameAs(raw);
         assertThat(none.contentLength()).isZero();
         assertThatThrownBy(() -> HttpRequest.BodyPublishers.ofString("x".repeat(513)))
                 .isInstanceOf(IllegalArgumentException.class);

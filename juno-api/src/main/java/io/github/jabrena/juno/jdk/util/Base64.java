@@ -53,7 +53,7 @@ public final class Base64 {
         }
 
         /** The number of bytes the last {@link #decode(String)} wrote. */
-        public int decodedLength() {
+        int decodedLength() {
             return decodedLength;
         }
 

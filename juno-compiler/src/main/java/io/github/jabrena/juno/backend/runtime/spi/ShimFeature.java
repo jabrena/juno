@@ -77,6 +77,10 @@ public enum ShimFeature {
     HTTP_REQUEST_TEXT,
     HTTPS_REQUEST_TEXT_BODY,
     HTTP_REQUEST_TEXT_BODY,
+    /** {@code BodyHandlers.ofInputStream()}: {@code common/http-response-stream.cpp}, a body read from its connection. */
+    HTTP_RESPONSE_STREAM,
+    HTTPS_RESPONSE_OPEN,
+    HTTP_RESPONSE_OPEN,
     HTTP_TIMEOUT,
     HTTPS_TRUSTED_CERTIFICATE,
     HTTPS_SPKI_PINNING,
