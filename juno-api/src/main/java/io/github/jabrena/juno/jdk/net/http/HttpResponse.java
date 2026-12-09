@@ -37,6 +37,17 @@ public interface HttpResponse<T> {
      * @param <T> the body type
      */
     interface BodyHandler<T> {
+        private HttpResponse<T> respond(HttpClient client, int statusCode, int length, URI uri) {
+            throw new UnsupportedOperationException();
+        }
+
+        private boolean receivesText() {
+            return false;
+        }
+
+        private boolean streams() {
+            return false;
+        }
     }
 
     /**
@@ -47,31 +58,30 @@ public interface HttpResponse<T> {
         private BodyHandlers() {}
 
         public static BodyHandler<byte[]> ofByteArray() {
-            return BYTE_ARRAY;
+            return ByteArrayHandler.INSTANCE;
         }
 
         public static BodyHandler<String> ofString() {
-            return STRING;
+            return StringHandler.INSTANCE;
         }
 
         public static BodyHandler<InputStream> ofInputStream() {
-            return INPUT_STREAM;
+            return InputStreamHandler.INSTANCE;
         }
 
-        static final BodyHandler<byte[]> BYTE_ARRAY = new ByteArrayHandler();
-        static final BodyHandler<String> STRING = new StringHandler();
-        static final BodyHandler<InputStream> INPUT_STREAM = new InputStreamHandler();
-
-        static boolean receivesText(BodyHandler<?> handler) { return handler == STRING; }
-
-        static boolean streams(BodyHandler<?> handler) { return handler == INPUT_STREAM; }
+        static boolean receivesText(BodyHandler<?> handler) { return handler == StringHandler.INSTANCE; }
+        static boolean streams(BodyHandler<?> handler) { return handler == InputStreamHandler.INSTANCE; }
 
         @SuppressWarnings("unchecked")
         static <T> HttpResponse<T> respond(BodyHandler<T> handler, HttpClient client, int statusCode, int length,
                 URI uri) {
-            if (handler == BYTE_ARRAY) return (HttpResponse<T>) cast(BYTE_ARRAY).respond(client, statusCode, length, uri);
-            if (handler == INPUT_STREAM) return (HttpResponse<T>) cast(INPUT_STREAM).respond(client, statusCode, length, uri);
-            return (HttpResponse<T>) cast(STRING).respond(client, statusCode, length, uri);
+            if (handler == ByteArrayHandler.INSTANCE) {
+                return (HttpResponse<T>) cast(ByteArrayHandler.INSTANCE).respond(client, statusCode, length, uri);
+            }
+            if (handler == InputStreamHandler.INSTANCE) {
+                return (HttpResponse<T>) cast(InputStreamHandler.INSTANCE).respond(client, statusCode, length, uri);
+            }
+            return (HttpResponse<T>) cast(StringHandler.INSTANCE).respond(client, statusCode, length, uri);
         }
 
         @SuppressWarnings("unchecked")
@@ -82,6 +92,7 @@ public interface HttpResponse<T> {
         }
 
         private static final class ByteArrayHandler implements BoardHandler<byte[]> {
+            static final ByteArrayHandler INSTANCE = new ByteArrayHandler();
             @Override
             public HttpResponse<byte[]> respond(HttpClient client, int statusCode, int length, URI uri) {
                 return client.byteArrayResponse(statusCode, length, uri);
@@ -89,6 +100,7 @@ public interface HttpResponse<T> {
         }
 
         private static final class StringHandler implements BoardHandler<String> {
+            static final StringHandler INSTANCE = new StringHandler();
             @Override
             public HttpResponse<String> respond(HttpClient client, int statusCode, int length, URI uri) {
                 return client.stringResponse(statusCode, uri);
@@ -96,6 +108,7 @@ public interface HttpResponse<T> {
         }
 
         private static final class InputStreamHandler implements BoardHandler<InputStream> {
+            static final InputStreamHandler INSTANCE = new InputStreamHandler();
             @Override
             public HttpResponse<InputStream> respond(HttpClient client, int statusCode, int length, URI uri) {
                 return client.streamResponse(statusCode, uri);
