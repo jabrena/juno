@@ -3413,6 +3413,10 @@ class JunoCompilerTest {
                     "Hello, World!");
             assertThat(result.runtimeShim())
                     .contains("Serial.begin", "Serial.println", "defined(BOARD_HAS_PIN_REMAP)", "#else\n  return pin;");
+            // A print never waits for a host that stopped reading the USB serial port.
+            assertThat(result.runtimeShim()).contains("""
+                    #if defined(ARDUINO_ARCH_ESP32) && ARDUINO_USB_CDC_ON_BOOT
+                    """, "  Serial.setTxTimeoutMs(0);\n#endif");
             assertThat(result.runtimeShim()).doesNotContain("#include <M5Cardputer.h>");
         }
 
