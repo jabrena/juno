@@ -300,6 +300,7 @@ public final class ThreadRuntime {
                   juno_slots[slot].joining = nullptr;
                   juno_slots[slot].scope = nullptr;
                   juno_live_threads--;
+                  juno_live_threads_changed();
                   for (;;) {
                     uint32_t next = juno_sched_pick(false);
                     if (next != JUNO_NO_SLOT) {

@@ -26,6 +26,7 @@ import io.github.jabrena.juno.ir.IrTerminator;
 import io.github.jabrena.juno.ir.Value;
 import io.github.jabrena.juno.linker.Descriptor;
 import io.github.jabrena.juno.linker.LambdaSite;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -294,7 +295,7 @@ public final class LlvmBackend implements AsmBackend {
         if (usesThreads && !isEntryPoint) {
             // A safepoint: with the backedges this bounds how long a thread runs unpreempted, loop-free recursion
             // included.
-            llvm.callVoid(output, "juno_thread_safepoint");
+            emitArmedSafepoint(output, "juno_thread_safepoint", null);
         }
         if (isEntryPoint && usesWatchdog) {
             llvm.callVoid(output, "juno_watchdog_begin");
@@ -456,8 +457,7 @@ public final class LlvmBackend implements AsmBackend {
                 output.append("  br label %").append(blockLabel(jump.target())).append('\n');
             }
             case IrTerminator.Branch branch -> {
-                emitYieldIfBackedge(output, block.start(), branch.trueTarget());
-                emitYieldIfBackedge(output, block.start(), branch.falseTarget());
+                emitYieldIfBackedge(output, block.start(), Math.min(branch.trueTarget(), branch.falseTarget()));
                 String condition = llvm.load(output, branch.condition());
                 String holds = llvm.temporary();
                 output.append("  ").append(holds).append(" = icmp ne i32 ").append(condition).append(", 0\n")
@@ -483,10 +483,11 @@ public final class LlvmBackend implements AsmBackend {
                 }
             }
             case IrTerminator.Switch switched -> {
+                int earliest = switched.defaultTarget();
                 for (int target : switched.targets()) {
-                    emitYieldIfBackedge(output, block.start(), target);
+                    earliest = Math.min(earliest, target);
                 }
-                emitYieldIfBackedge(output, block.start(), switched.defaultTarget());
+                emitYieldIfBackedge(output, block.start(), earliest);
                 String selector = llvm.load(output, switched.selector());
                 output.append("  switch i32 ").append(selector).append(", label %")
                         .append(blockLabel(switched.defaultTarget())).append(" [");
@@ -506,10 +507,10 @@ public final class LlvmBackend implements AsmBackend {
     /**
      * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
      * ({@code juno_backedge_yield}), and with Juno threads hands the carrier to the next one once this thread's time
-     * slice is over.
+     * slice is over. A terminator polls once, however many of its targets lie behind it.
      */
-    private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
-        if (target <= blockStart) {
+    private void emitYieldIfBackedge(StringBuilder output, int blockStart, int earliestTarget) {
+        if (earliestTarget <= blockStart) {
             if (board.core().architecture() == Architecture.AVR && !usesThreads) {
                 return;
             }
@@ -517,8 +518,41 @@ public final class LlvmBackend implements AsmBackend {
             if (usesWatchdog && usesThreads) {
                 llvm.callVoid(output, "juno_watchdog_refresh");
             }
-            llvm.callVoid(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
+            if (!usesThreads) {
+                llvm.callVoid(output, "juno_backedge_yield");
+            } else {
+                boolean yields = board.core().architecture() != Architecture.AVR;
+                emitArmedSafepoint(output, "juno_thread_backedge", yields ? "juno_backedge_yield" : null);
+            }
         }
+    }
+
+    /**
+     * Calls a thread safepoint only while the runtime arms it ({@code juno_safepoint_armed}: another thread lives or
+     * a collection stops the world), and otherwise {@code unarmed}, if any: what the same spot calls in a program
+     * without threads. A call on every method entry and backedge made CPU-bound code several times slower for the
+     * whole run of a program that once started a thread. The load is volatile, so it is never hoisted out of a loop.
+     */
+    private void emitArmedSafepoint(StringBuilder output, String safepoint, @Nullable String unarmed) {
+        String flag = llvm.temporary();
+        String armed = llvm.temporary();
+        String call = llvm.newLabel("safepointArmed");
+        String done = llvm.newLabel("safepointDone");
+        String idle = unarmed == null ? done : llvm.newLabel("safepointIdle");
+        output.append("  ").append(flag).append(" = load volatile i32, ptr ").append(llvm.dataSymbol("juno_safepoint_armed"))
+                .append(", align ").append(board.core().architecture() == Architecture.AVR ? 2 : 4).append('\n')
+                .append("  ").append(armed).append(" = icmp ne i32 ").append(flag).append(", 0\n")
+                .append("  br i1 ").append(armed).append(", label %").append(call).append(", label %").append(idle)
+                .append('\n')
+                .append(call).append(":\n");
+        llvm.callVoid(output, safepoint);
+        output.append("  br label %").append(done).append('\n');
+        if (unarmed != null) {
+            output.append(idle).append(":\n");
+            llvm.callVoid(output, unarmed);
+            output.append("  br label %").append(done).append('\n');
+        }
+        output.append(done).append(":\n");
     }
 
     /**

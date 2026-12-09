@@ -1161,7 +1161,9 @@ public final class IntrinsicLowering {
     /**
      * Every {@code java.lang.Math} overload is a plain shim call whose argument words follow each
      * argument's IR type: one word for {@code int}/{@code float}, a low/high pair for
-     * {@code long}/{@code double} — padded to an even word, as AAPCS aligns 64-bit arguments.
+     * {@code long}/{@code double} — padded to an even word, as AAPCS aligns 64-bit arguments. The shims are pure
+     * functions of their arguments (no allocation, no shared state; an invalid argument panics), so they take no
+     * runtime lock: locking each one made the float-heavy code of a program that uses threads about three times slower.
      */
     private void emitMathCall(StringBuilder output, FrameLayout frame, IrInstruction.IntrinsicCall call) {
         usedMath.add(call.intrinsic());
@@ -1177,10 +1179,8 @@ public final class IntrinsicLowering {
                 words.add(new WordSource.FromValue(argument));
             }
         }
-        lockBracket.enter(output);
         emitCall(output, frame, mathRuntime.symbol(call.intrinsic()), words, false);
         call.target().ifPresent(value -> storeTypedResult(output, frame, value));
-        lockBracket.exit(output);
     }
 
     /**
