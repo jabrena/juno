@@ -114,8 +114,8 @@ public final class HttpClient implements AutoCloseable {
         String method = request.method();
         byte[] bodyBytes = request.bodyBytes();
         int bodyLength = request.bodyLength();
-        boolean text = HttpResponseSupport.receivesText(responseBodyHandler);
-        boolean streams = HttpResponseSupport.streams(responseBodyHandler);
+        boolean text = HttpResponse.BodyHandlers.receivesText(responseBodyHandler);
+        boolean streams = HttpResponse.BodyHandlers.streams(responseBodyHandler);
         int length = exchange(request, target, method, bodyBytes, bodyLength, text, streams);
         int hops = 0;
         // Decided when the program is linked: a program that never calls followRedirects links none of this loop.
@@ -136,7 +136,7 @@ public final class HttpClient implements AutoCloseable {
             hops++;
             length = exchange(request, target, method, bodyBytes, bodyLength, text, streams);
         }
-        return HttpResponseSupport.respond(responseBodyHandler, this, statusCode(), length, target);
+        return HttpResponse.BodyHandlers.respond(responseBodyHandler, this, statusCode(), length, target);
     }
 
     /** Shuts the client down: a later {@link #send} throws {@link IOException}. Shutting it down again does nothing. */

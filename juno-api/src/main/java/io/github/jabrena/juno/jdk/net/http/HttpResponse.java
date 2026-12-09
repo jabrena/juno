@@ -47,15 +47,59 @@ public interface HttpResponse<T> {
         private BodyHandlers() {}
 
         public static BodyHandler<byte[]> ofByteArray() {
-            return HttpResponseSupport.BYTE_ARRAY;
+            return BYTE_ARRAY;
         }
 
         public static BodyHandler<String> ofString() {
-            return HttpResponseSupport.STRING;
+            return STRING;
         }
 
         public static BodyHandler<InputStream> ofInputStream() {
-            return HttpResponseSupport.INPUT_STREAM;
+            return INPUT_STREAM;
+        }
+
+        static final BodyHandler<byte[]> BYTE_ARRAY = new ByteArrayHandler();
+        static final BodyHandler<String> STRING = new StringHandler();
+        static final BodyHandler<InputStream> INPUT_STREAM = new InputStreamHandler();
+
+        static boolean receivesText(BodyHandler<?> handler) { return handler == STRING; }
+
+        static boolean streams(BodyHandler<?> handler) { return handler == INPUT_STREAM; }
+
+        @SuppressWarnings("unchecked")
+        static <T> HttpResponse<T> respond(BodyHandler<T> handler, HttpClient client, int statusCode, int length,
+                URI uri) {
+            if (handler == BYTE_ARRAY) return (HttpResponse<T>) cast(BYTE_ARRAY).respond(client, statusCode, length, uri);
+            if (handler == INPUT_STREAM) return (HttpResponse<T>) cast(INPUT_STREAM).respond(client, statusCode, length, uri);
+            return (HttpResponse<T>) cast(STRING).respond(client, statusCode, length, uri);
+        }
+
+        @SuppressWarnings("unchecked")
+        private static <T> BoardHandler<T> cast(BodyHandler<?> handler) { return (BoardHandler<T>) handler; }
+
+        private interface BoardHandler<T> extends BodyHandler<T> {
+            HttpResponse<T> respond(HttpClient client, int statusCode, int length, URI uri);
+        }
+
+        private static final class ByteArrayHandler implements BoardHandler<byte[]> {
+            @Override
+            public HttpResponse<byte[]> respond(HttpClient client, int statusCode, int length, URI uri) {
+                return client.byteArrayResponse(statusCode, length, uri);
+            }
+        }
+
+        private static final class StringHandler implements BoardHandler<String> {
+            @Override
+            public HttpResponse<String> respond(HttpClient client, int statusCode, int length, URI uri) {
+                return client.stringResponse(statusCode, uri);
+            }
+        }
+
+        private static final class InputStreamHandler implements BoardHandler<InputStream> {
+            @Override
+            public HttpResponse<InputStream> respond(HttpClient client, int statusCode, int length, URI uri) {
+                return client.streamResponse(statusCode, uri);
+            }
         }
     }
 }
