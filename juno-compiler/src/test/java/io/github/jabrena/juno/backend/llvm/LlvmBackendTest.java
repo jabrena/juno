@@ -531,7 +531,11 @@ class LlvmBackendTest {
                 .contains("call void () @juno_java_leave()", "call void () @juno_java_return()")
                 .contains("  fence seq_cst\n")
                 .contains("call i64 (ptr) @juno_wide_load(ptr ", "call void (ptr, i32, i32) @juno_wide_store(ptr ")
-                .doesNotContain("@juno_backedge_yield()");
+                // Safepoints are called only while armed; an idle backedge yields as a program without threads does.
+                .containsPattern("= load volatile i32, ptr @juno_safepoint_armed, align 4\n  (%t\\d+) = icmp ne i32 %t\\d+, 0\n"
+                        + "  br i1 \\1, label %(safepointArmed\\.\\d+), label %(safepointIdle\\.\\d+)\n\\2:\n"
+                        + "  call void \\(\\) @juno_thread_backedge\\(\\)\n  br label %(safepointDone\\.\\d+)\n\\3:\n"
+                        + "  call void \\(\\) @juno_backedge_yield\\(\\)\n  br label %\\4\n\\4:\n");
         // A carrier leaving Java spills the registers LLVM keeps references in, before the other carrier may scan.
         assertThat(result.runtimeShim())
                 .contains("extern \"C\" void juno_java_pause() {\n  xthal_window_spill();\n  __sync_synchronize();");
@@ -589,7 +593,7 @@ class LlvmBackendTest {
         String module = compile("ThreadProgram", source, copyingClang()).assembly();
 
         assertThat(module).contains("call void () @juno_watchdog_begin()")
-                .contains("call void () @juno_watchdog_refresh()\n  call void () @juno_thread_backedge()");
+                .containsPattern("call void \\(\\) @juno_watchdog_refresh\\(\\)\n  %t\\d+ = load volatile i32, ptr @juno_safepoint_armed");
     }
 
     @Test

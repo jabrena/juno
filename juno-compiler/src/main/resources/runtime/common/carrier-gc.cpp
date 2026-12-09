@@ -9,6 +9,7 @@ extern "C" uint32_t juno_port_carrier_id();
 extern "C" void juno_runtime_enter();
 extern "C" void juno_runtime_exit();
 extern "C" bool juno_runtime_owned();
+extern "C" volatile uint8_t juno_safepoint_armed[4];
 
 ${JUNO_CARRIER_GC_STATE}
 
@@ -86,6 +87,7 @@ static void juno_gc_lock_wait() {
 // Called by the collector with the runtime lock held.
 static void juno_gc_stop_world() {
   juno_gc_stopping = true;
+  juno_safepoint_armed[1] = 1u;
   __sync_synchronize();
   uint32_t self = juno_port_carrier_id();
   for (uint32_t carrier = 0u; carrier < ${JUNO_CARRIER_COUNT}u; carrier++) {
@@ -99,6 +101,7 @@ static void juno_gc_stop_world() {
 
 static void juno_gc_resume_world() {
   __sync_synchronize();
+  juno_safepoint_armed[1] = 0u;
   juno_gc_stopping = false;
   __sync_synchronize();
 }
