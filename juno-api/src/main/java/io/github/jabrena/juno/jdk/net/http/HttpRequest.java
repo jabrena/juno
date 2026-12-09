@@ -279,7 +279,7 @@ public final class HttpRequest {
         @Override
         public Builder setHeader(String name, String value) {
             RequestHeaders.check(name, value);
-            ownHeaders();
+            ownHeaders(lineLength(name, value));
             headersLength = RequestHeaders.remove(headerBytes, headersLength, name);
             appendHeader(name, value);
             return this;
@@ -349,21 +349,35 @@ public final class HttpRequest {
         }
 
         private void appendHeader(String name, String value) {
-            ownHeaders();
+            ownHeaders(lineLength(name, value));
             headersLength = RequestHeaders.append(headerBytes, headersLength, name, value);
         }
 
-        /** Gives the builder a header buffer of its own: a first one, or a copy of the one a built request shares. */
+        /** The bytes {@code name: value} and its line end take. */
+        private static int lineLength(String name, String value) {
+            return name.length() + 2 + value.length() + 2;
+        }
+
+        /**
+         * Gives the builder a header buffer of its own with room for {@code extra} more bytes: a first one, a copy of
+         * the one a built request shares, or a larger one. It is sized to the headers, not to
+         * {@value HttpRequest#HEADERS_CAPACITY} bytes, so a request with one short header costs a few dozen bytes; it
+         * at least doubles when it grows, and never passes the limit, which {@link RequestHeaders#append} enforces.
+         */
         @SuppressWarnings("ReferenceEquality") // NO_HEADERS is the immutable empty-buffer sentinel.
-        private void ownHeaders() {
-            if (headerBytes == NO_HEADERS || headersShared) {
-                byte[] own = new byte[HEADERS_CAPACITY];
-                for (int i = 0; i < headersLength; i++) {
-                    own[i] = headerBytes[i];
-                }
-                headerBytes = own;
-                headersShared = false;
+        private void ownHeaders(int extra) {
+            int needed = headersLength + extra;
+            boolean empty = headerBytes == NO_HEADERS;
+            if (!empty && !headersShared && needed <= headerBytes.length) {
+                return;
             }
+            int grown = empty || headersShared ? needed : Math.max(needed, 2 * headerBytes.length);
+            byte[] own = new byte[Math.min(HEADERS_CAPACITY, grown)];
+            for (int i = 0; i < headersLength; i++) {
+                own[i] = headerBytes[i];
+            }
+            headerBytes = own;
+            headersShared = false;
         }
     }
 
