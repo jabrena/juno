@@ -28,7 +28,7 @@ import java.net.InetSocketAddress;
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame -Djuno.board=arduino-nano-esp32 \
- *   -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/CONNECT_FOUR.JEV
+ *   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
  * }</pre>
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class})

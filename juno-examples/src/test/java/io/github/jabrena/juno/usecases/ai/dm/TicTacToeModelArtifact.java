@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.models;
+package io.github.jabrena.juno.usecases.ai.dm;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 

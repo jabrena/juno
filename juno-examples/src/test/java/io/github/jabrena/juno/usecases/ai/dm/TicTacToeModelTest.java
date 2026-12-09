@@ -1,10 +1,11 @@
-package io.github.jabrena.juno.models;
+package io.github.jabrena.juno.usecases.ai.dm;
 
 import io.github.jabrena.juno.dm.JevInference;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,9 +90,7 @@ class TicTacToeModelTest {
 
     @Test
     void trackedArtifactMatchesTheCanonicalModelFactory() throws Exception {
-        try (InputStream artifact = TicTacToeModelTest.class.getResourceAsStream("/dm/TIC_TAC_TOE.JEV")) {
-            assertThat(artifact).isNotNull();
-            assertThat(Arrays.equals(TicTacToeModelArtifact.encoded(), artifact.readAllBytes())).isTrue();
-        }
+        byte[] artifact = Files.readAllBytes(Path.of("src/main/resources/ai/dm/TIC_TAC_TOE.JEV"));
+        assertThat(Arrays.equals(TicTacToeModelArtifact.encoded(), artifact)).isTrue();
     }
 }
