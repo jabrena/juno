@@ -368,10 +368,31 @@ Unlike the JDK, its offset must be 0. A body without a <code>Content-Type</code>
 <td>The client's own 384-byte buffer, refilled by every request. A longer body is truncated, and <code>body().length</code> is the buffer's size, not the size received.</td>
 <td>Allocates nothing per request.</td>
 </tr>
+<tr>
+<td><code>BodyHandlers.ofInputStream()</code></td>
+<td>An <code>InputStream</code> read from the connection: <code>read(buffer, offset, length)</code> fills the program's own buffer, a piece at a time, so the body has no size limit. <code>available()</code>, <code>read()</code> and <code>close()</code> work too.</td>
+<td>Allocates nothing per request: the response and its stream are reused.</td>
+</tr>
 </tbody>
 </table>
 <p>Use <code>ofString()</code> to read a response. Use <code>ofByteArray()</code> when only the status matters, or when a page might be larger
-than the board's memory: the buffer keeps the first bytes of a page of any size.</p>
+than the board's memory: the buffer keeps the first bytes of a page of any size. Use <code>ofInputStream()</code> for a body
+larger than 384 bytes, binary data included (<code>ofString()</code> would stop at its first NUL byte), such as a file
+downloaded one <code>Range</code> at a time:</p>
+<pre><code class="language-java">byte[] buffer = new byte[1024];
+HttpResponse&lt;InputStream&gt; reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+try (InputStream body = reply.body()) {
+    for (int read = body.read(buffer, 0, buffer.length); read &gt; 0; read = body.read(buffer, 0, buffer.length)) {
+        // use the read bytes
+    }
+}
+</code></pre>
+<p>The board keeps one such body open at a time: read it and close the stream before the next <code>ofInputStream()</code> request,
+which otherwise closes it. The connection is also closed once the body has been read to its end, or when no byte
+arrives within the request's timeout, after which <code>read</code> returns <code>-1</code>. <code>readNBytes</code> and <code>transferTo</code> are not supported:
+call <code>read(buffer, offset, length)</code> in a loop. The
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpStreamDownload.java"><code>JdkHttpStreamDownload</code></a>
+example reads a sized and a chunked body this way.</p>
 <p>The body is not decoded: a runtime <code>String</code> holds bytes, so UTF-8 text stays UTF-8.</p>
 <p><code>headers()</code> answers <code>firstValue(name)</code> and <code>firstValueAsLong(name)</code>, with the name in any case:</p>
 <pre><code class="language-java">String date = reply.headers().firstValue(&quot;date&quot;).orElse(&quot;&quot;);

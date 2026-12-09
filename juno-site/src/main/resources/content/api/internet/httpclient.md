@@ -35,11 +35,6 @@ Create the client and requests once, before a loop, and send the same request as
   `host:port` and reports its status, but opens no tunnel.
 - **Headers:** `header`, `headers(...)` and `setHeader`, up to 512 bytes per request. As in the JDK, the client sets
   `Connection`, `Content-Length`, `Expect`, `Host` and `Upgrade` itself, so the builder rejects them.
-- **A header that changes between sends:** not in the JDK, `header(name, byte[] value)` reads the value from the
-  program's buffer, up to its first 0 byte, each time the request is sent, so a request built once at startup can ask
-  for a different `Range` each time without allocating. One such header per request; a value holding CR or LF makes
-  `send` throw `IllegalArgumentException`. As it is not in the JDK, a program that uses it imports the board-side
-  classes from `io.github.jabrena.juno.jdk.net.http` rather than `java.net.http`.
 - **Bodies:** `BodyPublishers.ofString` (up to 512 bytes), `ofByteArray(bytes)`, `ofByteArray(bytes, 0, length)` and
   `noBody()`. `ofByteArray(bytes, 0, length)` sends the first `length` bytes of a buffer the program allocated once.
   Unlike the JDK, its offset must be 0. A body without a `Content-Type` header is sent as `application/json`.
