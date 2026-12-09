@@ -137,6 +137,28 @@ class XtensaAsmBackendTest {
             }
             """;
 
+    private static final String THREADS_WITH_MATH = """
+            package demo;
+            import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+            import io.github.jabrena.juno.annotations.Board;
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+            @Board(ArduinoNanoEsp32Board.class)
+            public final class NanoThreadMath {
+                public static void main(String[] args) throws InterruptedException {
+                    int reading = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Thread worker = Thread.startVirtualThread(() -> Serial.println(reading));
+                    worker.join();
+                    float total = 0f;
+                    for (int index = 0; index < reading; index++) {
+                        total = Math.max(total, Math.abs(index - reading * 0.5f));
+                    }
+                    Serial.println(Math.min(reading, 7));
+                    Serial.println((int) total);
+                }
+            }
+            """;
+
     private static final String THREADS = """
             package demo;
             import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
@@ -1111,7 +1133,7 @@ class XtensaAsmBackendTest {
     }
 
     @Test
-    @DisplayName("Threads get safepoints on method entry and backedges, a global entry symbol and a main-exit join")
+    @DisplayName("Threads get armed safepoints on method entry and backedges, a global entry symbol and a main-exit join")
     void shouldLowerThreadsWithSafepoints() throws Exception {
         // Given
         CompilationResult result = compileSource("demo.NanoThreads", THREADS);
@@ -1122,11 +1144,35 @@ class XtensaAsmBackendTest {
                 .contains("call8 juno_thread_start_virtual\n", "call8 juno_thread_join\n")
                 .contains("call8 juno_monitor_enter\n", "call8 juno_monitor_exit\n")
                 .contains("call8 juno_thread_backedge\n", "call8 juno_thread_main_exit\n")
-                .containsPattern("entry a1, \\d+\n(    s32i a\\d, a1, \\d+\n)*    call8 juno_thread_safepoint\n")
-                .doesNotContain("call8 juno_backedge_yield\n", "juno_java_code_start");
+                .containsPattern("entry a1, \\d+\n(?:    s32i a\\d, a1, \\d+\n)*    movi a8, juno_safepoint_armed\n"
+                        + "    l32i a8, a8, 0\n    beqz a8, (\\.Lsafepointskip\\d+)\n    call8 juno_thread_safepoint\n\\1:\n")
+                .containsPattern("    bnez a8, (\\.Lsafepointarmed\\d+)\n    call8 juno_backedge_yield\n"
+                        + "    j (\\.Lsafepointdone\\d+)\n\\1:\n    call8 juno_thread_backedge\n\\2:\n")
+                .doesNotContain("juno_java_code_start",
+                        "call8 juno_thread_backedge\n    call8 juno_thread_backedge\n",
+                        "call8 juno_java_leave\n    call8 juno_throw_pending\n");
         assertThat(result.runtimeShim())
-                .contains("#include <freertos/semphr.h>", "xTaskCreatePinnedToCore(juno_esp32_entry", "juno_thread_backedge")
+                .contains("#include <freertos/semphr.h>", "xTaskCreatePinnedToCore(juno_esp32_entry", "juno_thread_backedge",
+                        "volatile uint8_t juno_safepoint_armed[4]", "juno_live_threads_changed();")
                 .doesNotContain("juno_preempt_tick");
+    }
+
+    @Test
+    @DisplayName("With threads, a backedge polls once and Math and the pending-exception poll take no runtime lock")
+    void shouldCallPureShimsWithoutTheRuntimeLock() throws Exception {
+        // Given
+        CompilationResult result = compileSource("demo.NanoThreadMath", THREADS_WITH_MATH);
+
+        // When
+        String assembly = result.assembly();
+
+        // Then
+        assertThat(assembly).contains("call8 juno_math_max_float\n", "call8 juno_math_abs_float\n",
+                "call8 juno_math_min_int\n", "call8 juno_java_leave\n");
+        for (String bracketed : assembly.split("call8 juno_java_leave\n")) {
+            String locked = bracketed.substring(0, Math.max(0, bracketed.indexOf("call8 juno_java_return\n")));
+            assertThat(locked).doesNotContain("call8 juno_math_", "call8 juno_throw_pending\n");
+        }
     }
 
     @Test

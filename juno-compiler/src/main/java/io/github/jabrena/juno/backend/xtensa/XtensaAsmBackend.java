@@ -214,7 +214,7 @@ public final class XtensaAsmBackend implements AsmBackend {
         if (usesThreads && !isEntryPoint) {
             // A safepoint: every value is in its slot, so another thread may run here once this one's time slice is
             // over. With the backedges this bounds how long a thread runs unpreempted, loop-free recursion included.
-            xtensa.call(output, "juno_thread_safepoint");
+            emitArmedSafepoint(output, "juno_thread_safepoint");
         }
         if (isEntryPoint) {
             for (String clinitLabel : clinitLabels) {
@@ -441,8 +441,7 @@ public final class XtensaAsmBackend implements AsmBackend {
                 output.append("    j ").append(blockLabel(label, jump.target())).append('\n');
             }
             case IrTerminator.Branch branch -> {
-                emitYieldIfBackedge(output, block.start(), branch.trueTarget());
-                emitYieldIfBackedge(output, block.start(), branch.falseTarget());
+                emitYieldIfBackedge(output, block.start(), Math.min(branch.trueTarget(), branch.falseTarget()));
                 // Conditional branches reach only about 127 bytes: hop locally, jump far.
                 String falseLabel = xtensa.newLabel(".Lbranchfalse");
                 if (fused != null) {
@@ -469,10 +468,11 @@ public final class XtensaAsmBackend implements AsmBackend {
                 output.append("    retw\n");
             }
             case IrTerminator.Switch switched -> {
+                int earliest = switched.defaultTarget();
                 for (int target : switched.targets()) {
-                    emitYieldIfBackedge(output, block.start(), target);
+                    earliest = Math.min(earliest, target);
                 }
-                emitYieldIfBackedge(output, block.start(), switched.defaultTarget());
+                emitYieldIfBackedge(output, block.start(), earliest);
                 for (int index = 0; index < switched.keys().size(); index++) {
                     String next = xtensa.newLabel(".Lswitchnext");
                     xtensa.load(output, frame, A, switched.selector());
@@ -493,15 +493,51 @@ public final class XtensaAsmBackend implements AsmBackend {
     /**
      * Lets FreeRTOS run other tasks from loop backedges, through the core's {@code yield()} at most once a millisecond
      * ({@code juno_backedge_yield}), and with Juno threads hands the CPU to the next one once this thread's time slice
-     * is over.
+     * is over. A terminator polls once, however many of its targets lie behind it.
      */
-    private void emitYieldIfBackedge(StringBuilder output, int blockStart, int target) {
-        if (target <= blockStart) {
+    private void emitYieldIfBackedge(StringBuilder output, int blockStart, int earliestTarget) {
+        if (earliestTarget <= blockStart) {
             if (usesWatchdog && usesThreads) {
                 xtensa.call(output, "juno_watchdog_refresh");
             }
-            xtensa.call(output, usesThreads ? "juno_thread_backedge" : "juno_backedge_yield");
+            if (usesThreads) {
+                emitArmedBackedge(output);
+            } else {
+                xtensa.call(output, "juno_backedge_yield");
+            }
         }
+    }
+
+    /**
+     * A backedge with threads: the thread safepoint while armed, otherwise the same once-a-millisecond FreeRTOS yield
+     * a program without threads makes, so main alone runs as it would have had it never started a thread.
+     */
+    private void emitArmedBackedge(StringBuilder output) {
+        String armed = xtensa.newLabel(".Lsafepointarmed");
+        String done = xtensa.newLabel(".Lsafepointdone");
+        xtensa.loadAddress(output, A, "juno_safepoint_armed");
+        output.append("    l32i a8, a8, 0\n")
+                .append("    bnez a8, ").append(armed).append('\n');
+        xtensa.call(output, "juno_backedge_yield");
+        output.append("    j ").append(done).append('\n')
+                .append(armed).append(":\n");
+        xtensa.call(output, "juno_thread_backedge");
+        output.append(done).append(":\n");
+    }
+
+    /**
+     * Calls a thread safepoint only while the runtime arms it ({@code juno_safepoint_armed}: another thread lives or
+     * a collection stops the world). A windowed call on every method entry and backedge made CPU-bound code about three
+     * times slower for the whole run of a program that once started a thread; the poll is a load and a branch on
+     * {@code a8}, which any call here clobbers anyway.
+     */
+    private void emitArmedSafepoint(StringBuilder output, String safepoint) {
+        String skip = xtensa.newLabel(".Lsafepointskip");
+        xtensa.loadAddress(output, A, "juno_safepoint_armed");
+        output.append("    l32i a8, a8, 0\n")
+                .append("    beqz a8, ").append(skip).append('\n');
+        xtensa.call(output, safepoint);
+        output.append(skip).append(":\n");
     }
 
     /**
