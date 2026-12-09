@@ -8,6 +8,7 @@ import io.github.jabrena.juno.RuntimeConfig;
 import io.github.jabrena.juno.analysis.ConfigSuggestionFormatter;
 import io.github.jabrena.juno.analysis.RuntimeConfigurationFormatter;
 import io.github.jabrena.juno.analysis.RuntimeRiskReportFormatter;
+import io.github.jabrena.juno.board.Fqbn;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.jspecify.annotations.Nullable;
 
@@ -166,7 +167,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         suggestionFormatter.format(report.configSuggestions()).forEach(getLog()::info);
         Optional<Coprocessor> coprocessor = result.coprocessor().map(image -> {
             writeSketch(layout.coprocessorSketch(), image.sketch());
-            String fqbn = targetFqbn + image.fqbnOptions();
+            String fqbn = Fqbn.of(targetFqbn).withOptions(image.fqbnOptions()).value();
             getLog().info("Generated " + layout.coprocessorSketch() + ", the image of the board's second core (fqbn "
                     + fqbn + ")");
             return new Coprocessor(layout.coprocessorDirectory(), fqbn);
