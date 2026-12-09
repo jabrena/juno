@@ -4,7 +4,7 @@ description: "Juno's on-board decision-model and language-model APIs."
 layout: page
 ---
 
-Juno's AI APIs run models on the board. The compiler links a model from `juno-models` into the firmware, while the
+Juno's AI APIs run models on the board. The compiler links a model file into the firmware, while the
 board-side APIs keep inference predictable and suitable for a constrained application loop.
 
 | API | What it provides | Complete example |

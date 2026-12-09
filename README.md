@@ -329,7 +329,7 @@ and Portenta H7; these web examples do not use an SD card:
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat \
   -Djuno.board=arduino-portenta-h7 \
-  -Djuno.lm.model=../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN
+  -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-portenta-h7
 # JLM1: open http://<address>
 ```
@@ -434,10 +434,9 @@ This is a multi-module Maven build:
   running Juno's model formats:
   - [`juno-lm/`](juno-ai/juno-lm) builds and runs JLM1 character-level language models.
   - [`juno-dm/`](juno-ai/juno-dm) trains, quantizes and runs JEV1 decision models.
-  - [`juno-models/`](juno-ai/juno-models) contains the tracked datasets and model files used by
-    the examples.
 - [`juno-examples/`](juno-examples) — example Java programs written against `juno-api`, built
-  like any other Maven module so they're checked for compile errors on every build.
+  like any other Maven module so they're checked for compile errors on every build. It also tracks the
+  models the AI examples link, under `src/main/resources/ai/` (`lm/JUNO.BIN` and the `dm/*.JEV` files).
 - [`juno-site/`](juno-site) — the [Roq](https://iamroq.dev)/Quarkus static site generator behind
   the [documentation site](https://jabrena.github.io/juno/). `docs/` is entirely generated from
   Markdown under `juno-site/src/main/resources/content/` — see

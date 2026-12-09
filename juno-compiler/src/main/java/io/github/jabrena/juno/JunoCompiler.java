@@ -103,7 +103,7 @@ public final class JunoCompiler {
         }
         Path model = request.languageModel().orElseThrow(() -> new CompileException(
                 "LanguageModel.begin() links the JLM1 model named by -Djuno.lm.model=<file>, and none was given; "
-                        + "pass it (juno-models' tracked model is juno-ai/juno-models/src/main/resources/lm/JUNO.BIN), or load the "
+                        + "pass it (the tracked model is juno-examples/src/main/resources/ai/lm/JUNO.BIN), or load the "
                         + "model from an SD card with LanguageModel.begin(SdCard, String)"));
         return LinkedLanguageModel.read(model).source();
     }

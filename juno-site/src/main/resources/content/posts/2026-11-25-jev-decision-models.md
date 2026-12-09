@@ -16,7 +16,7 @@ trained Connect Four player.
 
 | Field | Value |
 |---|---|
-| Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`juno-models`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-models) (datasets, oracles, tracked `.JEV` files), [`api/ai`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/api/ai) (examples) |
+| Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm) (datasets, oracles), [`ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm) (tracked `.JEV` files), [`api/ai`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/api/ai) (examples) |
 | Boards supported | [`Nano ESP32`](../../boards/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino-portenta-h7); linked JEV models run from flash |
 | Features used | `MCU.getDecisionModel()`, flash tables, Secret Store, Wi-Fi, JDK `HttpServer` |
 
@@ -79,7 +79,7 @@ non-zero for any position.
 
 ## The first model: tic-tac-toe
 
-`juno-models` holds the datasets and oracles that turn a problem into a JEV1 file. The tic-tac-toe model is built in
+The `usecases.ai.dm` package in `juno-examples`' test sources holds the datasets and oracles that turn a problem into a JEV1 file. The tic-tac-toe model is built in
 three steps, all deterministic:
 
 1. `TicTacToeDataset.exhaustive()` walks the game tree from the empty board and keeps every reachable position that is
@@ -96,7 +96,7 @@ and its bytes are `-127`, `0` or `127`. The file, `TIC_TAC_TOE.JEV`, is 9 action
 
 This is a lookup table dressed as a model, and that is deliberate: it is small enough to verify completely, so it
 tests the format, the quantization and the board evaluator rather than a learning algorithm. `TicTacToeOptimalityTest`
-in `juno-dm` and `TicTacToeModelTest` in `juno-models` check every one of the 4,520 positions against the oracle, for
+in `juno-dm` and `TicTacToeModelTest` in `juno-examples` check every one of the 4,520 positions against the oracle, for
 the float model and the quantized one, and the tracked `TIC_TAC_TOE.JEV` must match the factory's output byte for
 byte.
 
@@ -117,7 +117,7 @@ the model plays `X`:
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.ai.TicTacToeWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/TIC_TAC_TOE.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port>
 ```
 
@@ -191,7 +191,7 @@ game with the same Secret Store Wi-Fi as the tic-tac-toe example:
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/CONNECT_FOUR.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> -Djuno.baudRate=115200
 ```
 

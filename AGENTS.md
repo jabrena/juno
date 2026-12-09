@@ -40,16 +40,17 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   classes of its own.
 - `juno-ai/juno-lm/` – the independent JLM1 model builder: trains a character-level transformer (designed after TINY 2.1)
   from facts files in pure Java, quantizes and writes the JLM1 file (a header with the dimensions, context and
-  alphabet, then signed-byte weights), runs it exactly as the board engine does, and converts TINY 2.1 TNY2 files; the tracked `juno-ai/juno-models/src/main/resources/lm/JUNO.BIN` is the model the language-model examples link with
+  alphabet, then signed-byte weights), runs it exactly as the board engine does, and converts TINY 2.1 TNY2 files; the tracked `juno-examples/src/main/resources/ai/lm/JUNO.BIN` is the model the language-model examples link with
   `-Djuno.lm.model` (`LanguageModel.begin()` links the file that option names; `juno-compiler` has no default model).
   It depends on neither `juno-api` nor `juno-compiler`.
 - `juno-ai/juno-dm/` – the independent JEV1 decision-model core: trains, quantizes, encodes and runs JEV models
   (a learned evaluation over a feature vector) exactly as the board evaluator does. It depends on neither `juno-api`
   nor `juno-compiler`.
-- `juno-ai/juno-models/` – datasets, oracles and the tracked `.JEV` files built with `juno-dm` (under
-  `src/main/resources/dm/`), which the decision-model examples link with `-Djuno.dm.model`.
 - `juno-examples/` – example programs buildable with `arduino-cli`, including the RCX firmware downloader; depends
-  on `juno-api` and the generated image from `juno-third-parties/juno-rcx-firmware`.
+  on `juno-api` and the generated image from `juno-third-parties/juno-rcx-firmware`. It also tracks the models the
+  AI examples link: `JUNO.BIN` in `src/main/resources/ai/lm/` (`-Djuno.lm.model`) and the `.JEV` files in
+  `src/main/resources/ai/dm/` (`-Djuno.dm.model`), built with `juno-dm` by the datasets, oracles and factories in the
+  `usecases.ai.dm` test package.
 - `juno-site/` – documentation site: edit prose in `src/main/resources/content/`, never hand-edit `docs/`. Images
   live once, in `src/main/resources/public/images/`; the README links to them there.
 - `documentation/openspec/` – OpenSpec project, currently removed. Recreate it only when a requirement is complex
@@ -112,7 +113,7 @@ java -cp juno-third-parties/juno-rcx-firmware/target/classes io.github.jabrena.j
 
 # Train JUNO.BIN on demand (the default build never trains; CI only compiles juno-lm). The command writes JUNO.BIN into
 # juno-ai/juno-lm/target/lm, failing below 95% of the facts answered; copy it over
-# juno-ai/juno-models/src/main/resources/lm/JUNO.BIN to make it the model the examples link with -Djuno.lm.model.
+# juno-examples/src/main/resources/ai/lm/JUNO.BIN to make it the model the examples link with -Djuno.lm.model.
 ./mvnw -pl juno-ai/juno-lm -Plm-model process-classes -Dlm.steps=16000
 java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder \
   ask juno-ai/juno-lm/target/lm/JUNO.BIN "What is Juno?"

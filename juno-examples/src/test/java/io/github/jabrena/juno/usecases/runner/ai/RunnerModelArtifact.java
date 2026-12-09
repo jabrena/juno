@@ -9,7 +9,7 @@ import java.nio.file.Path;
 
 /**
  * Writes the runner's JEV1 machine player, trained by {@link RunnerJevTraining}, to the path given, the tracked
- * {@code juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV}. Run from the repository root after
+ * {@code juno-examples/src/main/resources/ai/dm/RUNNER.JEV}. Run from the repository root after
  * {@code ./mvnw -pl juno-examples test-compile}, with the test classpath.
  */
 public final class RunnerModelArtifact {

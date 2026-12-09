@@ -115,7 +115,7 @@ supported board cores and libraries. Then compile and upload the game:
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.runner.Runner \
   -Djuno.board=lilygo-t-display-s3 \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV
 ```
 
 `-Djuno.dm.model` links the machine player into the firmware: before each run, KEY switches between HUMAN and
