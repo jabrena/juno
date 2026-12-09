@@ -33,6 +33,5 @@ files:
     - path: juno-third-parties/juno-rcx-firmware/target/juno-rcx-firmware-{{projectVersion}}.jar
     - path: juno-ai/juno-lm/target/juno-lm-{{projectVersion}}.jar
     - path: juno-ai/juno-dm/target/juno-dm-{{projectVersion}}.jar
-    - path: juno-ai/juno-models/target/juno-models-{{projectVersion}}.jar
     - path: juno-archetype/target/juno-archetype-{{projectVersion}}.jar
     - path: juno-bom/pom.xml

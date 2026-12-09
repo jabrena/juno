@@ -24,8 +24,8 @@ compile_one() {
   esac
   if ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
       -Djuno.main="$main" -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home="$llvm_home" \
-      -Djuno.lm.model="$root/juno-ai/juno-models/src/main/resources/lm/JUNO.BIN" \
-      -Djuno.dm.model="$root/juno-ai/juno-models/src/main/resources/dm/$model" \
+      -Djuno.lm.model="$root/juno-examples/src/main/resources/ai/lm/JUNO.BIN" \
+      -Djuno.dm.model="$root/juno-examples/src/main/resources/ai/dm/$model" \
       > "$reports/$name.log" 2>&1; then
     echo "OK $main"
   else

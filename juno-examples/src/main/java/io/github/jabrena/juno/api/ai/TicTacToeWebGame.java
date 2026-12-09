@@ -76,8 +76,8 @@ public final class TicTacToeWebGame {
         server.createContext("/api/state", TicTacToeWebGame::state);
         server.createContext("/api/move", TicTacToeWebGame::move);
         server.createContext("/api/reset", TicTacToeWebGame::reset);
-        server.createContext("/jev/tic-tac-toe.css", TicTacToeWebGame::style);
-        server.createContext("/jev/tic-tac-toe.js", TicTacToeWebGame::script);
+        server.createContext("/ai/dm/web/tic-tac-toe.css", TicTacToeWebGame::style);
+        server.createContext("/ai/dm/web/tic-tac-toe.js", TicTacToeWebGame::script);
         server.createContext("/", TicTacToeWebGame::page);
         server.start();
         // Repeat the address so a monitor attached after boot still finds the game.
