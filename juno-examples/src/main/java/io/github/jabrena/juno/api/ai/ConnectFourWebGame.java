@@ -80,8 +80,8 @@ public final class ConnectFourWebGame {
         server.createContext("/api/state", ConnectFourWebGame::state);
         server.createContext("/api/move", ConnectFourWebGame::move);
         server.createContext("/api/reset", ConnectFourWebGame::reset);
-        server.createContext("/jev/connect-four.css", ConnectFourWebGame::style);
-        server.createContext("/jev/connect-four.js", ConnectFourWebGame::script);
+        server.createContext("/ai/dm/web/connect-four.css", ConnectFourWebGame::style);
+        server.createContext("/ai/dm/web/connect-four.js", ConnectFourWebGame::script);
         server.createContext("/", ConnectFourWebGame::page);
         server.start();
         // Repeat the address so a monitor attached after boot still finds the game.
@@ -112,19 +112,19 @@ public final class ConnectFourWebGame {
     }
 
     private static void page(HttpExchange exchange) throws IOException {
-        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/jev/connect-four.html")) {
+        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/ai/dm/web/connect-four.html")) {
             sendResource(exchange, resource, "text/html; charset=utf-8");
         }
     }
 
     private static void style(HttpExchange exchange) throws IOException {
-        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/jev/connect-four.css")) {
+        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/ai/dm/web/connect-four.css")) {
             sendResource(exchange, resource, "text/css; charset=utf-8");
         }
     }
 
     private static void script(HttpExchange exchange) throws IOException {
-        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/jev/connect-four.js")) {
+        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/ai/dm/web/connect-four.js")) {
             sendResource(exchange, resource, "text/javascript; charset=utf-8");
         }
     }
