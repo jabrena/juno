@@ -1,5 +1,10 @@
 ${JUNO_LED_MATRIX_FUNCTIONS}extern "C" void juno_serial_begin(int32_t baud) {
   Serial.begin(static_cast<unsigned long>(baud));
+#if defined(ARDUINO_ARCH_ESP32) && ARDUINO_USB_CDC_ON_BOOT
+  // On an ESP32's USB serial, a write waits for the host to read: up to 2 s each (20 x 100 ms) while the port is
+  // closed but the cable still plugged in, which freezes a program that prints. Output nobody reads is dropped instead.
+  Serial.setTxTimeoutMs(0);
+#endif
 }
 
 extern "C" int32_t juno_serial_available() {
