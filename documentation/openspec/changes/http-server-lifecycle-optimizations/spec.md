@@ -32,3 +32,31 @@ request close and the response has a known frame length.
 
 The parser MUST reject a request after 2048 header bytes before invoking its
 handler.
+
+## Requirement: bounded listener backlog
+
+The HTTP and HTTPS server factories MUST reject negative backlog values and
+MUST normalize zero to the project default. The compiler MUST preserve the
+normalized value through the native intrinsic boundary. A transport MUST
+apply the value when its board SDK exposes a bounded listener configuration;
+otherwise it MUST retain the board SDK's documented default without creating
+an unbounded queue.
+
+### Scenario: configured backlog
+
+- Given an HTTP or HTTPS server is created with backlog `8`
+- When the server starts on ESP32 or RP2350
+- Then the generated transport configures a listener limit derived from `8`
+
+### Scenario: unsupported board configuration
+
+- Given an HTTP or HTTPS server is created with backlog `8`
+- When the server starts on UNO R4 WiFiS3
+- Then the transport starts successfully using the modem-managed listener
+  default because WiFiS3 has no backlog overload
+
+### Scenario: invalid backlog
+
+- Given a server is created with backlog `-1`
+- When the factory validates its arguments
+- Then it throws `IllegalArgumentException` before starting the listener

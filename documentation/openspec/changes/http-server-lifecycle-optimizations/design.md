@@ -16,3 +16,10 @@ behavior; dispatch returns immediately on the first prefix match.
 
 All state remains static and bounded in the generated board shim. No Java heap
 allocation is introduced in the request loop.
+
+The public factory normalizes zero to the project default and rejects negative
+values. ESP32 maps the requested value to the WiFiServer `max_clients`
+constructor, and RP2350 maps it to the WiFiServer `begin` backlog parameter;
+both clamp the value to the transport's bounded range. WiFiS3 on UNO R4 does
+not expose a backlog overload, so its transport accepts the compiler argument
+but delegates to the modem-managed listener default.
