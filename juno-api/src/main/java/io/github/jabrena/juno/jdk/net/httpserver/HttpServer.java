@@ -50,9 +50,33 @@ public class HttpServer {
     /** Registers a path-prefix handler before {@link #start()}. */
     public HttpContext createContext(String path, HttpHandler handler) {
         if (started) throw new IllegalStateException("server already started");
-        HttpContext context = new HttpContext(path, handler, contexts);
-        contexts = context;
+        HttpContext context = new HttpContext(path, handler, null);
+        insertContext(context);
         return context;
+    }
+
+    /** Keeps the most specific prefixes first so dispatch can stop after the first match. */
+    private void insertContext(HttpContext context) {
+        contexts = insertOrdered(contexts, context);
+    }
+
+    static HttpContext insertOrdered(@Nullable HttpContext first, HttpContext context) {
+        if (first == null) {
+            return context;
+        }
+        if (context.path().length() >= first.path().length()) {
+            context.next(first);
+            return context;
+        }
+        HttpContext previous = first;
+        @Nullable HttpContext next = first.next();
+        while (next != null && next.path().length() > context.path().length()) {
+            previous = next;
+            next = next.next();
+        }
+        context.next(next);
+        previous.next(context);
+        return first;
     }
 
     /** Starts the plain HTTP listener on the board's Wi-Fi interface. */
@@ -77,11 +101,13 @@ public class HttpServer {
     private void serve() {
         while (started) {
             try {
-                handleNext();
+                if (!handleNext()) {
+                    Delay.millis(10);
+                }
             } catch (IOException exception) {
                 abandon();
+                Delay.millis(10);
             }
-            Delay.millis(10);
         }
     }
 
@@ -94,10 +120,10 @@ public class HttpServer {
     }
 
     /** Polls once and synchronously invokes the best matching handler, if a request is waiting. */
-    private void handleNext() throws IOException {
+    private boolean handleNext() throws IOException {
         if (!started) throw new IllegalStateException("server not started");
         int length = NativeHttpServer.accept(exchange.requestBuffer(), bodyCapacity);
-        if (length < 0) return;
+        if (length < 0) return false;
         String path = NativeHttpServer.path();
         HttpContext match = matchingContext(path);
         if (match == null) {
@@ -112,19 +138,15 @@ public class HttpServer {
         } else {
             match.handler().handle(exchange);
         }
+        return true;
     }
 
     private @Nullable HttpContext matchingContext(String path) {
-        @Nullable HttpContext match = null;
-        int longest = -1;
         for (HttpContext context = contexts; context != null; context = context.next()) {
             String prefix = context.path();
-            if (hasPrefix(path, prefix) && prefix.length() > longest) {
-                match = context;
-                longest = prefix.length();
-            }
+            if (hasPrefix(path, prefix)) return context;
         }
-        return match;
+        return null;
     }
 
     private static boolean hasPrefix(String value, String prefix) {
