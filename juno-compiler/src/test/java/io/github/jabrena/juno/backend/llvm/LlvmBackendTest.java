@@ -652,6 +652,31 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("An UNO R3 double-to-float conversion calls the runtime and stores its i32 bits as the float")
+    void shouldStoreTheAvrDoubleToFloatBitsAsTheFloatWord() throws Exception {
+        CompilationResult result = compile("DoubleToFloat", """
+                import io.github.jabrena.juno.hardware.serial.Serial;
+
+                public class DoubleToFloat {
+                    private static double value = 2.5;
+
+                    public static void main(String[] args) {
+                        Serial.begin(9600);
+                        float single = (float) value;
+                        Serial.println(single);
+                    }
+                }
+                """, UNO_R3, copyingClang());
+
+        // clang rejected 'bitcast float' of the call's i32 result before: the bits are stored as they come
+        assertThat(result.assembly()).containsPattern(
+                "(%t\\d+) = call i32 \\(i64\\) @juno_d2f\\(i64 %t\\d+\\)\\n  store i32 \\1, ptr")
+                .doesNotContain("fptrunc");
+        // and the AVR runtime that defines juno_d2f is linked, or the sketch fails with an undefined reference
+        assertThat(result.runtimeShim()).contains("extern \"C\" juno_f32 juno_d2f(juno_f64 value)");
+    }
+
+    @Test
     @DisplayName("Compiles an UNO R3 program with a real AVR LLVM toolchain")
     void shouldCompileUnoR3WithARealToolchain() throws Exception {
         String home = System.getenv("JUNO_AVR_LLVM_HOME");

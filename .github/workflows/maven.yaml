@@ -850,18 +850,10 @@ jobs:
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
           -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
-      - name: Generate an UNO R3 LLVM sketch
-        timeout-minutes: 20
+      - name: Compare UNO R3 Group 1 examples with ASM and LLVM
+        timeout-minutes: 90
         env:
           AVR_LLVM_HOME: ${{ runner.temp }}/avr-clang
-        run: >-
-          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile
-          -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink
-          -Djuno.board=arduino-uno-r3 -Djuno.backend=llvm -Djuno.llvm.home="$AVR_LLVM_HOME"
-          -Djuno.outputDirectory="$RUNNER_TEMP/uno-r3-sketch"
-      - name: Compile the UNO R3 LLVM sketch in Docker
-        timeout-minutes: 30
-        env:
           ARDUINO_CLI_IMAGE: ${{ needs.arduino-cli-image.outputs.ref }}
         run: |
           set -euo pipefail
@@ -875,10 +867,16 @@ jobs:
             echo "Arduino CLI image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
             sleep $((attempt * 10))
           done
-          docker run --rm \
-            -v "$RUNNER_TEMP/uno-r3-sketch:/sketches:ro" \
-            "$ARDUINO_CLI_IMAGE" \
-            arduino-cli compile --fqbn arduino:avr:uno /sketches/BlinkAsm
+          bash .github/scripts/compare-llvm-avr-group1.sh \
+            "$AVR_LLVM_HOME" "$ARDUINO_CLI_IMAGE" "$RUNNER_TEMP/uno-r3-group1" 2
+      - name: Publish UNO R3 Group 1 comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: uno-r3-group1-asm-llvm
+          path: ${{ runner.temp }}/uno-r3-group1
+          if-no-files-found: ignore
+          retention-days: 14
 
   llvm-renesas:
     name: Compile UNO R4 WiFi examples with the LLVM backend
