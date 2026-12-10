@@ -23,6 +23,10 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   dependencies) run on every `verify`; documented exceptions live in the poms.
 - **External toolchain:** Arduino CLI with the `arduino:renesas_uno` (UNO R4 WiFi), `arduino:mbed_portenta`
   (Portenta H7) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
+  The experimental LLVM backend uses installed binaries for local development, never Docker: Espressif's `esp-clang`
+  is the toolchain for Xtensa ESP32 boards, while UNO R4 requires a separate installed ARM-capable clang selected
+  with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`, CPU `cortex-m4`). An LLVM binary supporting Xtensa
+  does not automatically support ARM.
 
 ## File structure
 
@@ -122,11 +126,16 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # Generate Blink. The plugin has no default program: always pass -Djuno.main.
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
 
-# Generate an example with the experimental LLVM backend (Nano ESP32). It needs Espressif's esp-clang, pinned in
-# juno-compiler/src/test/docker/llvm/Dockerfile (CI's llvm job extracts it from that image); with JUNO_LLVM_HOME set,
-# LlvmBackendTest also runs its real-toolchain cases
+# Generate an example with the experimental LLVM backend (Nano ESP32). It needs the installed Espressif esp-clang;
+# with JUNO_LLVM_HOME set, LlvmBackendTest also runs its real-toolchain cases
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
   -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
+
+# Generate an example with the experimental LLVM backend (UNO R4 WiFi). It needs an installed ARM-capable clang;
+# the backend adds the Renesas core ABI flags (-mfloat-abi=hard -mfpu=fpv4-sp-d16) for arm-none-eabi automatically.
+./mvnw -f juno-examples/pom.xml compile juno:compile \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
+  -Djuno.board=arduino-uno-r4-wifi -Djuno.backend=llvm -Djuno.llvm.home=<arm-clang>
 
 # Generate Blink and compile it with the real Arduino toolchain (safe: does not touch hardware)
 ./mvnw -f juno-examples/pom.xml compile juno:verify -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
@@ -212,9 +221,10 @@ See [Getting Started](https://jabrena.github.io/juno/getting-started) for the fu
   (the `/dev/cu.*` entry that `juno:boards` lists for the plugged-in board). The network address that
   `juno:boards` may also list needs interactive credentials that the Maven goal cannot provide.
 - ✅ **Always do:** whenever you deploy an example to a board to test a feature, always follow `juno:flash`
-  with `juno:monitor` (never raw `arduino-cli`) and check the serial output against the expected result before
-  calling the feature verified — an upload that succeeds proves nothing about behavior; the program must call
-  `Serial.begin` and wait briefly before its first print, and the monitor needs a terminal (e.g.
+  with `juno:monitor` (never raw `arduino-cli`) and check the serial output, or the example's observable hardware
+  behavior when it intentionally has no serial output, against the expected result before calling the feature verified
+  — an upload that succeeds proves nothing about behavior; serial examples must call `Serial.begin` and wait briefly
+  before their first print, and the monitor needs a terminal (e.g.
   `sleep 12 | script -q log ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=<id>`); run
   `./mvnw test` before proposing changes that touch Java sources or a `pom.xml`; for documentation, image, and
   other non-Java/non-`pom.xml` changes, the full test suite is not required—run only the relevant validation (for a

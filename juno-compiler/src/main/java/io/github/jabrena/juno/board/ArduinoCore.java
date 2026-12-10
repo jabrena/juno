@@ -60,6 +60,7 @@ public enum ArduinoCore {
     public Optional<String> llvmCpu() {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("atmega328p");
+            case RENESAS_UNO -> Optional.of("cortex-m4");
             case ESP32, M5STACK_ESP32, ESP32_S3 -> Optional.of("esp32s3");
             case ESP32_CAM -> Optional.of("esp32");
             default -> Optional.empty();
@@ -70,6 +71,7 @@ public enum ArduinoCore {
     public Optional<String> llvmTriple() {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("avr");
+            case RENESAS_UNO -> Optional.of("arm-none-eabi");
             case ESP32, ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> Optional.of("xtensa-esp-elf");
             default -> Optional.empty();
         };
