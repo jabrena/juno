@@ -1071,6 +1071,8 @@ public final class IntrinsicLowering {
     private void registerHttpServer() {
         ShimFeature[] server = {ShimFeature.HTTP_SERVER, ShimFeature.RUNTIME_STRINGS, ShimFeature.STRING_BUILDER};
         shim(Intrinsic.HTTP_SERVER_BEGIN, "juno_http_server_begin", Result.NONE, List.of(arg(0)), server);
+        shim(Intrinsic.HTTP_SERVER_BEGIN_BACKLOG, "juno_http_server_begin_with_backlog", Result.NONE,
+                List.of(arg(0), arg(1)), server);
         shim(Intrinsic.HTTP_SERVER_ACCEPT, "juno_http_server_accept", Result.WORD, List.of(arg(0), arg(1)), server);
         shim(Intrinsic.HTTP_SERVER_METHOD, "juno_http_server_method", Result.WORD, List.of(), server);
         shim(Intrinsic.HTTP_SERVER_PATH, "juno_http_server_path", Result.WORD, List.of(), server);
@@ -1099,6 +1101,9 @@ public final class IntrinsicLowering {
         shim(Intrinsic.HTTP_SERVER_BEGIN_TLS, "juno_http_server_begin_tls", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3), arg(4)), ShimFeature.HTTP_SERVER, ShimFeature.HTTPS_SERVER,
                 ShimFeature.RUNTIME_STRINGS, ShimFeature.STRING_BUILDER);
+        shim(Intrinsic.HTTP_SERVER_BEGIN_TLS_BACKLOG, "juno_http_server_begin_tls_with_backlog", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5)), ShimFeature.HTTP_SERVER,
+                ShimFeature.HTTPS_SERVER, ShimFeature.RUNTIME_STRINGS, ShimFeature.STRING_BUILDER);
     }
 
     private Operand arg(int index) {

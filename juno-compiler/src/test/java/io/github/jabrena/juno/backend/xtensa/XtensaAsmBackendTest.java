@@ -643,7 +643,8 @@ class XtensaAsmBackendTest {
                 """, "import io.github.jabrena.juno.hardware.internal.NativeHttpServer;");
 
         // Then
-        assertThat(result.runtimeShim()).contains("juno_http_server_begin(", "WiFiServer(static_cast<uint16_t>(port))",
+        assertThat(result.runtimeShim()).contains("juno_http_server_begin(",
+                "WiFiServer(static_cast<uint16_t>(port), maxClients)",
                 "#include <new>");
         assertThat(result.runtimeShim()).doesNotContain("mbedtls", "juno_http_server_begin_tls");
     }

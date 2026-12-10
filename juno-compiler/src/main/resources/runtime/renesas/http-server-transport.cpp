@@ -9,6 +9,11 @@ extern "C" void juno_http_server_begin(int32_t port) {
   juno_http_server_instance->begin();
 }
 
+// WiFiS3 exposes no backlog overload; the modem owns the listener queue and applies its platform default.
+extern "C" void juno_http_server_begin_with_backlog(int32_t port, int32_t) {
+  juno_http_server_begin(port);
+}
+
 static bool juno_http_server_next_client() {
   if (juno_http_server_instance == nullptr) return false;
   if (juno_http_server_client && juno_http_server_client.connected()) return true;

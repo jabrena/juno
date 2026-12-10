@@ -278,6 +278,7 @@ public enum Intrinsic {
     /** {@code Json.rawText}: a byte range copied into a new arena {@code String}. */
     STRING_FROM_BYTES,
     HTTP_SERVER_BEGIN,
+    HTTP_SERVER_BEGIN_BACKLOG,
     HTTP_SERVER_ACCEPT,
     HTTP_SERVER_METHOD,
     HTTP_SERVER_PATH,
@@ -292,6 +293,7 @@ public enum Intrinsic {
     HTTP_SERVER_REQUEST_STREAM,
     /** {@code HttpServer.beginTls}: the HTTPS listener, with a PEM certificate and private key. */
     HTTP_SERVER_BEGIN_TLS,
+    HTTP_SERVER_BEGIN_TLS_BACKLOG,
     MEMORY_ARENA_USED,
     MEMORY_ARENA_CAPACITY,
     MEMORY_FLASH_USED,

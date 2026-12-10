@@ -4832,7 +4832,8 @@ class JunoCompilerTest {
                     "const unsigned long idleMillis = juno_http_server_request_keep_alive ? 5000 : JUNO_HTTP_SERVER_IDLE_MS;",
                     "if (!receivedAny && millis() - started >= idleMillis) break;",
                     "juno_http_server_request_keep_alive = false;",
-                    "juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;");
+                    "juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;",
+                    "juno_http_server_begin_with_backlog");
             // A server that never reads a header gets neither the header buffer nor a leftover hook.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_headers", "${JUNO_HTTP_SERVER_HEADER");
         }

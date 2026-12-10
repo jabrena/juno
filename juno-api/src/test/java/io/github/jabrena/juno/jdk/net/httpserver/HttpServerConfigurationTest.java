@@ -5,6 +5,7 @@ import io.github.jabrena.juno.jdk.net.InetSocketAddress;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The parts of the board HTTP server subset that run without the board transport. */
 class HttpServerConfigurationTest {
@@ -76,5 +77,14 @@ class HttpServerConfigurationTest {
     @Test
     void listenerAddressKeepsItsPort() {
         assertThat(new InetSocketAddress(443).getPort()).isEqualTo(443);
+    }
+
+    @Test
+    void backlogZeroUsesTheBoardDefaultAndNegativeBacklogIsRejected() {
+        assertThat(HttpServer.normalizeBacklog(0)).isEqualTo(HttpServer.DEFAULT_BACKLOG);
+        assertThat(HttpServer.normalizeBacklog(8)).isEqualTo(8);
+        assertThatThrownBy(() -> HttpServer.normalizeBacklog(-1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("backlog must not be negative");
     }
 }

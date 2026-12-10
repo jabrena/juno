@@ -16,6 +16,7 @@ import java.io.OutputStream;
  */
 public class HttpServer {
     static final int DEFAULT_BODY_CAPACITY = 512;
+    static final int DEFAULT_BACKLOG = 4;
 
     static native void registerResponseStream(OutputStream stream);
 
@@ -29,6 +30,7 @@ public class HttpServer {
 
     /** The port the server listens on. */
     protected final int port;
+    protected final int backlog;
     private final int bodyCapacity;
     private final HttpExchange exchange;
     private @Nullable HttpContext contexts = null;
@@ -36,15 +38,21 @@ public class HttpServer {
     protected boolean started;
 
     /** A server for {@code port} whose request bodies are read into {@code bodyCapacity} bytes. */
-    protected HttpServer(int port, int bodyCapacity) {
+    protected HttpServer(int port, int bodyCapacity, int backlog) {
         this.port = port;
         this.bodyCapacity = bodyCapacity;
+        this.backlog = backlog;
         exchange = new HttpExchange(new byte[DEFAULT_BODY_CAPACITY]);
     }
 
     /** JDK-shaped listener factory; this board implementation binds the selected board's Wi-Fi interface. */
     public static HttpServer create(InetSocketAddress address, int backlog) {
-        return new HttpServer(address.getPort(), DEFAULT_BODY_CAPACITY);
+        return new HttpServer(address.getPort(), DEFAULT_BODY_CAPACITY, normalizeBacklog(backlog));
+    }
+
+    static int normalizeBacklog(int backlog) {
+        if (backlog < 0) throw new IllegalArgumentException("backlog must not be negative");
+        return backlog == 0 ? DEFAULT_BACKLOG : backlog;
     }
 
     /** Registers a path-prefix handler before {@link #start()}. */
@@ -82,7 +90,7 @@ public class HttpServer {
     /** Starts the plain HTTP listener on the board's Wi-Fi interface. */
     public void start() {
         if (started) throw new IllegalStateException("server already started");
-        NativeHttpServer.begin(port);
+        NativeHttpServer.begin(port, backlog);
         startDispatchLoop();
     }
 

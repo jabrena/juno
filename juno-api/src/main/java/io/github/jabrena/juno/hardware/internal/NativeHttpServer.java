@@ -6,7 +6,7 @@ package io.github.jabrena.juno.hardware.internal;
  * {@code WifiProvisioner} answers with {@link #respond} directly. Each method is a compiler intrinsic with no body on
  * the JVM.
  *
- * <p>{@link #begin(int)} or {@link #beginTls} starts listening once. {@link #accept} returns {@code -1} at once when no
+ * <p>{@link #begin(int, int)} or {@link #beginTls} starts listening once. {@link #accept} returns {@code -1} at once when no
  * client is waiting, or reads one complete request (method, path, headers and body) within a fixed five-second
  * deadline. After a successful {@code accept()}, {@link #method()}, {@link #path()}, {@link #contentLength()} and
  * {@link #header} describe that request, and one response must close the connection before the next {@code accept()}.
@@ -18,6 +18,9 @@ public final class NativeHttpServer {
     /** Starts listening for plain HTTP on {@code port}, once Wi-Fi is connected or an access point is up. */
     public static native void begin(int port);
 
+    /** Starts listening with a transport backlog request; transports clamp it to their supported limit. */
+    public static native void begin(int port, int backlog);
+
     /**
      * Starts listening for HTTPS on {@code port}, presenting {@code certificate} (PEM) and proving it with
      * {@code privateKey} (PEM, or PKCS#8 or SEC1 DER). The buffers are parsed here and can be wiped afterwards.
@@ -26,6 +29,10 @@ public final class NativeHttpServer {
      */
     public static native boolean beginTls(int port, byte[] certificate, int certificateLength, byte[] privateKey,
             int privateKeyLength);
+
+    /** Starts HTTPS with a transport backlog request; transports clamp it to their supported limit. */
+    public static native boolean beginTls(int port, byte[] certificate, int certificateLength, byte[] privateKey,
+            int privateKeyLength, int backlog);
 
     /**
      * Returns {@code -1} when no client is waiting; otherwise reads the next request's body into {@code bodyBuffer},

@@ -169,10 +169,24 @@ alignas(WiFiServer) static unsigned char juno_http_server_storage[sizeof(WiFiSer
 static WiFiServer* juno_http_server_instance = nullptr;
 static JunoHttpClient juno_http_server_client;
 
-extern "C" void juno_http_server_begin(int32_t port) {
-  juno_http_server_instance = new (juno_http_server_storage) WiFiServer(static_cast<uint16_t>(port));
+static void juno_http_server_begin_with_limit(int32_t port, int32_t backlog) {
+  uint8_t maxClients = static_cast<uint8_t>(backlog < 1 ? 1 : backlog > 16 ? 16 : backlog);
+  juno_http_server_instance = new (juno_http_server_storage)
+      WiFiServer(static_cast<uint16_t>(port), maxClients);
   juno_http_server_instance->begin();
 }
+
+extern "C" void juno_http_server_begin(int32_t port) {
+  juno_http_server_begin_with_limit(port, 4);
+}
+
+extern "C" void juno_http_server_begin_with_backlog(int32_t port, int32_t backlog) {
+  juno_http_server_begin_with_limit(port, backlog);
+}
+
+extern "C" int32_t juno_http_server_begin_tls_with_backlog(int32_t port, const uint8_t* certificate,
+                                                             int32_t certificateLength, const uint8_t* privateKey,
+                                                             int32_t privateKeyLength, int32_t backlog);
 
 // PEM parsing wants the text NUL-terminated and counted with its NUL, which the caller's buffer need not have room for.
 static bool juno_https_parse(const uint8_t* text, int32_t length, bool key) {
@@ -204,6 +218,12 @@ static bool juno_https_parse(const uint8_t* text, int32_t length, bool key) {
 
 extern "C" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certificate, int32_t certificateLength,
                                                 const uint8_t* privateKey, int32_t privateKeyLength) {
+  return juno_http_server_begin_tls_with_backlog(port, certificate, certificateLength, privateKey, privateKeyLength, 4);
+}
+
+extern "C" int32_t juno_http_server_begin_tls_with_backlog(int32_t port, const uint8_t* certificate,
+                                                             int32_t certificateLength, const uint8_t* privateKey,
+                                                             int32_t privateKeyLength, int32_t backlog) {
   JUNO_HTTP_TRACE(Serial.println("[Juno HTTPS] initializing certificate and private key"));
   static const char personalization[] = "juno-https-server";
   mbedtls_ssl_config_init(&juno_https_config);
@@ -226,7 +246,7 @@ extern "C" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certi
   mbedtls_ssl_conf_rng(&juno_https_config, mbedtls_ctr_drbg_random, &juno_https_random);
   juno_https_configured = true;
   JUNO_HTTP_TRACE(Serial.println("[Juno HTTPS] TLS configuration ready"));
-  juno_http_server_begin(port);
+  juno_http_server_begin_with_limit(port, backlog);
   return 1;
 }
 
