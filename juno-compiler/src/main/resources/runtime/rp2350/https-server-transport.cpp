@@ -1,9 +1,14 @@
 #include <WiFiServerSecureBearSSL.h>
 
 using JunoHttpClient = BearSSL::WiFiClientSecure;
+static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 2u;
 alignas(BearSSL::WiFiServerSecure) static unsigned char juno_http_server_storage[sizeof(BearSSL::WiFiServerSecure)];
 static BearSSL::WiFiServerSecure* juno_http_server_instance = nullptr;
-static JunoHttpClient juno_http_server_client;
+static JunoHttpClient juno_http_server_clients[JUNO_HTTP_SERVER_MAX_WORKERS];
+
+static JunoHttpClient& juno_http_server_client(uint32_t slot) {
+  return juno_http_server_clients[slot < JUNO_HTTP_SERVER_MAX_WORKERS ? slot : 0u];
+}
 static BearSSL::X509List* juno_http_server_certificate = nullptr;
 static BearSSL::PrivateKey* juno_http_server_private_key = nullptr;
 
@@ -53,17 +58,23 @@ extern "C" int32_t juno_http_server_begin_tls_with_backlog(int32_t port, const u
   }
   juno_http_server_instance->begin(static_cast<uint16_t>(port),
                                     static_cast<uint8_t>(backlog < 1 ? 1 : backlog > 16 ? 16 : backlog));
+  juno_http_server_instance->setNoDelay(true);
   return 1;
 }
 
-static bool juno_http_server_next_client() {
+static bool juno_http_server_next_client(uint32_t slot) {
   if (juno_http_server_instance == nullptr) return false;
-  if (juno_http_server_client && juno_http_server_client.connected()) return true;
-  JunoHttpClient client = juno_http_server_instance->accept();
-  if (!client) return false;
-  juno_http_server_client = client;
+  JunoHttpClient& client = juno_http_server_client(slot);
+  if (client && client.connected()) return true;
+  JunoHttpClient accepted = juno_http_server_instance->accept();
+  if (!accepted) return false;
+  client = accepted;
   return true;
 }
 
-static void juno_http_server_release() {
+static void juno_http_server_transport_release(uint32_t) {
+}
+
+static void juno_http_server_transport_flush(uint32_t slot) {
+  juno_http_server_client(slot).flush();
 }

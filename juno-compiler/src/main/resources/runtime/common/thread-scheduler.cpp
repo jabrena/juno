@@ -70,6 +70,8 @@ struct JunoSlot {
   // The I/O worker running this thread's offloaded call, plus one (0: none).
   uint32_t ioWorker;
   JunoPortSlot port;
+  // The bounded HTTP server lease held by this thread, plus one (0: none).
+  uint32_t httpDevice;
 ${JUNO_SLOT_CARRIER_FIELD}};
 
 static constexpr uint32_t JUNO_NO_SLOT = 0xFFFFFFFFu;
@@ -82,6 +84,14 @@ static uint32_t juno_slot_capacity = JUNO_INITIAL_SLOTS;
 #define juno_slots (JUNO_SLOT_LIMIT == JUNO_INITIAL_SLOTS ? juno_initial_slots : juno_slot_table)
 #define juno_slot_count (JUNO_SLOT_LIMIT == JUNO_INITIAL_SLOTS ? JUNO_INITIAL_SLOTS : juno_slot_capacity)
 ${JUNO_SLOT_CARRIER_ACCESSOR}${JUNO_CURRENT_SLOT_DECLARATION}
+extern "C" uint32_t juno_http_server_current_device() {
+  return juno_slots[juno_current_slot].httpDevice;
+}
+
+extern "C" void juno_http_server_set_current_device(uint32_t device) {
+  juno_slots[juno_current_slot].httpDevice = device;
+}
+
 static uint32_t juno_live_threads = 0u;
 // Generated code may poll this word inline and call its safepoint only while it is non-zero: byte 0 says a thread
 // other than main lives, byte 1 that a collection stops the world. Each byte has its own writer under the runtime

@@ -1,17 +1,73 @@
 
-${JUNO_HTTP_SERVER_HEADER_STATE}static char juno_http_server_method_buf[8];
-static char juno_http_server_path_buf[96];
-static int32_t juno_http_server_content_length_value = -1;
+extern "C" uint32_t juno_http_server_current_device();
+extern "C" void juno_http_server_set_current_device(uint32_t device);
+
+static uint32_t juno_http_server_current_slot() {
+  uint32_t device = juno_http_server_current_device();
+  return device >= JUNO_IO_HTTP_FIRST && device < JUNO_IO_HTTP_FIRST + JUNO_HTTP_SERVER_MAX_WORKERS
+      ? device - JUNO_IO_HTTP_FIRST : 0u;
+}
+
+struct JunoHttpServerState {
+  char method[8];
+  char path[96];
+  int32_t contentLength;
+  bool requestKeepAlive;
+${JUNO_HTTP_SERVER_HEADER_STATE}
+  const uint8_t* requestData;
+  int32_t requestLength;
+  int32_t requestPosition;
+  int32_t requestUnread;
+  uint8_t responseBuffer[512];
+  int32_t responseLength;
+  bool responseOpen;
+  bool responseKeepAlive;
+  bool responseFailed;
+};
+
+static JunoHttpServerState juno_http_server_states[JUNO_HTTP_SERVER_MAX_WORKERS] = {};
+
+static JunoHttpServerState& juno_http_server_state() {
+  return juno_http_server_states[juno_http_server_current_slot()];
+}
+
+#define juno_http_server_method_buf (juno_http_server_state().method)
+#define juno_http_server_path_buf (juno_http_server_state().path)
+#define juno_http_server_content_length_value (juno_http_server_state().contentLength)
+#define juno_http_server_request_keep_alive (juno_http_server_state().requestKeepAlive)
+${JUNO_HTTP_SERVER_HEADER_MACROS}
+#define juno_http_server_request_data (juno_http_server_state().requestData)
+#define juno_http_server_request_length (juno_http_server_state().requestLength)
+#define juno_http_server_request_position (juno_http_server_state().requestPosition)
+#define juno_http_server_request_unread (juno_http_server_state().requestUnread)
+#define juno_http_server_response_buffer (juno_http_server_state().responseBuffer)
+#define juno_http_server_response_length (juno_http_server_state().responseLength)
+#define juno_http_server_response_open (juno_http_server_state().responseOpen)
+#define juno_http_server_response_keep_alive (juno_http_server_state().responseKeepAlive)
+#define juno_http_server_response_failed (juno_http_server_state().responseFailed)
+
 // Set by the request parser and consumed by the response shim. It remains true while an HTTP/1.1 connection is reused.
-static bool juno_http_server_request_keep_alive = false;
 static constexpr int32_t JUNO_HTTP_SERVER_DISCONNECTED_POLLS = 3;
 static constexpr int32_t JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;
 static constexpr unsigned long JUNO_HTTP_SERVER_IDLE_MS = 1000;
 
+static void juno_http_server_transport_release(uint32_t slot);
+static void juno_http_server_transport_flush(uint32_t slot);
+
+static void juno_http_server_release() {
+  uint32_t device = juno_http_server_current_device();
+  uint32_t slot = juno_http_server_current_slot();
+  juno_http_server_transport_release(slot);
+  if (device != 0u) {
+    juno_http_release(device);
+    juno_http_server_set_current_device(0u);
+  }
+}
+
 // Cancelled while it waits for a request: drop the client, so the next accept() starts afresh.
 static void juno_http_server_abort(void*) {
   juno_http_server_request_keep_alive = false;
-  juno_http_server_client.stop();
+  juno_http_server_client(juno_http_server_current_slot()).stop();
   juno_http_server_release();
 }
 
@@ -32,15 +88,18 @@ static void juno_http_server_accept_job(void* argument) {
 }
 
 extern "C" int32_t juno_http_server_accept(uint8_t* bodyBuffer, int32_t bodyBufferLength) {
-  JunoIoGuard guard(JUNO_IO_NETWORK, nullptr, juno_http_server_abort);
+  if (juno_http_server_current_device() == 0u) {
+    juno_http_server_set_current_device(juno_http_acquire(nullptr, juno_http_server_abort));
+  }
   JunoHttpServerAcceptJob job = {bodyBuffer, bodyBufferLength, -1};
   juno_io_offload(juno_http_server_accept_job, &job);
   return job.result;
 }
 
 static int32_t juno_http_server_accept_request(uint8_t* bodyBuffer, int32_t bodyBufferLength) {
-  if (!juno_http_server_next_client()) return -1;
-  JunoHttpClient& client = juno_http_server_client;
+  uint32_t slot = juno_http_server_current_slot();
+  if (!juno_http_server_next_client(slot)) return -1;
+  JunoHttpClient& client = juno_http_server_client(slot);
 ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
 
   int32_t methodLength = 0;
@@ -69,7 +128,7 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   // A client may send its request in several TCP segments, and on the UNO R4 WiFi available(), connected() and read()
   // are each a round trip to the WiFi module that can fail once without the peer having gone. So a gap in the data, a
   // failed read or a single "not connected" only waits for more; the peer counts as gone after several in a row.
-  // Browsers open spare connections that may never send a request, and this server serves one connection at a time:
+  // Browsers open spare connections that may never send a request; worker admission remains bounded:
   // a connection silent for JUNO_HTTP_SERVER_IDLE_MS is dropped, so it cannot hold up the requests queued behind it.
   const unsigned long started = millis();
   const unsigned long deadline = started + 5000;
@@ -217,7 +276,7 @@ static void juno_http_server_respond_job(void* argument) {
   const char* contentType = job->contentType;
   const char* body = job->body;
   int32_t bodyLength = job->bodyLength;
-  JunoHttpClient& client = juno_http_server_client;
+  JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
   client.print("HTTP/1.1 ");
   client.print(status);
   client.print(" \r\nContent-Type: ");
@@ -233,7 +292,6 @@ static void juno_http_server_respond_job(void* argument) {
 
 static void juno_http_server_respond_bytes(int32_t status, const char* contentType,
                                              const char* body, int32_t bodyLength) {
-  JunoIoGuard guard(JUNO_IO_NETWORK);
   JunoHttpServerRespondJob job = {status, contentType, body, bodyLength};
   juno_io_offload(juno_http_server_respond_job, &job);
 }
