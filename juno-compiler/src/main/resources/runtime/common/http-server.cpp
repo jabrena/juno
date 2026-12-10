@@ -2,11 +2,15 @@
 ${JUNO_HTTP_SERVER_HEADER_STATE}static char juno_http_server_method_buf[8];
 static char juno_http_server_path_buf[96];
 static int32_t juno_http_server_content_length_value = -1;
+// Set by the request parser and consumed by the response shim. It remains true while an HTTP/1.1 connection is reused.
+static bool juno_http_server_request_keep_alive = false;
 static constexpr int32_t JUNO_HTTP_SERVER_DISCONNECTED_POLLS = 3;
+static constexpr int32_t JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;
 static constexpr unsigned long JUNO_HTTP_SERVER_IDLE_MS = 1000;
 
 // Cancelled while it waits for a request: drop the client, so the next accept() starts afresh.
 static void juno_http_server_abort(void*) {
+  juno_http_server_request_keep_alive = false;
   juno_http_server_client.stop();
   juno_http_server_release();
 }
@@ -53,6 +57,14 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   int32_t written = 0;
   bool complete = false;
   int32_t disconnectedPolls = 0;
+  int32_t headerBytes = 0;
+  bool requestHttp11 = false;
+  bool connectionClose = false;
+  int32_t versionMatch = 0;
+  int32_t connectionCloseMatch = 0;
+  const char* http11Marker = "HTTP/1.1";
+  const char* connectionCloseMarker = "connection: close";
+  const unsigned long idleMillis = juno_http_server_request_keep_alive ? 5000 : JUNO_HTTP_SERVER_IDLE_MS;
 
   // A client may send its request in several TCP segments, and on the UNO R4 WiFi available(), connected() and read()
   // are each a round trip to the WiFi module that can fail once without the peer having gone. So a gap in the data, a
@@ -64,7 +76,7 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   bool receivedAny = false;
   while (millis() < deadline) {
     if (!client.available()) {
-      if (!receivedAny && millis() - started >= JUNO_HTTP_SERVER_IDLE_MS) break;
+      if (!receivedAny && millis() - started >= idleMillis) break;
       if (!client.connected() && ++disconnectedPolls >= JUNO_HTTP_SERVER_DISCONNECTED_POLLS) break;
       juno_io_wait(1);
       continue;
@@ -77,6 +89,7 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
     disconnectedPolls = 0;
     receivedAny = true;
     char c = static_cast<char>(value);
+    if (!inBody && ++headerBytes > JUNO_HTTP_SERVER_MAX_HEADER_BYTES) break;
 
     if (!gotRequestLine) {
       if (requestLinePhase == 0) {
@@ -92,16 +105,30 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
           juno_http_server_path_buf[pathLength++] = c;
         }
       } else if (c == '\n') {
+        requestHttp11 = versionMatch == 8;
         gotRequestLine = true;
         // The request line's CRLF starts the blank-line match, so a request with no headers ends too.
         recent[2] = '\r';
         recent[3] = '\n';
+      } else if (versionMatch >= 0 && versionMatch < 8 && c == http11Marker[versionMatch]) {
+        versionMatch++;
+      } else if (c != '\r') {
+        versionMatch = -1;
       }
       continue;
     }
 
     if (!inBody) {
       char lower = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+      if (connectionCloseMatch < 17 && lower == connectionCloseMarker[connectionCloseMatch]) {
+        connectionCloseMatch++;
+        if (connectionCloseMatch == 17) {
+          connectionClose = true;
+          connectionCloseMatch = 0;
+        }
+      } else {
+        connectionCloseMatch = lower == connectionCloseMarker[0] ? 1 : 0;
+      }
       if (inContentLengthValue) {
         if (c >= '0' && c <= '9') contentLength = contentLength * 10 + (c - '0');
         else if (c != ' ') inContentLengthValue = false;
@@ -144,6 +171,7 @@ ${JUNO_HTTP_SERVER_HEADER_CAPTURE}      recent[0] = recent[1];
   if (!complete) {
     // A request cut off before its headers (or declared body) ended must not reach the program: its partial path
     // would be answered as if the client had asked for it, e.g. a 404 for a uuid that does exist.
+    juno_http_server_request_keep_alive = false;
     client.stop();
     juno_http_server_release();
     juno_http_server_method_buf[0] = '\0';
@@ -152,6 +180,7 @@ ${JUNO_HTTP_SERVER_HEADER_CAPTURE}      recent[0] = recent[1];
   }
   juno_http_server_method_buf[methodLength] = '\0';
   juno_http_server_path_buf[pathLength] = '\0';
+  juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;
   if (hasContentLength) juno_http_server_content_length_value = contentLength;
   int32_t received = written < bodyBufferLength ? written : bodyBufferLength;
   if (juno_http_server_request_received != nullptr) {
@@ -198,6 +227,7 @@ static void juno_http_server_respond_job(void* argument) {
   client.print("\r\nConnection: close\r\n\r\n");
   client.write(reinterpret_cast<const uint8_t*>(body), static_cast<size_t>(bodyLength));
   client.stop();
+  juno_http_server_request_keep_alive = false;
   juno_http_server_release();
 }
 

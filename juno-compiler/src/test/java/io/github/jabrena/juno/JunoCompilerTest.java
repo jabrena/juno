@@ -4821,14 +4821,51 @@ class JunoCompilerTest {
                     "if (hasContentLength) juno_http_server_content_length_value = contentLength;",
                     "extern \"C\" void juno_http_server_respond(",
                     "extern \"C\" int32_t juno_string_equals(int32_t a, int32_t b)",
-                    "return static_cast<int32_t>(reinterpret_cast<intptr_t>(juno_http_server_path_buf));");
+                    "return static_cast<int32_t>(reinterpret_cast<intptr_t>(juno_http_server_path_buf));",
+                    "juno_http_server_client = JunoHttpClient();");
             // A long path (e.g. /api/v1/mailbox/<uuid>) must come back whole, not null.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_pool_copy");
             // A connection that never sends a request (a browser's spare socket) is dropped instead of stalling the queue.
             assertThat(result.runtimeShim()).contains("JUNO_HTTP_SERVER_IDLE_MS = 1000;",
-                    "if (!receivedAny && millis() - started >= JUNO_HTTP_SERVER_IDLE_MS) break;");
+                    "JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;",
+                    "if (!inBody && ++headerBytes > JUNO_HTTP_SERVER_MAX_HEADER_BYTES) break;",
+                    "const unsigned long idleMillis = juno_http_server_request_keep_alive ? 5000 : JUNO_HTTP_SERVER_IDLE_MS;",
+                    "if (!receivedAny && millis() - started >= idleMillis) break;",
+                    "juno_http_server_request_keep_alive = false;",
+                    "juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;");
             // A server that never reads a header gets neither the header buffer nor a leftover hook.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_headers", "${JUNO_HTTP_SERVER_HEADER");
+        }
+
+        @Test
+        @DisplayName("Lowers HttpServer response byte-array writes through the bulk socket stream")
+        void shouldLowerHttpServerResponseByteArrayWrites() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.jdk.net.InetSocketAddress;
+                    import io.github.jabrena.juno.jdk.net.httpserver.HttpServer;
+                    public final class HttpServerResponseBytesDemo {
+                        public static void main(String[] args) throws Exception {
+                            HttpServer server = HttpServer.create(new InetSocketAddress(80), 1);
+                            server.createContext("/", exchange -> exchange.getResponseBody().write(new byte[16], 2, 8));
+                            server.start();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.HttpServerResponseBytesDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HttpServerResponseBytesDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_socket_output_stream_write")
+                    .doesNotContain("bl juno_http_server_response_write_byte");
+            assertThat(result.runtimeShim()).contains(
+                    "static bool juno_http_server_response_append_bytes(",
+                    "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
+                    "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
+                    "Connection: keep-alive");
         }
 
         @Test

@@ -7,6 +7,7 @@ static constexpr int32_t JUNO_HTTP_SERVER_RESPONSE_CAPACITY = 512;
 static uint8_t juno_http_server_response_buffer[JUNO_HTTP_SERVER_RESPONSE_CAPACITY];
 static int32_t juno_http_server_response_length = 0;
 static bool juno_http_server_response_open = false;
+static bool juno_http_server_response_keep_alive = false;
 // Set when the client stops taking bytes; every later write then throws IOException, as the JDK's stream does.
 static bool juno_http_server_response_failed = false;
 
@@ -27,7 +28,8 @@ static void juno_http_server_response_head_job(void* argument) {
     client.print("\r\nContent-Length: ");
     client.print(job->length > 0 ? job->length : 0);
   }
-  client.print("\r\nConnection: close\r\n\r\n");
+  client.print(juno_http_server_response_keep_alive ? "\r\nConnection: keep-alive\r\n\r\n"
+                                                     : "\r\nConnection: close\r\n\r\n");
 }
 
 static void juno_http_server_response_flush_job(void*) {
@@ -55,6 +57,22 @@ static bool juno_http_server_response_append(uint8_t value) {
   return true;
 }
 
+static bool juno_http_server_response_append_bytes(const uint8_t* payload, int32_t offset, int32_t length) {
+  if (!juno_http_server_response_open) return true;
+  while (length > 0) {
+    if (juno_http_server_response_length == JUNO_HTTP_SERVER_RESPONSE_CAPACITY) juno_http_server_response_flush();
+    if (juno_http_server_response_failed) return false;
+    int32_t available = JUNO_HTTP_SERVER_RESPONSE_CAPACITY - juno_http_server_response_length;
+    int32_t chunk = length < available ? length : available;
+    memcpy(juno_http_server_response_buffer + juno_http_server_response_length, payload + offset,
+        static_cast<size_t>(chunk));
+    juno_http_server_response_length += chunk;
+    offset += chunk;
+    length -= chunk;
+  }
+  return true;
+}
+
 // The body stream's writes are socket-stream calls, which check for a pending exception afterwards.
 static void juno_http_server_response_raise() {
   juno_socket_raise(JUNO_SOCKET_IO, "The client closed the connection");
@@ -62,7 +80,9 @@ static void juno_http_server_response_raise() {
 
 static void juno_http_server_response_end_job(void*) {
   juno_http_server_response_flush_job(nullptr);
+  if (juno_http_server_response_keep_alive) return;
   juno_http_server_client.stop();
+  juno_http_server_request_keep_alive = false;
   juno_http_server_release();
 }
 
@@ -72,11 +92,8 @@ extern "C" void juno_socket_register_output_stream(
 
 static void juno_http_server_response_stream_write(int32_t, const uint8_t* payload, int32_t offset, int32_t length) {
   if (payload == nullptr || offset < 0 || length < 0) return;
-  for (int32_t index = 0; index < length; index++) {
-    if (!juno_http_server_response_append(payload[offset + index])) {
-      juno_http_server_response_raise();
-      return;
-    }
+  if (!juno_http_server_response_append_bytes(payload, offset, length)) {
+    juno_http_server_response_raise();
   }
 }
 
@@ -100,6 +117,8 @@ extern "C" void juno_http_server_response_begin(int32_t status, const char* cont
   juno_http_server_response_length = 0;
   juno_http_server_response_open = true;
   juno_http_server_response_failed = false;
+  // Unknown-length responses (length == 0) require connection close for framing; -1 is the JDK no-body form.
+  juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;
   JunoIoGuard guard(JUNO_IO_NETWORK);
   JunoHttpServerResponseHeadJob job = {status, contentType, length};
   juno_io_offload(juno_http_server_response_head_job, &job);

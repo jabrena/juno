@@ -47,6 +47,7 @@ extern "C" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certi
 
 static bool juno_http_server_next_client() {
   if (juno_http_server_instance == nullptr) return false;
+  if (juno_http_server_client && juno_http_server_client.connected()) return true;
   JunoHttpClient client = juno_http_server_instance->accept();
   if (!client) return false;
   juno_http_server_client = client;

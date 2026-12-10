@@ -11,6 +11,7 @@ extern "C" void juno_http_server_begin(int32_t port) {
 
 static bool juno_http_server_next_client() {
   if (juno_http_server_instance == nullptr) return false;
+  if (juno_http_server_client && juno_http_server_client.connected()) return true;
   WiFiClient client = juno_http_server_instance->available();
   if (!client) return false;
   juno_http_server_client = client;
