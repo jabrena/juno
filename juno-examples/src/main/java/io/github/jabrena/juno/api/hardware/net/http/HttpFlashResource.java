@@ -1,40 +1,50 @@
 package io.github.jabrena.juno.api.hardware.net.http;
 
 import io.github.jabrena.juno.hardware.MCU;
-import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
+import io.github.jabrena.juno.jdk.net.InetSocketAddress;
+import io.github.jabrena.juno.jdk.net.httpserver.HttpExchange;
+import io.github.jabrena.juno.jdk.net.httpserver.HttpServer;
 import io.github.jabrena.juno.util.Delay;
 
+import java.io.IOException;
+
 /**
- * Board smoke test for serving a linked classpath resource directly from flash. The response body never enters a Java
- * byte buffer; the host-side probe requests {@code /flash-test.txt} after the board prints its address.
+ * Board smoke test for serving a linked classpath resource through the public HTTP API. The resource is served directly
+ * from flash; the host-side probe requests {@code /flash-test.txt} after the board prints its address.
  */
 public final class HttpFlashResource {
     private static final Wifi WIFI = MCU.getWifi();
-    private static final byte[] REQUEST_BODY = new byte[8];
 
     private HttpFlashResource() {
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
         connectWifi();
         printLocalIp();
-        NativeHttpServer.begin(80, 4);
+        HttpServer server = HttpServer.create(new InetSocketAddress(80), 4);
+        server.createContext("/", HttpFlashResource::handle);
+        server.start();
         Serial.println("flash resource listening");
         while (true) {
-            if (NativeHttpServer.accept(REQUEST_BODY, REQUEST_BODY.length) >= 0) {
-                if (NativeHttpServer.path().equals("/flash-test.txt")) {
-                    NativeHttpServer.respondResource(200, "/http/flash-test.txt", "text/plain");
-                } else {
-                    NativeHttpServer.respond(404, "text/plain", "not found");
-                }
-            }
             Delay.millis(10);
         }
+    }
+
+    private static void handle(HttpExchange exchange) throws IOException {
+        if (!exchange.getRequestURI().getPath().equals("/flash-test.txt")) {
+            sendNotFound(exchange);
+            return;
+        }
+        HttpServer.respondResource(200, "/http/flash-test.txt", "text/plain");
+    }
+
+    private static void sendNotFound(HttpExchange exchange) throws IOException {
+        HttpServer.respond(404, "text/plain", "not found");
     }
 
     private static void connectWifi() {
