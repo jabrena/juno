@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.models;
+package io.github.jabrena.juno.usecases.ai.dm;
 
 /**
  * A depth-limited negamax search with alpha-beta pruning that labels Connect Four moves for training.

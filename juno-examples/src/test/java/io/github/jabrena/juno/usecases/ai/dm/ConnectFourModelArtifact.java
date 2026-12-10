@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.models;
+package io.github.jabrena.juno.usecases.ai.dm;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.SharedWeightJevTrainer;
@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** The reproducible JEV1 artifact for the trained Connect Four model, {@code dm/CONNECT_FOUR.JEV}. */
+/** The reproducible JEV1 artifact for the trained Connect Four model, {@code juno-examples/src/main/resources/ai/dm/CONNECT_FOUR.JEV}. */
 public final class ConnectFourModelArtifact {
     /** The oracle's search depth for the training labels. */
     public static final int ORACLE_DEPTH = 6;

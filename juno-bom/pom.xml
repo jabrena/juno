@@ -47,11 +47,6 @@
                 <artifactId>juno-dm</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>io.github.jabrena</groupId>
-                <artifactId>juno-models</artifactId>
-                <version>${project.version}</version>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>

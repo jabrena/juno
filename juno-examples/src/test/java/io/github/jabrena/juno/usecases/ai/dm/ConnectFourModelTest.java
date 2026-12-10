@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.models;
+package io.github.jabrena.juno.usecases.ai.dm;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
@@ -6,9 +6,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.Random;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -182,8 +182,6 @@ class ConnectFourModelTest {
     }
 
     private static byte[] trackedArtifact() throws IOException {
-        try (InputStream artifact = ConnectFourModelTest.class.getResourceAsStream("/dm/CONNECT_FOUR.JEV")) {
-            return Objects.requireNonNull(artifact, "dm/CONNECT_FOUR.JEV").readAllBytes();
-        }
+        return Files.readAllBytes(Path.of("src/main/resources/ai/dm/CONNECT_FOUR.JEV"));
     }
 }

@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Runner machine player")
 class RunnerMachinePlayerTest {
     /** The tracked model the board links with {@code -Djuno.dm.model}, from juno-examples' working directory. */
-    private static final Path TRACKED = Path.of("../juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV");
+    private static final Path TRACKED = Path.of("src/main/resources/ai/dm/RUNNER.JEV");
 
     @Test
     @DisplayName("The tracked RUNNER.JEV is what the training produces today")

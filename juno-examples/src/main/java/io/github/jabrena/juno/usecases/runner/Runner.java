@@ -29,7 +29,7 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
  * when the robot hits an obstacle. Before each run KEY chooses between HUMAN and MACHINE and BOOT starts it; in a
  * machine run BOOT pauses, with the same two buttons to continue or go back to the title. MACHINE is a JEV1 decision
  * model trained to survive the game, linked at build time with
- * {@code -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV}.
+ * {@code -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV}.
  *
  * <p>While a splash screen plays a time-lapse of the day, the board joins Wi-Fi with the {@code wifi.ssid} and {@code wifi.password} from its secret store,
  * geolocates its public IP and asks for the local time there; the scenery is then painted for the morning, the
