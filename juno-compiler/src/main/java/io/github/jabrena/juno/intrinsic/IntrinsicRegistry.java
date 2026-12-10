@@ -555,6 +555,8 @@ public final class IntrinsicRegistry {
                     "(Ljava/lang/String;[BI)I"), Intrinsic.HTTP_SERVER_HEADER),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeHttpServer", "respond",
                     "(ILjava/lang/String;Ljava/lang/String;)V"), Intrinsic.HTTP_SERVER_RESPOND),
+            Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeHttpServer", "respondResource",
+                    "(ILjava/lang/String;Ljava/lang/String;)V"), Intrinsic.HTTP_SERVER_RESPOND_RESOURCE),
             Map.entry(new MethodRef("com/sun/net/httpserver/HttpServer", "registerResponseStream",
                     "(Ljava/io/OutputStream;)V"), Intrinsic.HTTP_SERVER_RESPONSE_STREAM),
             Map.entry(new MethodRef("com/sun/net/httpserver/HttpServer", "beginResponse",

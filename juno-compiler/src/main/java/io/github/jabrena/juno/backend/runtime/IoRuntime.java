@@ -224,6 +224,13 @@ public final class IoRuntime {
 
                 static void juno_http_release(uint32_t) {
                 }
+
+                extern "C" uint32_t juno_http_server_current_device() {
+                  return 0u;
+                }
+
+                extern "C" void juno_http_server_set_current_device(uint32_t) {
+                }
                 """;
         return """
 

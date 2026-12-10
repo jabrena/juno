@@ -113,7 +113,8 @@ final class CapabilityRequirements {
         require(required, Capability.HTTP_SERVER, Intrinsic.HTTP_SERVER_BEGIN, Intrinsic.HTTP_SERVER_BEGIN_BACKLOG,
                 Intrinsic.HTTP_SERVER_ACCEPT,
                 Intrinsic.HTTP_SERVER_METHOD, Intrinsic.HTTP_SERVER_PATH, Intrinsic.HTTP_SERVER_CONTENT_LENGTH,
-                Intrinsic.HTTP_SERVER_HEADER, Intrinsic.HTTP_SERVER_RESPOND, Intrinsic.HTTP_SERVER_RESPONSE_BEGIN,
+                Intrinsic.HTTP_SERVER_HEADER, Intrinsic.HTTP_SERVER_RESPOND, Intrinsic.HTTP_SERVER_RESPOND_RESOURCE,
+                Intrinsic.HTTP_SERVER_RESPONSE_BEGIN,
                 Intrinsic.HTTP_SERVER_REQUEST_STREAM, Intrinsic.HTTP_SERVER_BEGIN_TLS, Intrinsic.HTTP_SERVER_BEGIN_TLS_BACKLOG);
         require(required, Capability.HTTPS_SERVER, Intrinsic.HTTP_SERVER_BEGIN_TLS, Intrinsic.HTTP_SERVER_BEGIN_TLS_BACKLOG);
         require(required, Capability.CAMERA, Intrinsic.CAMERA_BEGIN, Intrinsic.CAMERA_CAPTURE,

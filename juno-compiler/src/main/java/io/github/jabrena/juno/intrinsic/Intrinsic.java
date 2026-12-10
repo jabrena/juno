@@ -286,6 +286,7 @@ public enum Intrinsic {
     /** {@code HttpServer.header}: one request header's value, copied into a caller-owned buffer. */
     HTTP_SERVER_HEADER,
     HTTP_SERVER_RESPOND,
+    HTTP_SERVER_RESPOND_RESOURCE,
     HTTP_SERVER_RESPONSE_STREAM,
     HTTP_SERVER_RESPONSE_BEGIN,
     HTTP_SERVER_RESPONSE_WRITE_BYTE,

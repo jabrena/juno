@@ -10,7 +10,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * A bounded, single-connection subset of the JDK {@code HttpServer}, dispatched cooperatively by {@link #handleNext}.
+ * A bounded-worker subset of the JDK {@code HttpServer}, dispatched cooperatively by worker loops.
  * Large response byte-array writes use the transport's bulk path, which can bypass the response staging buffer.
  * Context handlers and the exchange are allocated when the server is configured; request polling reuses its body
  * buffer and exchange object.
@@ -18,6 +18,7 @@ import java.io.OutputStream;
 public class HttpServer {
     static final int DEFAULT_BODY_CAPACITY = 512;
     static final int DEFAULT_BACKLOG = 4;
+    static final int MAX_WORKERS = 2;
 
     static native void registerResponseStream(OutputStream stream);
 
@@ -33,7 +34,7 @@ public class HttpServer {
     protected final int port;
     protected final int backlog;
     private final int bodyCapacity;
-    private final HttpExchange exchange;
+    private final HttpExchange[] exchanges;
     private @Nullable HttpContext contexts = null;
     /** Whether {@link #start()} has run. */
     protected boolean started;
@@ -43,7 +44,10 @@ public class HttpServer {
         this.port = port;
         this.bodyCapacity = bodyCapacity;
         this.backlog = backlog;
-        exchange = new HttpExchange(new byte[DEFAULT_BODY_CAPACITY]);
+        exchanges = new HttpExchange[MAX_WORKERS];
+        for (int index = 0; index < exchanges.length; index++) {
+            exchanges[index] = new HttpExchange(new byte[DEFAULT_BODY_CAPACITY]);
+        }
     }
 
     /** JDK-shaped listener factory; this board implementation binds the selected board's Wi-Fi interface. */
@@ -99,28 +103,27 @@ public class HttpServer {
     protected final void startDispatchLoop() {
         if (started) throw new IllegalStateException("server already started");
         started = true;
-        Thread.startVirtualThread(this::serve);
+        for (HttpExchange exchange : exchanges) Thread.startVirtualThread(() -> serve(exchange));
     }
 
     /**
-     * Serves requests one at a time for as long as the server runs. A handler's {@code IOException}, such as a write to
-     * a client that has hung up, ends only that exchange: its response is closed, which frees the connection, and the
-     * next request is served, as the JDK's server does.
+     * Serves requests for as long as the server runs. A handler's {@code IOException}, such as a write to a client that
+     * has hung up, ends only that worker's exchange; the bounded worker pool then accepts the next request.
      */
-    private void serve() {
+    private void serve(HttpExchange exchange) {
         while (started) {
             try {
-                if (!handleNext()) {
+                if (!handleNext(exchange)) {
                     Delay.millis(10);
                 }
             } catch (IOException exception) {
-                abandon();
+                abandon(exchange);
                 Delay.millis(10);
             }
         }
     }
 
-    private void abandon() {
+    private void abandon(HttpExchange exchange) {
         try {
             exchange.getResponseBody().close();
         } catch (IOException ignored) {
@@ -129,7 +132,7 @@ public class HttpServer {
     }
 
     /** Polls once and synchronously invokes the best matching handler, if a request is waiting. */
-    private boolean handleNext() throws IOException {
+    private boolean handleNext(HttpExchange exchange) throws IOException {
         if (!started) throw new IllegalStateException("server not started");
         int length = NativeHttpServer.accept(exchange.requestBuffer(), bodyCapacity);
         if (length < 0) return false;
