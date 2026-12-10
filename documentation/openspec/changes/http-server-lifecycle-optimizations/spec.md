@@ -1,0 +1,34 @@
+# Specification
+
+## Requirement: bounded longest-prefix dispatch
+
+The server MUST retain contexts in descending path-prefix length and MUST
+dispatch the first matching prefix.
+
+### Scenario: nested routes
+
+- Given `/`, `/api`, and `/api/led` are registered
+- When `/api/led/state` is dispatched
+- Then the `/api/led` handler is selected without scanning less-specific routes
+
+## Requirement: framed HTTP/1.1 keep-alive
+
+The response transport MUST reuse an HTTP/1.1 client when the request does not
+request close and the response has a known frame length.
+
+### Scenario: two requests on one client
+
+- Given two HTTP/1.1 requests arrive on one TCP connection
+- When both handlers send known-length responses
+- Then both responses advertise `Connection: keep-alive` and are served
+
+### Scenario: explicit close
+
+- Given a request contains `Connection: close`
+- When its response is sent
+- Then the response advertises close and the client is released
+
+## Requirement: bounded headers
+
+The parser MUST reject a request after 2048 header bytes before invoking its
+handler.
