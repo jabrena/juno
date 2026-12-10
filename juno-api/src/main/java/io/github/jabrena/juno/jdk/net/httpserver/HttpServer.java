@@ -11,6 +11,7 @@ import java.io.OutputStream;
 
 /**
  * A bounded, single-connection subset of the JDK {@code HttpServer}, dispatched cooperatively by {@link #handleNext}.
+ * Large response byte-array writes use the transport's bulk path, which can bypass the response staging buffer.
  * Context handlers and the exchange are allocated when the server is configured; request polling reuses its body
  * buffer and exchange object.
  */

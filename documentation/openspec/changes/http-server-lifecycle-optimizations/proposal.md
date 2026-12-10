@@ -37,4 +37,6 @@ contracts and measurements.
 - Non-negative backlog values are preserved through the compiler; zero uses the
   project default, ESP32/RP2350 clamp the transport limit to a safe range, and
   UNO R4 retains the WiFiS3 modem default because its SDK has no backlog API.
+- Large response byte-array writes bypass the fixed response staging buffer
+  when it is empty, avoiding a redundant copy for static payloads.
 - UNO R4 serial counters and repeated requests confirm the lifecycle behavior.

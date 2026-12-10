@@ -11,6 +11,12 @@ static bool juno_http_server_response_keep_alive = false;
 // Set when the client stops taking bytes; every later write then throws IOException, as the JDK's stream does.
 static bool juno_http_server_response_failed = false;
 
+struct JunoHttpServerDirectWriteJob {
+  const uint8_t* payload;
+  int32_t length;
+  bool success;
+};
+
 struct JunoHttpServerResponseHeadJob {
   int32_t status;
   const char* contentType;
@@ -48,6 +54,22 @@ static void juno_http_server_response_flush() {
   juno_io_offload(juno_http_server_response_flush_job, nullptr);
 }
 
+static void juno_http_server_response_direct_write_job(void* argument) {
+  auto* job = static_cast<JunoHttpServerDirectWriteJob*>(argument);
+  size_t length = static_cast<size_t>(job->length);
+  job->success = juno_http_server_client.write(job->payload, length) == length
+      && juno_http_server_client.connected();
+}
+
+// Large caller-owned buffers bypass the fixed response buffer when it is empty. This avoids a second copy for static
+// resources while retaining the bounded buffer for small writes and partial chunks.
+static bool juno_http_server_response_direct_write(const uint8_t* payload, int32_t length) {
+  JunoHttpServerDirectWriteJob job = {payload, length, false};
+  JunoIoGuard guard(JUNO_IO_NETWORK);
+  juno_io_offload(juno_http_server_response_direct_write_job, &job);
+  return job.success;
+}
+
 // Buffers one body byte; false once the client has stopped taking bytes.
 static bool juno_http_server_response_append(uint8_t value) {
   if (!juno_http_server_response_open) return true;
@@ -60,6 +82,13 @@ static bool juno_http_server_response_append(uint8_t value) {
 static bool juno_http_server_response_append_bytes(const uint8_t* payload, int32_t offset, int32_t length) {
   if (!juno_http_server_response_open) return true;
   while (length > 0) {
+    if (juno_http_server_response_length == 0 && length >= JUNO_HTTP_SERVER_RESPONSE_CAPACITY) {
+      if (!juno_http_server_response_direct_write(payload + offset, length)) {
+        juno_http_server_response_failed = true;
+        return false;
+      }
+      return true;
+    }
     if (juno_http_server_response_length == JUNO_HTTP_SERVER_RESPONSE_CAPACITY) juno_http_server_response_flush();
     if (juno_http_server_response_failed) return false;
     int32_t available = JUNO_HTTP_SERVER_RESPONSE_CAPACITY - juno_http_server_response_length;

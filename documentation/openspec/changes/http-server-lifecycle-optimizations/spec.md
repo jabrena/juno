@@ -60,3 +60,17 @@ an unbounded queue.
 - Given a server is created with backlog `-1`
 - When the factory validates its arguments
 - Then it throws `IllegalArgumentException` before starting the listener
+
+## Requirement: bulk static responses
+
+The response stream MUST preserve the existing bounded staging buffer for
+partial writes and MUST write a large caller-owned byte range directly to the
+client when the staging buffer is empty. The direct path MUST report a failed
+write as an I/O failure and MUST not allocate a second payload buffer.
+
+### Scenario: large static payload
+
+- Given a response writes a byte array at least as large as the response buffer
+- When the response buffer is empty
+- Then the transport sends the caller-owned range through one bulk client write
+  without copying it into the staging buffer

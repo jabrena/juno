@@ -13,3 +13,7 @@
 - [x] Clamp ESP32/RP2350 listener limits and document the UNO R4 WiFiS3
   platform limitation.
 - [x] Add backlog normalization and generated-runtime regression coverage.
+- [x] Add a direct bulk-write path for large static response payloads.
+- [ ] Introduce multiple concurrent HTTP workers; the current native transport
+  has one shared parser/client/response state and must be redesigned before
+  parallel handlers are safe.

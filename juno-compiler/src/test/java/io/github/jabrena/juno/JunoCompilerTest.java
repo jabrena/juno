@@ -4864,6 +4864,8 @@ class JunoCompilerTest {
                     .doesNotContain("bl juno_http_server_response_write_byte");
             assertThat(result.runtimeShim()).contains(
                     "static bool juno_http_server_response_append_bytes(",
+                    "static bool juno_http_server_response_direct_write(",
+                    "juno_http_server_response_direct_write(payload + offset, length)",
                     "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
                     "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
                     "Connection: keep-alive");

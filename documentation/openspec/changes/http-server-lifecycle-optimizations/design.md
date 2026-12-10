@@ -23,3 +23,9 @@ constructor, and RP2350 maps it to the WiFiServer `begin` backlog parameter;
 both clamp the value to the transport's bounded range. WiFiS3 on UNO R4 does
 not expose a backlog overload, so its transport accepts the compiler argument
 but delegates to the modem-managed listener default.
+
+Response byte-array writes already arrive at the runtime through the socket
+stream's bulk hook. When the fixed response buffer is empty and the remaining
+payload is at least one buffer wide, the runtime writes that caller-owned range
+directly to the client. Smaller or partial writes retain the fixed staging
+buffer, keeping memory bounded.
