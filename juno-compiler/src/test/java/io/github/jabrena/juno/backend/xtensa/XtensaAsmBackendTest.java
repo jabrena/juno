@@ -645,6 +645,7 @@ class XtensaAsmBackendTest {
         // Then
         assertThat(result.runtimeShim()).contains("juno_http_server_begin(",
                 "WiFiServer(static_cast<uint16_t>(port), maxClients)",
+                "juno_http_server_instance->setNoDelay(true);",
                 "#include <new>");
         assertThat(result.runtimeShim()).doesNotContain("mbedtls", "juno_http_server_begin_tls");
     }
@@ -667,9 +668,12 @@ class XtensaAsmBackendTest {
         // Then
         assertThat(result.assembly()).contains("juno_http_server_begin_tls", "juno_http_server_accept");
         assertThat(result.runtimeShim()).contains("#include <mbedtls/ssl.h>",
+                "#include <mbedtls/ssl_ticket.h>",
                 "extern \"C\" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certificate,",
                 "MBEDTLS_SSL_IS_SERVER", "class JunoHttpsServerClient",
-                "using JunoHttpClient = JunoHttpsServerClient;", "return juno_http_server_client.open(client);",
+                "using JunoHttpClient = JunoHttpsServerClient;", "socket.setNoDelay(true);",
+                "mbedtls_ssl_ticket_setup", "mbedtls_ssl_conf_session_tickets_cb",
+                "return client.open(accepted);",
                 "#if MBEDTLS_VERSION_MAJOR >= 3", "extern \"C\" int32_t juno_http_server_accept(");
     }
 

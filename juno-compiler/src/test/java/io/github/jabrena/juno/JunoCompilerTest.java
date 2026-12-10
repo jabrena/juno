@@ -130,6 +130,27 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Serves a linked classpath resource directly from flash")
+        void shouldServeClasspathResourceFromFlash() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
+                    public final class FlashResourceServer {
+                        public static void main(String[] args) {
+                            NativeHttpServer.respondResource(200, "/hello.txt", "text/plain");
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.FlashResourceServer", source);
+            Files.writeString(temporaryDirectory.resolve("hello.txt"), "hello");
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.FlashResourceServer");
+
+            assertThat(result.runtimeShim()).contains("juno_http_server_respond_resource",
+                    "juno_http_server_respond_flash", "104, 101, 108, 108, 111");
+        }
+
+        @Test
         @DisplayName("Compiles the static PSRAM API only on an ESP32 target and emits helpers once")
         void shouldCompileStaticPsramApiOnNanoEsp32() throws Exception {
             String source = """
@@ -4822,7 +4843,7 @@ class JunoCompilerTest {
                     "extern \"C\" void juno_http_server_respond(",
                     "extern \"C\" int32_t juno_string_equals(int32_t a, int32_t b)",
                     "return static_cast<int32_t>(reinterpret_cast<intptr_t>(juno_http_server_path_buf));",
-                    "juno_http_server_client = JunoHttpClient();");
+                    "client = JunoHttpClient();");
             // A long path (e.g. /api/v1/mailbox/<uuid>) must come back whole, not null.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_pool_copy");
             // A connection that never sends a request (a browser's spare socket) is dropped instead of stalling the queue.
@@ -4898,8 +4919,8 @@ class JunoCompilerTest {
             // Then
             assertThat(result.assembly()).contains("bl juno_http_server_header", ".asciz \"Mailbox-API-Key\"");
             assertThat(result.runtimeShim()).contains(
-                    "static char juno_http_server_headers_buf[384];",
-                    "  juno_http_server_headers_length = 0;",
+                    "char headers[384];",
+                    "juno_http_server_headers_length = 0;",
                     "juno_http_server_headers_buf[juno_http_server_headers_length++] = c;",
                     "extern \"C\" int32_t juno_http_server_header(const char* name, uint8_t* out, int32_t outLength)",
                     "lines[lineEnd] != '\\n'")
