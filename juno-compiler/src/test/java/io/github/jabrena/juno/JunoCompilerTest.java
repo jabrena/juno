@@ -147,7 +147,8 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.FlashResourceServer");
 
             assertThat(result.runtimeShim()).contains("juno_http_server_respond_resource",
-                    "juno_http_server_respond_flash", "104, 101, 108, 108, 111");
+                    "juno_http_server_respond_flash", "juno_socket_raise", "juno_tcp_open",
+                    "104, 101, 108, 108, 111");
         }
 
         @Test

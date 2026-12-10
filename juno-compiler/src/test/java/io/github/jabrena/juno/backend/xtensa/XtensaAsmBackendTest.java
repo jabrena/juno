@@ -673,6 +673,7 @@ class XtensaAsmBackendTest {
                 "MBEDTLS_SSL_IS_SERVER", "class JunoHttpsServerClient",
                 "using JunoHttpClient = JunoHttpsServerClient;", "socket.setNoDelay(true);",
                 "mbedtls_ssl_ticket_setup", "mbedtls_ssl_conf_session_tickets_cb",
+                "#include <mbedtls/ssl_cache.h>", "mbedtls_ssl_cache_init", "mbedtls_ssl_conf_session_cache",
                 "return client.open(accepted);",
                 "#if MBEDTLS_VERSION_MAJOR >= 3", "extern \"C\" int32_t juno_http_server_accept(");
     }
