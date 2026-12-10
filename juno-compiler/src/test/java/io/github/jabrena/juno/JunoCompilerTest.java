@@ -134,10 +134,10 @@ class JunoCompilerTest {
         void shouldServeClasspathResourceFromFlash() throws Exception {
             String source = """
                     package demo;
-                    import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
+                    import io.github.jabrena.juno.jdk.net.httpserver.HttpServer;
                     public final class FlashResourceServer {
                         public static void main(String[] args) {
-                            NativeHttpServer.respondResource(200, "/hello.txt", "text/plain");
+                            HttpServer.respondResource(200, "/hello.txt", "text/plain");
                         }
                     }
                     """;
