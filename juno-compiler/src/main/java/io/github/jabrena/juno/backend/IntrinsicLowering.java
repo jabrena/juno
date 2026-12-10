@@ -1086,8 +1086,9 @@ public final class IntrinsicLowering {
         shim(Intrinsic.HTTP_SERVER_RESPOND, "juno_http_server_respond", Result.NONE,
                 List.of(arg(0), literal(0), arg(1)), server);
         shim(Intrinsic.HTTP_SERVER_RESPOND_RESOURCE, "juno_http_server_respond_resource", Result.NONE,
-                List.of(arg(0), literal(0), literal(1)), ShimFeature.HTTP_SERVER, ShimFeature.RUNTIME_STRINGS,
-                ShimFeature.STRING_BUILDER, ShimFeature.INPUT_STREAMS);
+                List.of(arg(0), literal(0), literal(1)), ShimFeature.HTTP_SERVER, ShimFeature.HTTP_SERVER_RESPONSE,
+                ShimFeature.RUNTIME_STRINGS,
+                ShimFeature.STRING_BUILDER, ShimFeature.INPUT_STREAMS, ShimFeature.SOCKET, ShimFeature.TCP);
         shim(Intrinsic.HTTP_SERVER_RESPONSE_STREAM, "juno_http_server_response_stream", Result.NONE,
                 List.of(arg(0)), ShimFeature.HTTP_SERVER, ShimFeature.HTTP_SERVER_RESPONSE, ShimFeature.RUNTIME_STRINGS,
                 ShimFeature.STRING_BUILDER, ShimFeature.SOCKET);

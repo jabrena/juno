@@ -9,6 +9,7 @@
 
 #include <mbedtls/version.h>
 #include <mbedtls/ssl.h>
+#include <mbedtls/ssl_cache.h>
 #include <mbedtls/x509_crt.h>
 #include <mbedtls/pk.h>
 #include <mbedtls/entropy.h>
@@ -17,8 +18,9 @@
 
 // The handshake shares accept()'s budget: a client that has not finished it by then is dropped.
 static constexpr unsigned long JUNO_HTTPS_HANDSHAKE_MILLIS = 5000;
-// Responses are collected into records of this size, so the headers and a small body leave as one TLS record.
-static constexpr size_t JUNO_HTTPS_RECORD_BYTES = 512;
+// ESP32 has enough heap for a full response record per worker; this keeps headers and normal bodies in one TLS record.
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 1024
+static constexpr size_t JUNO_HTTPS_RECORD_BYTES = 1024;
 
 static bool juno_https_configured = false;
 static mbedtls_ssl_config juno_https_config;
@@ -28,6 +30,8 @@ static mbedtls_entropy_context juno_https_entropy;
 static mbedtls_ctr_drbg_context juno_https_random;
 static mbedtls_ssl_ticket_context juno_https_tickets;
 static bool juno_https_tickets_ready = false;
+static mbedtls_ssl_cache_context juno_https_session_cache;
+static bool juno_https_session_cache_ready = false;
 
 static int juno_https_send(void* context, const unsigned char* data, size_t length) {
   auto* socket = static_cast<WiFiClient*>(context);
@@ -267,6 +271,14 @@ extern "C" int32_t juno_http_server_begin_tls_with_backlog(int32_t port, const u
     mbedtls_ssl_conf_session_tickets_cb(&juno_https_config, mbedtls_ssl_ticket_write, mbedtls_ssl_ticket_parse,
                                         &juno_https_tickets);
   }
+  if (!juno_https_session_cache_ready) {
+    mbedtls_ssl_cache_init(&juno_https_session_cache);
+    mbedtls_ssl_cache_set_timeout(&juno_https_session_cache, 86400);
+    mbedtls_ssl_cache_set_max_entries(&juno_https_session_cache, 2);
+    juno_https_session_cache_ready = true;
+  }
+  mbedtls_ssl_conf_session_cache(&juno_https_config, &juno_https_session_cache,
+                                 mbedtls_ssl_cache_get, mbedtls_ssl_cache_set);
   juno_https_configured = true;
   JUNO_HTTP_TRACE(Serial.println("[Juno HTTPS] TLS configuration ready"));
   juno_http_server_begin_with_limit(port, backlog);

@@ -1,6 +1,8 @@
 #include <WiFiServerSecureBearSSL.h>
 
 using JunoHttpClient = BearSSL::WiFiClientSecure;
+// The Pico 2 W BearSSL wrapper exposes no public socket-buffer setter; keep the bounded response at 512 bytes.
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 512
 static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 2u;
 alignas(BearSSL::WiFiServerSecure) static unsigned char juno_http_server_storage[sizeof(BearSSL::WiFiServerSecure)];
 static BearSSL::WiFiServerSecure* juno_http_server_instance = nullptr;

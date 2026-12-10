@@ -1,5 +1,7 @@
 
 using JunoHttpClient = WiFiClient;
+// WiFiS3 has no public socket-buffer or TCP_NODELAY tuning beyond the modem's defaults.
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 512
 static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 1u;
 alignas(WiFiServer) static unsigned char juno_http_server_storage[sizeof(WiFiServer)];
 static WiFiServer* juno_http_server_instance = nullptr;

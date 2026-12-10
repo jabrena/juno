@@ -3,7 +3,10 @@
 // bytes collect in this buffer and leave whenever it fills, and closing the stream sends the rest and ends the
 // connection. A length above zero is sent as Content-Length, and -1 (no body) as Content-Length: 0; zero leaves it out,
 // so the body ends when the connection closes, as a stream of unknown length (an MJPEG stream, for one) needs.
-static constexpr int32_t JUNO_HTTP_SERVER_RESPONSE_CAPACITY = 512;
+#ifndef JUNO_HTTP_SERVER_RESPONSE_CAPACITY
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 512
+#endif
+static constexpr int32_t JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE = JUNO_HTTP_SERVER_RESPONSE_CAPACITY;
 
 struct JunoHttpServerDirectWriteJob {
   const uint8_t* payload;
@@ -17,9 +20,19 @@ struct JunoHttpServerResponseHeadJob {
   int32_t length;
 };
 
+static bool juno_http_server_write_all(JunoHttpClient& client, const uint8_t* payload, size_t length) {
+  size_t written = 0;
+  for (uint32_t attempt = 0; written < length && attempt < 8u; ++attempt) {
+    size_t count = client.write(payload + written, length - written);
+    written += count;
+    if (written < length) delay(1);
+  }
+  return written == length;
+}
+
 static void juno_http_server_response_append_text(const char* text) {
   int32_t length = static_cast<int32_t>(strlen(text));
-  if (length > JUNO_HTTP_SERVER_RESPONSE_CAPACITY - juno_http_server_response_length) {
+  if (length > JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE - juno_http_server_response_length) {
     juno_http_server_response_failed = true;
     return;
   }
@@ -60,7 +73,7 @@ static void juno_http_server_response_flush_job(void*) {
     size_t length = static_cast<size_t>(juno_http_server_response_length);
     JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
     uint32_t slot = juno_http_server_current_slot();
-    if (client.write(juno_http_server_response_buffer, length) != length) {
+    if (!juno_http_server_write_all(client, juno_http_server_response_buffer, length)) {
       juno_http_server_response_failed = true;
     }
     juno_http_server_transport_flush(slot);
@@ -76,7 +89,7 @@ static void juno_http_server_response_direct_write_job(void* argument) {
   auto* job = static_cast<JunoHttpServerDirectWriteJob*>(argument);
   size_t length = static_cast<size_t>(job->length);
   JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
-  job->success = client.write(job->payload, length) == length;
+  job->success = juno_http_server_write_all(client, job->payload, length);
   juno_http_server_transport_flush(juno_http_server_current_slot());
 }
 
@@ -91,7 +104,7 @@ static bool juno_http_server_response_direct_write(const uint8_t* payload, int32
 // Buffers one body byte; false once the client has stopped taking bytes.
 static bool juno_http_server_response_append(uint8_t value) {
   if (!juno_http_server_response_open) return true;
-  if (juno_http_server_response_length == JUNO_HTTP_SERVER_RESPONSE_CAPACITY) juno_http_server_response_flush();
+  if (juno_http_server_response_length == JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE) juno_http_server_response_flush();
   if (juno_http_server_response_failed) return false;
   juno_http_server_response_buffer[juno_http_server_response_length++] = value;
   return true;
@@ -100,16 +113,16 @@ static bool juno_http_server_response_append(uint8_t value) {
 static bool juno_http_server_response_append_bytes(const uint8_t* payload, int32_t offset, int32_t length) {
   if (!juno_http_server_response_open) return true;
   while (length > 0) {
-    if (juno_http_server_response_length == 0 && length >= JUNO_HTTP_SERVER_RESPONSE_CAPACITY) {
+    if (juno_http_server_response_length == 0 && length >= JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE) {
       if (!juno_http_server_response_direct_write(payload + offset, length)) {
         juno_http_server_response_failed = true;
         return false;
       }
       return true;
     }
-    if (juno_http_server_response_length == JUNO_HTTP_SERVER_RESPONSE_CAPACITY) juno_http_server_response_flush();
+    if (juno_http_server_response_length == JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE) juno_http_server_response_flush();
     if (juno_http_server_response_failed) return false;
-    int32_t available = JUNO_HTTP_SERVER_RESPONSE_CAPACITY - juno_http_server_response_length;
+    int32_t available = JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE - juno_http_server_response_length;
     int32_t chunk = length < available ? length : available;
     memcpy(juno_http_server_response_buffer + juno_http_server_response_length, payload + offset,
         static_cast<size_t>(chunk));
