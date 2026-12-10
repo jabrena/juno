@@ -35,7 +35,7 @@ compile_one() {
   fi
 }
 export -f compile_one
-export llvm_home reports root
+export llvm_home reports root board
 
 xargs -P "$jobs" -I{} bash -c 'compile_one "$@"' _ {} < "$reports/examples.txt" | LC_ALL=C sort > "$reports/results.txt"
 
