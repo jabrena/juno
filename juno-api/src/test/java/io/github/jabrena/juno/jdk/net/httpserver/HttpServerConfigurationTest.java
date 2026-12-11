@@ -69,6 +69,23 @@ class HttpServerConfigurationTest {
     }
 
     @Test
+    void shorterContextsRegisteredLaterAreInsertedAfterMoreSpecificOnes() {
+        HttpHandler handler = exchange -> {
+        };
+        HttpContext led = new HttpContext("/api/led", handler, null);
+        HttpContext root = new HttpContext("/", handler, null);
+        HttpContext api = new HttpContext("/api", handler, null);
+        HttpContext ordered = HttpServer.insertOrdered(null, led);
+        ordered = HttpServer.insertOrdered(ordered, root);
+        ordered = HttpServer.insertOrdered(ordered, api);
+
+        assertThat(ordered).isSameAs(led);
+        assertThat(led.next()).isSameAs(api);
+        assertThat(api.next()).isSameAs(root);
+        assertThat(root.next()).isNull();
+    }
+
+    @Test
     void configuratorKeepsItsSslContext() throws Exception {
         SSLContext context = SSLContext.getInstance("TLS");
         assertThat(new HttpsConfigurator(context).getSSLContext()).isSameAs(context);
