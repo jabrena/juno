@@ -3000,6 +3000,34 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("The joystick shield lowers to digital and analog GPIO without extra shim libraries")
+        void shouldLowerTheJoystickShieldToGpioWithoutExtraShimLibraries() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.device.joystick.JoystickShield;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class JoystickShieldDemo {
+                        public static void main(String[] args) {
+                            JoystickShield joystick = new JoystickShield();
+                            Serial.println(joystick.readX() + joystick.readY());
+                            Serial.println(joystick.getButtonA().wasPressed());
+                            Serial.println(joystick.getJoystickButton().isPressed());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.JoystickShieldDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JoystickShieldDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("bl pinMode", "bl digitalRead", "bl analogRead");
+            assertThat(result.runtimeShim()).doesNotContain("#include <Wire.h>", "#include <SPI.h>",
+                    "#include <WiFiS3.h>", "#include <Mouse.h>");
+        }
+
+        @Test
         @DisplayName("The Grove GPS Air530 driver lowers through GPIO and timing intrinsics")
         void shouldLowerTheGroveGpsAir530DriverToGpioAndTimingIntrinsics() throws Exception {
             // Given

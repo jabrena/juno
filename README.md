@@ -57,7 +57,7 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
   <tbody>
   <tr>
     <td><strong>MHS-3.5 TFT touch HAT</strong></td>
-    <td align="center">—</td>
+    <td align="center"><img src="./juno-site/src/main/resources/public/images/hats/hat-mhs35.png" alt="MHS-3.5 TFT touch HAT" width="220"></td>
     <td>480x320 ILI9486 display with resistive XPT2046 touch, driven through <code>Mhs35TftDisplay</code> on the Hat Carrier's header.</td>
   </tr>
   <tr>
@@ -66,6 +66,18 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
     <td>Grove digital sockets D5, D16, D22, D24, D26 and PWM, plus the I2C bus (<code>Wire2</code>) and UART (<code>Serial3</code>) behind its I2C and UART sockets, through <code>GroveBaseHat</code> on the Hat Carrier's header.</td>
   </tr>
   </tbody>
+</table>
+
+### LILYGO boards supported
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>LILYGO T-Display-S3</strong><br>
+      <img src="./juno-site/src/main/resources/public/images/boards/lilygo-t-display-s3-landscape.png" alt="LILYGO T-Display-S3">
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
 ### Arduino Nano Family
@@ -186,6 +198,11 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
     <td>16x2 HD44780 character display, five-button keypad, and controllable backlight.</td>
   </tr>
   <tr>
+    <td><strong>JoyStick Shield V1.A</strong></td>
+    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="220"></td>
+    <td>Two-axis analog thumbstick with push click (K), and six buttons A to F with press detection.</td>
+  </tr>
+  <tr>
     <td><strong>ELEGOO 2.8-inch TFT Touch Shield</strong></td>
     <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-tft.png" alt="ELEGOO 2.8-inch TFT Touch Shield" width="220"></td>
     <td>240x320 ILI9341 display, resistive touch input, and an onboard microSD socket.</td>
@@ -278,6 +295,7 @@ The project provides a `Maven plugin` to help the user with the common operation
   -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
   -Djuno.board=arduino-uno-r4-wifi
 # -Djuno.board=arduino-uno-r3
+# -Djuno.board=lilygo-t-display-s3
 # -Djuno.board=arduino-nano-esp32
 # -Djuno.board=ai-thinker-esp32-cam
 # -Djuno.board=m5stack-cardputer

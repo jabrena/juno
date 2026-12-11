@@ -34,12 +34,12 @@ items:
         path: "/boards"
       - title: "Portenta H7"
         path: "/boards/arduino-portenta-h7"
+      - title: "T-Display-S3"
+        path: "/boards/lilygo-t-display-s3"
       - title: "Nano ESP32"
         path: "/boards/arduino-nano-esp32"
       - title: "M5Stack Cardputer"
         path: "/boards/m5stack-cardputer"
-      - title: "T-Display-S3"
-        path: "/boards/lilygo-t-display-s3"
       - title: "ESP32-CAM"
         path: "/boards/ai-thinker-esp32-cam"
       - title: "Pico 2 W"
@@ -138,6 +138,9 @@ items:
         hidden: true
       - title: "LCD Keypad Shield"
         path: "/third-parties/arduino-shields/lcd-keypad-shield"
+        hidden: true
+      - title: "JoyStick Shield V1.A"
+        path: "/third-parties/arduino-shields/joystick-shield"
         hidden: true
       - title: "AZDelivery Data Logger Shield"
         path: "/third-parties/arduino-shields/azdelivery-data-logger-shield"

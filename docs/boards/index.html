@@ -96,9 +96,9 @@
       <div class="juno-topnav-children">
         <a class="active" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -297,9 +297,9 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="active" href="/juno/boards">Overview</a>
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="content-prose">
 <p>Juno compiles the same Java program for eight boards through four backends: <strong>AVR</strong> for the 8-bit
 UNO R3, <strong>Thumb-2</strong> for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and Portenta H7,
-and <strong>Xtensa</strong> for the Nano ESP32, M5Stack Cardputer, LILYGO T-Display-S3 and AI Thinker ESP32-CAM. Pick the target with the entry point's
+and <strong>Xtensa</strong> for the LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
 <code>@Board</code> annotation or with <code>-Djuno.board=&lt;id&gt;</code>.</p>
 <img src="../images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
 <h2 id="hardware-at-a-glance">Hardware at a glance</h2>
@@ -331,8 +331,8 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <th></th>
 <th>Portenta H7</th>
-<th>Nano ESP32</th>
 <th>LILYGO T-Display-S3</th>
+<th>Nano ESP32</th>
 <th>M5Stack Cardputer</th>
 <th>AI Thinker ESP32-CAM</th>
 <th>Raspberry Pi Pico 2 W</th>
@@ -344,8 +344,8 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <td>Microcontroller</td>
 <td>STM32H747XI</td>
-<td>ESP32-S3 (NORA-W106)</td>
 <td>ESP32-S3</td>
+<td>ESP32-S3 (NORA-W106)</td>
 <td>ESP32-S3</td>
 <td>ESP32 Q</td>
 <td>RP2350A</td>
@@ -454,8 +454,8 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <td>Display</td>
 <td>—</td>
-<td>—</td>
 <td>320 × 170 color display</td>
+<td>—</td>
 <td>240 × 135 color display</td>
 <td>—</td>
 <td>—</td>
