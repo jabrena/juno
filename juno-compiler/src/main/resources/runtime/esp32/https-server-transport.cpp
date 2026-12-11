@@ -18,6 +18,9 @@
 
 // The handshake shares accept()'s budget: a client that has not finished it by then is dropped.
 static constexpr unsigned long JUNO_HTTPS_HANDSHAKE_MILLIS = 5000;
+// A client that has just finished a handshake sends its request next, but a slow TLS stack sends it late: the Nano
+// ESP32's mbedTLS 2.x client takes about a second after the server's Finished, past the plain-HTTP idle limit.
+static constexpr unsigned long JUNO_HTTPS_FIRST_REQUEST_MILLIS = 3000;
 // ESP32 has enough heap for a full response record per worker; this keeps headers and normal bodies in one TLS record.
 #define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 1024
 static constexpr size_t JUNO_HTTPS_RECORD_BYTES = 1024;
@@ -87,6 +90,9 @@ class JunoHttpsServerClient {
 
 public:
   JunoHttpsServerClient() { mbedtls_ssl_init(&session); }
+
+  // Whether the connection finished a TLS handshake, rather than being served as plain HTTP.
+  bool isSecure() const { return secure; }
 
   // Takes over an accepted connection; with TLS configured it completes the handshake first, false when that fails.
   bool open(const WiFiClient& accepted) {
@@ -177,6 +183,10 @@ public:
 };
 
 using JunoHttpClient = JunoHttpsServerClient;
+
+static unsigned long juno_http_server_first_request_idle_ms(JunoHttpsServerClient& client, unsigned long plainMillis) {
+  return client.isSecure() ? JUNO_HTTPS_FIRST_REQUEST_MILLIS : plainMillis;
+}
 static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 2u;
 alignas(WiFiServer) static unsigned char juno_http_server_storage[sizeof(WiFiServer)];
 static WiFiServer* juno_http_server_instance = nullptr;

@@ -4851,7 +4851,8 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains("JUNO_HTTP_SERVER_IDLE_MS = 1000;",
                     "JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;",
                     "if (!inBody && ++headerBytes > JUNO_HTTP_SERVER_MAX_HEADER_BYTES) break;",
-                    "const unsigned long idleMillis = juno_http_server_request_keep_alive ? 5000 : JUNO_HTTP_SERVER_IDLE_MS;",
+                    "? 5000 : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);",
+                    "static unsigned long juno_http_server_first_request_idle_ms(Client&, unsigned long plainMillis) {",
                     "if (!receivedAny && millis() - started >= idleMillis) break;",
                     "juno_http_server_request_keep_alive = false;",
                     "juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;",
@@ -4891,6 +4892,41 @@ class JunoCompilerTest {
                     "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
                     "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
                     "Connection: keep-alive");
+        }
+
+        @Test
+        @DisplayName("Keeps every HttpServer worker's response stream registered, so each worker's response is sent")
+        void shouldKeepEveryWorkerResponseStreamRegistered() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.jdk.net.InetSocketAddress;
+                    import io.github.jabrena.juno.jdk.net.httpserver.HttpServer;
+                    public final class HttpServerWorkersDemo {
+                        public static void main(String[] args) throws Exception {
+                            HttpServer server = HttpServer.create(new InetSocketAddress(80), 2);
+                            server.createContext("/", exchange -> {
+                                exchange.sendResponseHeaders(200, 2);
+                                exchange.getResponseBody().write(new byte[2], 0, 2);
+                                exchange.getResponseBody().close();
+                            });
+                            server.start();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.HttpServerWorkersDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HttpServerWorkersDemo");
+
+            // Then: one registration per worker, each found by its own handle, so a later worker cannot take over the
+            // close hook that ends and flushes an earlier worker's response.
+            assertThat(result.runtimeShim()).contains(
+                    "static JunoRegisteredOutputStream juno_registered_output_streams[JUNO_OUTPUT_STREAM_CAPACITY] = {};",
+                    "if (juno_registered_output_streams[index].handle == handle) {",
+                    "const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);",
+                    "if (stream != nullptr && stream->close != nullptr) stream->close(handle);")
+                    .doesNotContain("juno_registered_output_stream_handle");
         }
 
         @Test

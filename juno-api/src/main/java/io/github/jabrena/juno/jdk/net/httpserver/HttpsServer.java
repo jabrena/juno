@@ -17,7 +17,7 @@ public final class HttpsServer extends HttpServer {
      * An HTTPS server for {@code address}'s port. The transport clamps {@code backlog} to its supported limit.
      */
     public static HttpsServer create(InetSocketAddress address, int backlog) {
-        return new HttpsServer(address.getPort(), DEFAULT_BODY_CAPACITY, normalizeBacklog(backlog));
+        return new HttpsServer(address.getPort(), DEFAULT_BODY_CAPACITY, HttpServer.normalizeBacklog(backlog));
     }
 
     /** Sets the server identity; required before {@link #start()}. */

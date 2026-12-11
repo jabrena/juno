@@ -18,18 +18,41 @@ static int32_t juno_socket_stream_handle = 0;
 using JunoOutputStreamWriteHook = void (*)(int32_t, const uint8_t*, int32_t, int32_t);
 using JunoOutputStreamByteHook = void (*)(int32_t, int32_t);
 using JunoOutputStreamCloseHook = void (*)(int32_t);
-static int32_t juno_registered_output_stream_handle = 0;
-static JunoOutputStreamWriteHook juno_registered_output_stream_write = nullptr;
-static JunoOutputStreamByteHook juno_registered_output_stream_write_byte = nullptr;
-static JunoOutputStreamCloseHook juno_registered_output_stream_close = nullptr;
+struct JunoRegisteredOutputStream {
+  int32_t handle;
+  JunoOutputStreamWriteHook write;
+  JunoOutputStreamByteHook writeByte;
+  JunoOutputStreamCloseHook close;
+};
+// Every HttpServer worker owns its own response stream, so each one stays registered: with a single entry, the last
+// worker to start took over the hooks and the other workers' responses were buffered but never closed or sent.
+static constexpr int32_t JUNO_OUTPUT_STREAM_CAPACITY = 4;
+static JunoRegisteredOutputStream juno_registered_output_streams[JUNO_OUTPUT_STREAM_CAPACITY] = {};
+static int32_t juno_registered_output_stream_count = 0;
 
 extern "C" void juno_socket_register_output_stream(int32_t handle, JunoOutputStreamWriteHook writeHook,
                                                      JunoOutputStreamByteHook byteHook,
                                                      JunoOutputStreamCloseHook closeHook) {
-  juno_registered_output_stream_handle = handle;
-  juno_registered_output_stream_write = writeHook;
-  juno_registered_output_stream_write_byte = byteHook;
-  juno_registered_output_stream_close = closeHook;
+  for (int32_t index = 0; index < juno_registered_output_stream_count; index++) {
+    if (juno_registered_output_streams[index].handle == handle) {
+      juno_registered_output_streams[index] = {handle, writeHook, byteHook, closeHook};
+      return;
+    }
+  }
+  if (juno_registered_output_stream_count == JUNO_OUTPUT_STREAM_CAPACITY) {
+    juno_panic();
+    return;
+  }
+  juno_registered_output_streams[juno_registered_output_stream_count++] = {handle, writeHook, byteHook, closeHook};
+}
+
+static const JunoRegisteredOutputStream* juno_registered_output_stream(int32_t handle) {
+  for (int32_t index = 0; index < juno_registered_output_stream_count; index++) {
+    if (handle != 0 && juno_registered_output_streams[index].handle == handle) {
+      return &juno_registered_output_streams[index];
+    }
+  }
+  return nullptr;
 }
 
 static void juno_socket_raise(int32_t classId, const char* message) {
@@ -87,10 +110,8 @@ extern "C" void juno_socket_set_so_timeout(int32_t handle, int32_t timeoutMillis
 
 extern "C" void juno_socket_output_stream_write(int32_t handle, const uint8_t* payload, int32_t offset,
                                                 int32_t length) {
-  if (handle != 0 && handle == juno_registered_output_stream_handle) {
-    if (juno_registered_output_stream_write != nullptr) {
-      juno_registered_output_stream_write(handle, payload, offset, length);
-    }
+  if (const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle)) {
+    if (stream->write != nullptr) stream->write(handle, payload, offset, length);
     return;
   }
   if (juno_socket_pointer<JunoSocket>(handle) == nullptr) return;
@@ -110,10 +131,8 @@ extern "C" void juno_socket_output_stream_write(int32_t handle, const uint8_t* p
 extern "C" void juno_socket_output_stream_init(int32_t) {}
 
 extern "C" void juno_socket_output_stream_write_byte(int32_t handle, int32_t value) {
-  if (handle != 0 && handle == juno_registered_output_stream_handle) {
-    if (juno_registered_output_stream_write_byte != nullptr) {
-      juno_registered_output_stream_write_byte(handle, value);
-    }
+  if (const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle)) {
+    if (stream->writeByte != nullptr) stream->writeByte(handle, value);
     return;
   }
   uint8_t byte = static_cast<uint8_t>(value);
@@ -121,10 +140,8 @@ extern "C" void juno_socket_output_stream_write_byte(int32_t handle, int32_t val
 }
 
 extern "C" void juno_socket_output_stream_close(int32_t handle) {
-  if (handle != 0 && handle == juno_registered_output_stream_handle
-      && juno_registered_output_stream_close != nullptr) {
-    juno_registered_output_stream_close(handle);
-  }
+  const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);
+  if (stream != nullptr && stream->close != nullptr) stream->close(handle);
 }
 
 extern "C" int32_t juno_socket_stream_owns(int32_t handle) {

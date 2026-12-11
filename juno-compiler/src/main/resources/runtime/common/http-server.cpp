@@ -51,6 +51,13 @@ static constexpr int32_t JUNO_HTTP_SERVER_DISCONNECTED_POLLS = 3;
 static constexpr int32_t JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;
 static constexpr unsigned long JUNO_HTTP_SERVER_IDLE_MS = 1000;
 
+// How long a new connection may stay silent before its first request: JUNO_HTTP_SERVER_IDLE_MS, unless the transport
+// overloads this for its client type (the TLS transport does, for connections that have just finished a handshake).
+template <typename Client>
+static unsigned long juno_http_server_first_request_idle_ms(Client&, unsigned long plainMillis) {
+  return plainMillis;
+}
+
 static void juno_http_server_transport_release(uint32_t slot);
 static void juno_http_server_transport_flush(uint32_t slot);
 
@@ -123,7 +130,8 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   int32_t connectionCloseMatch = 0;
   const char* http11Marker = "HTTP/1.1";
   const char* connectionCloseMarker = "connection: close";
-  const unsigned long idleMillis = juno_http_server_request_keep_alive ? 5000 : JUNO_HTTP_SERVER_IDLE_MS;
+  const unsigned long idleMillis = juno_http_server_request_keep_alive
+      ? 5000 : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);
 
   // A client may send its request in several TCP segments, and on the UNO R4 WiFi available(), connected() and read()
   // are each a round trip to the WiFi module that can fail once without the peer having gone. So a gap in the data, a
