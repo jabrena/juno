@@ -55,12 +55,6 @@ public class HttpServer {
         return new HttpServer(address.getPort(), DEFAULT_BODY_CAPACITY, normalizeBacklog(backlog));
     }
 
-    /** Sends a linked classpath resource directly from flash through the current HTTP response. */
-    public static native void respondResource(int status, String resourcePath, String contentType);
-
-    /** Sends a small response and closes the current HTTP connection. */
-    public static native void respond(int status, String contentType, String body);
-
     static int normalizeBacklog(int backlog) {
         if (backlog < 0) throw new IllegalArgumentException("backlog must not be negative");
         return backlog == 0 ? DEFAULT_BACKLOG : backlog;
