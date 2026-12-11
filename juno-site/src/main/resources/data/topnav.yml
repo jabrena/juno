@@ -139,6 +139,9 @@ items:
       - title: "LCD Keypad Shield"
         path: "/third-parties/arduino-shields/lcd-keypad-shield"
         hidden: true
+      - title: "JoyStick Shield V1.A"
+        path: "/third-parties/arduino-shields/joystick-shield"
+        hidden: true
       - title: "AZDelivery Data Logger Shield"
         path: "/third-parties/arduino-shields/azdelivery-data-logger-shield"
         hidden: true

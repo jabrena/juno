@@ -219,6 +219,27 @@ while (true) {
 [`LcdKeypadDemo`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java) shows each button press, and [`Pomodoro`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/pomodoro/Pomodoro.java)
 is a Pomodoro timer.
 
+### JoyStick Shield V1.A
+
+<img src="../../images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="280">
+
+A two-axis analog thumbstick on A0 and A1 that also clicks (K, D8), and six buttons A to F on D2 to D7.
+`JoystickShield` needs no extra library; set the shield's `3V3/5V` switch to `5V`.
+
+```java
+JoystickShield joystick = new JoystickShield();
+Button buttonA = joystick.getButtonA();
+
+while (true) {
+    if (buttonA.wasPressed()) {
+        Serial.println("Button A pressed");
+    }
+    Delay.millis(20);
+}
+```
+
+[`JoystickShieldDemo`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/JoystickShieldDemo.java) reports every button and the stick's direction over Serial.
+
 ### AZDelivery Data Logger Shield
 
 <img src="../../images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="280">

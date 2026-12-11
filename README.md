@@ -186,6 +186,11 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
     <td>16x2 HD44780 character display, five-button keypad, and controllable backlight.</td>
   </tr>
   <tr>
+    <td><strong>JoyStick Shield V1.A</strong></td>
+    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="220"></td>
+    <td>Two-axis analog thumbstick with push click (K), and six buttons A to F with press detection.</td>
+  </tr>
+  <tr>
     <td><strong>ELEGOO 2.8-inch TFT Touch Shield</strong></td>
     <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-tft.png" alt="ELEGOO 2.8-inch TFT Touch Shield" width="220"></td>
     <td>240x320 ILI9341 display, resistive touch input, and an onboard microSD socket.</td>
