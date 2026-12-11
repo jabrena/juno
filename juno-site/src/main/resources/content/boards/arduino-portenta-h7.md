@@ -47,7 +47,7 @@ flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.
 | Double-precision `java.lang.Math` | ✓ | The M7's floating-point toolchain assembles Juno's double runtime. | [`MathFunctionsDoublePrecision`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java) |
 | Threads, locks, structured concurrency and scoped values | ✓ | Uses the Portenta Mbed RTOS carrier for Java threads, locks, structured task scopes and scoped-value bindings. Confirmed on hardware with soak programs that repeated their concurrent work every round. | [`ThreadStartAndJoin`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ThreadStartAndJoin.java), [`Locks`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/Locks.java), [`StructuredRace`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/StructuredRace.java), [`Synchronization`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Synchronization.java) |
 | USB HID mouse | ✓ | Uses the Mbed core's `USBMouse`. | [`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) |
-| USB host | ✓ | The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's `Arduino_USBHostMbed5` library (`arduino-cli lib install Arduino_USBHostMbed5`); the USB-C port keeps the serial monitor. `PortentaHatCarrier.getUsbHost()` takes the same `Cp210xSerial` and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8. | [`PortentaHatCarrierRplidarA2Scan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java) |
+| USB host | ✓ | The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's `Arduino_USBHostMbed5` library (`arduino-cli lib install Arduino_USBHostMbed5`); the USB-C port keeps the serial monitor. `PortentaHatCarrier.getUsbHost()` takes the same `Cp210xSerial` and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8 and an RPLIDAR S2M1. | [`PortentaHatCarrierRplidarA2Scan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java), [`PortentaHatCarrierRplidarS2Radar`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarS2Radar.java) |
 | Watchdog | ✓ | Uses `mbed::Watchdog` behind `@Watchdog`. | [`GcDemo`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/GcDemo.java) |
 | Cryptographic UUID | ✓ | Uses the Mbed hardware entropy provider behind `UUID.randomUUID()`. | [`UuidValues`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java) |
 | `SecretStore` / SE050C2 | ✓ | The board's onboard NXP SE050C2 holds each name as a binary object; `MCU.getSecretStore()` picks that provider for this board, and the values are not embedded in firmware. Confirmed on hardware: writes, updates, per-name clears and the 63-byte maximum with [`SecretStoreCheck`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java), a reboot that joins Wi-Fi from the stored credentials, and `clearAll()`, a whole-chip wipe that erases the Wi-Fi and SMTP credentials too, checked with [`SecretClearAllRead`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretClearAllRead.java). | [`SecretWifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java) |
@@ -165,7 +165,7 @@ example reads a Grove DHT11 on its D5 socket.
 The carrier's USB-A socket is the H7's full-speed USB port in host mode, so a USB device plugs straight in while the
 USB-C port stays the serial monitor. `getUsbHost()` returns it as a `UsbHost`, the same interface the UNO R4's
 [USB Host Shield](../../third-parties/arduino-shields/arduino-usb-host-shield) implements, so the `Cp210xSerial`, `RplidarA2`
-and `RplidarA1` drivers run unchanged. Install the host library once:
+and `RplidarA1` drivers run unchanged, and `RplidarS2` adds the RPLIDAR S2. Install the host library once:
 
 ```bash
 arduino-cli lib install Arduino_USBHostMbed5
@@ -195,6 +195,17 @@ metres; both are confirmed on hardware with an A2M8 at about 11 revolutions a se
 development kit's A1M1-R1, later labelled A1M8-R1). The A1 has no PWM motor command: `RplidarA1` switches the motor with
 the adapter's DTR line where the adapter wires it there, and an adapter that ties the motor on keeps it turning. It is
 not yet confirmed on hardware: the A1M1-R1 tested so far powers up and spins but never answers on its serial line.
+
+<img src="../../images/usb/rplidar-s2.png" alt="RPLIDAR S2 360-degree laser scanner" width="240">
+
+[`PortentaHatCarrierRplidarS2Radar`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarS2Radar.java)
+is the same radar for an RPLIDAR S2 (S2M1), with ranges up to 30 metres. The S2 talks at 1,000,000 baud and has no
+motor command: its motor spins up when a scan starts and stops with `stop()`. `RplidarS2.startScan()` asks the lidar
+for its typical scan mode with `GET_LIDAR_CONF` and starts it; on the S2 that is DenseBoost, 32,000 samples a second
+in 84-byte capsules of 40 distances, about 67 KB a second, which the driver decodes into the same 360-entry array,
+keeping the nearest return of each degree. Confirmed on hardware with an S2M1 (model 0x71, firmware 1.2) at 10
+revolutions a second and about 3,200 samples per revolution. An S2 that reports a protection stop
+(`HEALTH_ERROR`) on power-up scans after a `reset()`, which the example does.
 
 ##### Draw on the MHS-3.5 display
 
