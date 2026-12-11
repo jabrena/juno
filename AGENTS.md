@@ -238,6 +238,12 @@ See [Getting Started](https://jabrena.github.io/juno/getting-started) for the fu
   deterministic, and keep shim includes/helpers gated on actual usage where the backend already
   does so (`Mouse.h`/`WiFiS3.h`/`WiFiSSLClient.h`, HTTP/JSON/StringBuilder/runtime-string helpers —
   note `Arduino_LED_Matrix.h` and the Serial helpers are emitted unconditionally, not gated).
+- ✅ **Always do:** when touching a JDK-shaped class (`juno-api/src/main/java/io/github/jabrena/juno/jdk/`, the
+  board-side mirrors of `java.*`/`javax.*`/`com.sun.*`), run the JDK conformance tests before pushing:
+  `./mvnw -pl juno-api test -Dtest='io.github.jabrena.juno.jdk.**'`. `JdkApiCompatibilityTest` fails on any public
+  method the real JDK class lacks (its allowlist is intentionally empty), so put a Juno-only helper in
+  `hardware.internal` instead of on the JDK class; when the change alters runtime behavior, also run the QEMU
+  conformance suite (`./mvnw -pl juno-compiler -am -Pqemu verify`), which compares the board output with OpenJDK.
 - ⚠️ **Ask first:** adding new Maven dependencies or plugins; expanding the accepted bytecode
   subset (`BytecodeDecoder`) or relaxing `Descriptor.usesOnlyV01Types`; bumping the required
   JDK/Maven version; uploading a sketch to a connected physical board; force-pushing or amending

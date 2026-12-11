@@ -7,7 +7,7 @@ import java.util.Set;
 
 /**
  * Source text of the runtime shim's networking helpers: the HTTP/1.1
- * client codec over {@code WiFiClient}/{@code WiFiSSLClient}, the single-connection HTTP
+ * client codec over {@code WiFiClient}/{@code WiFiSSLClient}, and the bounded-worker HTTP
  * server, and SMTP/POP3 — each appended by {@link RuntimeShim} only when the lowered program uses it.
  */
 final class NetworkShimLibraries {
@@ -80,12 +80,10 @@ final class NetworkShimLibraries {
     }
 
     /**
-     * Backs {@code NativeHttpServer} and the board-side {@code com.sun.net.httpserver} on it: a single static {@code
-     * WiFiServer} (constructed via placement-new into static storage once {@code begin(port)}
-     * runs, since {@code WiFiServer} has no default constructor and this backend never calls the
-     * heap allocator {@code new} for anything Java-visible) plus a single "current" {@code
-     * WiFiClient} held across one {@code accept()}/{@code respond()} pair — this hardware can only
-     * meaningfully serve one request at a time, so there is no connection-handle scheme.
+     * Backs {@code NativeHttpServer} and the board-side {@code com.sun.net.httpserver} with bounded per-worker
+     * clients. The listener is constructed via placement-new into static storage once {@code begin(port)} runs,
+     * since {@code WiFiServer} has no default constructor and this backend never calls the heap allocator {@code new}
+     * for anything Java-visible.
      * {@code accept()} mirrors {@link #httpHelpers(Set, String, String)}'s response-parsing state machine, reversed
      * to parse a request line and headers instead of a status line. With {@code headers}, for {@code NativeHttpServer.header},
      * it also keeps the request's header lines in a fixed buffer; without it the four hooks expand to nothing, so a
@@ -99,6 +97,11 @@ final class NetworkShimLibraries {
         for (String hook : HTTP_SERVER_HEADER_HOOKS) {
             server = server.replace("${JUNO_HTTP_SERVER_HEADER_" + hook + "}", headerHook(hooks, hook));
         }
+        String headerMacros = headers ? """
+                #define juno_http_server_headers_buf (juno_http_server_state().headers)
+                #define juno_http_server_headers_length (juno_http_server_state().headersLength)
+                """ : "";
+        server = server.replace("${JUNO_HTTP_SERVER_HEADER_MACROS}", headerMacros);
         return transport + server + (response ? runtimeSource.load("common/http-server-response.cpp") : "")
                 + (requestBody ? runtimeSource.load("common/http-server-request-body.cpp") : "");
     }

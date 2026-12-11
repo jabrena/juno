@@ -9,15 +9,21 @@
 
 #include <mbedtls/version.h>
 #include <mbedtls/ssl.h>
+#include <mbedtls/ssl_cache.h>
 #include <mbedtls/x509_crt.h>
 #include <mbedtls/pk.h>
 #include <mbedtls/entropy.h>
 #include <mbedtls/ctr_drbg.h>
+#include <mbedtls/ssl_ticket.h>
 
 // The handshake shares accept()'s budget: a client that has not finished it by then is dropped.
 static constexpr unsigned long JUNO_HTTPS_HANDSHAKE_MILLIS = 5000;
-// Responses are collected into records of this size, so the headers and a small body leave as one TLS record.
-static constexpr size_t JUNO_HTTPS_RECORD_BYTES = 512;
+// A client that has just finished a handshake sends its request next, but a slow TLS stack sends it late: the Nano
+// ESP32's mbedTLS 2.x client takes about a second after the server's Finished, past the plain-HTTP idle limit.
+static constexpr unsigned long JUNO_HTTPS_FIRST_REQUEST_MILLIS = 3000;
+// ESP32 has enough heap for a full response record per worker; this keeps headers and normal bodies in one TLS record.
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 1024
+static constexpr size_t JUNO_HTTPS_RECORD_BYTES = 1024;
 
 static bool juno_https_configured = false;
 static mbedtls_ssl_config juno_https_config;
@@ -25,6 +31,10 @@ static mbedtls_x509_crt juno_https_certificate;
 static mbedtls_pk_context juno_https_key;
 static mbedtls_entropy_context juno_https_entropy;
 static mbedtls_ctr_drbg_context juno_https_random;
+static mbedtls_ssl_ticket_context juno_https_tickets;
+static bool juno_https_tickets_ready = false;
+static mbedtls_ssl_cache_context juno_https_session_cache;
+static bool juno_https_session_cache_ready = false;
 
 static int juno_https_send(void* context, const unsigned char* data, size_t length) {
   auto* socket = static_cast<WiFiClient*>(context);
@@ -81,9 +91,13 @@ class JunoHttpsServerClient {
 public:
   JunoHttpsServerClient() { mbedtls_ssl_init(&session); }
 
+  // Whether the connection finished a TLS handshake, rather than being served as plain HTTP.
+  bool isSecure() const { return secure; }
+
   // Takes over an accepted connection; with TLS configured it completes the handshake first, false when that fails.
   bool open(const WiFiClient& accepted) {
     socket = accepted;
+    socket.setNoDelay(true);
     secure = false;
     closed = false;
     lookahead = -1;
@@ -162,17 +176,45 @@ public:
     }
     socket.stop();
   }
+
+  void flushOutput() {
+    flush();
+  }
 };
 
 using JunoHttpClient = JunoHttpsServerClient;
+
+static unsigned long juno_http_server_first_request_idle_ms(JunoHttpsServerClient& client, unsigned long plainMillis) {
+  return client.isSecure() ? JUNO_HTTPS_FIRST_REQUEST_MILLIS : plainMillis;
+}
+static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 2u;
 alignas(WiFiServer) static unsigned char juno_http_server_storage[sizeof(WiFiServer)];
 static WiFiServer* juno_http_server_instance = nullptr;
-static JunoHttpClient juno_http_server_client;
+static JunoHttpClient juno_http_server_clients[JUNO_HTTP_SERVER_MAX_WORKERS];
 
-extern "C" void juno_http_server_begin(int32_t port) {
-  juno_http_server_instance = new (juno_http_server_storage) WiFiServer(static_cast<uint16_t>(port));
+static JunoHttpClient& juno_http_server_client(uint32_t slot) {
+  return juno_http_server_clients[slot < JUNO_HTTP_SERVER_MAX_WORKERS ? slot : 0u];
+}
+
+static void juno_http_server_begin_with_limit(int32_t port, int32_t backlog) {
+  uint8_t maxClients = static_cast<uint8_t>(backlog < 1 ? 1 : backlog > 16 ? 16 : backlog);
+  juno_http_server_instance = new (juno_http_server_storage)
+      WiFiServer(static_cast<uint16_t>(port), maxClients);
+  juno_http_server_instance->setNoDelay(true);
   juno_http_server_instance->begin();
 }
+
+extern "C" void juno_http_server_begin(int32_t port) {
+  juno_http_server_begin_with_limit(port, 4);
+}
+
+extern "C" void juno_http_server_begin_with_backlog(int32_t port, int32_t backlog) {
+  juno_http_server_begin_with_limit(port, backlog);
+}
+
+extern "C" int32_t juno_http_server_begin_tls_with_backlog(int32_t port, const uint8_t* certificate,
+                                                             int32_t certificateLength, const uint8_t* privateKey,
+                                                             int32_t privateKeyLength, int32_t backlog);
 
 // PEM parsing wants the text NUL-terminated and counted with its NUL, which the caller's buffer need not have room for.
 static bool juno_https_parse(const uint8_t* text, int32_t length, bool key) {
@@ -204,6 +246,12 @@ static bool juno_https_parse(const uint8_t* text, int32_t length, bool key) {
 
 extern "C" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certificate, int32_t certificateLength,
                                                 const uint8_t* privateKey, int32_t privateKeyLength) {
+  return juno_http_server_begin_tls_with_backlog(port, certificate, certificateLength, privateKey, privateKeyLength, 4);
+}
+
+extern "C" int32_t juno_http_server_begin_tls_with_backlog(int32_t port, const uint8_t* certificate,
+                                                             int32_t certificateLength, const uint8_t* privateKey,
+                                                             int32_t privateKeyLength, int32_t backlog) {
   JUNO_HTTP_TRACE(Serial.println("[Juno HTTPS] initializing certificate and private key"));
   static const char personalization[] = "juno-https-server";
   mbedtls_ssl_config_init(&juno_https_config);
@@ -224,18 +272,41 @@ extern "C" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certi
     return 0;
   }
   mbedtls_ssl_conf_rng(&juno_https_config, mbedtls_ctr_drbg_random, &juno_https_random);
+  if (!juno_https_tickets_ready) {
+    mbedtls_ssl_ticket_init(&juno_https_tickets);
+    juno_https_tickets_ready = mbedtls_ssl_ticket_setup(
+        &juno_https_tickets, mbedtls_ctr_drbg_random, &juno_https_random, MBEDTLS_CIPHER_AES_256_GCM, 86400) == 0;
+  }
+  if (juno_https_tickets_ready) {
+    mbedtls_ssl_conf_session_tickets_cb(&juno_https_config, mbedtls_ssl_ticket_write, mbedtls_ssl_ticket_parse,
+                                        &juno_https_tickets);
+  }
+  if (!juno_https_session_cache_ready) {
+    mbedtls_ssl_cache_init(&juno_https_session_cache);
+    mbedtls_ssl_cache_set_timeout(&juno_https_session_cache, 86400);
+    mbedtls_ssl_cache_set_max_entries(&juno_https_session_cache, 2);
+    juno_https_session_cache_ready = true;
+  }
+  mbedtls_ssl_conf_session_cache(&juno_https_config, &juno_https_session_cache,
+                                 mbedtls_ssl_cache_get, mbedtls_ssl_cache_set);
   juno_https_configured = true;
   JUNO_HTTP_TRACE(Serial.println("[Juno HTTPS] TLS configuration ready"));
-  juno_http_server_begin(port);
+  juno_http_server_begin_with_limit(port, backlog);
   return 1;
 }
 
-static bool juno_http_server_next_client() {
+static bool juno_http_server_next_client(uint32_t slot) {
   if (juno_http_server_instance == nullptr) return false;
-  WiFiClient client = juno_http_server_instance->available();
-  if (!client) return false;
-  return juno_http_server_client.open(client);
+  JunoHttpClient& client = juno_http_server_client(slot);
+  if (client.connected()) return true;
+  WiFiClient accepted = juno_http_server_instance->available();
+  if (!accepted) return false;
+  return client.open(accepted);
 }
 
-static void juno_http_server_release() {
+static void juno_http_server_transport_release(uint32_t) {
+}
+
+static void juno_http_server_transport_flush(uint32_t slot) {
+  juno_http_server_client(slot).flushOutput();
 }

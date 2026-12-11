@@ -54,9 +54,13 @@ public final class MailboxStartupTask implements Runnable {
         }
 
         Serial.println("Mailbox TLS bootstrap");
-        SSLContext context = new MailboxCredentials(sdCard).load();
+        MailboxCredentials credentials = new MailboxCredentials(sdCard);
+        SSLContext context = credentials.loadEmbedded();
         if (context == null) {
-            stop("server.crt or server.key is missing from the SD card or does not parse");
+            context = credentials.load();
+        }
+        if (context == null) {
+            stop("embedded or SD-card server.crt/server.key is missing or does not parse");
             return;
         }
         try {

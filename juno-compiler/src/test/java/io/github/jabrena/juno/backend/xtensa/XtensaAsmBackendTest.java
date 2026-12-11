@@ -643,7 +643,9 @@ class XtensaAsmBackendTest {
                 """, "import io.github.jabrena.juno.hardware.internal.NativeHttpServer;");
 
         // Then
-        assertThat(result.runtimeShim()).contains("juno_http_server_begin(", "WiFiServer(static_cast<uint16_t>(port))",
+        assertThat(result.runtimeShim()).contains("juno_http_server_begin(",
+                "WiFiServer(static_cast<uint16_t>(port), maxClients)",
+                "juno_http_server_instance->setNoDelay(true);",
                 "#include <new>");
         assertThat(result.runtimeShim()).doesNotContain("mbedtls", "juno_http_server_begin_tls");
     }
@@ -666,10 +668,19 @@ class XtensaAsmBackendTest {
         // Then
         assertThat(result.assembly()).contains("juno_http_server_begin_tls", "juno_http_server_accept");
         assertThat(result.runtimeShim()).contains("#include <mbedtls/ssl.h>",
+                "#include <mbedtls/ssl_ticket.h>",
                 "extern \"C\" int32_t juno_http_server_begin_tls(int32_t port, const uint8_t* certificate,",
                 "MBEDTLS_SSL_IS_SERVER", "class JunoHttpsServerClient",
-                "using JunoHttpClient = JunoHttpsServerClient;", "return juno_http_server_client.open(client);",
+                "using JunoHttpClient = JunoHttpsServerClient;", "socket.setNoDelay(true);",
+                "mbedtls_ssl_ticket_setup", "mbedtls_ssl_conf_session_tickets_cb",
+                "#include <mbedtls/ssl_cache.h>", "mbedtls_ssl_cache_init", "mbedtls_ssl_conf_session_cache",
+                "return client.open(accepted);",
                 "#if MBEDTLS_VERSION_MAJOR >= 3", "extern \"C\" int32_t juno_http_server_accept(");
+        // A slow TLS client (the Nano ESP32's mbedTLS 2.x) sends its first request about a second after the handshake.
+        assertThat(result.runtimeShim()).contains("JUNO_HTTPS_FIRST_REQUEST_MILLIS = 3000;",
+                "static unsigned long juno_http_server_first_request_idle_ms(JunoHttpsServerClient& client, "
+                        + "unsigned long plainMillis) {",
+                "return client.isSecure() ? JUNO_HTTPS_FIRST_REQUEST_MILLIS : plainMillis;");
     }
 
     @Test

@@ -130,6 +130,28 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Serves a linked classpath resource directly from flash")
+        void shouldServeClasspathResourceFromFlash() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
+                    public final class FlashResourceServer {
+                        public static void main(String[] args) {
+                            NativeHttpServer.respondResource(200, "/hello.txt", "text/plain");
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.FlashResourceServer", source);
+            Files.writeString(temporaryDirectory.resolve("hello.txt"), "hello");
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.FlashResourceServer");
+
+            assertThat(result.runtimeShim()).contains("juno_http_server_respond_resource",
+                    "juno_http_server_respond_flash", "juno_socket_raise", "juno_tcp_open",
+                    "104, 101, 108, 108, 111");
+        }
+
+        @Test
         @DisplayName("Compiles the static PSRAM API only on an ESP32 target and emits helpers once")
         void shouldCompileStaticPsramApiOnNanoEsp32() throws Exception {
             String source = """
@@ -4849,14 +4871,90 @@ class JunoCompilerTest {
                     "if (hasContentLength) juno_http_server_content_length_value = contentLength;",
                     "extern \"C\" void juno_http_server_respond(",
                     "extern \"C\" int32_t juno_string_equals(int32_t a, int32_t b)",
-                    "return static_cast<int32_t>(reinterpret_cast<intptr_t>(juno_http_server_path_buf));");
+                    "return static_cast<int32_t>(reinterpret_cast<intptr_t>(juno_http_server_path_buf));",
+                    "client = JunoHttpClient();");
             // A long path (e.g. /api/v1/mailbox/<uuid>) must come back whole, not null.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_pool_copy");
             // A connection that never sends a request (a browser's spare socket) is dropped instead of stalling the queue.
             assertThat(result.runtimeShim()).contains("JUNO_HTTP_SERVER_IDLE_MS = 1000;",
-                    "if (!receivedAny && millis() - started >= JUNO_HTTP_SERVER_IDLE_MS) break;");
+                    "JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;",
+                    "if (!inBody && ++headerBytes > JUNO_HTTP_SERVER_MAX_HEADER_BYTES) break;",
+                    "? 5000 : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);",
+                    "static unsigned long juno_http_server_first_request_idle_ms(Client&, unsigned long plainMillis) {",
+                    "if (!receivedAny && millis() - started >= idleMillis) break;",
+                    "juno_http_server_request_keep_alive = false;",
+                    "juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;",
+                    "juno_http_server_begin_with_backlog");
             // A server that never reads a header gets neither the header buffer nor a leftover hook.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_headers", "${JUNO_HTTP_SERVER_HEADER");
+        }
+
+        @Test
+        @DisplayName("Lowers HttpServer response byte-array writes through the bulk socket stream")
+        void shouldLowerHttpServerResponseByteArrayWrites() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.jdk.net.InetSocketAddress;
+                    import io.github.jabrena.juno.jdk.net.httpserver.HttpServer;
+                    public final class HttpServerResponseBytesDemo {
+                        public static void main(String[] args) throws Exception {
+                            HttpServer server = HttpServer.create(new InetSocketAddress(80), 1);
+                            server.createContext("/", exchange -> exchange.getResponseBody().write(new byte[16], 2, 8));
+                            server.start();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.HttpServerResponseBytesDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HttpServerResponseBytesDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_socket_output_stream_write")
+                    .doesNotContain("bl juno_http_server_response_write_byte");
+            assertThat(result.runtimeShim()).contains(
+                    "static bool juno_http_server_response_append_bytes(",
+                    "static bool juno_http_server_response_direct_write(",
+                    "juno_http_server_response_direct_write(payload + offset, length)",
+                    "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
+                    "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
+                    "Connection: keep-alive");
+        }
+
+        @Test
+        @DisplayName("Keeps every HttpServer worker's response stream registered, so each worker's response is sent")
+        void shouldKeepEveryWorkerResponseStreamRegistered() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.jdk.net.InetSocketAddress;
+                    import io.github.jabrena.juno.jdk.net.httpserver.HttpServer;
+                    public final class HttpServerWorkersDemo {
+                        public static void main(String[] args) throws Exception {
+                            HttpServer server = HttpServer.create(new InetSocketAddress(80), 2);
+                            server.createContext("/", exchange -> {
+                                exchange.sendResponseHeaders(200, 2);
+                                exchange.getResponseBody().write(new byte[2], 0, 2);
+                                exchange.getResponseBody().close();
+                            });
+                            server.start();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.HttpServerWorkersDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HttpServerWorkersDemo");
+
+            // Then: one registration per worker, each found by its own handle, so a later worker cannot take over the
+            // close hook that ends and flushes an earlier worker's response.
+            assertThat(result.runtimeShim()).contains(
+                    "static JunoRegisteredOutputStream juno_registered_output_streams[JUNO_OUTPUT_STREAM_CAPACITY] = {};",
+                    "if (juno_registered_output_streams[index].handle == handle) {",
+                    "const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);",
+                    "if (stream != nullptr && stream->close != nullptr) stream->close(handle);")
+                    .doesNotContain("juno_registered_output_stream_handle");
         }
 
         @Test
@@ -4886,8 +4984,8 @@ class JunoCompilerTest {
             // Then
             assertThat(result.assembly()).contains("bl juno_http_server_header", ".asciz \"Mailbox-API-Key\"");
             assertThat(result.runtimeShim()).contains(
-                    "static char juno_http_server_headers_buf[384];",
-                    "  juno_http_server_headers_length = 0;",
+                    "char headers[384];",
+                    "juno_http_server_headers_length = 0;",
                     "juno_http_server_headers_buf[juno_http_server_headers_length++] = c;",
                     "extern \"C\" int32_t juno_http_server_header(const char* name, uint8_t* out, int32_t outLength)",
                     "lines[lineEnd] != '\\n'")

@@ -9,16 +9,15 @@ import org.jspecify.annotations.Nullable;
 public final class HttpsServer extends HttpServer {
     private static final int CERTIFICATE_CAPACITY = 2048;
     private @Nullable HttpsConfigurator configurator;
-    private HttpsServer(int port, int bodyCapacity) {
-        super(port, bodyCapacity);
+    private HttpsServer(int port, int bodyCapacity, int backlog) {
+        super(port, bodyCapacity, backlog);
     }
 
     /**
-     * An HTTPS server for {@code address}'s port; the board serves one connection at a time, so {@code backlog} is
-     * ignored.
+     * An HTTPS server for {@code address}'s port. The transport clamps {@code backlog} to its supported limit.
      */
     public static HttpsServer create(InetSocketAddress address, int backlog) {
-        return new HttpsServer(address.getPort(), DEFAULT_BODY_CAPACITY);
+        return new HttpsServer(address.getPort(), DEFAULT_BODY_CAPACITY, HttpServer.normalizeBacklog(backlog));
     }
 
     /** Sets the server identity; required before {@link #start()}. */
@@ -48,7 +47,7 @@ public final class HttpsServer extends HttpServer {
             certificateBytes[index] = (byte) certificate.charAt(index);
         }
         if (!NativeHttpServer.beginTls(
-                port, certificateBytes, certificate.length(), key, context.serverPrivateKeyLength())) {
+                port, certificateBytes, certificate.length(), key, context.serverPrivateKeyLength(), backlog)) {
             throw new IllegalStateException("Certificate or private key did not parse");
         }
         for (int index = 0; index < key.length; index++) key[index] = 0;

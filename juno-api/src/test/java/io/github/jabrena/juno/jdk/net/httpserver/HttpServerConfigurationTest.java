@@ -5,6 +5,7 @@ import io.github.jabrena.juno.jdk.net.InetSocketAddress;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The parts of the board HTTP server subset that run without the board transport. */
 class HttpServerConfigurationTest {
@@ -51,6 +52,40 @@ class HttpServerConfigurationTest {
     }
 
     @Test
+    void contextsAreStoredMostSpecificFirstForEarlyDispatch() {
+        HttpHandler handler = exchange -> {
+        };
+        HttpContext root = new HttpContext("/", handler, null);
+        HttpContext api = new HttpContext("/api", handler, null);
+        HttpContext led = new HttpContext("/api/led", handler, null);
+        HttpContext ordered = HttpServer.insertOrdered(null, root);
+        ordered = HttpServer.insertOrdered(ordered, api);
+        ordered = HttpServer.insertOrdered(ordered, led);
+
+        assertThat(ordered).isSameAs(led);
+        assertThat(led.next()).isSameAs(api);
+        assertThat(api.next()).isSameAs(root);
+        assertThat(root.next()).isNull();
+    }
+
+    @Test
+    void shorterContextsRegisteredLaterAreInsertedAfterMoreSpecificOnes() {
+        HttpHandler handler = exchange -> {
+        };
+        HttpContext led = new HttpContext("/api/led", handler, null);
+        HttpContext root = new HttpContext("/", handler, null);
+        HttpContext api = new HttpContext("/api", handler, null);
+        HttpContext ordered = HttpServer.insertOrdered(null, led);
+        ordered = HttpServer.insertOrdered(ordered, root);
+        ordered = HttpServer.insertOrdered(ordered, api);
+
+        assertThat(ordered).isSameAs(led);
+        assertThat(led.next()).isSameAs(api);
+        assertThat(api.next()).isSameAs(root);
+        assertThat(root.next()).isNull();
+    }
+
+    @Test
     void configuratorKeepsItsSslContext() throws Exception {
         SSLContext context = SSLContext.getInstance("TLS");
         assertThat(new HttpsConfigurator(context).getSSLContext()).isSameAs(context);
@@ -59,5 +94,14 @@ class HttpServerConfigurationTest {
     @Test
     void listenerAddressKeepsItsPort() {
         assertThat(new InetSocketAddress(443).getPort()).isEqualTo(443);
+    }
+
+    @Test
+    void backlogZeroUsesTheBoardDefaultAndNegativeBacklogIsRejected() {
+        assertThat(HttpServer.normalizeBacklog(0)).isEqualTo(HttpServer.DEFAULT_BACKLOG);
+        assertThat(HttpServer.normalizeBacklog(8)).isEqualTo(8);
+        assertThatThrownBy(() -> HttpServer.normalizeBacklog(-1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("backlog must not be negative");
     }
 }
