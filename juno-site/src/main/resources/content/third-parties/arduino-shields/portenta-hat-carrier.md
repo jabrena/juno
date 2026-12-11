@@ -14,7 +14,7 @@ Arduino's carrier for the Portenta H7 (ASX00049). It adds a 40-pin Raspberry Pi 
 | Method | What it does |
 |---|---|
 | `getSdCard()` | The carrier's own microSD slot, on the H7's SDMMC2 bus. Its `begin()` mounts the card. |
-| `getUsbHost()` | The USB-A socket: the H7's full-speed USB port in host mode, a `UsbHost` for `Cp210xSerial` and the RPLIDAR drivers. Needs `arduino-cli lib install Arduino_USBHostMbed5`. |
+| `getUsbHost()` | The USB-A socket: the H7's full-speed USB port in host mode, a `UsbHost` for `Cp210xSerial` and the RPLIDAR drivers (A1, A2 and S2). Needs `arduino-cli lib install Arduino_USBHostMbed5`. |
 | `getLcdChipSelect()`, `getLcdDataCommand()`, `getLcdReset()` | The header pins for a HAT display: chip select (D7), data/command (PI7) and reset (D5). |
 | `getTouchChipSelect()` | The header pin for the touch controller's chip select (D4). |
 | `getI2c()` | The I2C bus on header pins 3 and 5: the H7's I2C2, the core's `Wire2`. |

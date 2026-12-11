@@ -477,8 +477,8 @@ flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.</p>
 <tr>
 <td>USB host</td>
 <td align="center">✓</td>
-<td>The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's <code>Arduino_USBHostMbed5</code> library (<code>arduino-cli lib install Arduino_USBHostMbed5</code>); the USB-C port keeps the serial monitor. <code>PortentaHatCarrier.getUsbHost()</code> takes the same <code>Cp210xSerial</code> and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java"><code>PortentaHatCarrierRplidarA2Scan</code></a></td>
+<td>The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's <code>Arduino_USBHostMbed5</code> library (<code>arduino-cli lib install Arduino_USBHostMbed5</code>); the USB-C port keeps the serial monitor. <code>PortentaHatCarrier.getUsbHost()</code> takes the same <code>Cp210xSerial</code> and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8 and an RPLIDAR S2M1.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java"><code>PortentaHatCarrierRplidarA2Scan</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarS2Radar.java"><code>PortentaHatCarrierRplidarS2Radar</code></a></td>
 </tr>
 <tr>
 <td>Watchdog</td>
@@ -621,7 +621,7 @@ example reads a Grove DHT11 on its D5 socket.</p>
 <p>The carrier's USB-A socket is the H7's full-speed USB port in host mode, so a USB device plugs straight in while the
 USB-C port stays the serial monitor. <code>getUsbHost()</code> returns it as a <code>UsbHost</code>, the same interface the UNO R4's
 <a href="../../third-parties/arduino-shields/arduino-usb-host-shield">USB Host Shield</a> implements, so the <code>Cp210xSerial</code>, <code>RplidarA2</code>
-and <code>RplidarA1</code> drivers run unchanged. Install the host library once:</p>
+and <code>RplidarA1</code> drivers run unchanged, and <code>RplidarS2</code> adds the RPLIDAR S2. Install the host library once:</p>
 <pre><code class="language-bash">arduino-cli lib install Arduino_USBHostMbed5
 </code></pre>
 <pre><code class="language-java">UsbHost usb = new PortentaHatCarrier().getUsbHost();
@@ -646,6 +646,15 @@ metres; both are confirmed on hardware with an A2M8 at about 11 revolutions a se
 development kit's A1M1-R1, later labelled A1M8-R1). The A1 has no PWM motor command: <code>RplidarA1</code> switches the motor with
 the adapter's DTR line where the adapter wires it there, and an adapter that ties the motor on keeps it turning. It is
 not yet confirmed on hardware: the A1M1-R1 tested so far powers up and spins but never answers on its serial line.</p>
+<img src="../../images/usb/rplidar-s2.png" alt="RPLIDAR S2 360-degree laser scanner" width="240">
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarS2Radar.java"><code>PortentaHatCarrierRplidarS2Radar</code></a>
+is the same radar for an RPLIDAR S2 (S2M1), with ranges up to 30 metres. The S2 talks at 1,000,000 baud and has no
+motor command: its motor spins up when a scan starts and stops with <code>stop()</code>. <code>RplidarS2.startScan()</code> asks the lidar
+for its typical scan mode with <code>GET_LIDAR_CONF</code> and starts it; on the S2 that is DenseBoost, 32,000 samples a second
+in 84-byte capsules of 40 distances, about 67 KB a second, which the driver decodes into the same 360-entry array,
+keeping the nearest return of each degree. Confirmed on hardware with an S2M1 (model 0x71, firmware 1.2) at 10
+revolutions a second and about 3,200 samples per revolution. An S2 that reports a protection stop
+(<code>HEALTH_ERROR</code>) on power-up scans after a <code>reset()</code>, which the example does.</p>
 <h5 id="draw-on-the-mhs-35-display">Draw on the MHS-3.5 display</h5>
 <p>The MHS-3.5-inch display is a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. It is a HAT,
 so it plugs onto the carrier's header. <code>Mhs35TftDisplay</code> takes the carrier and draws in RGB565 colors:</p>

@@ -12,7 +12,7 @@ import io.github.jabrena.juno.hardware.display.Display;
  * <p>The screen is never cleared between revolutions: each one erases only the dots the previous one drew, then draws
  * its own, so the picture does not flicker. The grid is repainted every {@link #GRID_EVERY} revolutions to close the
  * small gaps erased dots leave in it. Tapping the screen ({@link #nextRange()}) cycles the range through
- * {@link #RANGES_MM}.
+ * {@link #RANGES_MM}, or the ranges given to the constructor.
  *
  * <p>Allocation: the constructor allocates the sine table and the two coordinate tables; drawing allocates nothing.
  */
@@ -37,6 +37,8 @@ final class RadarView {
     private static final int NONE = -1;
 
     private final Mhs35TftDisplay tft;
+    /** The ranges a tap cycles through, in millimetres. */
+    private final int[] ranges;
     /** sin(degree) * 1024, for degree 0..359; cosine is the entry 90 degrees on. */
     private final int[] sine = new int[RplidarA2.DEGREES];
     private final int[] dotX = new int[RplidarA2.DEGREES];
@@ -44,7 +46,13 @@ final class RadarView {
     private int rangeIndex = 1;
 
     RadarView(Mhs35TftDisplay tft) {
+        this(tft, RANGES_MM);
+    }
+
+    /** A view whose taps cycle through {@code ranges}, in millimetres, starting at the second. */
+    RadarView(Mhs35TftDisplay tft, int[] ranges) {
         this.tft = tft;
+        this.ranges = ranges;
         for (int degree = 0; degree < RplidarA2.DEGREES; degree++) {
             sine[degree] = (int) Math.round(Math.sin(degree * Math.PI / 180.0) * FIXED_ONE);
             dotX[degree] = NONE;
@@ -61,13 +69,13 @@ final class RadarView {
 
     /** Switches to the next range and redraws. */
     void nextRange() {
-        rangeIndex = (rangeIndex + 1) % RANGES_MM.length;
+        rangeIndex = (rangeIndex + 1) % ranges.length;
         redraw();
     }
 
     /** The outer ring's distance, in millimetres. */
     int rangeMillimetres() {
-        return RANGES_MM[rangeIndex];
+        return ranges[rangeIndex];
     }
 
     /**
@@ -75,7 +83,7 @@ final class RadarView {
      * revolution rate in tenths of a hertz.
      */
     void show(int[] scan, int revolution, int rateTenths) {
-        int range = RANGES_MM[rangeIndex];
+        int range = ranges[rangeIndex];
         int nearest = 0;
         int nearestDegree = 0;
         int points = 0;
@@ -120,7 +128,7 @@ final class RadarView {
 
     /** Rings, spokes, their labels and the lidar itself at the center. */
     private void drawGrid() {
-        int range = RANGES_MM[rangeIndex];
+        int range = ranges[rangeIndex];
         tft.setTextSize(1);
         tft.setTextColor(LABEL, Display.BLACK);
         for (int ring = 1; ring <= RINGS; ring++) {
@@ -148,7 +156,7 @@ final class RadarView {
         tft.setTextColor(HEADER, Display.BLACK);
         tft.setCursor(392, 4);
         tft.print("range ");
-        tft.print(RANGES_MM[rangeIndex] / 1000);
+        tft.print(ranges[rangeIndex] / 1000);
         tft.print(" m ");
         tft.setTextColor(LABEL, Display.BLACK);
         tft.setCursor(392, 14);
