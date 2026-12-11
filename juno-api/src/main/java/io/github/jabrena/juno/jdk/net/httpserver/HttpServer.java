@@ -32,6 +32,7 @@ public class HttpServer {
 
     /** The port the server listens on. */
     protected final int port;
+    /** How many pending connections the listener queues; the board transport clamps it to its supported limit. */
     protected final int backlog;
     private final int bodyCapacity;
     private final HttpExchange[] exchanges;
