@@ -203,8 +203,8 @@ public enum Board {
             case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
-                    TlsCapabilities.TrustAnchors.UNKNOWN, TlsCapabilities.ClientCertificates.UNKNOWN,
-                    "coprocessor-native", "unknown");
+                    TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "wifis3-native", "unknown");
             case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, LILYGO_T_DISPLAY_S3 -> new TlsCapabilities("ESP32 TLS client",
                     TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,

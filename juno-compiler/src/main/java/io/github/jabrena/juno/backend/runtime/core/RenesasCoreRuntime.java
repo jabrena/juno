@@ -130,8 +130,54 @@ class RenesasCoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String tlsClockHelpers() {
+        return runtimeSource.load("common/tls-state.cpp");
+    }
+
+    @Override
     public String httpsHelpers() {
         return "";
+    }
+
+    @Override
+    public String httpsHelpers(boolean runtimeTrustAnchor) {
+        if (!runtimeTrustAnchor) {
+            return httpsHelpers();
+        }
+        return """
+                static bool juno_http_prepare(WiFiSSLClient& client) {
+                  // Ask the WiFiS3 coprocessor for network time before its TLS handshake validates certificate dates.
+                  WiFi.getTime();
+                  client.setCACert(juno_runtime_trusted_ca);
+                  return true;
+                }
+                """;
+    }
+
+    @Override
+    public String httpsTrustHelpers() {
+        return runtimeSource.load("common/https-trust.cpp") + """
+                static const char* juno_runtime_trusted_ca = nullptr;
+
+                // A null certificate restores WiFiS3's bundled root certificates.
+                extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t* certificate, int32_t length) {
+                  if (certificate == nullptr) {
+                    juno_runtime_trusted_ca = nullptr;
+                    juno_tls_set_error(JUNO_TLS_OK);
+                    return 1;
+                  }
+                  if (!juno_https_pem_certificate_chain(certificate, length)) {
+                    juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
+                    return 0;
+                  }
+                  juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
+                  juno_tls_set_error(JUNO_TLS_OK);
+                  return 1;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t*, int32_t, const uint8_t*, int32_t) {
+                  return 0;
+                }
+                """;
     }
 
     @Override

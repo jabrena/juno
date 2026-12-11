@@ -84,7 +84,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String sdIncludes() {
         // Mbed's headers before SdFat's: SdFat defines an F(str) macro that Mbed's templates would then expand.
-        return "#include <SPI.h>\n#include <SDMMCBlockDevice.h>\n#include <SdFat.h>\n";
+        return "#include <SPI.h>\n#include <SDMMCBlockDevice.h>\n#define USE_BLOCK_DEVICE_INTERFACE 1\n#include <SdFat.h>\n";
     }
 
     /**
@@ -137,7 +137,13 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     @Override
     public String httpsServerTransport() {
-        return runtimeSource.load("esp32/https-server-transport.cpp");
+        // Portenta's WiFi facade exposes only the one-argument server constructor and no setNoDelay() method. The
+        // shared transport keeps those calls for ESP32, whose WiFiServer API supports them.
+        return runtimeSource.load("esp32/https-server-transport.cpp")
+                .replace("    socket.setNoDelay(true);\n", "")
+                .replace("WiFiServer(static_cast<uint16_t>(port), maxClients)",
+                        "WiFiServer(static_cast<uint16_t>(port))")
+                .replace("  juno_http_server_instance->setNoDelay(true);\n", "");
     }
 
     /**

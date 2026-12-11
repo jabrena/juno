@@ -138,7 +138,8 @@ class CoreRuntimeTest {
         // When & Then
         assertThat(new String[] {
                 runtime.udpDeclaration(), runtime.httpsInclude(), runtime.httpsClientDeclaration()})
-                .containsExactly("static WiFiUDP juno_udp;", "#include <WiFiSSLClient.h>\n", "WiFiSSLClient client;");
+                .containsExactly("static WiFiUDP juno_udp;", "#include <WiFiSSLClient.h>\n",
+                        "WiFiSSLClient client;");
     }
 
     @Test
@@ -269,6 +270,17 @@ class CoreRuntimeTest {
         assertThat(runtime.httpsTrustHelpers()).contains("juno_https_pem_certificate_chain");
         assertThat(helpers).contains("setCACert(juno_runtime_trusted_ca);")
                 .doesNotContain("juno_ca_bundle", "setCACertBundle");
+    }
+
+    @Test
+    @DisplayName("The Renesas runtime installs a caller-provided CA through WiFiS3")
+    void shouldInstallRuntimeTrustOnRenesas() {
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.RENESAS_UNO);
+
+        assertThat(runtime.httpsHelpers(true)).contains("WiFiSSLClient", "setCACert(juno_runtime_trusted_ca)");
+        assertThat(runtime.httpsTrustHelpers()).contains("juno_https_pem_certificate_chain",
+                "juno_runtime_trusted_ca");
+        assertThat(runtime.httpsClientDeclaration()).isEqualTo("WiFiSSLClient client;");
     }
 
     @Test

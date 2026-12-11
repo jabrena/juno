@@ -676,6 +676,11 @@ class XtensaAsmBackendTest {
                 "#include <mbedtls/ssl_cache.h>", "mbedtls_ssl_cache_init", "mbedtls_ssl_conf_session_cache",
                 "return client.open(accepted);",
                 "#if MBEDTLS_VERSION_MAJOR >= 3", "extern \"C\" int32_t juno_http_server_accept(");
+        // A slow TLS client (the Nano ESP32's mbedTLS 2.x) sends its first request about a second after the handshake.
+        assertThat(result.runtimeShim()).contains("JUNO_HTTPS_FIRST_REQUEST_MILLIS = 3000;",
+                "static unsigned long juno_http_server_first_request_idle_ms(JunoHttpsServerClient& client, "
+                        + "unsigned long plainMillis) {",
+                "return client.isSecure() ? JUNO_HTTPS_FIRST_REQUEST_MILLIS : plainMillis;");
     }
 
     @Test
