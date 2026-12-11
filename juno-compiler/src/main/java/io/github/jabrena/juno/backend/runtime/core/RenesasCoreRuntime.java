@@ -131,7 +131,8 @@ class RenesasCoreRuntime implements CoreRuntime {
 
     @Override
     public String tlsClockHelpers() {
-        return runtimeSource.load("common/tls-state.cpp");
+        // The shared TLS state stores time_t values; WiFiS3's headers do not pull in <time.h> themselves.
+        return "#include <time.h>\n" + runtimeSource.load("common/tls-state.cpp");
     }
 
     @Override

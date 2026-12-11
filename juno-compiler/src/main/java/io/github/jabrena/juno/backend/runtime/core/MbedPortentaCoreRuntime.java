@@ -27,6 +27,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     private final RuntimeSource runtimeSource = new RuntimeSource();
     private final ShimLibraries shimLibraries = new ShimLibraries();
     private final ThreadRuntime threadRuntime = new ThreadRuntime();
+    private final PortentaTrustedRoots trustedRoots = new PortentaTrustedRoots(runtimeSource);
 
     @Override
     public String wifiIncludes(boolean udp) {
@@ -174,7 +175,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     /**
      * The Portenta Mbed Wi-Fi library otherwise looks for its CA file on the module's {@code /wlan} filesystem.
      * That filesystem is not present on every board, so keep the same Mozilla root set used by the Nano ESP32 in the
-     * generated image, as DER in flash (see {@link #trustedRootsDefinition}). Every TLS socket shares one chain built
+     * generated image, as DER in flash (see {@link PortentaTrustedRoots#definition}). Every TLS socket shares one chain built
      * from it, in place of the Arduino client's {@code setCACert}, which parses the whole PEM bundle again, into heap
      * copies, for each socket: that cost ~200 KB per connection and left room for a single session.
      *
@@ -186,7 +187,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String httpsHelpers() {
         SntpServer server = SntpServer.from(System.getenv());
-        return trustedRootsDefinition() + """
+        return trustedRoots.definition() + """
                 // Sets the system clock over SNTP unless it is already set; false when it cannot be set.
                 static bool juno_portenta_tls_clock_once() {
                   WiFiUDP juno_tls_clock_udp;
@@ -336,6 +337,15 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                 """.replace("${HOST}", server.host()).replace("${PORT}", Integer.toString(server.port()));
     }
 
+    /**
+     * The Portenta's HTTPS adapter already installs runtime trust anchors through {@link #httpsTrustHelpers}; it must
+     * not inherit the UNO R4's {@code WiFiSSLClient.setCACert} variant from {@link RenesasCoreRuntime}.
+     */
+    @Override
+    public String httpsHelpers(boolean runtimeTrustAnchor) {
+        return httpsHelpers();
+    }
+
     @Override
     public String httpsTrustHelpers() {
         return """
@@ -368,52 +378,6 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     }
 
     /**
-     * The roots the Portenta's TLS clients trust. {@code JUNO_TLS_CA} replaces the Mozilla bundle with a custom CA, as on
-     * the ESP32 cores. The Portenta's Mbed TLS build compiles out SECP521R1, so the bundle leaves out the P-521 root that
-     * would otherwise make it refuse the whole list.
-     */
-    private String trustedRootsPem() {
-        String customCa = System.getenv("JUNO_TLS_CA");
-        return customCa != null && !customCa.isBlank()
-                ? customCa
-                : CertificateBundle.pemWithoutCurve(runtimeSource.load("esp32/ca-certificates.pem"), 521);
-    }
-
-    /**
-     * The trusted roots as one file-scope definition shared by the HTTPS and STARTTLS clients, kept once by its guard
-     * when a program uses both: every root's DER bytes in flash, and {@code juno_portenta_ca_chain()}, which builds one
-     * Mbed TLS chain from them on first use. {@code mbedtls_x509_crt_parse_der_nocopy} parses each root in place, so
-     * the heap holds only the parsed fields and the certificates stay in flash. A root that does not parse is skipped;
-     * with none parsed the chain is missing and no connection is made.
-     */
-    private String trustedRootsDefinition() {
-        return "#ifndef JUNO_PORTENTA_TRUST_ROOTS\n#define JUNO_PORTENTA_TRUST_ROOTS\n#include \"mbedtls/x509_crt.h\"\n"
-                + "struct JunoPortentaRoot {\n  const uint8_t* der;\n  uint16_t length;\n};\n"
-                + CertificateBundle.cDerTable("juno_portenta_roots_der", "JunoPortentaRoot", trustedRootsPem())
-                + """
-                static mbedtls_x509_crt juno_portenta_roots;
-                static bool juno_portenta_roots_parsed = false;
-
-                static mbedtls_x509_crt* juno_portenta_ca_chain() {
-                  if (!juno_portenta_roots_parsed) {
-                    mbedtls_x509_crt_init(&juno_portenta_roots);
-                    int parsed = 0;
-                    for (const JunoPortentaRoot& root : juno_portenta_roots_der) {
-                      if (mbedtls_x509_crt_parse_der_nocopy(&juno_portenta_roots, root.der, root.length) == 0) parsed++;
-                    }
-                    if (parsed == 0) {
-                      mbedtls_x509_crt_free(&juno_portenta_roots);
-                      return nullptr;
-                    }
-                    juno_portenta_roots_parsed = true;
-                  }
-                  return &juno_portenta_roots;
-                }
-                #endif
-                """;
-    }
-
-    /**
      * Smtp's STARTTLS on Mbed: a TCP socket that a TLS wrapper takes over in place once the server accepts STARTTLS. The
      * Arduino WiFiSSLClient starts TLS from the first byte, and ESP_SSLClient is a BearSSL client the Mbed core does not
      * link. The server's chain is checked against the same roots as HTTPS, and the host name must match.
@@ -425,7 +389,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     @Override
     public String smtpStarttlsHelpers() {
-        return trustedRootsDefinition() + """
+        return trustedRoots.definition() + """
                 struct JunoMbedSmtpClient {
                   TCPSocket tcp;
                   TLSSocketWrapper tls;
