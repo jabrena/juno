@@ -145,7 +145,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         List<Path> classpath;
         if (bundled.isPresent()) {
             getLog().info("No -Djuno.main given: using the plugin's own " + entryPoint);
-            classpath = bundled.get().classpath(output.resolve("bundled-classes"));
+            classpath = new ArrayList<>(bundled.get().classpath(output.resolve("bundled-classes")));
         } else {
             if (classpathElements == null || classpathElements.isEmpty()) {
                 throw new ArduinoCliException("Maven compile classpath is empty");
