@@ -96,9 +96,9 @@
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
         <a class="active" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -297,9 +297,9 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
     <a class="active" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -641,6 +641,21 @@ while (true) {
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java"><code>LcdKeypadDemo</code></a> shows each button press, and <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/pomodoro/Pomodoro.java"><code>Pomodoro</code></a>
 is a Pomodoro timer.</p>
+<h3 id="joystick-shield-v1a">JoyStick Shield V1.A</h3>
+<img src="../../images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="280">
+<p>A two-axis analog thumbstick on A0 and A1 that also clicks (K, D8), and six buttons A to F on D2 to D7.
+<code>JoystickShield</code> needs no extra library; set the shield's <code>3V3/5V</code> switch to <code>5V</code>.</p>
+<pre><code class="language-java">JoystickShield joystick = new JoystickShield();
+Button buttonA = joystick.getButtonA();
+
+while (true) {
+    if (buttonA.wasPressed()) {
+        Serial.println(&quot;Button A pressed&quot;);
+    }
+    Delay.millis(20);
+}
+</code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/JoystickShieldDemo.java"><code>JoystickShieldDemo</code></a> reports every button and the stick's direction over Serial.</p>
 <h3 id="azdelivery-data-logger-shield">AZDelivery Data Logger Shield</h3>
 <img src="../../images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="280">
 <p>A microSD socket on the UNO's SPI pins (chip select D10, MOSI D11, MISO D12, SCK D13), plus a DS1307 real-time clock
