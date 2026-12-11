@@ -461,8 +461,8 @@ public final class ConnectFourWebGame {
         server.createContext("/api/state", ConnectFourWebGame::state);
         server.createContext("/api/move", ConnectFourWebGame::move);
         server.createContext("/api/reset", ConnectFourWebGame::reset);
-        server.createContext("/jev/connect-four.css", ConnectFourWebGame::style);
-        server.createContext("/jev/connect-four.js", ConnectFourWebGame::script);
+        server.createContext("/ai/dm/web/connect-four.css", ConnectFourWebGame::style);
+        server.createContext("/ai/dm/web/connect-four.js", ConnectFourWebGame::script);
         server.createContext("/", ConnectFourWebGame::page);
         server.start();
         while (true) {
@@ -490,19 +490,19 @@ public final class ConnectFourWebGame {
     }
 
     private static void page(HttpExchange exchange) throws IOException {
-        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/jev/connect-four.html")) {
+        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/ai/dm/web/connect-four.html")) {
             sendResource(exchange, resource, "text/html; charset=utf-8");
         }
     }
 
     private static void style(HttpExchange exchange) throws IOException {
-        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/jev/connect-four.css")) {
+        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/ai/dm/web/connect-four.css")) {
             sendResource(exchange, resource, "text/css; charset=utf-8");
         }
     }
 
     private static void script(HttpExchange exchange) throws IOException {
-        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/jev/connect-four.js")) {
+        try (InputStream resource = ConnectFourWebGame.class.getResourceAsStream("/ai/dm/web/connect-four.js")) {
             sendResource(exchange, resource, "text/javascript; charset=utf-8");
         }
     }
@@ -608,15 +608,15 @@ public final class ConnectFourWebGame {
               <li><h3>Generate</h3><p>Link the Connect Four JEV1 model into the Java program.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:compile \
   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/CONNECT_FOUR.JEV</code></pre></li>
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV</code></pre></li>
               <li><h3>Verify</h3><p>Compile the web game and its embedded decision model.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:verify \
   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/CONNECT_FOUR.JEV</code></pre></li>
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV</code></pre></li>
               <li><h3>Deploy</h3><p>Open the board-hosted game and play against the model.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/CONNECT_FOUR.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor \
   -Djuno.board=arduino-nano-esp32</code></pre></li>
             </ol>
@@ -679,6 +679,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/arduino-shields/azdelivery-data-logger-shield"><img src="/juno/images/shields/shield-data-logger.png" alt="Data Logger Shield" loading="lazy"><span>Data Logger Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield"><img src="/juno/images/shields/shield-usb-host.png" alt="USB Host Shield" loading="lazy"><span>USB Host Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield"><img src="/juno/images/usb/rplidar-a2.png" alt="RPLIDAR A2 360-degree laser scanner" loading="lazy"><span>RPLIDAR A2</span><small>USB lidar</small></a>
+          <a class="juno-eco" href="third-parties/arduino-shields/portenta-hat-carrier"><img src="/juno/images/usb/rplidar-s2.png" alt="RPLIDAR S2 360-degree laser scanner" loading="lazy"><span>RPLIDAR S2</span><small>USB lidar</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-shield"><img src="/juno/images/shields/shield-grove.png" alt="Grove Base Shield" loading="lazy"><span>Grove Base Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-shield-for-pi-pico"><img src="/juno/images/shields/shield-grove-pico.png" alt="Grove Shield for Pi Pico" loading="lazy"><span>Grove Shield for Pi Pico</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-hat"><img src="/juno/images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" loading="lazy"><span>Grove Base Hat</span><small>Hat</small></a>
@@ -707,6 +708,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/arduino-shields/azdelivery-data-logger-shield" tabindex="-1"><img src="/juno/images/shields/shield-data-logger.png" alt="" loading="lazy"><span>Data Logger Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield" tabindex="-1"><img src="/juno/images/shields/shield-usb-host.png" alt="" loading="lazy"><span>USB Host Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield" tabindex="-1"><img src="/juno/images/usb/rplidar-a2.png" alt="" loading="lazy"><span>RPLIDAR A2</span><small>USB lidar</small></a>
+          <a class="juno-eco" href="third-parties/arduino-shields/portenta-hat-carrier" tabindex="-1"><img src="/juno/images/usb/rplidar-s2.png" alt="" loading="lazy"><span>RPLIDAR S2</span><small>USB lidar</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-shield" tabindex="-1"><img src="/juno/images/shields/shield-grove.png" alt="" loading="lazy"><span>Grove Base Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-shield-for-pi-pico" tabindex="-1"><img src="/juno/images/shields/shield-grove-pico.png" alt="" loading="lazy"><span>Grove Shield for Pi Pico</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-hat" tabindex="-1"><img src="/juno/images/hats/hat-grove.png" alt="" loading="lazy"><span>Grove Base Hat</span><small>Hat</small></a>

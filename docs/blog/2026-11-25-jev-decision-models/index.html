@@ -323,7 +323,7 @@ trained Connect Four player.</p>
 <tbody>
 <tr>
 <td>Sources</td>
-<td><a href="https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm"><code>juno-dm</code></a> (format, trainer, reference inference), <a href="https://github.com/jabrena/juno/tree/main/juno-ai/juno-models"><code>juno-models</code></a> (datasets, oracles, tracked <code>.JEV</code> files), <a href="https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/api/ai"><code>api/ai</code></a> (examples)</td>
+<td><a href="https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm"><code>juno-dm</code></a> (format, trainer, reference inference), <a href="https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm"><code>usecases/ai/dm</code></a> (datasets, oracles), <a href="https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm"><code>ai/dm</code></a> (tracked <code>.JEV</code> files), <a href="https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/api/ai"><code>api/ai</code></a> (examples)</td>
 </tr>
 <tr>
 <td>Boards supported</td>
@@ -403,7 +403,7 @@ row where it lies (flash or PSRAM), adds <code>weight × scale × state[feature]
 best. Skipping zero features matters: the tic-tac-toe model below has 4,520 features, and exactly one of them is
 non-zero for any position.</p>
 <h2 id="the-first-model-tic-tac-toe">The first model: tic-tac-toe</h2>
-<p><code>juno-models</code> holds the datasets and oracles that turn a problem into a JEV1 file. The tic-tac-toe model is built in
+<p>The <code>usecases.ai.dm</code> package in <code>juno-examples</code>' test sources holds the datasets and oracles that turn a problem into a JEV1 file. The tic-tac-toe model is built in
 three steps, all deterministic:</p>
 <ol>
 <li><code>TicTacToeDataset.exhaustive()</code> walks the game tree from the empty board and keeps every reachable position that is
@@ -419,7 +419,7 @@ and its bytes are <code>-127</code>, <code>0</code> or <code>127</code>. The fil
 <code>9 + 9 × (8 + 4,520) = 40,761</code> bytes.</p>
 <p>This is a lookup table dressed as a model, and that is deliberate: it is small enough to verify completely, so it
 tests the format, the quantization and the board evaluator rather than a learning algorithm. <code>TicTacToeOptimalityTest</code>
-in <code>juno-dm</code> and <code>TicTacToeModelTest</code> in <code>juno-models</code> check every one of the 4,520 positions against the oracle, for
+in <code>juno-dm</code> and <code>TicTacToeModelTest</code> in <code>juno-examples</code> check every one of the 4,520 positions against the oracle, for
 the float model and the quantized one, and the tracked <code>TIC_TAC_TOE.JEV</code> must match the factory's output byte for
 byte.</p>
 <p>The price of a one-hot model is that the program must know which feature a position is. <code>TicTacToeWebGame</code> keeps a
@@ -434,7 +434,7 @@ the model plays <code>X</code>:</p>
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.ai.TicTacToeWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=&lt;port&gt; \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/TIC_TAC_TOE.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=&lt;port&gt;
 </code></pre>
 <p>The monitor prints the board's address; open it in a browser on the same network. The page calls three routes,
@@ -558,7 +558,7 @@ game with the same Secret Store Wi-Fi as the tic-tac-toe example:</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=&lt;port&gt; \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/CONNECT_FOUR.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=&lt;port&gt; -Djuno.baudRate=115200
 </code></pre>
 <p>You play yellow and the model plays red; two buttons start a new game with either side moving first. The routes are

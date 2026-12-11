@@ -523,7 +523,7 @@ supported board cores and libraries. Then compile and upload the game:</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.runner.Runner \
   -Djuno.board=lilygo-t-display-s3 \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/RUNNER.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV
 </code></pre>
 <p><code>-Djuno.dm.model</code> links the machine player into the firmware: before each run, KEY switches between HUMAN and
 MACHINE and BOOT starts it. In a machine run BOOT pauses: KEY then chooses CONTINUE or TITLE and BOOT confirms.
