@@ -526,6 +526,16 @@ public interface CoreRuntime {
         throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
     }
 
+    /** Core-specific headers of the over-the-air firmware updater; only the ESP32-family cores provide one. */
+    default String otaIncludes() {
+        throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
+    }
+
+    /** Core-specific OTA firmware updater behind the {@code juno_ota_*} bindings; only the ESP32-family cores. */
+    default String otaHelpers() {
+        throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
+    }
+
     /**
      * Statements that select the primary {@code Wire} bus's pins before {@code Wire.begin()}, each followed by a newline
      * and two-space indent; empty when the core's default pins are the board's I2C pins.

@@ -560,6 +560,22 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return runtimeSource.load("esp32/ble-keyboard.cpp");
     }
 
+    /** The core's {@code Update} library, ESP-IDF's OTA calls, and mbedTLS for the image's SHA-256. */
+    @Override
+    public String otaIncludes() {
+        return """
+                #include <Update.h>
+                #include "esp_ota_ops.h"
+                #include "mbedtls/version.h"
+                #include "mbedtls/sha256.h"
+                """;
+    }
+
+    @Override
+    public String otaHelpers() {
+        return runtimeSource.load("esp32/ota.cpp");
+    }
+
     /** The core's TinyUSB HID mouse, which the adapter below names {@code Mouse}. */
     @Override
     public String mouseIncludes() {

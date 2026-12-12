@@ -22,6 +22,7 @@ class CapabilityRequirementsTest {
             "getBluetoothLe, BLUETOOTH_LE, Lio/github/jabrena/juno/hardware/net/BluetoothLe;",
             "getMouse, USB_HID, Lio/github/jabrena/juno/hardware/hid/Mouse;",
             "getBluetoothKeyboard, BLUETOOTH_HID, Lio/github/jabrena/juno/hardware/hid/BluetoothKeyboard;",
+            "getOta, OTA, Lio/github/jabrena/juno/hardware/ota/Ota;",
             "getCamera, CAMERA, Lio/github/jabrena/juno/hardware/device/camera/Camera;",
             "getSdCard, ONBOARD_SD_CARD, Lio/github/jabrena/juno/hardware/device/sd/SdCard;",
             "getDisplay, DISPLAY, Lio/github/jabrena/juno/hardware/display/Display;",

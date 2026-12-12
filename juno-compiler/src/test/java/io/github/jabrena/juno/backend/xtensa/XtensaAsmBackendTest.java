@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -648,6 +650,60 @@ class XtensaAsmBackendTest {
                         "security->setAuthenticationMode(true, false, true);",
                         "BLESecurity::startSecurity(desc->conn_handle);")
                 .doesNotContain("Serial.printf");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"lilygo-t-display-s3", "m5stack-cardputer"})
+    @DisplayName("Lowers Ota to the core's Update library, a SHA-256 check and the ESP-IDF rollback calls")
+    void shouldLowerOtaToTheCoreUpdateLibrary(String board) throws Exception {
+        // When
+        CompilationResult result = compileSource("demo.OtaUpdate", """
+                package demo;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.ota.Ota;
+                public final class OtaUpdate {
+                    public static void main(String[] args) {
+                        Ota ota = MCU.getOta();
+                        byte[] buffer = new byte[16];
+                        if (ota.isPendingVerify()) {
+                            ota.confirm();
+                        }
+                        if (ota.runningSlot() < 0) {
+                            ota.rollback();
+                        }
+                        if (ota.begin(16) == Ota.OK && ota.write(buffer, 16) == 16
+                                && ota.end("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff") == Ota.OK) {
+                            ota.restart();
+                        }
+                        ota.abort();
+                    }
+                }
+                """, board);
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_ota_begin\n", "call8 juno_ota_write\n",
+                "call8 juno_ota_end\n", "call8 juno_ota_abort\n", "call8 juno_ota_is_pending_verify\n",
+                "call8 juno_ota_confirm\n", "call8 juno_ota_rollback\n", "call8 juno_ota_restart\n",
+                "call8 juno_ota_running_slot\n");
+        assertThat(result.runtimeShim())
+                .contains("#include <Update.h>\n", "#include \"esp_ota_ops.h\"\n",
+                        // the program confirms each updated image itself, so the core must not do it at startup
+                        "extern \"C\" bool verifyRollbackLater() {\n  return true;",
+                        "extern \"C\" int32_t juno_ota_end(const char* sha256)",
+                        "return JUNO_OTA_ERROR_CHECKSUM;", "esp_ota_mark_app_valid_cancel_rollback();",
+                        "esp_ota_mark_app_invalid_rollback_and_reboot();");
+    }
+
+    @Test
+    @DisplayName("A program without Ota leaves the updater and the rollback hook out of the sketch")
+    void shouldLeaveOtaOutOfProgramsThatDoNotUseIt() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoNoOta", """
+                        Delay.millis(1);
+                """, "import io.github.jabrena.juno.util.Delay;");
+
+        // Then
+        assertThat(result.runtimeShim()).doesNotContain("Update.h", "verifyRollbackLater", "juno_ota_");
     }
 
     @Test
