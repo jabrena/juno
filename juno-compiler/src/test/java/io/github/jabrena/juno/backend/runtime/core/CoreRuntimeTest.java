@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.OptionalInt;
@@ -88,6 +89,29 @@ class CoreRuntimeTest {
         assertThat(runtime.wifiHelpers()).contains("WiFi.begin(ssid, password)", "WiFi.beginAP(ssid, \"\")")
                 .doesNotContain("WiFi.beginAP(ssid);");
         assertThat(runtime.i2cBus()).isEqualTo("Wire1");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = ArduinoCore.class, names = {"RENESAS_UNO", "RP2350", "ESP32", "ESP32_CAM", "M5STACK_ESP32",
+            "ESP32_S3", "MBED_PORTENTA"})
+    @DisplayName("Each Wi-Fi core scans networks and reports a network begin() did not hear on 2.4 GHz")
+    void shouldScanNetworksAndReportAnUnheardNetwork(ArduinoCore core) {
+        // When
+        String helpers = coreRuntimes.of(core).wifiHelpers();
+
+        // Then
+        assertThat(helpers).contains("extern \"C\" int32_t juno_wifi_scan_networks()",
+                "extern \"C\" int32_t juno_wifi_scanned_ssid(int32_t index, uint8_t* name, int32_t capacity)",
+                "extern \"C\" int32_t juno_wifi_scanned_rssi(int32_t index)",
+                "extern \"C\" int32_t juno_wifi_scanned_channel(int32_t index)",
+                "extern \"C\" int32_t juno_wifi_scanned_band(int32_t index)",
+                "extern \"C\" int32_t juno_wifi_scanned_security(int32_t index)",
+                "return juno_wifi_scanned_band(index) == 2400 && juno_wifi_scanned_security(index) != 2 ? 1 : 0;",
+                "return channel <= 14 ? 2400 : 5000;",
+                // begin() scans first, then joins anyway so a hidden network still connects
+                "  juno_wifi_listen_for(ssid);\n  WiFi.begin(ssid, password);",
+                // Wifi.STATUS_SSID_NOT_FOUND, only while not connected
+                "WL_CONNECTED && juno_wifi_ssid_missing) {\n    return 1;");
     }
 
     @ParameterizedTest(name = "{0}: {1} HTTP exchanges in flight")

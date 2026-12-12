@@ -1024,6 +1024,17 @@ public final class IntrinsicLowering {
         shim(Intrinsic.WIFI_LOCAL_IP, "juno_wifi_local_ip", Result.NONE, List.of(arg(0)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_GATEWAY_IP, "juno_wifi_gateway_ip", Result.NONE, List.of(arg(0)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_MAC_ADDRESS, "juno_wifi_mac_address", Result.NONE, List.of(arg(0)), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCAN_NETWORKS, "juno_wifi_scan_networks", Result.WORD, List.of(), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_SSID, "juno_wifi_scanned_ssid", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_RSSI, "juno_wifi_scanned_rssi", Result.WORD, List.of(arg(0)), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_CHANNEL, "juno_wifi_scanned_channel", Result.WORD, List.of(arg(0)),
+                ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_BAND, "juno_wifi_scanned_band", Result.WORD, List.of(arg(0)), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_SECURITY, "juno_wifi_scanned_security", Result.WORD, List.of(arg(0)),
+                ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_JOINABLE, "juno_wifi_scanned_joinable", Result.WORD, List.of(arg(0)),
+                ShimFeature.WIFI);
     }
 
     /**
