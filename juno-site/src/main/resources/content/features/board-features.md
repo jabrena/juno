@@ -28,6 +28,7 @@ language itself, see the [Java subset](../java-subset) page.
 | Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
 | Bluetooth LE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | USB HID mouse | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| Bluetooth LE HID keyboard (`MCU.getBluetoothKeyboard()`) | — | ✓ | ✓ | ✓ | — | — | — |
 | Onboard LED matrix | — | — | — | — | — | ✓ | — |
 | Camera (`MCU.getCamera()`) | — | — | — | ✓ | — | — | — |
 | `@Watchdog` | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
@@ -108,6 +109,7 @@ mocks.
 | `getWifi()` | `Wifi` | Every board except UNO R3 |
 | `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3 |
 | `getMouse()` | `Mouse` | Portenta H7, Nano ESP32, M5Stack Cardputer, Raspberry Pi Pico 2 W and UNO R4 WiFi |
+| `getBluetoothKeyboard()` | `BluetoothKeyboard` | Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM and LILYGO T-Display-S3 |
 | `getCamera()` | `Camera` | AI Thinker ESP32-CAM |
 | `getSdCard()` | `SdCard` | M5Stack Cardputer and AI Thinker ESP32-CAM; shields and carriers expose their own card getters |
 | `getDisplay()` | `Display` | M5Stack Cardputer and UNO R4 WiFi |
