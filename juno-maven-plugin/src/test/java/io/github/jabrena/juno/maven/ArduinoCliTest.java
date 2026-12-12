@@ -40,6 +40,7 @@ class ArduinoCliTest {
             // Then
             List<String> expected = new ArrayList<>(List.of("arduino-cli", "compile", "--fqbn", fqbn));
             expected.addAll(buildProperties);
+            expected.addAll(List.of("--output-dir", sketch.resolve("build").toAbsolutePath().normalize().toString()));
             expected.add(sketch.toAbsolutePath().normalize().toString());
             assertThat(executor.invocations()).containsExactly(captured(expected));
         }

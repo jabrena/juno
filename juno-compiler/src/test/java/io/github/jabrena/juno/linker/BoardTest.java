@@ -160,6 +160,12 @@ class BoardTest {
                 arguments(Board.UNO_R4_WIFI, Capability.BLUETOOTH_HID, false),
                 arguments(Board.PICO_2_W, Capability.BLUETOOTH_HID, false),
                 arguments(Board.PORTENTA_H7, Capability.BLUETOOTH_HID, false),
+                arguments(Board.LILYGO_T_DISPLAY_S3, Capability.OTA, true),
+                arguments(Board.M5_CARDPUTER, Capability.OTA, true),
+                arguments(Board.NANO_ESP32, Capability.OTA, false),
+                arguments(Board.AI_THINKER_ESP32_CAM, Capability.OTA, false),
+                arguments(Board.UNO_R4_WIFI, Capability.OTA, false),
+                arguments(Board.PORTENTA_H7, Capability.OTA, false),
                 arguments(Board.M5_CARDPUTER, Capability.TLS_EMAIL, true),
                 arguments(Board.PICO_2_W, Capability.HTTPS_CLIENT, true),
                 arguments(Board.PICO_2_W, Capability.HTTPS_SERVER, true),
@@ -911,7 +917,8 @@ class BoardTest {
                         && capability != Capability.PSRAM
                         && capability != Capability.ONBOARD_SD_CARD
                         && capability != Capability.USB_HOST
-                        && capability != Capability.BLUETOOTH_HID)
+                        && capability != Capability.BLUETOOTH_HID
+                        && capability != Capability.OTA)
                 .allMatch(Board.UNO_R4_WIFI::supports);
     }
 

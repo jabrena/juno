@@ -29,12 +29,14 @@ import io.github.jabrena.juno.hardware.internal.NativeKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeLedMatrix;
 import io.github.jabrena.juno.hardware.internal.NativeMouse;
 import io.github.jabrena.juno.hardware.internal.NativeOnboardSdCard;
+import io.github.jabrena.juno.hardware.internal.NativeOta;
 import io.github.jabrena.juno.hardware.internal.NativeSecretStore;
 import io.github.jabrena.juno.hardware.internal.NativeSpi;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
 import io.github.jabrena.juno.hardware.keyboard.Keyboard;
 import io.github.jabrena.juno.hardware.net.BluetoothLe;
 import io.github.jabrena.juno.hardware.net.Wifi;
+import io.github.jabrena.juno.hardware.ota.Ota;
 import io.github.jabrena.juno.hardware.power.Battery;
 import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.spi.Spi;
@@ -77,6 +79,16 @@ public final class MCU {
      */
     public static BluetoothKeyboard getBluetoothKeyboard() {
         return NativeBluetoothKeyboard.bluetoothKeyboard();
+    }
+
+    /**
+     * The selected board's over-the-air firmware updater; only the LILYGO T-Display-S3 and the M5Stack Cardputer have
+     * one.
+     *
+     * @return the board's OTA updater
+     */
+    public static Ota getOta() {
+        return NativeOta.ota();
     }
 
     /** The selected board's onboard Wi-Fi service. */

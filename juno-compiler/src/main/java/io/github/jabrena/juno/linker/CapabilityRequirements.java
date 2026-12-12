@@ -24,6 +24,7 @@ final class CapabilityRequirements {
     private static final Map<String, Capability> MCU_SERVICE_CAPABILITIES = Map.ofEntries(
             Map.entry("Lio/github/jabrena/juno/hardware/hid/Mouse;", Capability.USB_HID),
             Map.entry("Lio/github/jabrena/juno/hardware/hid/BluetoothKeyboard;", Capability.BLUETOOTH_HID),
+            Map.entry("Lio/github/jabrena/juno/hardware/ota/Ota;", Capability.OTA),
             Map.entry("Lio/github/jabrena/juno/hardware/net/Wifi;", Capability.ONBOARD_WIFI),
             Map.entry("Lio/github/jabrena/juno/hardware/net/BluetoothLe;", Capability.BLUETOOTH_LE),
             Map.entry("Lio/github/jabrena/juno/hardware/device/camera/Camera;", Capability.CAMERA),
@@ -135,6 +136,9 @@ final class CapabilityRequirements {
         require(required, Capability.BLUETOOTH_HID, Intrinsic.BLE_KEYBOARD_BEGIN, Intrinsic.BLE_KEYBOARD_IS_CONNECTED,
                 Intrinsic.BLE_KEYBOARD_PRESS, Intrinsic.BLE_KEYBOARD_RELEASE, Intrinsic.BLE_KEYBOARD_RELEASE_ALL,
                 Intrinsic.BLE_KEYBOARD_WRITE, Intrinsic.BLE_KEYBOARD_UNPAIR);
+        require(required, Capability.OTA, Intrinsic.OTA_BEGIN, Intrinsic.OTA_WRITE, Intrinsic.OTA_END,
+                Intrinsic.OTA_ABORT, Intrinsic.OTA_IS_PENDING_VERIFY, Intrinsic.OTA_CONFIRM, Intrinsic.OTA_ROLLBACK,
+                Intrinsic.OTA_RESTART, Intrinsic.OTA_RUNNING_SLOT);
         return Collections.unmodifiableMap(required);
     }
 

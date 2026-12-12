@@ -269,7 +269,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         }
 
         Path buildDirectory() {
-            return directory.resolve("build");
+            return ArduinoCli.binariesDirectory(directory);
         }
     }
 

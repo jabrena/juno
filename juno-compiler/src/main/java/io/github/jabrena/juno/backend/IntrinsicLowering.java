@@ -927,6 +927,15 @@ public final class IntrinsicLowering {
                 ShimFeature.BLUETOOTH_KEYBOARD);
         shim(Intrinsic.BLE_KEYBOARD_UNPAIR, "juno_ble_keyboard_unpair", Result.NONE, List.of(),
                 ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.OTA_BEGIN, "juno_ota_begin", Result.WORD, List.of(arg(0)), ShimFeature.OTA);
+        shim(Intrinsic.OTA_WRITE, "juno_ota_write", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.OTA);
+        shim(Intrinsic.OTA_END, "juno_ota_end", Result.WORD, parameters(List.of(0), 0), ShimFeature.OTA);
+        shim(Intrinsic.OTA_ABORT, "juno_ota_abort", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_IS_PENDING_VERIFY, "juno_ota_is_pending_verify", Result.WORD, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_CONFIRM, "juno_ota_confirm", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_ROLLBACK, "juno_ota_rollback", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_RESTART, "juno_ota_restart", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_RUNNING_SLOT, "juno_ota_running_slot", Result.WORD, List.of(), ShimFeature.OTA);
         shim(Intrinsic.PARALLEL_BUS_BEGIN, "juno_parallel_bus_begin", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.PARALLEL_BUS);
         shim(Intrinsic.PARALLEL_BUS_WRITE, "juno_parallel_bus_write", Result.NONE, List.of(arg(0)),

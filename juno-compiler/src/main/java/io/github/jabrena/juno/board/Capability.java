@@ -150,6 +150,14 @@ public enum Capability {
                     + "library provides the HID service";
         }
     },
+    /** {@code MCU.getOta()}: over-the-air firmware updates into a second application slot, with rollback. */
+    OTA("Ota") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no over-the-air firmware updates; only the LILYGO T-Display-S3 and the "
+                    + "M5Stack Cardputer, whose partition tables have two application slots, have them";
+        }
+    },
     CAMERA("MCU.getCamera") {
         @Override
         public String unsupportedReason(Board board) {

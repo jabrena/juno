@@ -64,7 +64,8 @@ public enum Board {
     /**
      * M5Stack Cardputer: ESP32-S3 support for USB serial and HID, GPIO, SD storage, onboard Wi-Fi, plain HTTP and
      * HTTPS clients, an HTTP and HTTPS server, arbitrary-precision numbers, color display, keyboard, speaker, and
-     * battery, Bluetooth LE as a central and as a HID keyboard, and the ESP32 task watchdog behind {@code @Watchdog}.
+     * battery, Bluetooth LE as a central and as a HID keyboard, the ESP32 task watchdog behind {@code @Watchdog}, and
+     * over-the-air firmware updates.
      */
     M5_CARDPUTER("io/github/jabrena/juno/annotations/M5StackCardputerBoard", "m5stack-cardputer", "M5Stack Cardputer",
             "m5stack:esp32:m5stack_cardputer:USBMode=default,CDCOnBoot=cdc,UploadMode=cdc", ArduinoCore.M5STACK_ESP32,
@@ -72,7 +73,7 @@ public enum Board {
                     Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER, Capability.HTTPS_SERVER,
                     Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.M5_KEYBOARD, Capability.M5_AUDIO,
                     Capability.M5_BATTERY, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
-                    Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD), OptionalInt.of(12)),
+                    Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD, Capability.OTA), OptionalInt.of(12)),
     /**
      * Raspberry Pi Pico 2 W: the RP2350's Cortex-M33 on Earle Philhower's arduino-pico core, reached through
      * {@code MCU} on the Pico 2 W. It runs GPIO, delays, USB serial, {@code java.math} and the onboard CYW43439 Wi-Fi
@@ -101,7 +102,7 @@ public enum Board {
      * through {@code MCU.getDisplay()} in landscape, and two buttons (BOOT on GPIO0, KEY on GPIO14) read through
      * {@code MCU.getButtons()}. It also runs GPIO, USB serial, the onboard Wi-Fi (station and access point), plain HTTP
      * and HTTPS clients, an HTTP and HTTPS server, Bluetooth LE, {@code java.math}, double-precision math, structured
-     * concurrency and the task watchdog through Espressif's ESP32 core.
+     * concurrency, the task watchdog and over-the-air firmware updates through Espressif's ESP32 core.
      */
     LILYGO_T_DISPLAY_S3("io/github/jabrena/juno/annotations/LilygoTDisplayS3Board", "lilygo-t-display-s3",
             "LILYGO T-Display-S3", "esp32:esp32:lilygo_t_display_s3", ArduinoCore.ESP32_S3,
@@ -112,7 +113,8 @@ public enum Board {
                     Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
                     Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
-                    Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM));
+                    Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM,
+                    Capability.OTA));
 
     private final String apiClassName;
     private final String id;
