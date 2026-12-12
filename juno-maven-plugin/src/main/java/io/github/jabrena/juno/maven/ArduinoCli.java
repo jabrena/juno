@@ -55,6 +55,10 @@ final class ArduinoCli {
         run(captured("lib", "install", requireText(library, "library")));
     }
 
+    /**
+     * Compiles the sketch and copies its binaries into {@link #binariesDirectory(Path)}, where an over-the-air update
+     * finds the application image ({@code <sketch>.ino.bin} on the ESP32 boards).
+     */
     void compile(String fqbn, Path sketchDirectory) {
         String requiredFqbn = requireText(fqbn, "FQBN");
         List<String> arguments = new ArrayList<>(List.of("compile", "--fqbn", requiredFqbn));
@@ -62,8 +66,14 @@ final class ArduinoCli {
         if (PORTENTA_H7_FQBN.equals(target.board()) && !target.hasOption(PORTENTA_M4_OPTION)) {
             arguments.addAll(List.of("--build-property", SDFAT_BLOCK_DEVICE_INTERFACE));
         }
+        arguments.addAll(List.of("--output-dir", absolute(binariesDirectory(sketchDirectory))));
         arguments.add(absolute(sketchDirectory));
         run(captured(arguments.toArray(String[]::new)));
+    }
+
+    /** Where {@link #compile} leaves a sketch's binaries: its {@code build} folder, which Arduino CLI never compiles. */
+    static Path binariesDirectory(Path sketchDirectory) {
+        return sketchDirectory.resolve("build");
     }
 
     /**
