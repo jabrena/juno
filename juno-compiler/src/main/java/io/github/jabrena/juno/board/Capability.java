@@ -142,6 +142,14 @@ public enum Capability {
             return board.displayName() + " has no Bluetooth LE adapter reachable through ArduinoBLE";
         }
     },
+    /** {@code MCU.getBluetoothKeyboard()}: a HID-over-GATT keyboard on the core's BLE library. */
+    BLUETOOTH_HID("BluetoothKeyboard") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " cannot act as a Bluetooth LE HID keyboard; only the ESP32 boards' BLE "
+                    + "library provides the HID service";
+        }
+    },
     CAMERA("MCU.getCamera") {
         @Override
         public String unsupportedReason(Board board) {
