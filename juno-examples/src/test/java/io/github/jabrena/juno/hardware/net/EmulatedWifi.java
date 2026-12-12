@@ -51,4 +51,40 @@ public final class EmulatedWifi implements Wifi {
     public void macAddress(int[] octets) {
         System.arraycopy(MAC, 0, octets, 0, MAC.length);
     }
+
+    /** No network around: the scan finds nothing. */
+    @Override
+    public int scanNetworks() {
+        return 0;
+    }
+
+    @Override
+    public int scannedSsid(int index, byte[] name) {
+        return 0;
+    }
+
+    @Override
+    public int scannedRssi(int index) {
+        return 0;
+    }
+
+    @Override
+    public int scannedChannel(int index) {
+        return 0;
+    }
+
+    @Override
+    public int scannedBand(int index) {
+        return 0;
+    }
+
+    @Override
+    public int scannedSecurity(int index) {
+        return SECURITY_UNKNOWN;
+    }
+
+    @Override
+    public boolean scannedJoinable(int index) {
+        return false;
+    }
 }
