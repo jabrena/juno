@@ -516,6 +516,16 @@ public interface CoreRuntime {
         return "";
     }
 
+    /** Core-specific headers of the BLE HID keyboard; only the ESP32-family cores provide one. */
+    default String bleKeyboardIncludes() {
+        throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
+    }
+
+    /** Core-specific BLE HID keyboard behind the {@code juno_ble_keyboard_*} bindings; only the ESP32-family cores. */
+    default String bleKeyboardHelpers() {
+        throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
+    }
+
     /**
      * Statements that select the primary {@code Wire} bus's pins before {@code Wire.begin()}, each followed by a newline
      * and two-space indent; empty when the core's default pins are the board's I2C pins.

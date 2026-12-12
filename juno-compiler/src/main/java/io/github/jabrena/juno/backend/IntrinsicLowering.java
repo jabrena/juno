@@ -913,6 +913,20 @@ public final class IntrinsicLowering {
         shim(Intrinsic.BLE_WRITE, "juno_ble_write", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.BLUETOOTH_LE);
         shim(Intrinsic.BLE_READ, "juno_ble_read", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.BLUETOOTH_LE);
         shim(Intrinsic.BLE_DISCONNECT, "juno_ble_disconnect", Result.NONE, List.of(), ShimFeature.BLUETOOTH_LE);
+        shim(Intrinsic.BLE_KEYBOARD_BEGIN, "juno_ble_keyboard_begin", Result.NONE, parameters(List.of(0), 0),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_IS_CONNECTED, "juno_ble_keyboard_is_connected", Result.WORD, List.of(),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_PRESS, "juno_ble_keyboard_press", Result.NONE, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_RELEASE, "juno_ble_keyboard_release", Result.NONE, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_RELEASE_ALL, "juno_ble_keyboard_release_all", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_WRITE, "juno_ble_keyboard_write", Result.NONE, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_UNPAIR, "juno_ble_keyboard_unpair", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_KEYBOARD);
         shim(Intrinsic.PARALLEL_BUS_BEGIN, "juno_parallel_bus_begin", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.PARALLEL_BUS);
         shim(Intrinsic.PARALLEL_BUS_WRITE, "juno_parallel_bus_write", Result.NONE, List.of(arg(0)),

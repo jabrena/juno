@@ -541,6 +541,25 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return new BleNames("JunoBLEDevice", "JunoBLECharacteristic", "juno_ble");
     }
 
+    /**
+     * The core's BLE server and HID device. Not its {@code HIDKeyboardTypes.h}: the adapter carries its own US layout,
+     * since that header's enumerators clash with M5Cardputer's keyboard macros.
+     */
+    @Override
+    public String bleKeyboardIncludes() {
+        return """
+                #include <BLEDevice.h>
+                #include <BLEHIDDevice.h>
+                #include <BLEServer.h>
+                #include <BLESecurity.h>
+                """;
+    }
+
+    @Override
+    public String bleKeyboardHelpers() {
+        return runtimeSource.load("esp32/ble-keyboard.cpp");
+    }
+
     /** The core's TinyUSB HID mouse, which the adapter below names {@code Mouse}. */
     @Override
     public String mouseIncludes() {

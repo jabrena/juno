@@ -201,6 +201,9 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleIncludes());
         }
+        if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
+            shim.append(core.bleKeyboardIncludes());
+        }
         if (usesAny(ShimFeature.I2C, ShimFeature.I2C_BUS)) {
             shim.append("#include <Wire.h>\n");
         }
@@ -352,6 +355,9 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleHelpers());
             shim.append(shimLibraries.bleCentralHelpers(uses(ShimFeature.THREADS), core.bleNames()));
+        }
+        if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
+            shim.append(core.bleKeyboardHelpers());
         }
         if (uses(ShimFeature.CAMERA)) {
             shim.append(core.cameraHelpers());

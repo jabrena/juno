@@ -589,6 +589,68 @@ class XtensaAsmBackendTest {
     }
 
     @Test
+    @DisplayName("Lowers BluetoothKeyboard to a HID-over-GATT keyboard on the core's BLE library")
+    void shouldLowerTheBluetoothKeyboardToTheCoreBleHidDevice() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoBluetoothKeyboard", """
+                        BluetoothKeyboard keyboard = MCU.getBluetoothKeyboard();
+                        keyboard.begin("Juno Keys");
+                        if (keyboard.isConnected()) {
+                            keyboard.write(BluetoothKeyboard.RIGHT_ARROW);
+                            keyboard.press(BluetoothKeyboard.LEFT_SHIFT);
+                            keyboard.release(BluetoothKeyboard.LEFT_SHIFT);
+                            keyboard.releaseAll();
+                            keyboard.unpair();
+                        }
+                """, "import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;");
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_ble_keyboard_begin\n",
+                "call8 juno_ble_keyboard_is_connected\n", "call8 juno_ble_keyboard_write\n",
+                "call8 juno_ble_keyboard_press\n", "call8 juno_ble_keyboard_release\n",
+                "call8 juno_ble_keyboard_release_all\n", "call8 juno_ble_keyboard_unpair\n");
+        assertThat(result.runtimeShim())
+                .contains("#include <BLEHIDDevice.h>\n", "static uint8_t juno_ble_keyboard_ascii(int32_t c)",
+                        "extern \"C\" void juno_ble_keyboard_begin(const char* name)",
+                        "security->setAuthenticationMode(ESP_LE_AUTH_BOND);", "BLEDevice::startAdvertising();",
+                        "extern \"C\" void juno_ble_keyboard_unpair()", "ble_store_clear();",
+                        "esp_ble_remove_bond_device(bonded[i].bd_addr);")
+                // The keyboard is a BLE server: the central's scan and client stay out of the sketch, and the core's
+                // HIDKeyboardTypes.h, whose enumerators clash with M5Cardputer's KEY_* macros, is never included
+                .doesNotContain("#include <BLEScan.h>", "juno_ble_connect", "HIDKeyboardTypes.h");
+    }
+
+    @Test
+    @DisplayName("The Cardputer's NimBLE build gets the same Bluetooth keyboard as the Bluedroid boards")
+    void shouldLowerTheCardputerBluetoothKeyboard() throws Exception {
+        // When
+        CompilationResult result = compileSource("demo.CardputerBluetoothKeyboard", """
+                package demo;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
+                @Board(M5StackCardputerBoard.class)
+                public final class CardputerBluetoothKeyboard {
+                    public static void main(String[] args) {
+                        BluetoothKeyboard keyboard = MCU.getBluetoothKeyboard();
+                        keyboard.begin("Juno Clicker");
+                        keyboard.write(BluetoothKeyboard.LEFT_ARROW);
+                    }
+                }
+                """, "m5stack-cardputer");
+
+        // Then
+        assertThat(result.runtimeShim()).contains("#include <BLEHIDDevice.h>\n", "juno_ble_keyboard_write(int32_t key)",
+                        // macOS only creates the keyboard over an encrypted link: on NimBLE the Report References
+                        // need encryption to read, so the host pairs before it reads the HID service
+                        "getDescriptorByUUID(reportReference)->setAccessPermissions(",
+                        "security->setAuthenticationMode(true, false, true);",
+                        "BLESecurity::startSecurity(desc->conn_handle);")
+                .doesNotContain("Serial.printf");
+    }
+
+    @Test
     @DisplayName("Lowers a java.net.http plain GET through the shared HTTP codec over the WiFi.h client")
     void shouldLowerPlainHttpOnTheWifiClient() throws Exception {
         // When

@@ -8,11 +8,13 @@ import io.github.jabrena.juno.hardware.device.camera.Camera;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
 import io.github.jabrena.juno.hardware.hid.Mouse;
 import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.JlmLanguageModel;
 import io.github.jabrena.juno.hardware.internal.NativeAudio;
 import io.github.jabrena.juno.hardware.internal.NativeBattery;
+import io.github.jabrena.juno.hardware.internal.NativeBluetoothKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothLe;
 import io.github.jabrena.juno.hardware.internal.NativeBoardMemory;
 import io.github.jabrena.juno.hardware.internal.NativeBoardModel;
@@ -66,6 +68,15 @@ public final class MCU {
     /** The selected board acting as a USB HID mouse. */
     public static Mouse getMouse() {
         return NativeMouse.mouse();
+    }
+
+    /**
+     * The selected board acting as a Bluetooth LE HID keyboard; only the ESP32 boards have one.
+     *
+     * @return the board's Bluetooth keyboard
+     */
+    public static BluetoothKeyboard getBluetoothKeyboard() {
+        return NativeBluetoothKeyboard.bluetoothKeyboard();
     }
 
     /** The selected board's onboard Wi-Fi service. */
