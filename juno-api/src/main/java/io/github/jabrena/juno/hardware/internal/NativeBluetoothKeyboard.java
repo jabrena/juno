@@ -25,7 +25,11 @@ public final class NativeBluetoothKeyboard implements BluetoothKeyboard {
     private NativeBluetoothKeyboard() {
     }
 
-    /** The keyboard {@link io.github.jabrena.juno.hardware.MCU#getBluetoothKeyboard()} hands out. */
+    /**
+     * The keyboard {@link io.github.jabrena.juno.hardware.MCU#getBluetoothKeyboard()} hands out.
+     *
+     * @return the board's keyboard, or the replacement a test installed
+     */
     public static BluetoothKeyboard bluetoothKeyboard() {
         return keyboard;
     }
@@ -33,6 +37,8 @@ public final class NativeBluetoothKeyboard implements BluetoothKeyboard {
     /**
      * Makes {@link io.github.jabrena.juno.hardware.MCU#getBluetoothKeyboard()} hand out {@code replacement}: for a
      * whole-program emulator in a test, never on the board.
+     *
+     * @param replacement the keyboard to hand out from now on
      */
     public static void setBluetoothKeyboard(BluetoothKeyboard replacement) {
         keyboard = replacement;

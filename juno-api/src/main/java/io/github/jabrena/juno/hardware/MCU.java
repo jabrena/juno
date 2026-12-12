@@ -70,7 +70,11 @@ public final class MCU {
         return NativeMouse.mouse();
     }
 
-    /** The selected board acting as a Bluetooth LE HID keyboard; only the ESP32 boards have one. */
+    /**
+     * The selected board acting as a Bluetooth LE HID keyboard; only the ESP32 boards have one.
+     *
+     * @return the board's Bluetooth keyboard
+     */
     public static BluetoothKeyboard getBluetoothKeyboard() {
         return NativeBluetoothKeyboard.bluetoothKeyboard();
     }
