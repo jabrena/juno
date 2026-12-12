@@ -190,6 +190,13 @@ public enum Intrinsic {
     WIFI_LOCAL_IP,
     WIFI_GATEWAY_IP,
     WIFI_MAC_ADDRESS,
+    WIFI_SCAN_NETWORKS,
+    WIFI_SCANNED_SSID,
+    WIFI_SCANNED_RSSI,
+    WIFI_SCANNED_CHANNEL,
+    WIFI_SCANNED_BAND,
+    WIFI_SCANNED_SECURITY,
+    WIFI_SCANNED_JOINABLE,
     INET_ADDRESS_GET_BY_ADDRESS,
     INET_ADDRESS_EQUALS,
     INET_ADDRESS_TO_STRING,
@@ -623,7 +630,8 @@ public enum Intrinsic {
      * they are called on, but they wait on the network, so unlike the port operations they do not inline.
      */
     private static final Set<Intrinsic> WIFI_OPERATIONS = EnumSet.of(WIFI_BEGIN, WIFI_BEGIN_AP, WIFI_STATUS,
-            WIFI_LOCAL_IP, WIFI_GATEWAY_IP, WIFI_MAC_ADDRESS);
+            WIFI_LOCAL_IP, WIFI_GATEWAY_IP, WIFI_MAC_ADDRESS, WIFI_SCAN_NETWORKS, WIFI_SCANNED_RSSI, WIFI_SCANNED_CHANNEL,
+            WIFI_SCANNED_BAND, WIFI_SCANNED_SECURITY, WIFI_SCANNED_JOINABLE);
 
     /**
      * The SD-card calls behind {@code SdCard}, declared on {@code NativeSdCard}: the board has one SD bus, so they never

@@ -55,4 +55,30 @@ public final class NativeWifi implements Wifi {
 
     @Override
     public native void macAddress(int[] octets);
+
+    @Override
+    public native int scanNetworks();
+
+    @Override
+    public int scannedSsid(int index, byte[] name) {
+        return scannedSsid(index, name, name.length);
+    }
+
+    /** Copies at most {@code capacity} bytes of the scanned network's name: the native side cannot see the length. */
+    private static native int scannedSsid(int index, byte[] name, int capacity);
+
+    @Override
+    public native int scannedRssi(int index);
+
+    @Override
+    public native int scannedChannel(int index);
+
+    @Override
+    public native int scannedBand(int index);
+
+    @Override
+    public native int scannedSecurity(int index);
+
+    @Override
+    public native boolean scannedJoinable(int index);
 }

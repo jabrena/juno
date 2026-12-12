@@ -33,8 +33,18 @@ struct JunoIPAddress {
   uint8_t operator[](int) const { return 0; }
 };
 
+// WiFiS3's status and encryption values, as WiFiTypes.h declares them.
+enum { WL_NO_SSID_AVAIL = 1, WL_CONNECTED = 3 };
+enum { ENC_TYPE_WEP, ENC_TYPE_WPA, ENC_TYPE_WPA2, ENC_TYPE_WPA2_ENTERPRISE, ENC_TYPE_WPA3, ENC_TYPE_NONE,
+       ENC_TYPE_AUTO, ENC_TYPE_UNKNOWN = 255 };
+
 struct JunoWiFi {
   void begin(const char*, const char*) {}
+  int8_t scanNetworks() { return 0; }
+  const char* SSID(uint8_t) { return ""; }
+  int32_t RSSI(uint8_t) { return 0; }
+  uint8_t channel(uint8_t) { return 0; }
+  uint8_t encryptionType(uint8_t) { return ENC_TYPE_UNKNOWN; }
   uint8_t beginAP(const char*) { return 7; }
   uint8_t beginAP(const char*, const char*) { return 7; }
   int status() { return 3; }

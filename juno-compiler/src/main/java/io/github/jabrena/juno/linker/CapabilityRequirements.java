@@ -77,7 +77,10 @@ final class CapabilityRequirements {
         require(required, Capability.ONBOARD_SD_CARD, Intrinsic.BOARD_ONBOARD_SD_CHIP_SELECT);
         require(required, Capability.WIFI, Intrinsic.LOCAL_DATE_TIME_NOW);
         require(required, Capability.WIFI, Intrinsic.WIFI_BEGIN, Intrinsic.WIFI_STATUS, Intrinsic.WIFI_LOCAL_IP,
-                Intrinsic.WIFI_GATEWAY_IP, Intrinsic.WIFI_MAC_ADDRESS, Intrinsic.DATAGRAM_SOCKET_NEW,
+                Intrinsic.WIFI_GATEWAY_IP, Intrinsic.WIFI_MAC_ADDRESS, Intrinsic.WIFI_SCAN_NETWORKS,
+                Intrinsic.WIFI_SCANNED_SSID, Intrinsic.WIFI_SCANNED_RSSI, Intrinsic.WIFI_SCANNED_CHANNEL,
+                Intrinsic.WIFI_SCANNED_BAND, Intrinsic.WIFI_SCANNED_SECURITY, Intrinsic.WIFI_SCANNED_JOINABLE,
+                Intrinsic.DATAGRAM_SOCKET_NEW,
                 Intrinsic.DATAGRAM_SOCKET_SEND, Intrinsic.DATAGRAM_SOCKET_RECEIVE,
                 Intrinsic.DATAGRAM_SOCKET_SET_SO_TIMEOUT, Intrinsic.DATAGRAM_SOCKET_CLOSE, Intrinsic.SOCKET_NEW,
                 Intrinsic.SOCKET_GET_OUTPUT_STREAM, Intrinsic.SOCKET_GET_INPUT_STREAM,

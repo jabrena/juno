@@ -651,6 +651,35 @@ class XtensaAsmBackendTest {
     }
 
     @Test
+    @DisplayName("Lowers a Wi-Fi scan to the core's scan results, passing the name buffer's length")
+    void shouldLowerTheWifiScan() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoWifiScan", """
+                        Wifi wifi = MCU.getWifi();
+                        byte[] name = new byte[32];
+                        int count = wifi.scanNetworks();
+                        for (int i = 0; i < count; i++) {
+                            int length = wifi.scannedSsid(i, name);
+                            int strength = wifi.scannedRssi(i) + wifi.scannedChannel(i) + wifi.scannedBand(i)
+                                    + wifi.scannedSecurity(i);
+                            if (length + strength == 0 && wifi.scannedJoinable(i)
+                                    && wifi.status() == Wifi.STATUS_SSID_NOT_FOUND) {
+                                wifi.begin("Juno", "secret");
+                            }
+                        }
+                """, "import io.github.jabrena.juno.hardware.net.Wifi;");
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_wifi_scan_networks\n", "call8 juno_wifi_scanned_ssid\n",
+                "call8 juno_wifi_scanned_rssi\n", "call8 juno_wifi_scanned_channel\n",
+                "call8 juno_wifi_scanned_band\n", "call8 juno_wifi_scanned_security\n",
+                "call8 juno_wifi_scanned_joinable\n");
+        assertThat(result.runtimeShim()).contains("String ssid = WiFi.SSID(static_cast<uint8_t>(index));",
+                "bool enterprise = mode == WIFI_AUTH_WPA2_ENTERPRISE;",
+                "if (WiFi.SSID(static_cast<uint8_t>(i)) == ssid) {");
+    }
+
+    @Test
     @DisplayName("Lowers a java.net.http plain GET through the shared HTTP codec over the WiFi.h client")
     void shouldLowerPlainHttpOnTheWifiClient() throws Exception {
         // When

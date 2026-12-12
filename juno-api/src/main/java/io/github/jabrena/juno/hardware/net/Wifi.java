@@ -29,7 +29,40 @@ public interface Wifi {
     int STATUS_AP_LISTENING = 7;
 
     /**
-     * Starts station-mode Wi-Fi on boards with an onboard radio.
+     * The {@link #status} value while not connected because {@link #begin} did not hear its network, mirroring
+     * Arduino's {@code WL_NO_SSID_AVAIL}. Every Juno board's radio works on 2.4 GHz only, so a network that exists
+     * only on 5 GHz is never heard: the usual causes are a 5 GHz-only network (a router often names that band with a
+     * {@code _5G} suffix and the 2.4 GHz one without it), a board out of range, or a misspelled name.
+     */
+    int STATUS_SSID_NOT_FOUND = 1;
+
+    /** The {@link #scannedBand} value of a network on a 2.4 GHz channel (1 to 14). */
+    int BAND_2_4_GHZ = 2400;
+
+    /** The {@link #scannedBand} value of a network on a 5 GHz channel (32 and above). */
+    int BAND_5_GHZ = 5000;
+
+    /** The {@link #scannedSecurity} value of an open network, joined with an empty password. */
+    int SECURITY_OPEN = 0;
+
+    /** The {@link #scannedSecurity} value of a network joined with a password (WEP, WPA, WPA2 or WPA3 Personal). */
+    int SECURITY_PERSONAL = 1;
+
+    /**
+     * The {@link #scannedSecurity} value of an enterprise (802.1X) network, which needs a user and a certificate, so
+     * {@link #begin} cannot join it. Only the ESP32 boards' library tells these apart; the others report them as
+     * {@link #SECURITY_PERSONAL} or {@link #SECURITY_UNKNOWN}.
+     */
+    int SECURITY_ENTERPRISE = 2;
+
+    /** The {@link #scannedSecurity} value when the radio did not report the network's security. */
+    int SECURITY_UNKNOWN = 3;
+
+    /**
+     * Starts station-mode Wi-Fi on boards with an onboard radio. It first scans, which takes a few seconds and replaces
+     * the {@link #scanNetworks} results: while {@code ssid} is not among the networks heard and the board is not
+     * connected, {@link #status} reports {@link #STATUS_SSID_NOT_FOUND}. It joins anyway, so a hidden network still
+     * connects.
      */
     void begin(String ssid, String password);
 
@@ -67,4 +100,63 @@ public interface Wifi {
      * list.
      */
     void macAddress(int[] octets);
+
+    /**
+     * Scans for the networks the radio can hear, which takes a few seconds; the {@code scanned*} methods then read
+     * them, by index from 0, until the next scan or {@link #begin}. A 2.4 GHz radio never hears a 5 GHz network.
+     *
+     * @return how many networks were found, or a negative value when the scan failed
+     */
+    int scanNetworks();
+
+    /**
+     * Copies the name of the scanned network {@code index} into {@code name}, as UTF-8 bytes, truncated to its length.
+     *
+     * @param index the network, from 0
+     * @param name a caller-owned buffer; 32 bytes hold any SSID
+     * @return how many bytes were copied, or 0 when {@code index} is not a scanned network
+     */
+    int scannedSsid(int index, byte[] name);
+
+    /**
+     * The signal strength of the scanned network {@code index}.
+     *
+     * @param index the network, from 0
+     * @return the RSSI in dBm (closer to 0 is stronger), or 0 when {@code index} is not a scanned network
+     */
+    int scannedRssi(int index);
+
+    /**
+     * The channel of the scanned network {@code index}.
+     *
+     * @param index the network, from 0
+     * @return the channel number, or 0 when {@code index} is not a scanned network
+     */
+    int scannedChannel(int index);
+
+    /**
+     * The band of the scanned network {@code index}, from its channel.
+     *
+     * @param index the network, from 0
+     * @return {@link #BAND_2_4_GHZ}, {@link #BAND_5_GHZ}, or 0 when {@code index} is not a scanned network
+     */
+    int scannedBand(int index);
+
+    /**
+     * The security of the scanned network {@code index}.
+     *
+     * @param index the network, from 0
+     * @return {@link #SECURITY_OPEN}, {@link #SECURITY_PERSONAL}, {@link #SECURITY_ENTERPRISE} or
+     *     {@link #SECURITY_UNKNOWN}, which is also the answer when {@code index} is not a scanned network
+     */
+    int scannedSecurity(int index);
+
+    /**
+     * Whether {@link #begin} can join the scanned network {@code index}: it is on 2.4 GHz and is not an enterprise
+     * network. A right password is still needed.
+     *
+     * @param index the network, from 0
+     * @return true when the board can join it, false otherwise or when {@code index} is not a scanned network
+     */
+    boolean scannedJoinable(int index);
 }
