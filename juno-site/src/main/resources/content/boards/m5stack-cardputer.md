@@ -124,6 +124,34 @@ display.println("Hello, Juno!");
 The display interface also provides `height()`, `drawPixel(...)`, `print(...)`, and `println(...)`. Applications can
 receive a mock `Display` in desktop unit tests.
 
+### QR codes and Wi-Fi provisioning
+
+`QrCode` (package `io.github.jabrena.juno.util.qr`) encodes a QR code on the board and draws it on any `Display`. It
+handles text, URLs, and the `WIFI:` payload that phone cameras offer to join, using versions 1 to 10 (up to 271 bytes)
+at one of the four `QrErrorCorrection` levels. Create the encoder once at startup: encoding and drawing allocate
+nothing.
+
+```java
+QrCode qr = new QrCode();
+qr.encodeWifi("Juno-Setup", "passphrase", QrErrorCorrection.MEDIUM);
+qr.draw(display, 0, 0, qr.scaleToFit(display.height()));
+qr.encodeText("http://192.168.4.1/", QrErrorCorrection.MEDIUM);
+```
+
+[`CardputerWifiQrProvisioning`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/qr/CardputerWifiQrProvisioning.java)
+uses a QR code to provision Wi-Fi. `WifiProvisioner.openAccessPoint(...)` scans for nearby networks, then opens a setup
+access point with a random passphrase. The display shows that access point as a QR code, plus the address of the setup
+page. Scanning the code joins the phone to the access point. The page, `wifi-setup.html`, is served from flash and
+lists the scanned networks; a hidden network can be typed in instead. Pick a network and type its password.
+`WifiProvisioner.serve(...)` then joins it, stores `wifi.ssid` and `wifi.password` in the secret store, and the display
+shows `Connected to <ssid>`. If the join fails, the setup network comes back and the form can be sent again.
+
+```bash
+./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.display.qr.CardputerWifiQrProvisioning \
+  -Djuno.board=m5stack-cardputer
+```
+
 ### Keyboard
 
 `MCU.getKeyboard()` returns the Cardputer's built-in keyboard. Initialize it once, call `update()` in the main loop,

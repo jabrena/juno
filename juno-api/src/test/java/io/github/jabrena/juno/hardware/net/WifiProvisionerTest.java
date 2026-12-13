@@ -2,12 +2,19 @@ package io.github.jabrena.juno.hardware.net;
 
 import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
 import io.github.jabrena.juno.hardware.net.http.HttpMethod;
+import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.testing.Wire;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -79,7 +86,59 @@ class WifiProvisionerTest {
         WifiProvisioner.run("Juno-Setup", "juno1234");
 
         // Then
-        assertThat(NativeHttpServer.responses.get(0).body()).contains("Wi-Fi setup");
+        assertThat(NativeHttpServer.responses.get(0).body())
+                .isEqualTo("resource:/io/github/jabrena/juno/hardware/net/wifi-setup.html");
+        assertThat(NativeHttpServer.responses.get(0).contentType()).isEqualTo("text/html");
+    }
+
+    @Test
+    @DisplayName("Ships the setup page as a standalone resource that lists the scanned networks")
+    void shouldShipAStandaloneSetupPage() throws Exception {
+        // Given
+        String page;
+        try (var stream = WifiProvisioner.class.getResourceAsStream("/io/github/jabrena/juno/hardware/net/wifi-setup.html")) {
+            assertThat(stream).isNotNull();
+            page = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        // Then
+        assertThat(page).contains("Wi-Fi setup", "fetch('/networks')", "action=\"/connect\"", "name=\"ssid\"",
+                "name=\"password\"");
+        assertThat(page.indexOf("name=\"ssid\"")).isLessThan(page.indexOf("name=\"password\""));
+        assertThat(page).doesNotContain("http://", "https://");
+    }
+
+    @Test
+    @DisplayName("Lists each joinable scanned network once, leaving out hidden and over-long names")
+    void shouldListTheScannedNetworks() {
+        // Given
+        wifi.scannedNames.addAll(List.of("Home Net", "", "Office", "Home Net", "Enterprise",
+                "x".repeat(32), "Café"));
+        wifi.unjoinable.add("Enterprise");
+        wifi.joinOutcomes.add(true);
+        script(get("/networks"), post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.run("Juno-Setup", "juno1234");
+
+        // Then
+        assertThat(wifi.scans).isEqualTo(1);
+        assertThat(NativeHttpServer.responses.get(0).contentType()).isEqualTo("text/plain");
+        assertThat(NativeHttpServer.responses.get(0).body())
+                .isEqualTo("Home Net\nOffice\n" + new String("Café".getBytes(StandardCharsets.UTF_8),
+                        StandardCharsets.ISO_8859_1) + "\n");
+    }
+
+    @Test
+    @DisplayName("Scans before the access point opens, so joined phones are not interrupted")
+    void shouldScanBeforeOpeningTheAccessPoint() {
+        // When
+        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", new int[4]);
+
+        // Then
+        assertThat(wifi.scans).isEqualTo(1);
+        assertThat(Serial.output).containsSubsequence("Scanning for networks\n", "Networks found: ", "0\n",
+                "Access point ready: ");
     }
 
     @Test
@@ -310,6 +369,57 @@ class WifiProvisionerTest {
         assertThat(wifi.joins).containsExactly("|");
     }
 
+    @Test
+    @DisplayName("Reports the setup access point's address before serving")
+    void shouldReportTheAccessPointAddress() {
+        // Given
+        int[] address = new int[4];
+
+        // When
+        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", address);
+
+        // Then
+        assertThat(address).containsExactly(192, 168, 4, 1);
+        assertThat(wifi.accessPointSsid).isEqualTo("Juno-Setup");
+    }
+
+    @Test
+    @DisplayName("Stores the joined network's credentials as wifi.ssid and wifi.password")
+    void shouldStoreTheJoinedCredentials() {
+        // Given
+        MapSecretStore store = new MapSecretStore(true);
+        wifi.joinOutcomes.add(false);
+        wifi.joinOutcomes.add(true);
+        script(post("/connect", "ssid=Wrong&password=nope"), post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", new int[4]);
+        boolean stored = WifiProvisioner.serve("Juno-Setup", "juno1234", store);
+
+        // Then
+        assertThat(stored).isTrue();
+        assertThat(store.values).containsExactlyInAnyOrderEntriesOf(
+                Map.of(WifiProvisioner.SSID_KEY, "Home Net", WifiProvisioner.PASSWORD_KEY, "p@ss"));
+        assertThat(Serial.output).contains("Credentials stored\n");
+    }
+
+    @Test
+    @DisplayName("Reports a refused secret-store write but stays connected")
+    void shouldReportARefusedStoreWrite() {
+        // Given
+        wifi.joinOutcomes.add(true);
+        script(post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", new int[4]);
+        boolean stored = WifiProvisioner.serve("Juno-Setup", "juno1234", new MapSecretStore(false));
+
+        // Then
+        assertThat(stored).isFalse();
+        assertThat(wifi.status()).isEqualTo(Wifi.STATUS_CONNECTED);
+        assertThat(Serial.output).contains("Credentials not stored\n");
+    }
+
     /** Scripts the requests the server will receive, in order. */
     private static void script(NativeHttpServer.Request... requests) {
         for (NativeHttpServer.Request request : requests) {
@@ -327,5 +437,46 @@ class WifiProvisionerTest {
 
     private static NativeHttpServer.Request post(String path, String body) {
         return new NativeHttpServer.Request(HttpMethod.POST, path, body);
+    }
+
+    /** An in-memory store that accepts or refuses every write. */
+    private static final class MapSecretStore implements SecretStore {
+        private final boolean accepts;
+        final Map<String, String> values = new HashMap<>();
+
+        private MapSecretStore(boolean accepts) {
+            this.accepts = accepts;
+        }
+
+        @Override
+        public int read(String key, byte[] buffer) {
+            return -1;
+        }
+
+        @Override
+        public int write(String key, byte[] value, int length) {
+            if (!accepts) {
+                return -1;
+            }
+            values.put(key, new String(value, 0, length, StandardCharsets.UTF_8));
+            return length;
+        }
+
+        @Override
+        public int clear(String key) {
+            values.remove(key);
+            return 0;
+        }
+
+        @Override
+        public int clearAll() {
+            values.clear();
+            return 0;
+        }
+
+        @Override
+        public @Nullable String getString(String key) {
+            return values.get(key);
+        }
     }
 }
