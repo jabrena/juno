@@ -65,8 +65,13 @@ static void juno_http_server_response_head_job(void* argument) {
     juno_http_server_response_append_integer(job->length > 0 ? job->length : 0);
   }
   // Spelled Keep-Alive: HTTP/1.0 clients such as ApacheBench match the header value case-sensitively.
-  juno_http_server_response_append_text(juno_http_server_response_keep_alive ? "\r\nConnection: Keep-Alive\r\n\r\n"
-                                                                               : "\r\nConnection: close\r\n\r\n");
+  if (juno_http_server_response_keep_alive) {
+    juno_http_server_response_append_text("\r\nConnection: Keep-Alive\r\nKeep-Alive: timeout=");
+    juno_http_server_response_append_integer(static_cast<int32_t>(juno_http_server_keep_alive_idle_ms() / 1000));
+    juno_http_server_response_append_text("\r\n\r\n");
+  } else {
+    juno_http_server_response_append_text("\r\nConnection: close\r\n\r\n");
+  }
 }
 
 static void juno_http_server_response_flush_job(void*) {

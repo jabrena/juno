@@ -340,6 +340,40 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("A QR code Wi-Fi provisioning program assembles with the ARM toolchain")
+    void shouldAssembleAQrCodeProvisioningProgram() throws Exception {
+        // Given
+        String armGcc = availableArmGcc();
+        Assumptions.assumeTrue(armGcc != null, "No arm-none-eabi-gcc toolchain available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.display.Display;
+                import io.github.jabrena.juno.hardware.net.WifiProvisioner;
+                import io.github.jabrena.juno.util.qr.QrCode;
+                import io.github.jabrena.juno.util.qr.QrErrorCorrection;
+                public final class AsmQrCode {
+                    public static void main(String[] args) {
+                        Display display = MCU.getDisplay();
+                        QrCode qr = new QrCode();
+                        int[] address = new int[4];
+                        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", address);
+                        if (qr.encodeWifi("Juno-Setup", "juno1234", QrErrorCorrection.MEDIUM)) {
+                            qr.draw(display, 0, 0, qr.scaleToFit(display.height()));
+                        }
+                        if (qr.encodeText("http://192.168.4.1/", QrErrorCorrection.HIGH)) {
+                            qr.draw(display, 0, 0, 1, Display.BLUE, Display.WHITE);
+                        }
+                        WifiProvisioner.serve("Juno-Setup", "juno1234", MCU.getSecretStore());
+                    }
+                }
+                """;
+
+        // When & Then
+        assembleAndCompile(armGcc, "demo.AsmQrCode", source);
+    }
+
+    @Test
     @DisplayName("A long, float and double math program assembles with the ARM toolchain")
     void shouldAssembleALongFloatAndDoubleMathProgram() throws Exception {
         // Given

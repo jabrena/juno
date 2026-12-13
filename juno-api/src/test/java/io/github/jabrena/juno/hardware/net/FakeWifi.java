@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.hardware.net;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -68,15 +69,28 @@ final class FakeWifi implements Wifi {
         }
     }
 
-    /** No network around: the scan finds nothing. */
+    /** The networks a scan finds, in order; none by default. */
+    final List<String> scannedNames = new ArrayList<>();
+    /** The scanned networks that are not joinable, by name. */
+    final List<String> unjoinable = new ArrayList<>();
+    /** How many scans ran. */
+    int scans;
+
     @Override
     public int scanNetworks() {
-        return 0;
+        scans++;
+        return scannedNames.size();
     }
 
     @Override
     public int scannedSsid(int index, byte[] name) {
-        return 0;
+        if (index < 0 || index >= scannedNames.size()) {
+            return 0;
+        }
+        byte[] bytes = scannedNames.get(index).getBytes(StandardCharsets.UTF_8);
+        int length = Math.min(bytes.length, name.length);
+        System.arraycopy(bytes, 0, name, 0, length);
+        return length;
     }
 
     @Override
@@ -101,6 +115,6 @@ final class FakeWifi implements Wifi {
 
     @Override
     public boolean scannedJoinable(int index) {
-        return false;
+        return index >= 0 && index < scannedNames.size() && !unjoinable.contains(scannedNames.get(index));
     }
 }

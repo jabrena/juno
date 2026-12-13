@@ -60,6 +60,46 @@ static unsigned long juno_http_server_first_request_idle_ms(Client&, unsigned lo
   return plainMillis;
 }
 
+// Whether another connection is queued on the listener, for servers whose core can tell without accepting it (ESP32's
+// and the Pico's WiFiServer::hasClient()). The second overloads answer for the rest (UNO R4 WiFiS3, Portenta Mbed).
+template <typename Server>
+static auto juno_http_server_pending_client(Server* server, int) -> decltype(server->hasClient(), bool()) {
+  return server != nullptr && server->hasClient();
+}
+
+template <typename Server>
+static bool juno_http_server_pending_client(Server*, long) {
+  return false;
+}
+
+template <typename Server>
+static constexpr auto juno_http_server_detects_pending(Server* server, int) -> decltype(server->hasClient(), bool()) {
+  return true;
+}
+
+template <typename Server>
+static constexpr bool juno_http_server_detects_pending(Server*, long) {
+  return false;
+}
+
+// How long a reused (keep-alive) connection may stay silent before its next request. A server that can see a queued
+// client waits JUNO_HTTP_SERVER_KEEP_ALIVE_MS and gives the idle connection up as soon as one queues; one that cannot
+// waits only JUNO_HTTP_SERVER_IDLE_MS, since every idle connection holds a worker the queued clients wait behind.
+// Responses advertise it as Keep-Alive: timeout=..., so clients stop reusing a connection the server is about to drop.
+static constexpr unsigned long JUNO_HTTP_SERVER_KEEP_ALIVE_MS = 5000;
+static unsigned long juno_http_server_keep_alive_idle_ms() {
+  return juno_http_server_detects_pending(juno_http_server_instance, 0) ? JUNO_HTTP_SERVER_KEEP_ALIVE_MS
+                                                                         : JUNO_HTTP_SERVER_IDLE_MS;
+}
+
+// Set when a worker gives up its idle connection for a queued client, and cleared when a worker starts on a new
+// connection, so a second idle worker keeps its connection instead of closing it for the same queued client. The claim
+// lapses after JUNO_HTTP_SERVER_YIELD_CLAIM_MS in case that client left before it was accepted.
+static constexpr unsigned long JUNO_HTTP_SERVER_YIELD_CLAIM_MS = 100;
+static constexpr unsigned long JUNO_HTTP_SERVER_PENDING_POLL_MS = 5;
+static volatile bool juno_http_server_yield_claimed = false;
+static volatile unsigned long juno_http_server_yield_claimed_at = 0;
+
 static void juno_http_server_transport_release(uint32_t slot);
 static void juno_http_server_transport_flush(uint32_t slot);
 
@@ -109,6 +149,9 @@ static int32_t juno_http_server_accept_request(uint8_t* bodyBuffer, int32_t body
   uint32_t slot = juno_http_server_current_slot();
   if (!juno_http_server_next_client(slot)) return -1;
   JunoHttpClient& client = juno_http_server_client(slot);
+  // A connection kept open by the previous response is reused; any other one was just accepted.
+  const bool reused = juno_http_server_request_keep_alive;
+  if (!reused) juno_http_server_yield_claimed = false;
 ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
 
   int32_t methodLength = 0;
@@ -135,8 +178,8 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   const char* versionMarker = "HTTP/1.";
   const char* connectionCloseMarker = "connection: close";
   const char* connectionKeepAliveMarker = "connection: keep-alive";
-  const unsigned long idleMillis = juno_http_server_request_keep_alive
-      ? 5000 : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);
+  const unsigned long idleMillis = reused
+      ? juno_http_server_keep_alive_idle_ms() : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);
 
   // A client may send its request in several TCP segments, and on the UNO R4 WiFi available(), connected() and read()
   // are each a round trip to the WiFi module that can fail once without the peer having gone. So a gap in the data, a
@@ -147,9 +190,21 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   // comparing against started + 5000 would overflow near the wrap and end the wait at once.
   const unsigned long started = millis();
   bool receivedAny = false;
+  unsigned long lastPendingPoll = started;
   while (millis() - started < 5000) {
     if (!client.available()) {
       if (!receivedAny && millis() - started >= idleMillis) break;
+      // An idle reused connection must not keep a queued client waiting: close it and let this worker accept that one.
+      if (reused && !receivedAny && millis() - lastPendingPoll >= JUNO_HTTP_SERVER_PENDING_POLL_MS) {
+        lastPendingPoll = millis();
+        bool claimed = juno_http_server_yield_claimed
+            && millis() - juno_http_server_yield_claimed_at < JUNO_HTTP_SERVER_YIELD_CLAIM_MS;
+        if (!claimed && juno_http_server_pending_client(juno_http_server_instance, 0)) {
+          juno_http_server_yield_claimed = true;
+          juno_http_server_yield_claimed_at = millis();
+          break;
+        }
+      }
       if (!client.connected() && ++disconnectedPolls >= JUNO_HTTP_SERVER_DISCONNECTED_POLLS) break;
       juno_io_wait(1);
       continue;

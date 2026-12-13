@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juno Wi-Fi setup</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:24rem;margin:2rem auto;padding:0 1rem;color:#222}
+h1{font-size:1.4rem}
+label{display:block;margin:1rem 0 .3rem;font-weight:600}
+select,input,button{box-sizing:border-box;width:100%;padding:.6rem;font-size:1rem}
+button{margin-top:1.5rem;background:#1565c0;color:#fff;border:0;border-radius:.3rem}
+small{color:#666}
+</style>
+</head>
+<body>
+<h1>Wi-Fi setup</h1>
+<form method="post" action="/connect">
+<label for="networks">Network</label>
+<select id="networks">
+<option value="">Searching...</option>
+</select>
+<input id="ssid" name="ssid" maxlength="31" placeholder="Network name" autocapitalize="none" autocorrect="off" required>
+<small>Pick a network above, or type a hidden one.</small>
+<label for="password">Password</label>
+<input id="password" name="password" type="password" maxlength="31" autocomplete="current-password">
+<button>Connect</button>
+</form>
+<script>
+var list = document.getElementById('networks');
+var ssid = document.getElementById('ssid');
+list.onchange = function () {
+  ssid.value = list.value;
+  if (list.value) {
+    document.getElementById('password').focus();
+  } else {
+    ssid.focus();
+  }
+};
+fetch('/networks').then(function (response) {
+  return response.text();
+}).then(function (text) {
+  var names = text.split('\n').filter(function (name) { return name.length > 0; });
+  list.options[0].text = names.length ? 'Choose a network' : 'No networks found';
+  names.forEach(function (name) {
+    list.add(new Option(name, name));
+  });
+  list.add(new Option('Other (type it below)', ''));
+}).catch(function () {
+  list.options[0].text = 'Type the network name below';
+});
+</script>
+</body>
+</html>

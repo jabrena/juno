@@ -4930,7 +4930,9 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains("JUNO_HTTP_SERVER_IDLE_MS = 1000;",
                     "JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;",
                     "if (!inBody && ++headerBytes > JUNO_HTTP_SERVER_MAX_HEADER_BYTES) break;",
-                    "? 5000 : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);",
+                    "? juno_http_server_keep_alive_idle_ms() : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);",
+                    "JUNO_HTTP_SERVER_KEEP_ALIVE_MS = 5000;",
+                    "if (!claimed && juno_http_server_pending_client(juno_http_server_instance, 0)) {",
                     "static unsigned long juno_http_server_first_request_idle_ms(Client&, unsigned long plainMillis) {",
                     "if (!receivedAny && millis() - started >= idleMillis) break;",
                     "juno_http_server_request_keep_alive = false;",
@@ -4970,7 +4972,7 @@ class JunoCompilerTest {
                     "juno_http_server_response_direct_write(payload + offset, length)",
                     "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
                     "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
-                    "Connection: Keep-Alive");
+                    "Connection: Keep-Alive\\r\\nKeep-Alive: timeout=");
         }
 
         @Test
