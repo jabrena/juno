@@ -180,9 +180,21 @@ sealed interface SchedulerCarriers {
                     .replace("${JUNO_SLOT_CARRIER_FIELD}", "  uint32_t carrier;\n")
                     .replace("${JUNO_SLOT_CARRIER_ACCESSOR}",
                             "extern \"C\" uint32_t juno_slot_carrier(uint32_t slot) { return juno_slots[slot].carrier; }\n")
-                    .replace("${JUNO_RUNTIME_UNLOCK}", "bool juno_scheduler_locked = juno_runtime_owned();\n"
-                            + "  if (juno_scheduler_locked) juno_runtime_exit();\n      ")
-                    .replace("${JUNO_RUNTIME_RELOCK}", "if (juno_scheduler_locked) juno_runtime_enter();\n      ")
+                    // A thread never parks holding the runtime lock: it gives every level up, nested ones included,
+                    // and takes them all back once it runs again (#635).
+                    .replace("${JUNO_RUNTIME_UNLOCK}", """
+                            uint32_t juno_scheduler_depth = 0u;
+                              while (juno_runtime_owned()) {
+                                juno_runtime_exit();
+                                juno_scheduler_depth++;
+                              }
+                            \s\s""")
+                    .replace("${JUNO_RUNTIME_RELOCK}", """
+                            while (juno_scheduler_depth > 0u) {
+                                    juno_runtime_enter();
+                                    juno_scheduler_depth--;
+                                  }
+                            \s\s\s\s\s\s""")
                     .replace("${JUNO_FINISHED_SIGNAL}", """
                             juno_runtime_enter();
                                 uint32_t juno_resume = juno_sched_pick(true);
