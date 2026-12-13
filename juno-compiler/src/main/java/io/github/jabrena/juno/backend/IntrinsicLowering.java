@@ -392,6 +392,9 @@ public final class IntrinsicLowering {
         shim(Intrinsic.MEMORY_ARENA_USED, "juno_memory_arena_used", Result.WORD, List.of(), ShimFeature.MEMORY);
         shim(Intrinsic.MEMORY_ARENA_CAPACITY, "juno_memory_arena_capacity", Result.WORD, List.of(),
                 ShimFeature.MEMORY);
+        shim(Intrinsic.MEMORY_ARENA_ALLOCATED, "juno_memory_arena_allocated", Result.WORD, List.of(),
+                ShimFeature.MEMORY);
+        shim(Intrinsic.MEMORY_ARENA_LIVE, "juno_memory_arena_live", Result.WORD, List.of(), ShimFeature.MEMORY);
         shim(Intrinsic.MEMORY_FLASH_USED, "juno_memory_flash_used", Result.WORD, List.of(), ShimFeature.FLASH);
         shim(Intrinsic.MEMORY_FLASH_CAPACITY, "juno_memory_flash_capacity", Result.WORD, List.of(),
                 ShimFeature.FLASH);

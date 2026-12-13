@@ -32,6 +32,16 @@ public final class EmulatedMemory implements BoardMemory {
     }
 
     @Override
+    public int arenaAllocatedBytes() {
+        return 0;
+    }
+
+    @Override
+    public int arenaLiveBytes() {
+        return 0;
+    }
+
+    @Override
     public int flashUsedBytes() {
         return 0;
     }

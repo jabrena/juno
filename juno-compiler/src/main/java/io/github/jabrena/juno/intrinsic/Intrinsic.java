@@ -322,6 +322,10 @@ public enum Intrinsic {
     HTTP_SERVER_BEGIN_TLS_BACKLOG,
     MEMORY_ARENA_USED,
     MEMORY_ARENA_CAPACITY,
+    /** {@code BoardMemory.arenaAllocatedBytes}: the cumulative bytes {@code juno_alloc} has handed out. */
+    MEMORY_ARENA_ALLOCATED,
+    /** {@code BoardMemory.arenaLiveBytes}: collects, then sums the surviving blocks; it pauses, so it is no port op. */
+    MEMORY_ARENA_LIVE,
     MEMORY_FLASH_USED,
     MEMORY_FLASH_CAPACITY,
     PSRAM_AVAILABLE,

@@ -44,6 +44,12 @@ public final class NativeBoardMemory implements BoardMemory {
     public native int arenaCapacityBytes();
 
     @Override
+    public native int arenaAllocatedBytes();
+
+    @Override
+    public native int arenaLiveBytes();
+
+    @Override
     public native int flashUsedBytes();
 
     @Override

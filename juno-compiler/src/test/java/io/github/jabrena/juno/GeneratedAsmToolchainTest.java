@@ -1970,6 +1970,74 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("The arena counters report every allocation and return to the live baseline once it is garbage")
+    void shouldCountAllocationsAndReturnToTheLiveBaselineOnceTheyAreGarbage() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.hardware.BoardMemory;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.serial.Serial;
+                public final class ArenaCounters {
+                    public static void main(String[] args) {
+                        BoardMemory memory = MCU.getBoardMemory();
+                        Serial.println(memory.arenaAllocatedBytes());
+                        Serial.println(memory.arenaLiveBytes());
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.ArenaCounters", source);
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ArenaCounters");
+        String harness = GC_STACK_TOP_PRELUDE + """
+
+                // Allocates in its own frame so no word of gcTestBody() keeps the blocks reachable.
+                __attribute__((noinline)) static void allocateGarbage() {
+                  for (int i = 0; i < 10; i++) {
+                    volatile void* block = juno_alloc(60, 4);
+                    (void) block;
+                  }
+                }
+
+                __attribute__((noinline)) static void wipeStack() {
+                  volatile uint8_t scratch[2048];
+                  for (int i = 0; i < 2048; i++) scratch[i] = 0;
+                }
+
+                static int gcTestBody() {
+                  void* kept = juno_alloc(28, 4);
+                  int32_t baseline = juno_memory_arena_live();
+                  if (baseline != 32) return 1;
+                  int32_t before = juno_memory_arena_allocated();
+                  if (juno_memory_arena_allocated() != before) return 2;
+                  allocateGarbage();
+                  wipeStack();
+                  if (juno_memory_arena_allocated() - before != 10 * 64) return 3;
+                  if (juno_memory_arena_live() != baseline) return 4;
+                  void* leaked = juno_alloc(60, 4);
+                  if (juno_memory_arena_live() != baseline + 64) return 5;
+                  (void) kept;
+                  (void) leaked;
+                  return 0;
+                }
+                """ + GC_STACK_TOP_MAIN;
+
+        // When
+        Process run = compileAndStart(compiler, result.runtimeShim() + harness, "arena-counters");
+        boolean finished = run.waitFor(20, TimeUnit.SECONDS);
+        if (!finished) {
+            run.destroyForcibly();
+        }
+        String output = new String(run.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+
+        // Then
+        assertThat(finished).as("process should not hang: " + output).isTrue();
+        assertThat(run.exitValue()).as("1 baseline, 2 a read allocated, 3 allocation count, 4 garbage stayed live, "
+                + "5 a reachable block was not counted; output: " + output).isEqualTo(0);
+    }
+
+    @Test
     @DisplayName("The generated string-from-bytes shim copies a range into the arena at runtime")
     void shouldCopyABoundedRangeInTheGeneratedStringFromBytesShimAtRuntime() throws Exception {
         // Given
