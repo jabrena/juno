@@ -284,6 +284,8 @@ public final class IntrinsicLowering {
                 List.of(RECEIVER, arg(0)), runtime);
         shim(Intrinsic.SOCKET_OUTPUT_STREAM_CLOSE, "juno_socket_output_stream_close", Result.NONE,
                 List.of(RECEIVER), runtime);
+        shim(Intrinsic.SOCKET_OUTPUT_STREAM_FLUSH, "juno_socket_output_stream_flush", Result.NONE,
+                List.of(RECEIVER), runtime);
     }
 
     private void registerUuid() {

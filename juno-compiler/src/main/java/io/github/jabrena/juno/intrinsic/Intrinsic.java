@@ -235,6 +235,8 @@ public enum Intrinsic {
     CLASS_GET_RESOURCE_AS_STREAM,
     SOCKET_OUTPUT_STREAM_WRITE_BYTE,
     SOCKET_OUTPUT_STREAM_CLOSE,
+    /** {@code OutputStream.flush}: sends a registered stream's buffered bytes now; a no-op for an unbuffered one. */
+    SOCKET_OUTPUT_STREAM_FLUSH,
     SD_BEGIN,
     SD_EXISTS,
     SD_CREATE_DIRECTORY,

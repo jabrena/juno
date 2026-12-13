@@ -18,11 +18,13 @@ static int32_t juno_socket_stream_handle = 0;
 using JunoOutputStreamWriteHook = void (*)(int32_t, const uint8_t*, int32_t, int32_t);
 using JunoOutputStreamByteHook = void (*)(int32_t, int32_t);
 using JunoOutputStreamCloseHook = void (*)(int32_t);
+using JunoOutputStreamFlushHook = void (*)(int32_t);
 struct JunoRegisteredOutputStream {
   int32_t handle;
   JunoOutputStreamWriteHook write;
   JunoOutputStreamByteHook writeByte;
   JunoOutputStreamCloseHook close;
+  JunoOutputStreamFlushHook flush;
 };
 // Every HttpServer worker owns its own response stream, so each one stays registered: with a single entry, the last
 // worker to start took over the hooks and the other workers' responses were buffered but never closed or sent.
@@ -32,10 +34,11 @@ static int32_t juno_registered_output_stream_count = 0;
 
 extern "C" void juno_socket_register_output_stream(int32_t handle, JunoOutputStreamWriteHook writeHook,
                                                      JunoOutputStreamByteHook byteHook,
-                                                     JunoOutputStreamCloseHook closeHook) {
+                                                     JunoOutputStreamCloseHook closeHook,
+                                                     JunoOutputStreamFlushHook flushHook) {
   for (int32_t index = 0; index < juno_registered_output_stream_count; index++) {
     if (juno_registered_output_streams[index].handle == handle) {
-      juno_registered_output_streams[index] = {handle, writeHook, byteHook, closeHook};
+      juno_registered_output_streams[index] = {handle, writeHook, byteHook, closeHook, flushHook};
       return;
     }
   }
@@ -43,7 +46,8 @@ extern "C" void juno_socket_register_output_stream(int32_t handle, JunoOutputStr
     juno_panic();
     return;
   }
-  juno_registered_output_streams[juno_registered_output_stream_count++] = {handle, writeHook, byteHook, closeHook};
+  juno_registered_output_streams[juno_registered_output_stream_count++] = {handle, writeHook, byteHook, closeHook,
+                                                                           flushHook};
 }
 
 static const JunoRegisteredOutputStream* juno_registered_output_stream(int32_t handle) {
@@ -142,6 +146,13 @@ extern "C" void juno_socket_output_stream_write_byte(int32_t handle, int32_t val
 extern "C" void juno_socket_output_stream_close(int32_t handle) {
   const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);
   if (stream != nullptr && stream->close != nullptr) stream->close(handle);
+}
+
+// A registered stream that buffers (the HTTP server's response body) sends what it holds; a socket's own stream writes
+// through, so there is nothing to send.
+extern "C" void juno_socket_output_stream_flush(int32_t handle) {
+  const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);
+  if (stream != nullptr && stream->flush != nullptr) stream->flush(handle);
 }
 
 extern "C" int32_t juno_socket_stream_owns(int32_t handle) {

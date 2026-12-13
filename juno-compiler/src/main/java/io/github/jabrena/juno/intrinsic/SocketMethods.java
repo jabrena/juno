@@ -35,7 +35,8 @@ public final class SocketMethods {
             Map.entry(INPUT_STREAM_CONSTRUCTOR, Intrinsic.INPUT_STREAM_INIT),
             Map.entry(new MethodRef(OUTPUT_STREAM, "write", "([BII)V"), Intrinsic.SOCKET_OUTPUT_STREAM_WRITE),
             Map.entry(new MethodRef(OUTPUT_STREAM, "write", "(I)V"), Intrinsic.SOCKET_OUTPUT_STREAM_WRITE_BYTE),
-            Map.entry(new MethodRef(OUTPUT_STREAM, "close", "()V"), Intrinsic.SOCKET_OUTPUT_STREAM_CLOSE));
+            Map.entry(new MethodRef(OUTPUT_STREAM, "close", "()V"), Intrinsic.SOCKET_OUTPUT_STREAM_CLOSE),
+            Map.entry(new MethodRef(OUTPUT_STREAM, "flush", "()V"), Intrinsic.SOCKET_OUTPUT_STREAM_FLUSH));
 
     private SocketMethods() {
     }
