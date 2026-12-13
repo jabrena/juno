@@ -4883,7 +4883,7 @@ class JunoCompilerTest {
                     "static unsigned long juno_http_server_first_request_idle_ms(Client&, unsigned long plainMillis) {",
                     "if (!receivedAny && millis() - started >= idleMillis) break;",
                     "juno_http_server_request_keep_alive = false;",
-                    "juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;",
+                    "!connectionClose && (versionMinor == 1 || (versionMinor == 0 && connectionKeepAlive));",
                     "juno_http_server_begin_with_backlog");
             // A server that never reads a header gets neither the header buffer nor a leftover hook.
             assertThat(result.runtimeShim()).doesNotContain("juno_http_server_headers", "${JUNO_HTTP_SERVER_HEADER");
@@ -4919,7 +4919,7 @@ class JunoCompilerTest {
                     "juno_http_server_response_direct_write(payload + offset, length)",
                     "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
                     "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
-                    "Connection: keep-alive");
+                    "Connection: Keep-Alive");
         }
 
         @Test

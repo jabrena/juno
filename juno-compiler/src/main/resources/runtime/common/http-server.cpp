@@ -46,7 +46,9 @@ ${JUNO_HTTP_SERVER_HEADER_MACROS}
 #define juno_http_server_response_keep_alive (juno_http_server_state().responseKeepAlive)
 #define juno_http_server_response_failed (juno_http_server_state().responseFailed)
 
-// Set by the request parser and consumed by the response shim. It remains true while an HTTP/1.1 connection is reused.
+// Set by the request parser and consumed by the response shim. It remains true while a connection is reused: an
+// HTTP/1.1 one unless it sent Connection: close, an HTTP/1.0 one (ApacheBench's ab -k) only if it sent
+// Connection: Keep-Alive.
 static constexpr int32_t JUNO_HTTP_SERVER_DISCONNECTED_POLLS = 3;
 static constexpr int32_t JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;
 static constexpr unsigned long JUNO_HTTP_SERVER_IDLE_MS = 1000;
@@ -124,12 +126,15 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   bool complete = false;
   int32_t disconnectedPolls = 0;
   int32_t headerBytes = 0;
-  bool requestHttp11 = false;
+  int32_t versionMinor = -1; // 1 for HTTP/1.1, 0 for HTTP/1.0, -1 for anything else
   bool connectionClose = false;
+  bool connectionKeepAlive = false;
   int32_t versionMatch = 0;
   int32_t connectionCloseMatch = 0;
-  const char* http11Marker = "HTTP/1.1";
+  int32_t connectionKeepAliveMatch = 0;
+  const char* versionMarker = "HTTP/1.";
   const char* connectionCloseMarker = "connection: close";
+  const char* connectionKeepAliveMarker = "connection: keep-alive";
   const unsigned long idleMillis = juno_http_server_request_keep_alive
       ? 5000 : juno_http_server_first_request_idle_ms(client, JUNO_HTTP_SERVER_IDLE_MS);
 
@@ -172,13 +177,16 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
           juno_http_server_path_buf[pathLength++] = c;
         }
       } else if (c == '\n') {
-        requestHttp11 = versionMatch == 8;
+        if (versionMatch != 8) versionMinor = -1;
         gotRequestLine = true;
         // The request line's CRLF starts the blank-line match, so a request with no headers ends too.
         recent[2] = '\r';
         recent[3] = '\n';
-      } else if (versionMatch >= 0 && versionMatch < 8 && c == http11Marker[versionMatch]) {
+      } else if (versionMatch >= 0 && versionMatch < 7 && c == versionMarker[versionMatch]) {
         versionMatch++;
+      } else if (versionMatch == 7 && (c == '0' || c == '1')) {
+        versionMinor = c - '0';
+        versionMatch = 8;
       } else if (c != '\r') {
         versionMatch = -1;
       }
@@ -195,6 +203,15 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
         }
       } else {
         connectionCloseMatch = lower == connectionCloseMarker[0] ? 1 : 0;
+      }
+      if (connectionKeepAliveMatch < 22 && lower == connectionKeepAliveMarker[connectionKeepAliveMatch]) {
+        connectionKeepAliveMatch++;
+        if (connectionKeepAliveMatch == 22) {
+          connectionKeepAlive = true;
+          connectionKeepAliveMatch = 0;
+        }
+      } else {
+        connectionKeepAliveMatch = lower == connectionKeepAliveMarker[0] ? 1 : 0;
       }
       if (inContentLengthValue) {
         if (c >= '0' && c <= '9') contentLength = contentLength * 10 + (c - '0');
@@ -247,7 +264,8 @@ ${JUNO_HTTP_SERVER_HEADER_CAPTURE}      recent[0] = recent[1];
   }
   juno_http_server_method_buf[methodLength] = '\0';
   juno_http_server_path_buf[pathLength] = '\0';
-  juno_http_server_request_keep_alive = requestHttp11 && !connectionClose;
+  juno_http_server_request_keep_alive =
+      !connectionClose && (versionMinor == 1 || (versionMinor == 0 && connectionKeepAlive));
   if (hasContentLength) juno_http_server_content_length_value = contentLength;
   int32_t received = written < bodyBufferLength ? written : bodyBufferLength;
   if (juno_http_server_request_received != nullptr) {
