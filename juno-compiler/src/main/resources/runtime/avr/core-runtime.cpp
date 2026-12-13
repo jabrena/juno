@@ -91,6 +91,11 @@ extern "C" void juno_serial_begin(int32_t baud) {
   Serial.begin(static_cast<unsigned long>(baud));
 }
 
+// One raw byte, for Serial.write and Serial.print(char).
+extern "C" void juno_serial_write(int32_t value) {
+  Serial.write(static_cast<uint8_t>(value));
+}
+
 extern "C" void juno_serial_print(int32_t value) {
   Serial.print(static_cast<long>(value));
 }
