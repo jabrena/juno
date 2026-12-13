@@ -131,6 +131,19 @@ int main() {
   assert(length == -1);
   assert(juno_http_server_client(0).stopped);
 
+  // HTTP/1.1 keeps the connection open unless the client asks to close it.
+  accept({"GET / HTTP/1.1\r\nHost: a\r\n\r\n"}, false, body, sizeof(body));
+  assert(juno_http_server_request_keep_alive);
+  accept({"GET / HTTP/1.1\r\nConnection: close\r\n\r\n"}, false, body, sizeof(body));
+  assert(!juno_http_server_request_keep_alive);
+  // HTTP/1.0 (ApacheBench's ab -k) keeps it open only when it asks to, whatever the case of the header.
+  accept({"GET / HTTP/1.0\r\nConnection: Keep-Alive\r\n\r\n"}, false, body, sizeof(body));
+  assert(juno_http_server_request_keep_alive);
+  accept({"GET / HTTP/1.0\r\nHost: a\r\n\r\n"}, false, body, sizeof(body));
+  assert(!juno_http_server_request_keep_alive);
+  // Neither does an unknown version, even with the header.
+  accept({"GET / HTTP/1.10\r\nConnection: keep-alive\r\n\r\n"}, false, body, sizeof(body));
+  assert(!juno_http_server_request_keep_alive);
   // Just before millis() wraps around (every ~49.7 days) the wait still lasts: a request split across the wrap is read.
   const unsigned long nearWrap = static_cast<unsigned long>(-1) - 1;
   length = accept({"POST /wrap HTTP/1.1\r\nContent-Length: 4\r\n\r\n", "wr", "ap"}, false, body, sizeof(body),
