@@ -318,8 +318,9 @@ document.addEventListener('DOMContentLoaded', function () {
 or <code>HttpsServer</code>, register a handler per path with <code>createContext</code>, and <code>start()</code> it. Juno has no other server API.
 Connect to Wi-Fi first, since the server listens on the board's network address. The
 <a href="../../../features/board-features">Board features</a> page lists which boards serve plain HTTP and which serve HTTPS.</p>
-<p>The board's server is a bounded subset of the JDK's: it serves one connection at a time, on a virtual thread that
-<code>start()</code> launches, so the program's own <code>main</code> keeps running.</p>
+<p>The board's server is a bounded subset of the JDK's: it serves a fixed number of connections at a time (two on the
+ESP32 boards and the Portenta H7, and for HTTPS on the Pico 2 W; one on the UNO R4 WiFi and for plain HTTP on the
+Pico 2 W), on virtual threads that <code>start()</code> launches, so the program's own <code>main</code> keeps running.</p>
 <h2 id="the-api">The API</h2>
 <table>
 <thead>
@@ -402,6 +403,54 @@ try (OutputStream output = exchange.getResponseBody()) {
     // the viewer disconnected
 }
 </code></pre>
+<h2 id="connections-and-keep-alive">Connections and keep-alive</h2>
+<p>The server keeps a connection open after a response with a known length, so the client's next request skips the TCP
+connect and, for HTTPS, the TLS handshake:</p>
+<ul>
+<li>an HTTP/1.1 client's connection stays open unless it sends <code>Connection: close</code>;</li>
+<li>an HTTP/1.0 client's connection stays open only when it sends <code>Connection: Keep-Alive</code>, which ApacheBench's <code>ab -k</code>
+does;</li>
+<li>a response sent with length <code>0</code> (unknown length, as in <a href="#streaming">Streaming</a>) always closes the connection, since
+its end is the end of the body.</li>
+</ul>
+<p>A kept-open response carries <code>Connection: Keep-Alive</code> and <code>Keep-Alive: timeout=N</code>, the seconds the board waits for
+the connection's next request. Every idle connection holds one of the server's few connections, so the board limits
+how long it waits:</p>
+<table>
+<thead>
+<tr>
+<th>Wait</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A new connection's first request</td>
+<td>1 s; 3 s after the TLS handshake on the ESP32 boards and the Portenta H7</td>
+</tr>
+<tr>
+<td>The next request on a kept-open connection, ESP32 boards and Pico 2 W</td>
+<td>5 s, cut short as soon as another client is waiting: the idle connection is closed and the waiting client is served</td>
+</tr>
+<tr>
+<td>The next request on a kept-open connection, UNO R4 WiFi and Portenta H7</td>
+<td>1 s, since their Wi-Fi libraries cannot tell when another client is waiting</td>
+</tr>
+<tr>
+<td>The rest of a request once it has started</td>
+<td>5 s</td>
+</tr>
+</tbody>
+</table>
+<p>A browser keeps several idle connections to a site, so a web page served from the board, such as
+<code>ConnectFourWebGame</code>, stays responsive: a new connection never waits behind an idle one for long. A client must expect a
+kept-open connection to be closed between requests, as HTTP allows, and resend on a new one.</p>
+<p>To measure keep-alive, <code>ab -k</code> works for plain HTTP. <code>scripts/KeepAliveLoad.java</code> sends HTTP/1.1, keeps one connection
+per worker, reports how many connections it opened, and also measures HTTPS when given the CA certificate that signed
+the board's certificate:</p>
+<pre><code class="language-bash">java scripts/KeepAliveLoad.java &lt;address&gt; 80 /status 500 2 keepalive
+java scripts/KeepAliveLoad.java &lt;address&gt; 443 /status 500 2 keepalive ca.crt
+</code></pre>
 <h2 id="https">HTTPS</h2>
 <p><code>HttpsServer</code> serves HTTPS with a certificate and its private key, loaded the JDK way: a <code>CertificateFactory</code> reads the
 certificate, a <code>KeyFactory(&quot;EC&quot;)</code> turns the key into a <code>PrivateKey</code>, and an in-memory <code>KeyStore</code> and <code>KeyManagerFactory</code>
@@ -412,8 +461,10 @@ TLS stack reads both. Use it on the boards whose TLS server support is listed on
 <p>Create the pair on your computer with <code>openssl</code>. This makes an EC P-256 key and a certificate valid for ten years, for
 the address clients will connect to:</p>
 <pre><code class="language-bash">openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
-  -subj /CN=&lt;cert-ip&gt; -addext subjectAltName=IP:&lt;cert-ip&gt; -keyout server.key -out server.crt
+  -subj /CN=&lt;cert-ip&gt; -addext subjectAltName=IP:&lt;cert-ip&gt;,DNS:&lt;cert-ip&gt; -keyout server.key -out server.crt
 </code></pre>
+<p>Keep both entries. Clients built on mbedTLS 2.x, such as the Nano ESP32 and the UNO R4 WiFi, match the address only
+against the <code>DNS:</code> entry, while newer TLS stacks match the <code>IP:</code> one.</p>
 <p><code>server.key</code> is the private key. Keep it private: anyone who has it can impersonate the server. <code>server.crt</code> is the
 public certificate that clients trust. A certificate signed by your own CA works the same way.</p>
 <h3 id="putting-the-certificate-on-the-sd-card">Putting the certificate on the SD card</h3>
