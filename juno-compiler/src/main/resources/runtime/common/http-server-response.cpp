@@ -154,7 +154,7 @@ static void juno_http_server_response_end_job(void*) {
 
 extern "C" void juno_socket_register_output_stream(
     int32_t handle, void (*writeHook)(int32_t, const uint8_t*, int32_t, int32_t),
-    void (*byteHook)(int32_t, int32_t), void (*closeHook)(int32_t));
+    void (*byteHook)(int32_t, int32_t), void (*closeHook)(int32_t), void (*flushHook)(int32_t));
 
 static void juno_http_server_response_stream_write(int32_t, const uint8_t* payload, int32_t offset, int32_t length) {
   if (payload == nullptr || offset < 0 || length < 0) return;
@@ -167,6 +167,14 @@ static void juno_http_server_response_stream_write_byte(int32_t, int32_t value) 
   if (!juno_http_server_response_append(static_cast<uint8_t>(value))) juno_http_server_response_raise();
 }
 
+// OutputStream.flush(): sends the buffered body now, so small writes such as Server-Sent Events reach the client at
+// once instead of waiting for the buffer to fill or the response to end.
+static void juno_http_server_response_stream_flush(int32_t) {
+  if (!juno_http_server_response_open) return;
+  juno_http_server_response_flush();
+  if (juno_http_server_response_failed) juno_http_server_response_raise();
+}
+
 static void juno_http_server_response_stream_close(int32_t) {
   if (!juno_http_server_response_open) return;
   juno_http_server_response_open = false;
@@ -175,7 +183,8 @@ static void juno_http_server_response_stream_close(int32_t) {
 
 extern "C" void juno_http_server_response_stream(int32_t handle) {
   juno_socket_register_output_stream(handle, juno_http_server_response_stream_write,
-      juno_http_server_response_stream_write_byte, juno_http_server_response_stream_close);
+      juno_http_server_response_stream_write_byte, juno_http_server_response_stream_close,
+      juno_http_server_response_stream_flush);
 }
 
 extern "C" void juno_http_server_response_begin(int32_t status, const char* contentType, int32_t length) {

@@ -235,6 +235,8 @@ public enum Intrinsic {
     CLASS_GET_RESOURCE_AS_STREAM,
     SOCKET_OUTPUT_STREAM_WRITE_BYTE,
     SOCKET_OUTPUT_STREAM_CLOSE,
+    /** {@code OutputStream.flush}: sends a registered stream's buffered bytes now; a no-op for an unbuffered one. */
+    SOCKET_OUTPUT_STREAM_FLUSH,
     SD_BEGIN,
     SD_EXISTS,
     SD_CREATE_DIRECTORY,
@@ -320,6 +322,10 @@ public enum Intrinsic {
     HTTP_SERVER_BEGIN_TLS_BACKLOG,
     MEMORY_ARENA_USED,
     MEMORY_ARENA_CAPACITY,
+    /** {@code BoardMemory.arenaAllocatedBytes}: the cumulative bytes {@code juno_alloc} has handed out. */
+    MEMORY_ARENA_ALLOCATED,
+    /** {@code BoardMemory.arenaLiveBytes}: collects, then sums the surviving blocks; it pauses, so it is no port op. */
+    MEMORY_ARENA_LIVE,
     MEMORY_FLASH_USED,
     MEMORY_FLASH_CAPACITY,
     PSRAM_AVAILABLE,

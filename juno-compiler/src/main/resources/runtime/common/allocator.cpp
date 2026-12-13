@@ -1,5 +1,8 @@
 static uint8_t juno_arena[${JUNO_ARENA_CAPACITY}] __attribute__((aligned(8)));
 static uint32_t juno_arena_used = 0;
+// Every byte juno_alloc has handed out, headers included; BoardMemory.arenaAllocatedBytes() reads it to prove that a
+// section of code allocates nothing. It wraps around, which subtracting two readings tolerates.
+static uint32_t juno_arena_allocated = 0;
 
 // Conservative mark/sweep collector (Boehm-GC style: no type tags, no compaction —
 // a conservative collector can't safely move objects since it can't tell a real
@@ -257,6 +260,7 @@ extern "C" void* juno_alloc(uint32_t size, uint32_t alignment) {
     Serial.println(sizeof(juno_arena));
     juno_panic();
   }
+  juno_arena_allocated += 4u + padded;
   uint8_t* bytes = static_cast<uint8_t*>(memory);
   for (uint32_t index = 0; index < padded; index++) bytes[index] = 0;
   return memory;

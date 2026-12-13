@@ -4642,6 +4642,35 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Lowers the allocation counter and the live bytes after a collection")
+        void shouldLowerTheAllocationCounterAndTheLiveBytes() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.BoardMemory;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class ArenaLeak {
+                        public static void main(String[] args) {
+                            BoardMemory memory = MCU.getBoardMemory();
+                            int before = memory.arenaAllocatedBytes();
+                            Serial.println(memory.arenaAllocatedBytes() - before);
+                            Serial.println(memory.arenaLiveBytes());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ArenaLeak", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ArenaLeak");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_memory_arena_allocated", "bl juno_memory_arena_live");
+            assertThat(result.runtimeShim())
+                    .contains("juno_arena_allocated += 4u + padded;", "juno_gc_collect();\n  uint32_t live = 0;");
+        }
+
+        @Test
         @DisplayName("Lowers the flash footprint from the core's linker layout")
         void shouldLowerTheFlashFootprintFromTheCoresLinkerLayout() throws Exception {
             // Given

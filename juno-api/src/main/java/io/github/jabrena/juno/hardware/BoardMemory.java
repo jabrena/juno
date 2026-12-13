@@ -20,6 +20,23 @@ public interface BoardMemory {
     int arenaCapacityBytes();
 
     /**
+     * Bytes handed out by every allocation since the program started, block headers included; it wraps around past
+     * {@code Integer.MAX_VALUE}, so compare two readings by subtracting them. Unlike {@link #arenaUsedBytes()}, which
+     * stays put while freed blocks are reused, it grows with every allocation, so a section of code whose readings
+     * before and after are equal allocated nothing at all.
+     */
+    int arenaAllocatedBytes();
+
+    /**
+     * Runs a garbage collection now and returns the bytes the surviving objects hold, block headers included. Taken at
+     * the same point of a repeated cycle (after each client disconnects, for one), a value that returns to the same
+     * baseline shows the cycle leaks nothing; one that keeps climbing is a leak. The collector is conservative, so a
+     * stale word on a stack can keep a dead object alive for one reading. A collection pauses the program, so call it
+     * for measurements, not in a fast loop.
+     */
+    int arenaLiveBytes();
+
+    /**
      * Bytes of program flash the running image occupies: code, constants and the initial values of static data.
      */
     int flashUsedBytes();
