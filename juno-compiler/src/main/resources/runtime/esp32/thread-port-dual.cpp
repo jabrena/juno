@@ -139,6 +139,9 @@ static void juno_esp32_entry(void* argument) {
     juno_runtime_exit();
   }
   for (;;) {
+    // A task waiting for its slot's next thread holds no runtime lock: a hold left over from the finished thread
+    // would stop the other carrier for good (#635).
+    while (juno_runtime_owned()) juno_runtime_exit();
     xSemaphoreTake(juno_dual_batons[slot], portMAX_DELAY);
     if (juno_dual_killed[slot]) juno_port_die(slot);
     juno_thread_body();

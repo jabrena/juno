@@ -58,16 +58,28 @@ final class Esp32CoreRuntime implements CoreRuntime {
     public String runtimeLock() {
         return """
                 // Recursive lock shared by both Java carriers. Blocking scheduler/device paths release it before parking.
+                // Its owner is a FreeRTOS task, not a core: every thread slot is its own task, and several share a
+                // core, so a core as owner let one slot's task take or drop a hold another slot's task still counted
+                // on, and a task parked holding the lock deadlocked the other core (#635).
                 static portMUX_TYPE juno_runtime_mux = portMUX_INITIALIZER_UNLOCKED;
-                static volatile uint32_t juno_runtime_owner = 0u;
+                static volatile uintptr_t juno_runtime_owner = 0u;
                 static volatile uint32_t juno_runtime_depth = 0u;
 
-                extern "C" bool juno_runtime_owned() {
-                  return juno_runtime_owner == static_cast<uint32_t>(xPortGetCoreID() + 1);
+                static inline uintptr_t juno_runtime_self() {
+                  return reinterpret_cast<uintptr_t>(xTaskGetCurrentTaskHandle());
                 }
 
+                extern "C" bool juno_runtime_owned() {
+                  return juno_runtime_owner == juno_runtime_self();
+                }
+
+                // A waiter yields to the tasks of its own priority on its core, and once it has waited a tick it
+                // sleeps a tick at a time instead, so a lock held for long never starves the core's idle task into a
+                // watchdog reset.
                 extern "C" void juno_runtime_enter() {
-                  uint32_t owner = static_cast<uint32_t>(xPortGetCoreID() + 1);
+                  uintptr_t owner = juno_runtime_self();
+                  TickType_t waitStart = 0u;
+                  bool waiting = false;
                   for (;;) {
                     portENTER_CRITICAL(&juno_runtime_mux);
                     if (juno_runtime_owner == 0u || juno_runtime_owner == owner) {
@@ -78,13 +90,21 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     }
                     portEXIT_CRITICAL(&juno_runtime_mux);
                     juno_gc_lock_wait();
-                    taskYIELD();
+                    if (!waiting) {
+                      waiting = true;
+                      waitStart = xTaskGetTickCount();
+                    }
+                    if (xTaskGetTickCount() - waitStart > 1u) {
+                      vTaskDelay(1);
+                    } else {
+                      taskYIELD();
+                    }
                   }
                 }
 
                 extern "C" void juno_runtime_exit() {
                   portENTER_CRITICAL(&juno_runtime_mux);
-                  if (juno_runtime_owner == static_cast<uint32_t>(xPortGetCoreID() + 1) && juno_runtime_depth != 0u) {
+                  if (juno_runtime_owner == juno_runtime_self() && juno_runtime_depth != 0u) {
                     if (--juno_runtime_depth == 0u) juno_runtime_owner = 0u;
                   }
                   portEXIT_CRITICAL(&juno_runtime_mux);

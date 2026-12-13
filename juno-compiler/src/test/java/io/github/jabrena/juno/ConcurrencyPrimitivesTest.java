@@ -167,6 +167,28 @@ class ConcurrencyPrimitivesTest {
     }
 
     @Test
+    @DisplayName("On the ESP32 the runtime lock belongs to a task, and a parking thread gives every level of it up (#635)")
+    void shouldNeverParkAThreadHoldingTheEsp32RuntimeLock() throws Exception {
+        // Given
+        CompilationResult result = compile("ArduinoNanoEsp32Board", "Thread.startVirtualThread(new Job()).join();");
+
+        // When & Then: the owner is the calling task, a waiter cannot starve the idle task, and the scheduler and an
+        // idle slot task release nested holds before they park
+        assertThat(result.runtimeShim()).contains(
+                        "return reinterpret_cast<uintptr_t>(xTaskGetCurrentTaskHandle());",
+                        "return juno_runtime_owner == juno_runtime_self();",
+                        "vTaskDelay(1);\n    } else {\n      taskYIELD();",
+                        "static void juno_sched_block() {\n  uint32_t juno_scheduler_depth = 0u;\n"
+                                + "  while (juno_runtime_owned()) {\n    juno_runtime_exit();\n"
+                                + "    juno_scheduler_depth++;\n  }\n  for (;;) {",
+                        "      while (juno_scheduler_depth > 0u) {\n        juno_runtime_enter();\n"
+                                + "        juno_scheduler_depth--;\n      }\n      return;",
+                        "    while (juno_runtime_owned()) juno_runtime_exit();\n"
+                                + "    xSemaphoreTake(juno_dual_batons[slot], portMAX_DELAY);")
+                .doesNotContain("xPortGetCoreID() + 1", "juno_scheduler_locked");
+    }
+
+    @Test
     @DisplayName("Dual-carrier PSRAM calls take and release the shared runtime lock")
     void shouldSerializePsramCallsAcrossEsp32Carriers() throws Exception {
         CompilationResult result = compile("ArduinoNanoEsp32Board",
