@@ -719,6 +719,28 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("Rejects an LLVM installation with the wrong version")
+    void shouldRejectWrongLlvmVersion() throws Exception {
+        LlvmToolchain wrongVersion = new LlvmToolchain(
+                fakeClang("wrong-version", "18.1.8", "avr arm xtensa", "cat \"$4\" > \"$6\""));
+
+        assertThatThrownBy(() -> wrongVersion.compile("", "avr", "atmega328p"))
+                .isInstanceOf(CompileException.class)
+                .hasMessageContaining("needs LLVM 22.1.4", "clang version 18.1.8");
+    }
+
+    @Test
+    @DisplayName("Rejects an LLVM installation without the board target")
+    void shouldRejectMissingLlvmTarget() throws Exception {
+        LlvmToolchain withoutAvr = new LlvmToolchain(
+                fakeClang("without-avr", "22.1.4", "arm xtensa", "cat \"$4\" > \"$6\""));
+
+        assertThatThrownBy(() -> withoutAvr.compile("", "avr", "atmega328p"))
+                .isInstanceOf(CompileException.class)
+                .hasMessageContaining("does not provide the avr target");
+    }
+
+    @Test
     @DisplayName("Compiles to Xtensa assembly the board toolchain accepts, with a real LLVM from JUNO_LLVM_HOME")
     void shouldCompileWithARealToolchain() throws Exception {
         String home = System.getenv("JUNO_LLVM_HOME");
@@ -845,9 +867,24 @@ class LlvmBackendTest {
     }
 
     private Path fakeClang(String name, String body) throws IOException {
+        return fakeClang(name, "22.1.4", "avr arm xtensa", body);
+    }
+
+    private Path fakeClang(String name, String version, String targets, String body) throws IOException {
         Path home = temporaryDirectory.resolve(name);
         Path clang = Files.createDirectories(home.resolve("bin")).resolve("clang");
-        Files.writeString(clang, "#!/bin/sh\n" + body + "\n");
+        Files.writeString(clang, """
+                #!/bin/sh
+                if [ "$1" = "--version" ]; then
+                  echo "clang version %s"
+                  exit 0
+                fi
+                if [ "$1" = "--print-targets" ]; then
+                  echo "%s"
+                  exit 0
+                fi
+                %s
+                """.formatted(version, targets, body));
         Files.setPosixFilePermissions(clang, PosixFilePermissions.fromString("rwxr-xr-x"));
         return home;
     }
