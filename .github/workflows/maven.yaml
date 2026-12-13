@@ -880,7 +880,7 @@ jobs:
 
   llvm-renesas:
     name: Compile UNO R4 WiFi examples with the LLVM backend
-    needs: [changes, arduino-cli-image, integration-build]
+    needs: [changes, llvm-avr-image, arduino-cli-image, integration-build]
     if: needs.changes.outputs.arduino == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -896,13 +896,28 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Prepare the installed ARM LLVM toolchain
+      - name: Extract the pinned ARM LLVM toolchain
+        # The upstream LLVM 22.1.4 release in the AVR image is built with every target, ARM included;
+        # the runner's Ubuntu clang is a different version and fails the backend's pinned-version check.
         timeout-minutes: 20
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/arm-clang/bin"
-          ln -s "$(command -v clang)" "$RUNNER_TEMP/arm-clang/bin/clang"
+          for attempt in 1 2 3 4 5; do
+            if timeout 600 docker pull "${{ needs.llvm-avr-image.outputs.ref }}"; then
+              break
+            fi
+            if [[ "$attempt" == 5 ]]; then
+              exit 1
+            fi
+            echo "LLVM image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
+            sleep $((attempt * 10))
+          done
+          container="$(docker create "${{ needs.llvm-avr-image.outputs.ref }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/arm-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arm-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --version
           printf 'int f(void) { return 0; }\n' > "$RUNNER_TEMP/arm-clang/probe.c"
           "$RUNNER_TEMP/arm-clang/bin/clang" --target=arm-none-eabi -mcpu=cortex-m4 \
             -c "$RUNNER_TEMP/arm-clang/probe.c" -o "$RUNNER_TEMP/arm-clang/probe.o"
