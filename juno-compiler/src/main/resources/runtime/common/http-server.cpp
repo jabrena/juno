@@ -138,10 +138,11 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
   // failed read or a single "not connected" only waits for more; the peer counts as gone after several in a row.
   // Browsers open spare connections that may never send a request; worker admission remains bounded:
   // a connection silent for JUNO_HTTP_SERVER_IDLE_MS is dropped, so it cannot hold up the requests queued behind it.
+  // Elapsed time is measured by subtraction, which stays correct when millis() wraps around (every ~49.7 days);
+  // comparing against started + 5000 would overflow near the wrap and end the wait at once.
   const unsigned long started = millis();
-  const unsigned long deadline = started + 5000;
   bool receivedAny = false;
-  while (millis() < deadline) {
+  while (millis() - started < 5000) {
     if (!client.available()) {
       if (!receivedAny && millis() - started >= idleMillis) break;
       if (!client.connected() && ++disconnectedPolls >= JUNO_HTTP_SERVER_DISCONNECTED_POLLS) break;
