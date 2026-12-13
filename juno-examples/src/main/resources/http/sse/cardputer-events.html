@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardputer live events</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem;color:#222}
+h1{font-size:1.4rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}
+dt{font-weight:600}
+#state.open{color:#2e7d32}
+#state.closed{color:#c62828}
+button{font-size:1rem;padding:.4rem 1rem;margin:.6rem 0}
+#typed{min-height:4rem;padding:.6rem;border:1px solid #ccc;border-radius:.3rem;white-space:pre-wrap;font-family:monospace}
+</style>
+</head>
+<body>
+<h1>Cardputer live events</h1>
+<dl>
+<dt>Stream</dt><dd id="state">connecting...</dd>
+<dt>Uptime</dt><dd><span id="uptime">-</span> s</dd>
+<dt>Battery</dt><dd><span id="battery">-</span> %</dd>
+<dt>Events</dt><dd id="count">0</dd>
+<dt>Allocated while streaming</dt><dd><span id="allocated">-</span> bytes</dd>
+<dt>Live bytes at start</dt><dd id="liveStart">-</dd>
+<dt>Live bytes after last stream</dt><dd id="liveLast">-</dd>
+<dt>Streams closed</dt><dd id="cycles">0</dd>
+</dl>
+<button id="toggle" type="button">Close stream</button>
+<p>Close and reconnect a few times: the live bytes after each stream must stay the same.</p>
+<p>Type on the Cardputer keyboard:</p>
+<div id="typed"></div>
+<script>
+var state = document.getElementById('state');
+var typed = document.getElementById('typed');
+var toggle = document.getElementById('toggle');
+var count = 0;
+var cycles = 0;
+var events = null;
+function seen() {
+  count++;
+  document.getElementById('count').textContent = count;
+}
+function show(id, text) {
+  document.getElementById(id).textContent = text;
+}
+function connect() {
+  events = new EventSource('/events');
+  state.textContent = 'connecting...';
+  state.className = '';
+  toggle.textContent = 'Close stream';
+  events.onopen = function () {
+    state.textContent = 'open';
+    state.className = 'open';
+  };
+  events.onerror = function () {
+    state.textContent = events.readyState === EventSource.CLOSED ? 'closed (another page holds the stream?)' : 'reconnecting...';
+    state.className = 'closed';
+    if (events.readyState === EventSource.CLOSED) {
+      toggle.textContent = 'Reconnect';
+    }
+  };
+  events.addEventListener('uptime', function (event) {
+    show('uptime', event.data);
+    seen();
+  });
+  events.addEventListener('battery', function (event) {
+    show('battery', event.data);
+    seen();
+  });
+  events.addEventListener('memory', function (event) {
+    var allocated = document.getElementById('allocated');
+    allocated.textContent = event.data;
+    allocated.style.color = event.data === '0' ? '#2e7d32' : '#c62828';
+    seen();
+  });
+  events.addEventListener('live', function (event) {
+    var values = event.data.split('\n');
+    show('liveStart', values[0]);
+    show('liveLast', values[1] === '-1' ? 'no stream closed yet' : values[1]);
+    seen();
+  });
+  events.addEventListener('key', function (event) {
+    var code = Number(event.data);
+    if (code === 8) {
+      typed.textContent = typed.textContent.slice(0, -1);
+    } else if (code === 10) {
+      typed.textContent += '\n';
+    } else {
+      typed.textContent += String.fromCharCode(code);
+    }
+    seen();
+  });
+}
+// The board notices a closed stream on its next event, within a second, and only then frees the worker for a new
+// one; reconnecting sooner would be answered 503, so the button waits two seconds.
+function disconnect() {
+  events.close();
+  events = null;
+  cycles++;
+  show('cycles', cycles);
+  state.textContent = 'closed';
+  state.className = 'closed';
+  toggle.textContent = 'Reconnect';
+  toggle.disabled = true;
+  setTimeout(function () {
+    toggle.disabled = false;
+  }, 2000);
+}
+toggle.addEventListener('click', function () {
+  if (events !== null && events.readyState !== EventSource.CLOSED) {
+    disconnect();
+  } else {
+    connect();
+  }
+});
+connect();
+</script>
+</body>
+</html>
