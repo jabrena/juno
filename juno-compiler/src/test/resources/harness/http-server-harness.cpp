@@ -75,8 +75,9 @@ static bool juno_http_server_next_client(uint32_t) { return juno_http_server_has
 
 // HTTP_SERVER_ACCEPT
 
-static int32_t accept(std::vector<std::string> segments, bool flaky, uint8_t* body, int32_t capacity) {
-  now = 0;
+static int32_t accept(std::vector<std::string> segments, bool flaky, uint8_t* body, int32_t capacity,
+                      unsigned long startMillis = 0) {
+  now = startMillis;
   releases = 0;
   juno_http_server_clients[0] = SegmentedClient(segments, flaky);
   juno_http_server_has_client = true;
@@ -143,6 +144,14 @@ int main() {
   // Neither does an unknown version, even with the header.
   accept({"GET / HTTP/1.10\r\nConnection: keep-alive\r\n\r\n"}, false, body, sizeof(body));
   assert(!juno_http_server_request_keep_alive);
+  // Just before millis() wraps around (every ~49.7 days) the wait still lasts: a request split across the wrap is read.
+  const unsigned long nearWrap = static_cast<unsigned long>(-1) - 1;
+  length = accept({"POST /wrap HTTP/1.1\r\nContent-Length: 4\r\n\r\n", "wr", "ap"}, false, body, sizeof(body),
+                  nearWrap);
+  assert(length == 4);
+  assert(std::memcmp(body, "wrap", 4) == 0);
+  assert(std::strcmp(path(), "/wrap") == 0);
+  assert(now < nearWrap);
 
 #ifdef JUNO_TEST_HEADERS
   // A header is found whatever the case of its name, with the spaces around its value trimmed.

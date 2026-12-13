@@ -18,8 +18,9 @@ static void juno_http_server_request_read_job(void* argument) {
   auto* job = static_cast<JunoHttpServerRequestReadJob*>(argument);
   JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
   int32_t count = 0;
-  const unsigned long deadline = millis() + JUNO_HTTP_SERVER_REQUEST_READ_MILLIS;
-  while (count < job->length && millis() < deadline) {
+  // Measured by subtraction, so the wait stays correct when millis() wraps around (every ~49.7 days).
+  const unsigned long started = millis();
+  while (count < job->length && millis() - started < JUNO_HTTP_SERVER_REQUEST_READ_MILLIS) {
     if (!client.available()) {
       if (count > 0 || !client.connected()) break;
       juno_io_wait(1);
