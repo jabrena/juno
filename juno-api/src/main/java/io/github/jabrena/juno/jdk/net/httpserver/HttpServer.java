@@ -155,14 +155,13 @@ public class HttpServer {
     }
 
     /**
-     * The first context, most specific first, whose prefix starts {@code path}. The path's length and hash are taken
+     * The first context, most specific first, whose prefix starts {@code path}. The path's length is taken
      * once per request rather than once per context.
      */
     static @Nullable HttpContext matchingContext(@Nullable HttpContext first, String path) {
         int length = path.length();
-        int hash = path.hashCode();
         for (HttpContext context = first; context != null; context = context.next()) {
-            if (context.matches(path, length, hash)) return context;
+            if (context.matches(path, length)) return context;
         }
         return null;
     }
