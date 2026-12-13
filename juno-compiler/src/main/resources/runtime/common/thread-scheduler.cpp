@@ -83,6 +83,15 @@ static uint32_t juno_slot_capacity = JUNO_INITIAL_SLOTS;
 #define juno_slot_count (JUNO_SLOT_LIMIT == JUNO_INITIAL_SLOTS ? JUNO_INITIAL_SLOTS : juno_slot_capacity)
 ${JUNO_SLOT_CARRIER_ACCESSOR}${JUNO_CURRENT_SLOT_DECLARATION}
 static uint32_t juno_live_threads = 0u;
+// Generated code may poll this word inline and call its safepoint only while it is non-zero: byte 0 says a thread
+// other than main lives, byte 1 that a collection stops the world. Each byte has its own writer under the runtime
+// lock, so neither needs a read-modify-write.
+extern "C" {
+volatile uint8_t juno_safepoint_armed[4] __attribute__((aligned(4))) = {0u, 0u, 0u, 0u};
+}
+static inline void juno_live_threads_changed() {
+  juno_safepoint_armed[0] = juno_live_threads != 0u ? 1u : 0u;
+}
 static uint32_t juno_threads_created = 0u;
 ${JUNO_SLICE_START_DECLARATION}${JUNO_CARRIER_DECLARATIONS}
 
@@ -215,6 +224,7 @@ ${JUNO_FINISH_ENTER}  thread->flags |= JUNO_THREAD_FINISHED;
   juno_slots[slot].joining = nullptr;
   juno_slots[slot].scope = nullptr;
   juno_live_threads--;
+  juno_live_threads_changed();
 ${JUNO_FINISH_EXIT}  for (;;) {
     uint32_t next = juno_sched_pick(false);
     if (next != JUNO_NO_SLOT) {
@@ -288,6 +298,7 @@ ${JUNO_PLACE_NEW_THREAD}  uint32_t slot = 1u;
   thread->flags |= JUNO_THREAD_STARTED;
   juno_slots[slot] = {JUNO_SLOT_READY, 0u, thread, nullptr, nullptr, 0};
 ${JUNO_SET_CARRIER}  juno_live_threads++;
+  juno_live_threads_changed();
   juno_port_prepare(slot);
   ${JUNO_START_PREEMPTION}
   ${JUNO_START_BINDINGS}${JUNO_START_IDLE_CARRIER}

@@ -70,6 +70,18 @@ class DetectedPortTest {
     }
 
     @Test
+    @DisplayName("Recognizes an Espressif generic-family USB serial port as a T-Display-S3 port")
+    void shouldRecognizeAnEspressifFamilyPortAsATDisplayS3Port() {
+        // Given
+        DetectedPort port = new DetectedPort("/dev/cu.usbmodem1201", "serial", List.of("ESP32 Family Device"),
+                List.of("esp32:esp32:esp32_family"), "0x303A");
+
+        // When & Then
+        assertThat(port.hosts("esp32:esp32:lilygo_t_display_s3")).isTrue();
+        assertThat(port.hosts("esp32:esp32:esp32cam")).isFalse();
+    }
+
+    @Test
     @DisplayName("Recognizes a BOOTSEL UF2 drive as a Raspberry Pi Pico port")
     void shouldRecognizeABootselUf2DriveAsAPicoPort() {
         // Given

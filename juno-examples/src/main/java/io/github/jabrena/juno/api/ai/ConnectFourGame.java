@@ -5,7 +5,7 @@ package io.github.jabrena.juno.api.ai;
  * the 7 legal actions. Cell {@code column × 6 + row} holds {@link #EMPTY}, {@link #FIRST} or {@link #SECOND}, row 0 at
  * the bottom; {@link #FIRST} moves first.
  *
- * <p>{@link #encode()} writes the features exactly as {@code ConnectFourFeatures} in {@code juno-models} computes them
+ * <p>{@link #encode()} writes the features exactly as {@code ConnectFourFeatures} in the {@code usecases.ai.dm} test package computes them
  * for training: one block of 8 per column, WIN, BLOCK, LOSES, SPOIL, THREES, TWOS, DENIED and CENTRE.
  */
 public final class ConnectFourGame {

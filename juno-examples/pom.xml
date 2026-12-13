@@ -22,10 +22,10 @@
         <jacoco.skip>true</jacoco.skip>
         <!-- Same for PIT: the root -Ppitest profile skips the board programs. -->
         <skipPitest>true</skipPitest>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <scala.version>3.10.1</scala.version>
-        <scala-maven-plugin.version>4.10.0</scala-maven-plugin.version>
-        <clojure.version>1.12.7</clojure.version>
+        <scala-maven-plugin.version>4.10.2</scala-maven-plugin.version>
+        <clojure.version>1.12.8</clojure.version>
         <groovy.version>6.0.1</groovy.version>
         <eclipse-collections.version>13.0.0</eclipse-collections.version>
     </properties>
@@ -47,14 +47,8 @@
         </dependency>
         <dependency>
             <groupId>io.github.jabrena</groupId>
-            <artifactId>juno-models</artifactId>
-            <!-- Test scope: ConnectFourGameTest checks the board's features against the ones the model was trained on. -->
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.github.jabrena</groupId>
             <artifactId>juno-dm</artifactId>
-            <!-- Test scope: ConnectFourGameTest runs the tracked model with the reference inference. -->
+            <!-- Test scope: the usecases.ai.dm and runner training build the tracked .JEV models; ConnectFourGameTest runs them with the reference inference. -->
             <scope>test</scope>
         </dependency>
         <!-- Eclipse Collections is present while compiling and linking examples, but is not a board runtime dependency. -->

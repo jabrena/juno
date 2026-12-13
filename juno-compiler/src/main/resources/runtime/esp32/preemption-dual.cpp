@@ -3,6 +3,9 @@
 // runtime lock both carriers share, so the two cores meet on that lock once a millisecond each rather than at every
 // call and loop iteration. A backedge never yields to FreeRTOS by itself.
 static void juno_thread_slice_over() {
+  // With main the only thread no other carrier runs Java, so there is nothing to park for, stop or switch to: a
+  // program that once ran a thread (a startup check, say) keeps the speed it had before it, as on a single carrier.
+  if (juno_live_threads == 0u && !juno_gc_stopping) return;
   juno_gc_safepoint();
   juno_port_check_killed();
   if (!juno_port_slice_due()) return;

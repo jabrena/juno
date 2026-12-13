@@ -38,13 +38,13 @@ through an explicit API or a subsystem that owns the buffers.
 
 | Board | External memory | Juno use |
 |---|---|---|
-| Nano ESP32 | 8 MB PSRAM | Caller-owned byte buffers through the `Psram` API, plus large native/model buffers. |
-| AI Thinker ESP32-CAM | 4 MB PSRAM | Camera-driver frame buffers and caller-owned byte buffers through `Psram`. |
-| Portenta H7 | 8 MB SDRAM | External model memory for the JLM1 language-model engine; no general caller-owned SDRAM API. |
+| Nano ESP32 | 8 MB PSRAM | Caller-owned byte buffers through the `ExternalMemory` API, plus large native/model buffers. |
+| AI Thinker ESP32-CAM | 4 MB PSRAM | Camera-driver frame buffers and caller-owned byte buffers through `ExternalMemory`. |
+| Portenta H7 | 8 MB SDRAM | Caller-owned byte buffers and external model memory through `ExternalMemory`. |
 
 PSRAM is pseudo-static RAM on the ESP32 boards; SDRAM is synchronous DRAM on the Portenta H7. Both are slower than
 internal SRAM and are outside garbage-collector management. See [PSRAM and runtime-owned buffers](#psram-and-runtime-owned-buffers)
-for the `Psram` handle API and its ownership rules.
+for the `ExternalMemory` handle API and its ownership rules.
 
 ## Startup
 
@@ -103,19 +103,19 @@ Practical effects for your programs:
 When the arena is full even after a collection, the program stops with a diagnostic on the serial port. There is no
 `OutOfMemoryError` to catch.
 
-## PSRAM and runtime-owned buffers
+## External memory and runtime-owned buffers
 
 PSRAM is a separate byte store. It is never part of the Java arena, so the garbage collector does not scan, move or
 reclaim it. Ordinary Java objects, arrays, strings and thread stacks therefore remain in internal SRAM. Juno's explicit
-PSRAM API is available only on the Nano ESP32 and AI Thinker ESP32-CAM; using it for another board is rejected during
+external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM and Portenta H7; using it for another board is rejected during
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, `Camera.begin()` asks the
 camera driver to place its frame buffers in PSRAM and `Camera.capture()` copies a frame into the caller's Java array.
 Those driver-owned buffers are not handles and are not visible to application code.
 
-For caller-owned bulk data on the Nano ESP32 and AI Thinker ESP32-CAM, the static `Psram` API provides an explicit,
-primitive-only handle. `Psram.allocate(bytes)` returns a positive opaque handle; `Psram.write` and `Psram.read` move
-bytes through a normal caller-owned Java array; `Psram.release` returns the storage. A handle is not a pointer and does
+For caller-owned bulk data, the static `ExternalMemory` API provides an explicit, primitive-only handle.
+`ExternalMemory.allocate(bytes)` returns a positive opaque handle; `ExternalMemory.write` and `ExternalMemory.read` move
+bytes through a normal caller-owned Java array; `ExternalMemory.release` returns the storage. A handle is not a pointer and does
 not keep a Java object alive. Allocation is zero-initialized, at least four-byte aligned, byte-addressable and never
 falls back to internal SRAM. The implementation has a fixed 16-live-handle registry, so release each handle exactly once.
 
@@ -170,8 +170,8 @@ with, and the largest sizes it accepts. The build checks every explicit `juno.Xm
 |---|---|---|---|---|---|---|
 | UNO R3 | 2 KB | 1024 / 1024 bytes | 512 / 512 bytes | 1 | The linker | None |
 | UNO R4 WiFi | 32 KB | 8192 / 25736 bytes | 2048 / 8192 bytes | 1 | The linker | None |
-| Nano ESP32 | 320 KB | 65536 / 296840 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 8 MB, explicit `Psram` buffers only |
-| AI Thinker ESP32-CAM | 320 KB | 65536 / 305216 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 4 MB; camera driver buffers plus explicit `Psram` buffers |
+| Nano ESP32 | 320 KB | 65536 / 296840 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 8 MB, explicit `ExternalMemory` buffers only |
+| AI Thinker ESP32-CAM | 320 KB | 65536 / 305216 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 4 MB; camera driver buffers plus explicit `ExternalMemory` buffers |
 | M5Stack Cardputer | 320 KB | 65536 / 273408 bytes | 8192 / 32768 bytes | 2 | The run-time heap | Not recorded; explicit API unavailable |
 | Raspberry Pi Pico 2 W | 512 KB | 65536 / 436176 bytes | 4096 / 16384 bytes | 2 | The run-time heap | None |
 | Portenta H7 | 1 MB | 65536 / 917504 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 8 MB SDRAM for JLM1 model memory |

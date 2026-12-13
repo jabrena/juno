@@ -17,7 +17,7 @@ public final class Certificate {
     }
 
     /** The PEM text, every certificate it holds included. Board-side only: the JDK class has no such method. */
-    public String pem() {
+    String pem() {
         return pem;
     }
 }

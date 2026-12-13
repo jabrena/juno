@@ -234,17 +234,17 @@ public final class URI {
     }
 
     /** Whether the URI uses {@code https}, in any case. Board-side only: the JDK class has no such method. */
-    public boolean isSecure() {
+    boolean isSecure() {
         return isScheme("https");
     }
 
     /** Whether the URI's scheme is {@code http} or {@code https}, in any case. Board-side only. */
-    public boolean isHttp() {
+    boolean isHttp() {
         return isScheme("http") || isScheme("https");
     }
 
     /** The port to connect to: the one written in the URI, or the scheme's default. Board-side only. */
-    public int connectPort() {
+    int connectPort() {
         if (port >= 0) {
             return port;
         }
@@ -255,7 +255,7 @@ public final class URI {
      * The request target an HTTP client sends, {@code path?query}, with {@code /} for an empty path; empty unless the
      * URI is {@code http} or {@code https} with a host. Board-side only.
      */
-    public String requestTarget() {
+    String requestTarget() {
         return target;
     }
 
@@ -265,7 +265,7 @@ public final class URI {
      *
      * @throws IllegalArgumentException if the URI has no host
      */
-    public String authorityTarget() {
+    String authorityTarget() {
         return UriRequestTarget.authority(this);
     }
 

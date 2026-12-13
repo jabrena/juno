@@ -120,6 +120,22 @@ public enum Intrinsic {
     BLE_WRITE,
     BLE_READ,
     BLE_DISCONNECT,
+    BLE_KEYBOARD_BEGIN,
+    BLE_KEYBOARD_IS_CONNECTED,
+    BLE_KEYBOARD_PRESS,
+    BLE_KEYBOARD_RELEASE,
+    BLE_KEYBOARD_RELEASE_ALL,
+    BLE_KEYBOARD_WRITE,
+    BLE_KEYBOARD_UNPAIR,
+    OTA_BEGIN,
+    OTA_WRITE,
+    OTA_END,
+    OTA_ABORT,
+    OTA_IS_PENDING_VERIFY,
+    OTA_CONFIRM,
+    OTA_ROLLBACK,
+    OTA_RESTART,
+    OTA_RUNNING_SLOT,
     IR_BEGIN_HX,
     IR_BEGIN_GROVE,
     IR_RECEIVING,
@@ -134,6 +150,17 @@ public enum Intrinsic {
     I2C_READ_REGISTER16,
     I2C_WRITE,
     I2C_READ,
+    I2C_BUS_BEGIN,
+    I2C_BUS_WRITE_REGISTER,
+    I2C_BUS_READ_REGISTER,
+    I2C_BUS_READ_REGISTER16,
+    I2C_BUS_WRITE,
+    I2C_BUS_READ,
+    UART_BEGIN,
+    UART_AVAILABLE,
+    UART_READ,
+    UART_WRITE,
+    UART_WRITE_BUFFER,
     SE050_BEGIN,
     SE050_READ,
     SE050_WRITE,
@@ -155,12 +182,30 @@ public enum Intrinsic {
     SPI_SET_CLOCK,
     SPI_TRANSFER_BUFFER,
     SPI_WRITE_BUFFER,
+    USB_HOST_BEGIN,
+    USB_HOST_IS_DEVICE_CONNECTED,
+    USB_HOST_ATTACH,
+    USB_HOST_IS_ATTACHED,
+    USB_HOST_VENDOR_ID,
+    USB_HOST_PRODUCT_ID,
+    USB_HOST_CONFIGURATION_DESCRIPTOR,
+    USB_HOST_CONTROL_IN,
+    USB_HOST_CONTROL_OUT,
+    USB_HOST_BULK_IN,
+    USB_HOST_BULK_OUT,
     WIFI_BEGIN,
     WIFI_BEGIN_AP,
     WIFI_STATUS,
     WIFI_LOCAL_IP,
     WIFI_GATEWAY_IP,
     WIFI_MAC_ADDRESS,
+    WIFI_SCAN_NETWORKS,
+    WIFI_SCANNED_SSID,
+    WIFI_SCANNED_RSSI,
+    WIFI_SCANNED_CHANNEL,
+    WIFI_SCANNED_BAND,
+    WIFI_SCANNED_SECURITY,
+    WIFI_SCANNED_JOINABLE,
     INET_ADDRESS_GET_BY_ADDRESS,
     INET_ADDRESS_EQUALS,
     INET_ADDRESS_TO_STRING,
@@ -235,6 +280,15 @@ public enum Intrinsic {
     HTTPS_REQUEST_TEXT_BODY,
     /** {@code NativeHttpRequests.requestHttpForText}: the plain-HTTP counterpart of {@link #HTTPS_REQUEST_TEXT_BODY}. */
     HTTP_REQUEST_TEXT_BODY,
+    /**
+     * {@code NativeHttpRequests.openHttps}: a {@link #HTTPS_REQUEST_TEXT} that stops at the body, left on the
+     * connection for {@code BodyHandlers.ofInputStream()}.
+     */
+    HTTPS_RESPONSE_OPEN,
+    /** {@code NativeHttpRequests.openHttp}: the plain-HTTP counterpart of {@link #HTTPS_RESPONSE_OPEN}. */
+    HTTP_RESPONSE_OPEN,
+    /** {@code NativeHttpRequests.registerResponseStream}: the board-side {@code InputStream} over the open body. */
+    HTTP_RESPONSE_STREAM,
     /** {@code NativeHttpRequests.setTimeout}: the connect and response timeout of every later HTTP/HTTPS request. */
     HTTP_SET_TIMEOUT,
     /**
@@ -242,6 +296,8 @@ public enum Intrinsic {
      * {@code SSLContext}, held in a String, or {@code null} for the board's own.
      */
     HTTP_SET_TRUSTED_CERTIFICATE_TEXT,
+    /** {@code NativeHttpRequests.setSpkiPins}: optional base64 SHA-256 SubjectPublicKeyInfo pins. */
+    HTTP_SET_SPKI_PINS,
     /** {@code Json.rawText}: a byte range copied into a new arena {@code String}. */
     STRING_FROM_BYTES,
     HTTP_SERVER_BEGIN,
@@ -583,7 +639,8 @@ public enum Intrinsic {
      * they are called on, but they wait on the network, so unlike the port operations they do not inline.
      */
     private static final Set<Intrinsic> WIFI_OPERATIONS = EnumSet.of(WIFI_BEGIN, WIFI_BEGIN_AP, WIFI_STATUS,
-            WIFI_LOCAL_IP, WIFI_GATEWAY_IP, WIFI_MAC_ADDRESS);
+            WIFI_LOCAL_IP, WIFI_GATEWAY_IP, WIFI_MAC_ADDRESS, WIFI_SCAN_NETWORKS, WIFI_SCANNED_RSSI, WIFI_SCANNED_CHANNEL,
+            WIFI_SCANNED_BAND, WIFI_SCANNED_SECURITY, WIFI_SCANNED_JOINABLE);
 
     /**
      * The SD-card calls behind {@code SdCard}, declared on {@code NativeSdCard}: the board has one SD bus, so they never
@@ -597,6 +654,15 @@ public enum Intrinsic {
     /** The camera calls behind {@code NativeCamera}: the one sensor is the only state, so they ignore their receiver. */
     private static final Set<Intrinsic> CAMERA_OPERATIONS = EnumSet.of(CAMERA_BEGIN, CAMERA_CAPTURE,
             CAMERA_SET_FRAME_SIZE);
+
+    /**
+     * The USB host calls behind {@code NativeUsbHost}: the board has one full-speed host port, so they never read the
+     * port object they are called on, but they wait on the device, so they do not inline.
+     */
+    private static final Set<Intrinsic> USB_HOST_OPERATIONS = EnumSet.of(USB_HOST_BEGIN, USB_HOST_IS_DEVICE_CONNECTED,
+            USB_HOST_ATTACH, USB_HOST_IS_ATTACHED, USB_HOST_VENDOR_ID, USB_HOST_PRODUCT_ID,
+            USB_HOST_CONFIGURATION_DESCRIPTOR, USB_HOST_CONTROL_IN, USB_HOST_CONTROL_OUT, USB_HOST_BULK_IN,
+            USB_HOST_BULK_OUT);
 
     /** The explicit PSRAM operations behind the static {@code Psram} API; they have no Java receiver. */
     private static final Set<Intrinsic> PSRAM_OPERATIONS = EnumSet.of(PSRAM_AVAILABLE, PSRAM_NOMINAL_CAPACITY,
@@ -654,6 +720,7 @@ public enum Intrinsic {
     public boolean ignoresReceiver() {
         return PORT_OPERATIONS.contains(this) || WIFI_OPERATIONS.contains(this)
                 || SD_CARD_OPERATIONS.contains(this) || CAMERA_OPERATIONS.contains(this) || PSRAM_OPERATIONS.contains(this)
+                || USB_HOST_OPERATIONS.contains(this)
                 || LANGUAGE_MODEL_OPERATIONS.contains(this) || DECISION_MODEL_OPERATIONS.contains(this)
                 || this == CLASS_GET_RESOURCE_AS_STREAM;
     }

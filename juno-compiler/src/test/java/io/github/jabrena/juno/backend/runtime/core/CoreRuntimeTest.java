@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.OptionalInt;
@@ -90,6 +91,29 @@ class CoreRuntimeTest {
         assertThat(runtime.i2cBus()).isEqualTo("Wire1");
     }
 
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = ArduinoCore.class, names = {"RENESAS_UNO", "RP2350", "ESP32", "ESP32_CAM", "M5STACK_ESP32",
+            "ESP32_S3", "MBED_PORTENTA"})
+    @DisplayName("Each Wi-Fi core scans networks and reports a network begin() did not hear on 2.4 GHz")
+    void shouldScanNetworksAndReportAnUnheardNetwork(ArduinoCore core) {
+        // When
+        String helpers = coreRuntimes.of(core).wifiHelpers();
+
+        // Then
+        assertThat(helpers).contains("extern \"C\" int32_t juno_wifi_scan_networks()",
+                "extern \"C\" int32_t juno_wifi_scanned_ssid(int32_t index, uint8_t* name, int32_t capacity)",
+                "extern \"C\" int32_t juno_wifi_scanned_rssi(int32_t index)",
+                "extern \"C\" int32_t juno_wifi_scanned_channel(int32_t index)",
+                "extern \"C\" int32_t juno_wifi_scanned_band(int32_t index)",
+                "extern \"C\" int32_t juno_wifi_scanned_security(int32_t index)",
+                "return juno_wifi_scanned_band(index) == 2400 && juno_wifi_scanned_security(index) != 2 ? 1 : 0;",
+                "return channel <= 14 ? 2400 : 5000;",
+                // begin() scans first, then joins anyway so a hidden network still connects
+                "  juno_wifi_listen_for(ssid);\n  WiFi.begin(ssid, password);",
+                // Wifi.STATUS_SSID_NOT_FOUND, only while not connected
+                "WL_CONNECTED && juno_wifi_ssid_missing) {\n    return 1;");
+    }
+
     @ParameterizedTest(name = "{0}: {1} HTTP exchanges in flight")
     @CsvSource({"RENESAS_UNO, 2", "RP2350, 4", "ESP32, 4", "ESP32_CAM, 4", "M5STACK_ESP32, 4", "MBED_PORTENTA, 4"})
     @DisplayName("Each Wi-Fi core allows the HTTP exchanges in flight that were measured on its board")
@@ -139,6 +163,23 @@ class CoreRuntimeTest {
         assertThat(new String[] {
                 runtime.udpDeclaration(), runtime.httpsInclude(), runtime.httpsClientDeclaration()})
                 .containsExactly("static WiFiUDP juno_udp;", "#include <WiFiSSLClient.h>\n", "WiFiSSLClient client;");
+    }
+
+    @Test
+    @DisplayName("Every ESP32 core hashes the pinned key through a macro that fits mbedTLS 2 and 3")
+    void shouldHashThePinnedKeyOnEitherMbedTlsVersion() {
+        for (ArduinoCore core : new ArduinoCore[] {
+                ArduinoCore.ESP32, ArduinoCore.ESP32_S3, ArduinoCore.ESP32_CAM, ArduinoCore.M5STACK_ESP32
+        }) {
+            CoreRuntime runtime = coreRuntimes.of(core);
+
+            assertThat(runtime.httpsInclude()).as(core.name())
+                    .contains("#include \"mbedtls/version.h\"", "#if MBEDTLS_VERSION_MAJOR >= 3",
+                            "mbedtls_sha256(input, length, output, 0)", "mbedtls_sha256_ret(input, length, output, 0)");
+            assertThat(runtime.httpsHelpers()).as(core.name())
+                    .contains("JUNO_SHA256(der + sizeof(der) - written, written, digest)")
+                    .doesNotContain("mbedtls_sha256_ret(");
+        }
     }
 
     @Test
@@ -246,8 +287,10 @@ class CoreRuntimeTest {
     @Test
     @DisplayName("The ESP32 runtime-trust HTTPS helper does not embed the default CA bundle")
     void shouldOmitTheDefaultCaBundleWhenTrustIsLoadedAtRuntime() {
-        String helpers = coreRuntimes.of(ArduinoCore.ESP32).httpsHelpers(true);
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ESP32);
+        String helpers = runtime.httpsHelpers(true);
 
+        assertThat(runtime.httpsTrustHelpers()).contains("juno_https_pem_certificate_chain");
         assertThat(helpers).contains("setCACert(juno_runtime_trusted_ca);")
                 .doesNotContain("juno_ca_bundle", "setCACertBundle");
     }
@@ -455,10 +498,41 @@ class CoreRuntimeTest {
         String helpers = runtime.httpsHelpers(false);
 
         // Then
+        assertThat(runtime.tlsClockHelpers()).contains("static bool juno_pico_tls_clock()",
+                        "NTP.waitSet(10000);", "juno_tls_accept_time(time(nullptr));",
+                        "JUNO_TLS_ERROR_INVALID_TIME");
         assertThat(helpers).contains("juno_pico_anchors = new BearSSL::X509List(juno_pico_ca);",
-                        "setTrustAnchors(juno_pico_anchors);", "NTP.begin(", "NTP.waitSet(10000);",
-                        "juno_pico_tls_clock();\n    return BearSSL::WiFiClientSecure::connect(host, port);")
+                        "setTrustAnchors(juno_pico_anchors);",
+                        "if (!juno_pico_tls_clock()) {")
                 .doesNotContain("setTrustAnchors(&juno_pico_ca);");
+        assertThat(runtime.smtpStarttlsTrust()).contains("juno_pico_smtp_ca",
+                "if (!juno_pico_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;", "client.setCACert(juno_pico_smtp_ca);");
+    }
+
+    @Test
+    @DisplayName("TLS clock helpers reject rollback and expose stable native error categories")
+    void shouldHardenTlsClockAndExposeErrorCategories() {
+        for (ArduinoCore core : new ArduinoCore[] {ArduinoCore.ESP32, ArduinoCore.RP2350}) {
+            String helpers = coreRuntimes.of(core).tlsClockHelpers();
+
+            assertThat(helpers).contains("juno_tls_accept_time(time(nullptr))", "juno_tls_time_lower_bound",
+                    "JUNO_TLS_ERROR_INVALID_TIME", "juno_tls_last_error_code");
+        }
+        CoreRuntime portenta = coreRuntimes.of(ArduinoCore.MBED_PORTENTA);
+        // The shared state comes with the clock helpers, emitted for every TLS program, not with the trust helpers,
+        // which only an SSLContext or SPKI-pinning program links.
+        assertThat(portenta.tlsClockHelpers())
+                .contains("JUNO_TLS_ERROR_CERTIFICATE_EXPIRED", "JUNO_TLS_ERROR_CERTIFICATE_NOT_YET_VALID",
+                        "JUNO_TLS_ERROR_UNTRUSTED_ROOT", "JUNO_TLS_ERROR_HANDSHAKE", "juno_tls_time_lower_bound",
+                        "static bool juno_tls_accept_time(");
+        assertThat(portenta.httpsTrustHelpers()).doesNotContain("static bool juno_tls_accept_time(");
+        assertThat(portenta.httpsHelpers()).contains("juno_tls_accept_time(time(nullptr))");
+    }
+
+    @Test
+    @DisplayName("A core without a verified STARTTLS trust setup fails closed")
+    void shouldRejectUnauthenticatedStarttlsByDefault() {
+        assertThat(coreRuntimes.of(ArduinoCore.RENESAS_UNO).smtpStarttlsTrust()).isEqualTo("return -13;");
     }
 
     private static Board boardOf(ArduinoCore core) {

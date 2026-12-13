@@ -11,6 +11,7 @@ import io.github.jabrena.juno.backend.runtime.LinkedResources;
 import io.github.jabrena.juno.backend.thumb2.Thumb2AsmBackend;
 import io.github.jabrena.juno.backend.xtensa.XtensaAsmBackend;
 import io.github.jabrena.juno.board.Board;
+import io.github.jabrena.juno.board.Fqbn;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
 import io.github.jabrena.juno.ir.IrProgram;
 import io.github.jabrena.juno.linker.Program;
@@ -32,11 +33,12 @@ public final class JunoCompiler {
         IrProgram optimized = pipeline.optimize(lowered);
         ResolvedRuntimeConfig runtimeConfig = request.runtimeConfig().resolveFor(program.board());
         CompilationReport report = CompilationReport.from(program, lowered, optimized, runtimeConfig);
+        report.tlsPolicyEvaluation().rejectIfNeeded();
         GeneratedCode code = backendFor(program.board(), request, runtimeConfig).generate(optimized);
         String runtimeShim = code.runtimeShim() + linkedDecisionModel(request, report)
                 + linkedLanguageModel(request, report) + LinkedResources.read(request.classPath(), optimized).source();
         return new CompilationResult(code.assembly(), runtimeShim, code.entryPointSymbol(), report,
-                program.board().fqbn() + code.fqbnOptions(), code.mainLauncher(), code.coprocessor());
+                Fqbn.of(program.board().fqbn()).withOptions(code.fqbnOptions()).value(), code.mainLauncher(), code.coprocessor());
     }
 
     /** Compiles {@code request} and writes the generated assembly and runtime shim. */
@@ -101,7 +103,7 @@ public final class JunoCompiler {
         }
         Path model = request.languageModel().orElseThrow(() -> new CompileException(
                 "LanguageModel.begin() links the JLM1 model named by -Djuno.lm.model=<file>, and none was given; "
-                        + "pass it (juno-models' tracked model is juno-ai/juno-models/src/main/resources/lm/JUNO.BIN), or load the "
+                        + "pass it (the tracked model is juno-examples/src/main/resources/ai/lm/JUNO.BIN), or load the "
                         + "model from an SD card with LanguageModel.begin(SdCard, String)"));
         return LinkedLanguageModel.read(model).source();
     }

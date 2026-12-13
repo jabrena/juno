@@ -7,6 +7,8 @@ struct JunoInputStream {
   int32_t (*available)(int32_t);
   int32_t (*read)(int32_t);
   int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t);
+  // What closing the stream does, or nullptr for nothing.
+  void (*close)(int32_t);
 };
 
 static constexpr int32_t JUNO_INPUT_STREAM_CAPACITY = 4;
@@ -22,13 +24,15 @@ extern "C" int32_t juno_sd_file_read_bytes(int32_t handle, uint8_t* buffer, int3
     __attribute__((weak));
 extern "C" void juno_sd_file_close(int32_t handle) __attribute__((weak));
 
-extern "C" void juno_input_stream_register(int32_t handle, int32_t (*available)(int32_t), int32_t (*read)(int32_t),
-                                           int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t)) {
+extern "C" void juno_input_stream_register_closable(int32_t handle, int32_t (*available)(int32_t),
+                                                    int32_t (*read)(int32_t),
+                                                    int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t),
+                                                    void (*close)(int32_t)) {
   // Resource-backed streams use stable handles and may be opened again for a later HTTP request.
   // Replace the existing hooks instead of consuming another table slot for the same handle.
   for (int32_t index = 0; index < juno_input_stream_count; index++) {
     if (juno_input_streams[index].handle == handle) {
-      juno_input_streams[index] = {handle, available, read, readBytes};
+      juno_input_streams[index] = {handle, available, read, readBytes, close};
       return;
     }
   }
@@ -36,7 +40,12 @@ extern "C" void juno_input_stream_register(int32_t handle, int32_t (*available)(
     juno_panic();
     return;
   }
-  juno_input_streams[juno_input_stream_count++] = {handle, available, read, readBytes};
+  juno_input_streams[juno_input_stream_count++] = {handle, available, read, readBytes, close};
+}
+
+extern "C" void juno_input_stream_register(int32_t handle, int32_t (*available)(int32_t), int32_t (*read)(int32_t),
+                                           int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t)) {
+  juno_input_stream_register_closable(handle, available, read, readBytes, nullptr);
 }
 
 static const JunoInputStream* juno_input_stream(int32_t handle) {
@@ -74,6 +83,10 @@ extern "C" int32_t juno_input_stream_read_bytes(int32_t handle, uint8_t* buffer,
 }
 
 extern "C" void juno_input_stream_close(int32_t handle) {
-  if (juno_input_stream(handle) != nullptr || juno_input_stream_is_socket(handle)) return;
+  if (const JunoInputStream* stream = juno_input_stream(handle)) {
+    if (stream->close != nullptr) stream->close(handle);
+    return;
+  }
+  if (juno_input_stream_is_socket(handle)) return;
   if (juno_sd_file_close != nullptr) juno_sd_file_close(handle);
 }

@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="active" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -95,6 +96,7 @@
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
@@ -296,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/features">Overview</a>
     <a class="" href="/juno/features/java-subset">Java subset</a>
     <a class="" href="/juno/features/board-features">Board features</a>
+    <a class="" href="/juno/features/security">Security</a>
     <a class="" href="/juno/features/memory-model">Memory Model</a>
     <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
     <a class="active" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -407,7 +410,7 @@ many programs, so every <code>compile</code>, <code>verify</code> or <code>flash
 <td><code>juno.board</code></td>
 <td><code>compile</code>, <code>verify</code>, <code>flash</code>, <code>monitor</code></td>
 <td><em>(required without a single-board <code>@Board</code> declaration)</em></td>
-<td>Which board to build for (<code>arduino-uno-r4-wifi</code>, <code>arduino-uno-r3</code>, <code>arduino-nano-esp32</code>, <code>m5stack-cardputer</code>).</td>
+<td>Which board to build for (<code>arduino-uno-r4-wifi</code>, <code>arduino-uno-r3</code>, <code>arduino-nano-esp32</code>, <code>m5stack-cardputer</code>, <code>lilygo-t-display-s3</code>).</td>
 </tr>
 <tr>
 <td><code>juno.arduinoCli</code></td>
@@ -438,6 +441,24 @@ many programs, so every <code>compile</code>, <code>verify</code> or <code>flash
 <td><code>monitor</code></td>
 <td><code>115200</code></td>
 <td>Must match the program's <code>Serial.begin(...)</code> rate (see <a href="../../api/observability/serial">docs/SERIAL.md</a>).</td>
+</tr>
+<tr>
+<td><code>juno.monitorDtr</code> / <code>juno.monitorRts</code></td>
+<td><code>monitor</code></td>
+<td>on; off on the AI Thinker ESP32-CAM</td>
+<td>Whether the monitor asserts the port's DTR / RTS lines. The ESP32-CAM's USB-serial adapter wires them to EN and GPIO0, so asserted lines hold it in reset or download mode; set <code>true</code> to override.</td>
+</tr>
+<tr>
+<td><code>juno.backend</code></td>
+<td><code>compile</code>, <code>verify</code>, <code>flash</code></td>
+<td><code>asm</code></td>
+<td><code>llvm</code> builds with the experimental <a href="#experimental-llvm-backend">LLVM backend</a> instead of Juno's own assembly backend.</td>
+</tr>
+<tr>
+<td><code>juno.llvm.home</code></td>
+<td><code>compile</code>, <code>verify</code>, <code>flash</code></td>
+<td><em>(required with <code>juno.backend=llvm</code>)</em></td>
+<td>The directory whose <code>bin/clang</code> is Espressif's clang (see <a href="#installing-esp-clang">Installing esp-clang</a>).</td>
 </tr>
 <tr>
 <td><code>juno.syslog</code></td>
@@ -487,6 +508,10 @@ Use it to confirm the board is detected and to find the <code>&lt;PORT&gt;</code
 <tr>
 <td>M5Stack Cardputer</td>
 <td><code>m5stack-cardputer</code></td>
+</tr>
+<tr>
+<td>LILYGO T-Display-S3</td>
+<td><code>lilygo-t-display-s3</code></td>
 </tr>
 <tr>
 <td>Raspberry Pi Pico 2 W</td>
@@ -566,11 +591,48 @@ a maximum for both sizes; a larger value fails the build and names the maximum.<
 <p>Increase <code>juno.Xmx</code> when the program keeps large data sets in RAM. The compiler's startup estimate suggests a size
 when the default is too small (<code>JUNO-RISK-002</code>). Use <code>juno.gcLog</code> with <code>juno:monitor</code> to see how full the arena gets.
 The values that the examples need are noted in their Javadoc.</p>
-<p><code>juno.Xmx</code> never sizes PSRAM. On the Nano ESP32 and AI Thinker ESP32-CAM, caller-owned bulk bytes can use the static
-<code>Psram</code> API, which reports negative results instead of triggering the Java garbage collector. Release each positive handle
+<p><code>juno.Xmx</code> never sizes external memory. On the Nano ESP32, AI Thinker ESP32-CAM and Portenta H7, caller-owned bulk bytes can use the static
+<code>ExternalMemory</code> API, which reports negative results instead of triggering the Java garbage collector. Release each positive handle
 exactly once; the collector only manages ordinary Java objects and arrays in the internal arena. Camera users should call
 <code>Camera.begin()</code> before networking or capture; the ESP32-CAM driver owns its PSRAM frame buffers and copies frames into a
 caller-owned Java array.</p>
+<h2 id="experimental-llvm-backend">Experimental LLVM backend</h2>
+<p>With <code>-Djuno.backend=llvm</code>, Juno writes LLVM IR instead of assembly and has <code>clang -O2</code> turn it into the board's code.
+It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3) and
+the Arduino UNO R3. CPU-bound code runs about 1.4 to 2.3 times as fast as with the assembly backend.</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
+  -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=$HOME/esp-clang-22.1.4
+</code></pre>
+<h3 id="installing-esp-clang">Installing esp-clang</h3>
+<p>The backend needs Espressif's fork of LLVM, which has the Xtensa target that upstream LLVM lacks. The plugin does not
+install it: download it once per machine. Use the release that CI uses, <code>esp-22.1.4_20260825</code>:</p>
+<ol>
+<li>
+<p>From the <a href="https://github.com/espressif/llvm-project/releases/tag/esp-22.1.4_20260825">release page</a>, download the
+<code>clang-esp-22.1.4_20260825-&lt;platform&gt;.tar.xz</code> archive for your machine: <code>aarch64-apple-darwin</code> (Apple silicon Mac),
+<code>x86_64-apple-darwin</code> (Intel Mac), <code>x86_64-linux-gnu</code> or <code>aarch64-linux-gnu</code>. It is about 350 MB.</p>
+</li>
+<li>
+<p>Check it against the SHA-256 listed in the release's <code>clang-esp-22.1.4_20260825-checksum.sha256</code>:</p>
+<pre><code class="language-bash">shasum -a 256 clang-esp-22.1.4_20260825-aarch64-apple-darwin.tar.xz
+</code></pre>
+</li>
+<li>
+<p>Extract only <code>clang</code>. The whole archive takes 2.4 GB, but Juno only runs <code>clang</code> on its IR, which needs no headers or
+libraries, so 104 MB is enough:</p>
+<pre><code class="language-bash">mkdir -p ~/esp-clang-22.1.4
+tar -xJf clang-esp-22.1.4_20260825-aarch64-apple-darwin.tar.xz -C ~/esp-clang-22.1.4 \
+  --strip-components=1 esp-clang/bin/clang-22 esp-clang/bin/clang
+~/esp-clang-22.1.4/bin/clang --print-targets | grep xtensa
+</code></pre>
+<p>If <code>clang</code> reports a missing shared library (a Linux build may link one from the archive's <code>lib/</code>), extract
+<code>esp-clang/lib</code> as well.</p>
+</li>
+<li>
+<p>Delete the archive, and pass <code>-Djuno.llvm.home=$HOME/esp-clang-22.1.4</code> to <code>juno:compile</code>, <code>juno:verify</code> and
+<code>juno:flash</code>.</p>
+</li>
+</ol>
 <h2 id="runtime-risk-inspection">Runtime-risk inspection</h2>
 <p>Every <code>compile</code> (standalone CLI or <code>juno-maven-plugin</code>'s <code>compile</code>/<code>verify</code>/<code>flash</code> goals)
 analyzes the optimized, closed-world IR and prints the findings automatically, before running or

@@ -95,6 +95,32 @@ public final class IoRuntime {
             }
             """;
 
+    private static final String LOCK_RELEASING_NATIVE_CALLS = """
+
+            // A blocking library call bracketed by these gives the runtime lock up until it returns: the carriers
+            // already run Java at the same time, so the other one keeps running instead of stalling at its next
+            // runtime call. This carrier stays outside Java meanwhile, so a collection scans its stack without it.
+            struct JunoNativeCall {
+              bool released;
+              uint32_t depth;
+            };
+            static bool juno_native_leave(JunoNativeCall& call) {
+              call.depth = 0u;
+              while (juno_runtime_owned()) {
+                juno_runtime_exit();
+                call.depth++;
+              }
+              call.released = call.depth != 0u;
+              return call.released;
+            }
+            static void juno_native_return(JunoNativeCall& call) {
+              while (call.depth > 0u) {
+                juno_runtime_enter();
+                call.depth--;
+              }
+            }
+            """;
+
     private final RuntimeSource runtimeSource = new RuntimeSource();
 
 
@@ -123,8 +149,19 @@ public final class IoRuntime {
      * ({@code juno_native_leave}); otherwise those calls are stubs that keep the runtime.
      */
     String preludeFor(Set<ShimFeature> features, int carrierCount, boolean nativeCalls) {
+        return preludeFor(features, carrierCount, nativeCalls, false);
+    }
+
+    /**
+     * {@link #preludeFor(Set, int, boolean)}, where {@code lockReleasingCalls} makes a blocking library call on a
+     * multi-carrier port give the runtime lock up until it returns, in place of the stubs that keep it.
+     */
+    String preludeFor(Set<ShimFeature> features, int carrierCount, boolean nativeCalls, boolean lockReleasingCalls) {
         boolean threads = features.contains(ShimFeature.THREADS);
-        return needed(features) ? prelude(threads, threads && carrierCount > 1, threads && nativeCalls) : "";
+        boolean runtimeLock = threads && carrierCount > 1;
+        return needed(features)
+                ? prelude(threads, runtimeLock, threads && nativeCalls, runtimeLock && lockReleasingCalls)
+                : "";
     }
 
     /**
@@ -144,6 +181,14 @@ public final class IoRuntime {
      * when {@code nativeCalls}, and do nothing otherwise.
      */
     String prelude(boolean threads, boolean runtimeLock, boolean nativeCalls) {
+        return prelude(threads, runtimeLock, nativeCalls, false);
+    }
+
+    /**
+     * {@link #prelude(boolean, boolean, boolean)}, where {@code lockReleasingCalls} (with {@code runtimeLock}) brackets
+     * a blocking library call by giving the runtime lock up and taking it back at the same depth.
+     */
+    String prelude(boolean threads, boolean runtimeLock, boolean nativeCalls, boolean lockReleasingCalls) {
         String offload = """
                 static void juno_io_offload(void (*job)(void*), void* argument) {
                   job(argument);
@@ -192,7 +237,7 @@ public final class IoRuntime {
                 };
 
                 """ + implementation + (runtimeLock ? LOCKED_IO_GUARD : IO_GUARD) + (nativeCalls ? NATIVE_CALLS
-                        : NO_NATIVE_CALLS) + """
+                        : lockReleasingCalls ? LOCK_RELEASING_NATIVE_CALLS : NO_NATIVE_CALLS) + """
 
                 struct JunoHttpGuard {
                   uint32_t device;

@@ -35,7 +35,7 @@ public final class KeyFactory {
     }
 
     /** The length of {@code key}'s DER encoding, which may be shorter than its encoded array. */
-    public static int encodedLength(PrivateKey key) {
+    static int encodedLength(PrivateKey key) {
         return key instanceof EncodedPrivateKey encoded ? encoded.length : key.getEncoded().length;
     }
 

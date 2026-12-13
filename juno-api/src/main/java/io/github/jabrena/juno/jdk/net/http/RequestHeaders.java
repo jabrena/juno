@@ -104,7 +104,7 @@ final class RequestHeaders {
         return true;
     }
 
-    private static int copy(String text, byte[] buffer, int from) {
+    static int copy(String text, byte[] buffer, int from) {
         for (int i = 0; i < text.length(); i++) {
             buffer[from + i] = (byte) text.charAt(i);
         }

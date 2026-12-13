@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Grove system">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Connecting Grove sensors through the Grove Base Shield, Grove Shield for Pi Pico or Nano Connector Carrier, and reading them from Java.">
-  <meta property="og:description" content="Connecting Grove sensors through the Grove Base Shield, Grove Shield for Pi Pico or Nano Connector Carrier, and reading them from Java." />
-  <meta name="twitter:description" content="Connecting Grove sensors through the Grove Base Shield, Grove Shield for Pi Pico or Nano Connector Carrier, and reading them from Java.">
+  <meta name="description" content="Connecting Grove sensors through the Grove Base Shield, Grove Base Hat for Raspberry Pi, Grove Shield for Pi Pico or Nano Connector Carrier, and reading them from Java.">
+  <meta property="og:description" content="Connecting Grove sensors through the Grove Base Shield, Grove Base Hat for Raspberry Pi, Grove Shield for Pi Pico or Nano Connector Carrier, and reading them from Java." />
+  <meta name="twitter:description" content="Connecting Grove sensors through the Grove Base Shield, Grove Base Hat for Raspberry Pi, Grove Shield for Pi Pico or Nano Connector Carrier, and reading them from Java.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/third-parties/grove-system/" />
@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -95,6 +96,7 @@
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
@@ -334,6 +336,15 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Digital D2 to D8, analog A0 to A3, I2C, UART</td>
 </tr>
 <tr>
+<td><a href="grove-base-hat">Grove Base Hat for Raspberry Pi</a> on the <a href="../arduino-shields/portenta-hat-carrier">Portenta Hat Carrier</a></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center">✓</td>
+<td align="center"></td>
+<td>Digital D5, D16, D22, D24, D26; PWM; I2C; UART</td>
+</tr>
+<tr>
 <td><a href="grove-shield-for-pi-pico">Grove Shield for Pi Pico</a></td>
 <td align="center"></td>
 <td align="center"></td>
@@ -412,6 +423,18 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Digital</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GrovePirMotion.java"><code>GrovePirMotion</code></a></td>
 <td>Motion detected or not</td>
+</tr>
+<tr>
+<td><a href="dual-button">Dual Button</a></td>
+<td>Digital, both wires</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveDualButton.java"><code>GroveDualButton</code></a></td>
+<td>Two buttons, pressed or released</td>
+</tr>
+<tr>
+<td><a href="magnetic-rotary-position-sensor-as5600">12-bit Magnetic Rotary Position Sensor (AS5600)</a></td>
+<td>I2C</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/sensors/GroveAs5600.java"><code>GroveAs5600</code></a></td>
+<td>Magnet angle in 4096 steps, degrees and turned degrees (<code>Encoder</code>)</td>
 </tr>
 <tr>
 <td><a href="bmi088-accelerometer-and-gyroscope">BMI088 accelerometer and gyroscope</a></td>

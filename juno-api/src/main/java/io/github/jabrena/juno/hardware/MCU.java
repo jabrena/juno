@@ -3,18 +3,22 @@ package io.github.jabrena.juno.hardware;
 import io.github.jabrena.juno.ai.DecisionModel;
 import io.github.jabrena.juno.ai.LanguageModel;
 import io.github.jabrena.juno.hardware.audio.Audio;
+import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.device.camera.Camera;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
 import io.github.jabrena.juno.hardware.hid.Mouse;
 import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.JlmLanguageModel;
 import io.github.jabrena.juno.hardware.internal.NativeAudio;
 import io.github.jabrena.juno.hardware.internal.NativeBattery;
+import io.github.jabrena.juno.hardware.internal.NativeBluetoothKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothLe;
 import io.github.jabrena.juno.hardware.internal.NativeBoardMemory;
 import io.github.jabrena.juno.hardware.internal.NativeBoardModel;
+import io.github.jabrena.juno.hardware.internal.NativeButton;
 import io.github.jabrena.juno.hardware.internal.NativeCamera;
 import io.github.jabrena.juno.hardware.internal.NativeClock;
 import io.github.jabrena.juno.hardware.internal.NativeDecisionModel;
@@ -25,12 +29,14 @@ import io.github.jabrena.juno.hardware.internal.NativeKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeLedMatrix;
 import io.github.jabrena.juno.hardware.internal.NativeMouse;
 import io.github.jabrena.juno.hardware.internal.NativeOnboardSdCard;
+import io.github.jabrena.juno.hardware.internal.NativeOta;
 import io.github.jabrena.juno.hardware.internal.NativeSecretStore;
 import io.github.jabrena.juno.hardware.internal.NativeSpi;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
 import io.github.jabrena.juno.hardware.keyboard.Keyboard;
 import io.github.jabrena.juno.hardware.net.BluetoothLe;
 import io.github.jabrena.juno.hardware.net.Wifi;
+import io.github.jabrena.juno.hardware.ota.Ota;
 import io.github.jabrena.juno.hardware.power.Battery;
 import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.spi.Spi;
@@ -64,6 +70,25 @@ public final class MCU {
     /** The selected board acting as a USB HID mouse. */
     public static Mouse getMouse() {
         return NativeMouse.mouse();
+    }
+
+    /**
+     * The selected board acting as a Bluetooth LE HID keyboard; only the ESP32 boards have one.
+     *
+     * @return the board's Bluetooth keyboard
+     */
+    public static BluetoothKeyboard getBluetoothKeyboard() {
+        return NativeBluetoothKeyboard.bluetoothKeyboard();
+    }
+
+    /**
+     * The selected board's over-the-air firmware updater; only the LILYGO T-Display-S3 and the M5Stack Cardputer have
+     * one.
+     *
+     * @return the board's OTA updater
+     */
+    public static Ota getOta() {
+        return NativeOta.ota();
     }
 
     /** The selected board's onboard Wi-Fi service. */
@@ -112,7 +137,7 @@ public final class MCU {
     }
 
     /**
-     * The selected board's display: the Cardputer's panel, or the LED matrix on the UNO R4 WiFi as a
+     * The selected board's display: the Cardputer's or the T-Display-S3's panel, or the LED matrix on the UNO R4 WiFi as a
      * monochrome 12x8 {@link Display}. The board is asked here, so only the chosen display is linked.
      */
     public static Display getDisplay() {
@@ -120,6 +145,14 @@ public final class MCU {
             case UNO_R4_WIFI -> NativeLedMatrix.display();
             default -> NativeDisplay.display();
         };
+    }
+
+    /**
+     * The selected board's own push buttons, in the board's order (the LILYGO T-Display-S3: BOOT, then KEY), or an
+     * empty array on a board without any. The array and its buttons are created once; every call returns the same one.
+     */
+    public static Button[] getButtons() {
+        return NativeButton.buttons();
     }
 
     /** The selected board's onboard keyboard. */

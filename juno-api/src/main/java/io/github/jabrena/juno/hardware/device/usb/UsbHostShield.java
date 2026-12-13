@@ -38,7 +38,7 @@ import static io.github.jabrena.juno.hardware.device.usb.Max3421e.TOKEN_OUT_HAND
 import static io.github.jabrena.juno.hardware.device.usb.Max3421e.TOKEN_SETUP;
 
 /**
- * The Arduino USB Host Shield: a Maxim MAX3421E USB host controller driven over {@link Spi} as plain Java, so it needs
+ * The Arduino USB Host Shield, a {@link UsbHost}: a Maxim MAX3421E USB host controller driven over {@link Spi} as plain Java, so it needs
  * no Arduino library. It hosts one full- or low-speed device plugged straight into the shield's USB-A socket (no hubs),
  * gives it address 1, and offers the control, bulk IN and bulk OUT transfers a device driver such as
  * {@link Cp210xSerial} builds on.
@@ -61,19 +61,19 @@ import static io.github.jabrena.juno.hardware.device.usb.Max3421e.TOKEN_SETUP;
  * @see <a href="https://www.analog.com/media/en/technical-documentation/user-guides/max3421e-programming-guide.pdf">
  *     MAX3421E programming guide</a>
  */
-public final class UsbHostShield {
+public final class UsbHostShield implements UsbHost {
     /** The peripheral answered NAK more often than the transfer's limit allows. */
-    public static final int ERROR_NAK = -4;
+    public static final int ERROR_NAK = UsbHost.ERROR_NAK;
     /** The peripheral answered STALL: it does not support the request or the endpoint is halted. */
-    public static final int ERROR_STALL = -5;
+    public static final int ERROR_STALL = UsbHost.ERROR_STALL;
     /** The peripheral did not answer at all, three times in a row. */
-    public static final int ERROR_TIMEOUT = -14;
+    public static final int ERROR_TIMEOUT = UsbHost.ERROR_TIMEOUT;
     /** The controller never reported the transfer as done: no device, or the SPI link is broken. */
-    public static final int ERROR_NO_RESPONSE = -16;
+    public static final int ERROR_NO_RESPONSE = UsbHost.ERROR_NO_RESPONSE;
     /** An IN transfer completed without data in the receive FIFO. */
-    public static final int ERROR_NO_DATA = -17;
+    public static final int ERROR_NO_DATA = UsbHost.ERROR_NO_DATA;
     /** No device is attached and enumerated: call {@link #attach()} first. */
-    public static final int ERROR_NOT_ATTACHED = -18;
+    public static final int ERROR_NOT_ATTACHED = UsbHost.ERROR_NOT_ATTACHED;
 
     /** Standard request {@code bmRequestType} of a device-to-host (IN) standard request to the device. */
     public static final int REQUEST_TYPE_STANDARD_IN = 0x80;
@@ -127,6 +127,7 @@ public final class UsbHostShield {
      * Starts the bus, resets the controller and puts it in host mode. Returns {@code false} when the controller does
      * not come back from its reset or does not identify itself: the shield is missing or not seated on the ICSP header.
      */
+    @Override
     public boolean begin() {
         attached = false;
         if (!chip.reset()) {
@@ -142,6 +143,7 @@ public final class UsbHostShield {
     }
 
     /** Samples the bus and reports whether a device holds one of its data lines up, connected or not enumerated. */
+    @Override
     public boolean isDeviceConnected() {
         return busState() != 0;
     }
@@ -151,6 +153,7 @@ public final class UsbHostShield {
      * it {@link #DEVICE_ADDRESS}, and reads the descriptor again for {@link #vendorId()} and {@link #productId()}.
      * Returns {@code false} when no device is connected or it does not answer. Takes about a quarter of a second.
      */
+    @Override
     public boolean attach() {
         attached = false;
         address = 0;
@@ -184,6 +187,7 @@ public final class UsbHostShield {
     }
 
     /** Whether {@link #attach()} enumerated a device. */
+    @Override
     public boolean isAttached() {
         return attached;
     }
@@ -194,11 +198,13 @@ public final class UsbHostShield {
     }
 
     /** The attached device's USB vendor ID, from its device descriptor. */
+    @Override
     public int vendorId() {
         return vendorId;
     }
 
     /** The attached device's USB product ID, from its device descriptor. */
+    @Override
     public int productId() {
         return productId;
     }
@@ -212,12 +218,14 @@ public final class UsbHostShield {
      * Reads the device's configuration descriptor, with its interfaces and endpoints, into {@code buffer}: up to
      * {@code length} bytes. Returns the bytes read, or a negative {@code ERROR_*} code.
      */
+    @Override
     public int configurationDescriptor(byte[] buffer, int length) {
         return controlIn(REQUEST_TYPE_STANDARD_IN, REQUEST_GET_DESCRIPTOR, DESCRIPTOR_CONFIGURATION << 8, 0, buffer,
                 length);
     }
 
     /** Selects configuration {@code value} and restarts every endpoint's data toggle. Returns 0 or an error code. */
+    @Override
     public int setConfiguration(int value) {
         int result = controlOut(REQUEST_TYPE_STANDARD_OUT, REQUEST_SET_CONFIGURATION, value, 0, setupPacket, 0);
         clearToggles();
@@ -228,6 +236,7 @@ public final class UsbHostShield {
      * A control transfer that reads up to {@code length} bytes from the device into {@code buffer}: setup, data IN
      * and status stages. Returns the bytes read, or a negative {@code ERROR_*} code.
      */
+    @Override
     public int controlIn(int requestType, int request, int value, int index, byte[] buffer, int length) {
         if (!attached) {
             return ERROR_NOT_ATTACHED;
@@ -250,6 +259,7 @@ public final class UsbHostShield {
      * A control transfer that sends the first {@code length} bytes of {@code data} to the device (none when
      * {@code length} is 0): setup, data OUT and status stages. Returns 0, or a negative {@code ERROR_*} code.
      */
+    @Override
     public int controlOut(int requestType, int request, int value, int index, byte[] data, int length) {
         if (!attached) {
             return ERROR_NOT_ATTACHED;
@@ -276,6 +286,7 @@ public final class UsbHostShield {
      * received, or a negative {@code ERROR_*} code. {@code buffer} needs room for {@code maxPacketSize} bytes from
      * {@code offset}; a longer packet is cut.
      */
+    @Override
     public int bulkIn(int endpoint, byte[] buffer, int offset, int maxPacketSize) {
         if (!attached) {
             return ERROR_NOT_ATTACHED;
@@ -289,6 +300,7 @@ public final class UsbHostShield {
      * Sends {@code length} bytes from {@code data[offset]} to bulk OUT {@code endpoint}, in packets of up to
      * {@code maxPacketSize} bytes. Returns the bytes sent, or a negative {@code ERROR_*} code.
      */
+    @Override
     public int bulkOut(int endpoint, byte[] data, int offset, int length, int maxPacketSize) {
         if (!attached) {
             return ERROR_NOT_ATTACHED;

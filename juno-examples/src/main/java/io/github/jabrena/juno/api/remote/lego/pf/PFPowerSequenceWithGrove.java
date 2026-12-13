@@ -44,7 +44,7 @@ public class PFPowerSequenceWithGrove {
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(START_MILLIS);
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         PFLink link = new PFLink(new GroveInfraredEmitter(shield.getD3()));
         RemotePF remote = new RemotePF(link);
         PFPowerSequenceWithGrove app = new PFPowerSequenceWithGrove(

@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -95,6 +96,7 @@
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
@@ -332,8 +334,8 @@ loop that runs them.</p>
 </tr>
 <tr>
 <td>View</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/View.java"><code>View</code></a> or <code>KeyboardView</code></td>
-<td>draws one screen from the model and turns touches or keys into actions</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/View.java"><code>View</code></a>, <code>KeyboardView</code> or <code>ButtonView</code></td>
+<td>draws one screen from the model and turns touches, keys or button presses into actions</td>
 </tr>
 <tr>
 <td>Navigator</td>
@@ -342,7 +344,7 @@ loop that runs them.</p>
 </tr>
 <tr>
 <td>Router</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/ViewRouter.java"><code>ViewRouter</code></a> or <code>KeyboardViewRouter</code></td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/util/mvc/ViewRouter.java"><code>ViewRouter</code></a>, <code>KeyboardViewRouter</code> or <code>ButtonViewRouter</code></td>
 <td>owns the views, runs the frame loop and applies navigation between frames</td>
 </tr>
 <tr>
@@ -472,6 +474,24 @@ screen from its own <code>touch</code> method safely.</p>
 <code>Keyboard</code> in place of the touch panel and calls <code>key(key, fnPressed)</code> for each key pressed in a transition. The rest
 of the layout is unchanged; <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/client/MailboxCardputer.java"><code>MailboxCardputer</code></a>
 follows this pattern.</p>
+<h2 id="button-boards">Button boards</h2>
+<p>Boards whose only input is a few push buttons, such as the LILYGO T-Display-S3, use <code>ButtonViewRouter</code> with
+<code>ButtonView</code> screens. The router takes the <code>Button[]</code> from <code>MCU.getButtons()</code>; each frame it asks every button whether
+it went down, so none keeps a stale press, and calls <code>pressed(button)</code> on the active view with the button's index. A
+view that needs to know whether a button is still held asks that <code>Button</code> directly. A <code>ButtonView</code> ignores touches, so
+it implements only <code>enter</code>, <code>render</code> and <code>pressed</code>:</p>
+<pre><code class="language-java">ButtonViewRouter router = new ButtonViewRouter(FRAME_MILLIS, MCU.getButtons());
+router.register(RunnerViews.TITLE, new TitleView(router, display, model));
+router.register(RunnerViews.PLAY, new PlayView(router, display, model, buttons));
+router.register(RunnerViews.GAME_OVER, new GameOverView(router, display, model));
+router.start(RunnerViews.TITLE);
+router.run();
+</code></pre>
+<p>The <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java"><code>Runner</code></a>
+game follows this pattern. Its <code>model</code> package holds the robot, the obstacles, the scrolling backdrop and the score with
+no drawing code, so a unit test can check the jump physics and the scoring without a board. The <code>view</code> package holds
+the three screens and the renderers they share; because the panel has no frame buffer, each renderer remembers what it
+last drew and repaints only what moved.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>A router holds at most <code>ViewRouter.MAX_VIEWS</code> (8) views, numbered from <code>0</code>.</li>

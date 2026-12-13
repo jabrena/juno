@@ -39,11 +39,17 @@ public final class LlvmToolchain {
                 Path output = directory.resolve("program.S");
                 Files.writeString(input, module);
                 String cpuOption = triple.equals("avr") ? "-mmcu=" : "-mcpu=";
-                Process process = new ProcessBuilder(List.of(executable.toString(), "--target=" + triple,
-                        cpuOption + cpu, "-O2", "-ffp-contract=off", "-fno-addrsig", "-S", "-ffunction-sections",
-                        "-fdata-sections",
-                        "-fno-asynchronous-unwind-tables", "-fno-unwind-tables", "-x", "ir", input.toString(),
-                        "-o", output.toString()))
+                List<String> command = new java.util.ArrayList<>(List.of(executable.toString(), "--target=" + triple,
+                        cpuOption + cpu));
+                if (triple.equals("arm-none-eabi")) {
+                    // The Renesas core is built with the hard-float Cortex-M4 ABI; clang otherwise emits a soft-float
+                    // object whose EABI attributes cannot be linked with arduino:renesas_uno.
+                    command.addAll(List.of("-mfloat-abi=hard", "-mfpu=fpv4-sp-d16"));
+                }
+                command.addAll(List.of("-O2", "-ffp-contract=off", "-fno-addrsig", "-S", "-ffunction-sections",
+                        "-fdata-sections", "-fno-asynchronous-unwind-tables", "-fno-unwind-tables", "-x", "ir",
+                        input.toString(), "-o", output.toString()));
+                Process process = new ProcessBuilder(command)
                         .redirectErrorStream(true)
                         .start();
                 String diagnostics = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

@@ -45,14 +45,19 @@ record CompileCommand(ProgramSelection program, Path assemblyOutput, boolean gcL
         CompilationResult result = new JunoCompiler().compileTo(new CompilationRequest(program.classPath(),
                 program.mainClass(), gcLog, program.board()), files.assembly(), files.runtimeShim());
         result.sketchWrapper().writeTo(files.wrapper());
+        result.writeCbomTo(files.cbom());
 
         Board board = result.report().board();
-        out.println("Generated " + files.assembly() + ", " + files.runtimeShim() + ", and " + files.wrapper()
+        out.println("Generated " + files.assembly() + ", " + files.runtimeShim() + ", " + files.wrapper()
+                + ", and " + files.cbom()
                 + " for " + board.displayName() + " (fqbn " + result.fqbn() + ")");
         out.println();
         new RuntimeConfigurationFormatter().format(result.report().runtimeConfig()).forEach(out::println);
         new RuntimeRiskReportFormatter().format(result.report().runtimeRisks()).forEach(out::println);
         new ConfigSuggestionFormatter().format(result.report().configSuggestions()).forEach(out::println);
+        out.println("TLS policy: " + result.report().tlsPolicy().id());
+        out.println("TLS findings: " + result.report().tlsPolicyEvaluation().findings());
+        out.println("TLS capabilities: " + result.report().tlsCapabilities());
         if (showMetrics) {
             out.println();
             result.metrics().summary().forEach(out::println);

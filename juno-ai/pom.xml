@@ -23,6 +23,5 @@
     <modules>
         <module>juno-lm</module>
         <module>juno-dm</module>
-        <module>juno-models</module>
     </modules>
 </project>

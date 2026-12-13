@@ -25,7 +25,7 @@ import java.net.InetSocketAddress;
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat -Djuno.board=arduino-nano-esp32 \
- *   -Djuno.lm.model=../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN
+ *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class})

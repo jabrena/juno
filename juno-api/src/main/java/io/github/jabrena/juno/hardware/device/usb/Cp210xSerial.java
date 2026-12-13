@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.hardware.device.usb;
 
 /**
- * A Silicon Labs CP210x USB-to-UART bridge (CP2102, CP2104, ...) attached to a {@link UsbHostShield}: the chip on the
+ * A Silicon Labs CP210x USB-to-UART bridge (CP2102, CP2104, ...) attached to a {@link UsbHost}: the chip on the
  * RoboPeak RPLIDAR adapter and on many ESP32 and sensor boards. It opens the bridge at 8N1 and a chosen baud rate,
  * moves bytes over the bridge's bulk endpoints, and drives its DTR and RTS lines.
  *
@@ -43,7 +43,7 @@ public final class Cp210xSerial {
     private static final int CONFIGURATION_LENGTH = 64;
     private static final int PACKET_LENGTH = 64;
 
-    private final UsbHostShield usb;
+    private final UsbHost usb;
     private final byte[] configuration = new byte[CONFIGURATION_LENGTH];
     private final byte[] packet = new byte[PACKET_LENGTH];
     private final byte[] request = new byte[4];
@@ -58,8 +58,8 @@ public final class Cp210xSerial {
     private int lastError;
     private boolean open;
 
-    /** A bridge reached through {@code usb}, which must be started ({@link UsbHostShield#begin()}) before use. */
-    public Cp210xSerial(UsbHostShield usb) {
+    /** A bridge reached through {@code usb}, which must be started ({@link UsbHost#begin()}) before use. */
+    public Cp210xSerial(UsbHost usb) {
         this.usb = usb;
     }
 
@@ -73,17 +73,17 @@ public final class Cp210xSerial {
         packetPosition = 0;
         packetLimit = 0;
         if (!usb.attach()) {
-            return fail(UsbHostShield.ERROR_NOT_ATTACHED);
+            return fail(UsbHost.ERROR_NOT_ATTACHED);
         }
         if (usb.vendorId() != VENDOR_ID) {
-            return fail(UsbHostShield.ERROR_STALL);
+            return fail(UsbHost.ERROR_STALL);
         }
         int length = usb.configurationDescriptor(configuration, CONFIGURATION_LENGTH);
         if (length < 9) {
-            return fail(length < 0 ? length : UsbHostShield.ERROR_NO_DATA);
+            return fail(length < 0 ? length : UsbHost.ERROR_NO_DATA);
         }
         if (!findEndpoints(length)) {
-            return fail(UsbHostShield.ERROR_NO_DATA);
+            return fail(UsbHost.ERROR_NO_DATA);
         }
         int result = usb.setConfiguration(configuration[5] & 0xFF);
         if (result < 0) {
@@ -118,7 +118,7 @@ public final class Cp210xSerial {
         return open;
     }
 
-    /** The last negative {@link UsbHostShield} code a call failed with, or 0. */
+    /** The last negative {@link UsbHost} code a call failed with, or 0. */
     public int lastError() {
         return lastError;
     }
@@ -155,7 +155,7 @@ public final class Cp210xSerial {
             return packetLimit - packetPosition;
         }
         if (!open) {
-            return UsbHostShield.ERROR_NOT_ATTACHED;
+            return UsbHost.ERROR_NOT_ATTACHED;
         }
         int received = usb.bulkIn(inEndpoint, packet, 0, inPacketSize);
         packetPosition = 0;

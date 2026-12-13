@@ -8,6 +8,7 @@ import io.github.jabrena.juno.RuntimeConfig;
 import io.github.jabrena.juno.analysis.ConfigSuggestionFormatter;
 import io.github.jabrena.juno.analysis.RuntimeConfigurationFormatter;
 import io.github.jabrena.juno.analysis.RuntimeRiskReportFormatter;
+import io.github.jabrena.juno.board.Fqbn;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.jspecify.annotations.Nullable;
 
@@ -83,7 +84,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     /**
      * The JEV1 decision model that {@code DecisionModel.begin()} links into the firmware, so {@code juno:flash} uploads
      * the program and its model together (for example
-     * {@code -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/TIC_TAC_TOE.JEV}). A relative path is resolved
+     * {@code -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV}). A relative path is resolved
      * against the project's directory. Required only by a program that calls {@code begin()}; the build fails without
      * it, and a program that loads its model with {@code begin(SdCard, String)} needs none.
      */
@@ -93,7 +94,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     /**
      * The JLM1 language model that {@code LanguageModel.begin()} links into the firmware, so {@code juno:flash} uploads
      * the program and its model together (for example
-     * {@code -Djuno.lm.model=../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN}, the model {@code juno-lm} trains from the Juno
+     * {@code -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN}, the model {@code juno-lm} trains from the Juno
      * facts). A relative path is resolved against the project's directory. Required only by a program that calls
      * {@code begin()}; the build fails without it, and a program that loads its model with
      * {@code begin(SdCard, String)} needs none.
@@ -148,21 +149,25 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
                         Optional.ofNullable(languageModel).map(File::toPath), llvmHome()),
                 layout.assembly(), layout.runtimeShim());
         result.sketchWrapper().writeTo(layout.wrapper());
+        result.writeCbomTo(layout.cbom());
 
         CompilationReport report = result.report();
         String targetFqbn = targetFqbn(result.fqbn());
         if (!targetFqbn.equals(result.fqbn())) {
             getLog().warn("Configured FQBN " + targetFqbn + " overrides @Board target " + result.fqbn());
         }
-        getLog().info("Generated " + layout.assembly() + ", " + layout.runtimeShim() + ", and " + layout.wrapper()
+        getLog().info("Generated " + layout.assembly() + ", " + layout.runtimeShim() + ", " + layout.wrapper()
+                + ", and " + layout.cbom()
                 + " for " + report.board().displayName() + " with the " + backend.toUpperCase(Locale.ROOT)
                 + " backend (fqbn " + targetFqbn + ")");
+        getLog().info("TLS policy: " + report.tlsPolicy().id() + "; capabilities: " + report.tlsCapabilities());
+        getLog().info("TLS findings: " + report.tlsPolicyEvaluation().findings());
         configurationFormatter.format(report.runtimeConfig()).forEach(getLog()::info);
         riskFormatter.format(report.runtimeRisks()).forEach(getLog()::info);
         suggestionFormatter.format(report.configSuggestions()).forEach(getLog()::info);
         Optional<Coprocessor> coprocessor = result.coprocessor().map(image -> {
             writeSketch(layout.coprocessorSketch(), image.sketch());
-            String fqbn = targetFqbn + image.fqbnOptions();
+            String fqbn = Fqbn.of(targetFqbn).withOptions(image.fqbnOptions()).value();
             getLog().info("Generated " + layout.coprocessorSketch() + ", the image of the board's second core (fqbn "
                     + fqbn + ")");
             return new Coprocessor(layout.coprocessorDirectory(), fqbn);
@@ -264,7 +269,7 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         }
 
         Path buildDirectory() {
-            return directory.resolve("build");
+            return ArduinoCli.binariesDirectory(directory);
         }
     }
 
@@ -295,6 +300,10 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
 
         Path wrapper() {
             return directory().resolve(simpleName() + "Asm.ino");
+        }
+
+        Path cbom() {
+            return directory().resolve(simpleName() + ".cbom.json");
         }
 
         Path coprocessorDirectory() {

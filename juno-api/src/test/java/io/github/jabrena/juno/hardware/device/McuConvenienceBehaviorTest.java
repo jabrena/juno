@@ -1,5 +1,7 @@
 package io.github.jabrena.juno.hardware.device;
 
+import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+import io.github.jabrena.juno.hardware.device.grove.GroveBaseHat;
 import io.github.jabrena.juno.hardware.device.grove.GrovePicoShield;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveAnalogGas;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveGpsAir530;
@@ -49,6 +51,18 @@ class McuConvenienceBehaviorTest {
         new GrovePicoShield();
         Gpio explicit = mock(Gpio.class);
         new GrovePicoShield(explicit);
+
+        assertThat(interactions(board)).isEqualTo(interactions(explicit));
+    }
+
+    @Test
+    @DisplayName("GroveBaseHat() reads the Portenta's pins as GroveBaseHat(MCU.getGpio()) does")
+    void shouldMatchGroveBaseHatWithAnExplicitGpio() {
+        Gpio board = mock(Gpio.class);
+        NativeGpio.setGpio(board);
+        new GroveBaseHat();
+        Gpio explicit = mock(Gpio.class);
+        new GroveBaseHat(new PortentaHatCarrier(explicit));
 
         assertThat(interactions(board)).isEqualTo(interactions(explicit));
     }

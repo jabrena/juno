@@ -2,8 +2,8 @@ package io.github.jabrena.juno.api.ai;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
-import io.github.jabrena.juno.models.ConnectFourFeatures;
-import io.github.jabrena.juno.models.ConnectFourPosition;
+import io.github.jabrena.juno.usecases.ai.dm.ConnectFourFeatures;
+import io.github.jabrena.juno.usecases.ai.dm.ConnectFourPosition;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -82,8 +82,8 @@ class ConnectFourGameTest {
     }
 
     private static byte[] model() throws IOException {
-        try (InputStream file = ConnectFourFeatures.class.getResourceAsStream("/dm/CONNECT_FOUR.JEV")) {
-            return Objects.requireNonNull(file, "dm/CONNECT_FOUR.JEV").readAllBytes();
+        try (InputStream file = ConnectFourFeatures.class.getResourceAsStream("/ai/dm/CONNECT_FOUR.JEV")) {
+            return Objects.requireNonNull(file, "ai/dm/CONNECT_FOUR.JEV").readAllBytes();
         }
     }
 }

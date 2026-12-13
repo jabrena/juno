@@ -34,7 +34,7 @@ feature for each action. The weight is `byte × scale`, so the file size is pred
 
 The compiler validates the header and file length, embeds a linked model in flash, and rejects a missing or malformed
 model before the board is flashed. The tracked models currently include `TIC_TAC_TOE.JEV` and `CONNECT_FOUR.JEV` in
-`juno-ai/juno-models/src/main/resources/dm/`.
+`juno-examples/src/main/resources/ai/dm/`.
 
 ## Current board support
 
@@ -51,7 +51,7 @@ board or carrier with an SD card.
 ./mvnw -f juno-examples/pom.xml compile juno:verify \
   -Djuno.main=io.github.jabrena.juno.api.ai.TicTacToeWebGame \
   -Djuno.board=arduino-portenta-h7 \
-  -Djuno.dm.model=../juno-ai/juno-models/src/main/resources/dm/TIC_TAC_TOE.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
 ```
 
 JEV web examples use `wifi.ssid` and `wifi.password` from `MCU.getSecretStore()` and do not require an SD card. The

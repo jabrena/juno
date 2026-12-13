@@ -404,8 +404,8 @@ class ConcurrencyPrimitivesTest {
         CompilationResult result = compile("ArduinoPortentaH7Board", "Thread.startVirtualThread(new Job()).join();",
                 config);
 
-        assertThat(result.fqbn()).isEqualTo("arduino:mbed_portenta:envie_m7");
-        assertThat(result.coprocessorFqbn()).contains("arduino:mbed_portenta:envie_m7:target_core=cm4");
+        assertThat(result.fqbn()).isEqualTo("arduino:mbed_portenta:envie_m7:split=75_25");
+        assertThat(result.coprocessorFqbn()).contains("arduino:mbed_portenta:envie_m7:split=75_25,target_core=cm4");
         assertThat(result.sketchWrapper().source()).contains("juno_launch_main(" + result.entryPointSymbol() + ");");
         assertThat(result.runtimeShim()).contains(
                         "static JunoM4Link* const juno_m4_link = reinterpret_cast<JunoM4Link*>(0x38000000u);",

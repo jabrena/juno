@@ -11,7 +11,10 @@ package io.github.jabrena.juno.hardware;
  * only; they are not an implicit DMA or interrupt-safe allocation. On dual-core ESP32 boards Juno serializes each
  * intrinsic call across carriers, including registry mutation and payload copies; callers still need higher-level
  * synchronization when several calls form one logical transaction. The runtime never falls back to internal SRAM.
+ *
+ * @deprecated use {@link ExternalMemory}; the backing runtime supports PSRAM and SDRAM.
  */
+@Deprecated(forRemoval = false)
 public final class Psram {
 
     /** Successful scalar mutation or release. Successful bulk operations return their byte count instead. */

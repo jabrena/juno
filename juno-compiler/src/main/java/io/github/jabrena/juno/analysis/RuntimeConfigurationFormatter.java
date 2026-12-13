@@ -19,15 +19,16 @@ public final class RuntimeConfigurationFormatter {
         String arenaSource = config.arenaSource() == Source.OVERRIDE ? "juno.Xmx override" : "board default";
         String stackSource = config.stackSource() == Source.OVERRIDE ? "juno.Xss override" : "board default";
         String carriers = config.carrierCount() == 1 ? "1 carrier" : config.carrierCount() + " carriers";
-        String psram = profile.psramBytes().isPresent()
-                ? "PSRAM: " + (profile.psramBytes().getAsInt() / (1024 * 1024)) + " MiB, not used by the arena"
-                : "PSRAM: none recorded";
+        String externalMemory = profile.externalMemoryBytes().isPresent()
+                ? "External memory: " + (profile.externalMemoryBytes().getAsInt() / (1024 * 1024))
+                        + " MiB, not used by the arena"
+                : "External memory: none recorded";
         return List.of(
                 "Runtime configuration (" + name + "):",
                 "  Arena: " + config.arenaBytes() + " bytes (" + arenaSource + "; max " + profile.maxArenaBytes()
                         + " of " + profile.internalSramBytes() + " bytes internal SRAM)",
                 "  Carrier stack: " + config.threadStackBytes() + " bytes (" + stackSource + "; max "
                         + profile.maxStackBytes() + ") x " + carriers,
-                "  " + psram);
+                "  " + externalMemory);
     }
 }

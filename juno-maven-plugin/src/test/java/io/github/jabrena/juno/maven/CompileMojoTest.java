@@ -86,6 +86,8 @@ class CompileMojoTest extends AbstractMojoTestCase {
         assertThat(sketchDirectory.resolve("TinyProgram.S")).isRegularFile();
         assertThat(sketchDirectory.resolve("TinyProgramShim.cpp")).isRegularFile();
         assertThat(sketchDirectory.resolve("TinyProgramAsm.ino")).isRegularFile();
+        assertThat(sketchDirectory.resolve("TinyProgram.cbom.json")).isRegularFile();
+        assertThat(sketchDirectory.resolve("maven-dependencies.json")).doesNotExist();
         assertThat(log.infos()).anyMatch(line -> line.contains("Generated") && line.contains("UNO R4 WiFi"));
     }
 
@@ -280,7 +282,7 @@ class CompileMojoTest extends AbstractMojoTestCase {
                 .set("arduinoCli", "arduino-cli")
                 .set("mainClass", "io.github.jabrena.juno.maven.fixture.LanguageModelProgram")
                 .set("board", "arduino-nano-esp32")
-                .set("languageModel", "../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN")
+                .set("languageModel", "../juno-examples/src/main/resources/ai/lm/JUNO.BIN")
                 .set("outputDirectory", "target/juno-mojo-test/lm-linked")
                 .list("classpathElements", "classpathElement", TinyProgramClasspath.elements())
                 .build());

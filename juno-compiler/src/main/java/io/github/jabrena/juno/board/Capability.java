@@ -30,17 +30,18 @@ public enum Capability {
             return board.displayName() + " has no onboard LED matrix";
         }
     },
-    /** {@code MCU.getDisplay()}: the Cardputer's panel, or the LED matrix on the UNO R4 WiFi. */
+    /** {@code MCU.getDisplay()}: the Cardputer's or the T-Display-S3's panel, or the LED matrix on the UNO R4 WiFi. */
     DISPLAY("MCU.getDisplay") {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + " has no display for MCU.getDisplay";
         }
     },
+    /** The color panel behind {@code MCU.getDisplay()}: the M5Stack Cardputer's or the LILYGO T-Display-S3's. */
     M5_DISPLAY("MCU.getDisplay") {
         @Override
         public String unsupportedReason(Board board) {
-            return board.displayName() + " has no M5Stack Cardputer display";
+            return board.displayName() + " has no color display panel";
         }
     },
     M5_KEYBOARD("MCU.getKeyboard") {
@@ -141,6 +142,22 @@ public enum Capability {
             return board.displayName() + " has no Bluetooth LE adapter reachable through ArduinoBLE";
         }
     },
+    /** {@code MCU.getBluetoothKeyboard()}: a HID-over-GATT keyboard on the core's BLE library. */
+    BLUETOOTH_HID("BluetoothKeyboard") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " cannot act as a Bluetooth LE HID keyboard; only the ESP32 boards' BLE "
+                    + "library provides the HID service";
+        }
+    },
+    /** {@code MCU.getOta()}: over-the-air firmware updates into a second application slot, with rollback. */
+    OTA("Ota") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no over-the-air firmware updates; only the LILYGO T-Display-S3 and the "
+                    + "M5Stack Cardputer, whose partition tables have two application slots, have them";
+        }
+    },
     CAMERA("MCU.getCamera") {
         @Override
         public String unsupportedReason(Board board) {
@@ -163,6 +180,13 @@ public enum Capability {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + "'s " + board.core().displayName() + " core has no WDT library";
+        }
+    },
+    /** {@code PortentaHatCarrier.getUsbHost()}: a USB host port the board's own controller drives. */
+    USB_HOST("PortentaHatCarrier.getUsbHost") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no USB host port of its own; use a UsbHostShield";
         }
     },
     USB_HID("Mouse") {

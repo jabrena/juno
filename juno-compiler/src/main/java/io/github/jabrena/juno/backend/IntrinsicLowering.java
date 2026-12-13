@@ -913,6 +913,29 @@ public final class IntrinsicLowering {
         shim(Intrinsic.BLE_WRITE, "juno_ble_write", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.BLUETOOTH_LE);
         shim(Intrinsic.BLE_READ, "juno_ble_read", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.BLUETOOTH_LE);
         shim(Intrinsic.BLE_DISCONNECT, "juno_ble_disconnect", Result.NONE, List.of(), ShimFeature.BLUETOOTH_LE);
+        shim(Intrinsic.BLE_KEYBOARD_BEGIN, "juno_ble_keyboard_begin", Result.NONE, parameters(List.of(0), 0),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_IS_CONNECTED, "juno_ble_keyboard_is_connected", Result.WORD, List.of(),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_PRESS, "juno_ble_keyboard_press", Result.NONE, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_RELEASE, "juno_ble_keyboard_release", Result.NONE, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_RELEASE_ALL, "juno_ble_keyboard_release_all", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_WRITE, "juno_ble_keyboard_write", Result.NONE, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_KEYBOARD_UNPAIR, "juno_ble_keyboard_unpair", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.OTA_BEGIN, "juno_ota_begin", Result.WORD, List.of(arg(0)), ShimFeature.OTA);
+        shim(Intrinsic.OTA_WRITE, "juno_ota_write", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.OTA);
+        shim(Intrinsic.OTA_END, "juno_ota_end", Result.WORD, parameters(List.of(0), 0), ShimFeature.OTA);
+        shim(Intrinsic.OTA_ABORT, "juno_ota_abort", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_IS_PENDING_VERIFY, "juno_ota_is_pending_verify", Result.WORD, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_CONFIRM, "juno_ota_confirm", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_ROLLBACK, "juno_ota_rollback", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_RESTART, "juno_ota_restart", Result.NONE, List.of(), ShimFeature.OTA);
+        shim(Intrinsic.OTA_RUNNING_SLOT, "juno_ota_running_slot", Result.WORD, List.of(), ShimFeature.OTA);
         shim(Intrinsic.PARALLEL_BUS_BEGIN, "juno_parallel_bus_begin", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.PARALLEL_BUS);
         shim(Intrinsic.PARALLEL_BUS_WRITE, "juno_parallel_bus_write", Result.NONE, List.of(arg(0)),
@@ -938,6 +961,23 @@ public final class IntrinsicLowering {
                 ShimFeature.I2C);
         shim(Intrinsic.I2C_WRITE, "juno_i2c_write", Result.WORD, List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C);
         shim(Intrinsic.I2C_READ, "juno_i2c_read", Result.WORD, List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C);
+        shim(Intrinsic.I2C_BUS_BEGIN, "juno_i2c_bus_begin", Result.NONE, List.of(arg(0)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_WRITE_REGISTER, "juno_i2c_bus_write_register", Result.NONE,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_READ_REGISTER, "juno_i2c_bus_read_register", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_READ_REGISTER16, "juno_i2c_bus_read_register16", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_WRITE, "juno_i2c_bus_write", Result.WORD, List.of(arg(0), arg(1), arg(2), arg(3)),
+                ShimFeature.I2C_BUS);
+        shim(Intrinsic.I2C_BUS_READ, "juno_i2c_bus_read", Result.WORD, List.of(arg(0), arg(1), arg(2), arg(3)),
+                ShimFeature.I2C_BUS);
+        shim(Intrinsic.UART_BEGIN, "juno_uart_begin", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.UART);
+        shim(Intrinsic.UART_AVAILABLE, "juno_uart_available", Result.WORD, List.of(arg(0)), ShimFeature.UART);
+        shim(Intrinsic.UART_READ, "juno_uart_read", Result.WORD, List.of(arg(0)), ShimFeature.UART);
+        shim(Intrinsic.UART_WRITE, "juno_uart_write", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.UART);
+        shim(Intrinsic.UART_WRITE_BUFFER, "juno_uart_write_buffer", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.UART);
         shim(Intrinsic.SE050_BEGIN, "juno_se050_begin", Result.WORD, List.of(), ShimFeature.SE050);
         shim(Intrinsic.SE050_READ, "juno_se050_read", Result.WORD,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.SE050);
@@ -970,12 +1010,40 @@ public final class IntrinsicLowering {
                 ShimFeature.SPI);
         shim(Intrinsic.SPI_WRITE_BUFFER, "juno_spi_write_buffer", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.SPI);
+        shim(Intrinsic.USB_HOST_BEGIN, "juno_usb_host_begin", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_IS_DEVICE_CONNECTED, "juno_usb_host_is_device_connected", Result.WORD, List.of(),
+                ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_ATTACH, "juno_usb_host_attach", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_IS_ATTACHED, "juno_usb_host_is_attached", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_VENDOR_ID, "juno_usb_host_vendor_id", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_PRODUCT_ID, "juno_usb_host_product_id", Result.WORD, List.of(), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_CONFIGURATION_DESCRIPTOR, "juno_usb_host_configuration_descriptor", Result.WORD,
+                List.of(arg(0), arg(1)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_CONTROL_IN, "juno_usb_host_control_in", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_CONTROL_OUT, "juno_usb_host_control_out", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_BULK_IN, "juno_usb_host_bulk_in", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.USB_HOST);
+        shim(Intrinsic.USB_HOST_BULK_OUT, "juno_usb_host_bulk_out", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4)), ShimFeature.USB_HOST);
         shim(Intrinsic.WIFI_BEGIN, "juno_wifi_begin", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_BEGIN_AP, "juno_wifi_begin_ap", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_STATUS, "juno_wifi_status", Result.WORD, List.of(), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_LOCAL_IP, "juno_wifi_local_ip", Result.NONE, List.of(arg(0)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_GATEWAY_IP, "juno_wifi_gateway_ip", Result.NONE, List.of(arg(0)), ShimFeature.WIFI);
         shim(Intrinsic.WIFI_MAC_ADDRESS, "juno_wifi_mac_address", Result.NONE, List.of(arg(0)), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCAN_NETWORKS, "juno_wifi_scan_networks", Result.WORD, List.of(), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_SSID, "juno_wifi_scanned_ssid", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_RSSI, "juno_wifi_scanned_rssi", Result.WORD, List.of(arg(0)), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_CHANNEL, "juno_wifi_scanned_channel", Result.WORD, List.of(arg(0)),
+                ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_BAND, "juno_wifi_scanned_band", Result.WORD, List.of(arg(0)), ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_SECURITY, "juno_wifi_scanned_security", Result.WORD, List.of(arg(0)),
+                ShimFeature.WIFI);
+        shim(Intrinsic.WIFI_SCANNED_JOINABLE, "juno_wifi_scanned_joinable", Result.WORD, List.of(arg(0)),
+                ShimFeature.WIFI);
     }
 
     /**
@@ -997,10 +1065,20 @@ public final class IntrinsicLowering {
         shim(Intrinsic.HTTP_REQUEST_TEXT_BODY, "juno_http_request_text_body", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
                 ShimFeature.HTTP, ShimFeature.HTTP_REQUEST_TEXT_BODY);
+        shim(Intrinsic.HTTPS_RESPONSE_OPEN, "juno_https_response_open", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
+                ShimFeature.HTTPS, ShimFeature.HTTPS_RESPONSE_OPEN, ShimFeature.HTTP_RESPONSE_STREAM);
+        shim(Intrinsic.HTTP_RESPONSE_OPEN, "juno_http_response_open", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
+                ShimFeature.HTTP, ShimFeature.HTTP_RESPONSE_OPEN, ShimFeature.HTTP_RESPONSE_STREAM);
+        shim(Intrinsic.HTTP_RESPONSE_STREAM, "juno_http_response_stream", Result.NONE, List.of(arg(0)),
+                ShimFeature.HTTP_RESPONSE_STREAM, ShimFeature.INPUT_STREAMS);
         shim(Intrinsic.HTTP_SET_TIMEOUT, "juno_http_set_timeout", Result.NONE, List.of(arg(0)),
                 ShimFeature.HTTP_TIMEOUT);
         shim(Intrinsic.HTTP_SET_TRUSTED_CERTIFICATE_TEXT, "juno_http_set_trusted_certificate", Result.WORD,
                 List.of(arg(0), arg(1)), ShimFeature.HTTPS_TRUSTED_CERTIFICATE);
+        shim(Intrinsic.HTTP_SET_SPKI_PINS, "juno_http_set_spki_pins", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.HTTPS_SPKI_PINNING);
     }
 
     private void registerEmail() {
@@ -1117,7 +1195,9 @@ public final class IntrinsicLowering {
     /**
      * Every {@code java.lang.Math} overload is a plain shim call whose argument words follow each
      * argument's IR type: one word for {@code int}/{@code float}, a low/high pair for
-     * {@code long}/{@code double} — padded to an even word, as AAPCS aligns 64-bit arguments.
+     * {@code long}/{@code double} — padded to an even word, as AAPCS aligns 64-bit arguments. The shims are pure
+     * functions of their arguments (no allocation, no shared state; an invalid argument panics), so they take no
+     * runtime lock: locking each one made the float-heavy code of a program that uses threads about three times slower.
      */
     private void emitMathCall(StringBuilder output, FrameLayout frame, IrInstruction.IntrinsicCall call) {
         usedMath.add(call.intrinsic());
@@ -1133,10 +1213,8 @@ public final class IntrinsicLowering {
                 words.add(new WordSource.FromValue(argument));
             }
         }
-        lockBracket.enter(output);
         emitCall(output, frame, mathRuntime.symbol(call.intrinsic()), words, false);
         call.target().ifPresent(value -> storeTypedResult(output, frame, value));
-        lockBracket.exit(output);
     }
 
     /**

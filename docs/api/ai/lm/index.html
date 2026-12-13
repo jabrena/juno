@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -95,6 +96,7 @@
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
@@ -357,11 +359,11 @@ card. <code>LanguageModelSdCardSecretStoreChat</code> is the separate SD-card va
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:verify \
   -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat \
   -Djuno.board=arduino-portenta-h7 \
-  -Djuno.lm.model=../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN
+  -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
 </code></pre>
 <p>The Nano ESP32 and ESP32-CAM use PSRAM; the Portenta H7 uses external SDRAM. The web example reads Wi-Fi credentials
 from the Secret Store and does not require an SD card. <code>JUNO.BIN</code> is maintained in
-<code>juno-ai/juno-models/src/main/resources/lm/</code>.</p>
+<code>juno-examples/src/main/resources/ai/lm/</code>.</p>
     </div>
   </section>
 </article>

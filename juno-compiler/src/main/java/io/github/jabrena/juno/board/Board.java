@@ -37,7 +37,7 @@ public enum Board {
      * The ESP32-S3 Nano: GPIO, delays, USB serial, SPI SD cards, the onboard Wi-Fi of its NORA-W106 module (station and
      * access-point modes, with UDP and SNTP), plain HTTP and HTTPS requests (checked against Mozilla's root
      * certificates), an HTTP and HTTPS server on station Wi-Fi, email over implicit TLS and STARTTLS (SMTP and
-     * POP3), Bluetooth LE for {@code RemotePoweredUpHub}, the hardware random-number generator behind
+     * POP3), Bluetooth LE for {@code RemotePoweredUpHub} and as a HID keyboard, the hardware random-number generator behind
      * {@code UUID.randomUUID()}, {@code java.math}, the double-precision libm its newlib toolchain ships,
      * structured concurrency over FreeRTOS tasks, and a USB HID mouse through the core's TinyUSB stack, sharing the
      * USB port with the serial console; the other optional capabilities are not wired to its core yet.
@@ -45,7 +45,7 @@ public enum Board {
     NANO_ESP32("io/github/jabrena/juno/annotations/ArduinoNanoEsp32Board", "arduino-nano-esp32", "Nano ESP32",
             "arduino:esp32:nano_nora", ArduinoCore.ESP32, NanoFamily.NANO_ESP32, new BoardMemoryProfile(327680, 65536, 296840, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, OptionalInt.of(8 * 1024 * 1024)), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.WIFI, Capability.WIFI_ACCESS_POINT,
                     Capability.ONBOARD_WIFI, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
-                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE,
+                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
                     Capability.WATCHDOG, Capability.USB_HID, Capability.PSRAM)),
     /**
@@ -56,7 +56,7 @@ public enum Board {
      */
     AI_THINKER_ESP32_CAM("io/github/jabrena/juno/annotations/AiThinkerEsp32CamBoard", "ai-thinker-esp32-cam",
             "AI Thinker ESP32-CAM", "esp32:esp32:esp32cam", ArduinoCore.ESP32_CAM, Esp32Family.AI_THINKER_ESP32_CAM, new BoardMemoryProfile(327680, 65536, 305216, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, OptionalInt.of(4 * 1024 * 1024)), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.BIG_NUMBERS, Capability.WIFI, Capability.ONBOARD_WIFI,
-                    Capability.BLUETOOTH_LE, Capability.CAMERA, Capability.PSRAM, Capability.HTTP_SERVER,
+                    Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID, Capability.CAMERA, Capability.PSRAM, Capability.HTTP_SERVER,
                     Capability.STRUCTURED_CONCURRENCY, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.WIFI_ACCESS_POINT, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
                     Capability.WATCHDOG, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.DOUBLE_MATH,
@@ -64,15 +64,16 @@ public enum Board {
     /**
      * M5Stack Cardputer: ESP32-S3 support for USB serial and HID, GPIO, SD storage, onboard Wi-Fi, plain HTTP and
      * HTTPS clients, an HTTP and HTTPS server, arbitrary-precision numbers, color display, keyboard, speaker, and
-     * battery, and the ESP32 task watchdog behind {@code @Watchdog}.
+     * battery, Bluetooth LE as a central and as a HID keyboard, the ESP32 task watchdog behind {@code @Watchdog}, and
+     * over-the-air firmware updates.
      */
     M5_CARDPUTER("io/github/jabrena/juno/annotations/M5StackCardputerBoard", "m5stack-cardputer", "M5Stack Cardputer",
             "m5stack:esp32:m5stack_cardputer:USBMode=default,CDCOnBoot=cdc,UploadMode=cdc", ArduinoCore.M5STACK_ESP32,
             M5StackFamily.CARDPUTER_ADV, new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT,
                     Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER, Capability.HTTPS_SERVER,
                     Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.M5_KEYBOARD, Capability.M5_AUDIO,
-                    Capability.M5_BATTERY, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE,
-                    Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD), OptionalInt.of(12)),
+                    Capability.M5_BATTERY, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
+                    Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD, Capability.OTA), OptionalInt.of(12)),
     /**
      * Raspberry Pi Pico 2 W: the RP2350's Cortex-M33 on Earle Philhower's arduino-pico core, reached through
      * {@code MCU} on the Pico 2 W. It runs GPIO, delays, USB serial, {@code java.math} and the onboard CYW43439 Wi-Fi
@@ -95,7 +96,25 @@ public enum Board {
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
                     Capability.BLUETOOTH_LE, Capability.USB_HID, Capability.WATCHDOG, Capability.BIG_NUMBERS,
-                    Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM));
+                    Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM, Capability.USB_HOST)),
+    /**
+     * LILYGO T-Display-S3: an ESP32-S3 with 8 MB of PSRAM, a 1.9" 320x170 ST7789 panel on an 8-bit parallel bus, drawn
+     * through {@code MCU.getDisplay()} in landscape, and two buttons (BOOT on GPIO0, KEY on GPIO14) read through
+     * {@code MCU.getButtons()}. It also runs GPIO, USB serial, the onboard Wi-Fi (station and access point), plain HTTP
+     * and HTTPS clients, an HTTP and HTTPS server, Bluetooth LE, {@code java.math}, double-precision math, structured
+     * concurrency, the task watchdog and over-the-air firmware updates through Espressif's ESP32 core.
+     */
+    LILYGO_T_DISPLAY_S3("io/github/jabrena/juno/annotations/LilygoTDisplayS3Board", "lilygo-t-display-s3",
+            "LILYGO T-Display-S3", "esp32:esp32:lilygo_t_display_s3", ArduinoCore.ESP32_S3,
+            Esp32Family.LILYGO_T_DISPLAY_S3, new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768,
+                    MemoryAuthority.RUNTIME_HEAP, OptionalInt.of(8 * 1024 * 1024)),
+            EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
+                    Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT,
+                    Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
+                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
+                    Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
+                    Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM,
+                    Capability.OTA));
 
     private final String apiClassName;
     private final String id;
@@ -177,6 +196,35 @@ public enum Board {
      */
     public BoardModel boardModel() {
         return BoardModel.valueOf(name());
+    }
+
+    /** The compiler's current, explicitly classified TLS properties for this board. */
+    public TlsCapabilities tlsCapabilities() {
+        return switch (this) {
+            case UNO_R3 -> TlsCapabilities.unavailable();
+            case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.TrustAnchors.UNKNOWN, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "coprocessor-native", "unknown");
+            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, LILYGO_T_DISPLAY_S3 -> new TlsCapabilities("ESP32 TLS client",
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED,
+                    TlsCapabilities.ClientCertificates.UNKNOWN, "mozilla-root-bundle",
+                    "sha256:796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe");
+            case PICO_2_W -> new TlsCapabilities("BearSSL secure client", TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "arduino-pico-native",
+                    "sha256:796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe");
+            case PORTENTA_H7 -> new TlsCapabilities("Mbed TLS", TlsCapabilities.TlsVersion.TLS_1_2,
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.GUARANTEED,
+                    TlsCapabilities.TrustAnchors.BUNDLED_ROOTS, TlsCapabilities.ClientCertificates.UNKNOWN,
+                    "portenta-shared-roots", "unknown");
+        };
     }
 
     /** The Arduino core this board's sketches are built with, which decides how generated code calls into it. */

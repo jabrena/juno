@@ -23,6 +23,8 @@ final class CapabilityRequirements {
 
     private static final Map<String, Capability> MCU_SERVICE_CAPABILITIES = Map.ofEntries(
             Map.entry("Lio/github/jabrena/juno/hardware/hid/Mouse;", Capability.USB_HID),
+            Map.entry("Lio/github/jabrena/juno/hardware/hid/BluetoothKeyboard;", Capability.BLUETOOTH_HID),
+            Map.entry("Lio/github/jabrena/juno/hardware/ota/Ota;", Capability.OTA),
             Map.entry("Lio/github/jabrena/juno/hardware/net/Wifi;", Capability.ONBOARD_WIFI),
             Map.entry("Lio/github/jabrena/juno/hardware/net/BluetoothLe;", Capability.BLUETOOTH_LE),
             Map.entry("Lio/github/jabrena/juno/hardware/device/camera/Camera;", Capability.CAMERA),
@@ -76,18 +78,27 @@ final class CapabilityRequirements {
         require(required, Capability.ONBOARD_SD_CARD, Intrinsic.BOARD_ONBOARD_SD_CHIP_SELECT);
         require(required, Capability.WIFI, Intrinsic.LOCAL_DATE_TIME_NOW);
         require(required, Capability.WIFI, Intrinsic.WIFI_BEGIN, Intrinsic.WIFI_STATUS, Intrinsic.WIFI_LOCAL_IP,
-                Intrinsic.WIFI_GATEWAY_IP, Intrinsic.WIFI_MAC_ADDRESS, Intrinsic.DATAGRAM_SOCKET_NEW,
+                Intrinsic.WIFI_GATEWAY_IP, Intrinsic.WIFI_MAC_ADDRESS, Intrinsic.WIFI_SCAN_NETWORKS,
+                Intrinsic.WIFI_SCANNED_SSID, Intrinsic.WIFI_SCANNED_RSSI, Intrinsic.WIFI_SCANNED_CHANNEL,
+                Intrinsic.WIFI_SCANNED_BAND, Intrinsic.WIFI_SCANNED_SECURITY, Intrinsic.WIFI_SCANNED_JOINABLE,
+                Intrinsic.DATAGRAM_SOCKET_NEW,
                 Intrinsic.DATAGRAM_SOCKET_SEND, Intrinsic.DATAGRAM_SOCKET_RECEIVE,
                 Intrinsic.DATAGRAM_SOCKET_SET_SO_TIMEOUT, Intrinsic.DATAGRAM_SOCKET_CLOSE, Intrinsic.SOCKET_NEW,
                 Intrinsic.SOCKET_GET_OUTPUT_STREAM, Intrinsic.SOCKET_GET_INPUT_STREAM,
                 Intrinsic.SOCKET_SET_SO_TIMEOUT, Intrinsic.SOCKET_CLOSE, Intrinsic.SOCKET_OUTPUT_STREAM_WRITE);
-        require(required, Capability.HTTPS_CLIENT, Intrinsic.HTTPS_REQUEST_TEXT, Intrinsic.HTTPS_REQUEST_TEXT_BODY);
-        require(required, Capability.HTTP_CLIENT, Intrinsic.HTTP_REQUEST_TEXT, Intrinsic.HTTP_REQUEST_TEXT_BODY);
+        require(required, Capability.HTTPS_CLIENT, Intrinsic.HTTPS_REQUEST_TEXT, Intrinsic.HTTPS_REQUEST_TEXT_BODY,
+                Intrinsic.HTTPS_RESPONSE_OPEN);
+        require(required, Capability.HTTP_CLIENT, Intrinsic.HTTP_REQUEST_TEXT, Intrinsic.HTTP_REQUEST_TEXT_BODY,
+                Intrinsic.HTTP_RESPONSE_OPEN);
         require(required, Capability.WIFI, Intrinsic.HTTP_SET_TIMEOUT);
         require(required, Capability.TLS_EMAIL, Intrinsic.SMTP_SEND_TLS, Intrinsic.POP3_MESSAGE_COUNT,
                 Intrinsic.POP3_READ_LATEST, Intrinsic.POP3_READ_SUBJECT);
         require(required, Capability.SMTP_STARTTLS, Intrinsic.SMTP_SEND);
         require(required, Capability.USB_HID, Intrinsic.MOUSE_BEGIN, Intrinsic.MOUSE_MOVE);
+        require(required, Capability.USB_HOST, Intrinsic.USB_HOST_BEGIN, Intrinsic.USB_HOST_IS_DEVICE_CONNECTED,
+                Intrinsic.USB_HOST_ATTACH, Intrinsic.USB_HOST_IS_ATTACHED, Intrinsic.USB_HOST_VENDOR_ID,
+                Intrinsic.USB_HOST_PRODUCT_ID, Intrinsic.USB_HOST_CONFIGURATION_DESCRIPTOR, Intrinsic.USB_HOST_CONTROL_IN,
+                Intrinsic.USB_HOST_CONTROL_OUT, Intrinsic.USB_HOST_BULK_IN, Intrinsic.USB_HOST_BULK_OUT);
         require(required, Capability.STRUCTURED_CONCURRENCY, Intrinsic.TASK_JOINER_ALL_SUCCESSFUL,
                 Intrinsic.TASK_JOINER_ANY_SUCCESSFUL, Intrinsic.TASK_JOINER_AWAIT_ALL_SUCCESSFUL,
                 Intrinsic.TASK_SCOPE_OPEN_DEFAULT, Intrinsic.TASK_SCOPE_OPEN, Intrinsic.TASK_SCOPE_OPEN_CONFIG,
@@ -122,6 +133,12 @@ final class CapabilityRequirements {
                 Intrinsic.LANGUAGE_MODEL_RELU, Intrinsic.DECISION_MODEL_BEGIN_PSRAM);
         require(required, Capability.BLUETOOTH_LE, Intrinsic.BLE_CONNECT, Intrinsic.BLE_IS_CONNECTED,
                 Intrinsic.BLE_WRITE, Intrinsic.BLE_READ, Intrinsic.BLE_DISCONNECT);
+        require(required, Capability.BLUETOOTH_HID, Intrinsic.BLE_KEYBOARD_BEGIN, Intrinsic.BLE_KEYBOARD_IS_CONNECTED,
+                Intrinsic.BLE_KEYBOARD_PRESS, Intrinsic.BLE_KEYBOARD_RELEASE, Intrinsic.BLE_KEYBOARD_RELEASE_ALL,
+                Intrinsic.BLE_KEYBOARD_WRITE, Intrinsic.BLE_KEYBOARD_UNPAIR);
+        require(required, Capability.OTA, Intrinsic.OTA_BEGIN, Intrinsic.OTA_WRITE, Intrinsic.OTA_END,
+                Intrinsic.OTA_ABORT, Intrinsic.OTA_IS_PENDING_VERIFY, Intrinsic.OTA_CONFIRM, Intrinsic.OTA_ROLLBACK,
+                Intrinsic.OTA_RESTART, Intrinsic.OTA_RUNNING_SLOT);
         return Collections.unmodifiableMap(required);
     }
 

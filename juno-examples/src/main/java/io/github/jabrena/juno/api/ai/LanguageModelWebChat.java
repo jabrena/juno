@@ -33,28 +33,28 @@ public final class LanguageModelWebChat {
     public static void register(HttpServer server) {
         server.createContext("/api/chat", LanguageModelWebChat::chat);
         server.createContext("/api/status", LanguageModelWebChat::status);
-        server.createContext("/ai/language-model-web-chat.css", LanguageModelWebChat::style);
-        server.createContext("/ai/language-model-web-chat.js", LanguageModelWebChat::script);
+        server.createContext("/ai/lm/web/language-model-web-chat.css", LanguageModelWebChat::style);
+        server.createContext("/ai/lm/web/language-model-web-chat.js", LanguageModelWebChat::script);
         server.createContext("/", LanguageModelWebChat::page);
     }
 
     private static void page(HttpExchange exchange) throws IOException {
         try (InputStream resource = LanguageModelWebChat.class.getResourceAsStream(
-                "/ai/language-model-web-chat.html")) {
+                "/ai/lm/web/language-model-web-chat.html")) {
             sendResource(exchange, resource, "text/html; charset=utf-8");
         }
     }
 
     private static void style(HttpExchange exchange) throws IOException {
         try (InputStream resource = LanguageModelWebChat.class.getResourceAsStream(
-                "/ai/language-model-web-chat.css")) {
+                "/ai/lm/web/language-model-web-chat.css")) {
             sendResource(exchange, resource, "text/css; charset=utf-8");
         }
     }
 
     private static void script(HttpExchange exchange) throws IOException {
         try (InputStream resource = LanguageModelWebChat.class.getResourceAsStream(
-                "/ai/language-model-web-chat.js")) {
+                "/ai/lm/web/language-model-web-chat.js")) {
             sendResource(exchange, resource, "text/javascript; charset=utf-8");
         }
     }

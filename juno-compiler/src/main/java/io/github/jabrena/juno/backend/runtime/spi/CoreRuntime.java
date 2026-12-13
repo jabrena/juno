@@ -3,6 +3,7 @@ package io.github.jabrena.juno.backend.runtime.spi;
 import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.board.ArduinoCore;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -249,11 +250,11 @@ public interface CoreRuntime {
     }
 
     /**
-     * The STARTTLS client's trust setup, placed before it connects. Cores that do not check the server's certificate
-     * chain yet keep {@code setInsecure()}; a core that checks it overrides this with its trust anchors.
+     * The STARTTLS client's trust setup, placed before it connects. A core without a verified trust setup fails closed
+     * instead of allowing an unauthenticated TLS session.
      */
     default String smtpStarttlsTrust() {
-        return "client.setInsecure();";
+        return "return -13;";
     }
 
     /** The includes the STARTTLS client needs, emitted with the shim's other includes. */
@@ -284,6 +285,9 @@ public interface CoreRuntime {
     default String httpsTrustHelpers() {
         return """
                 extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t*, int32_t) {
+                  return 0;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t*, int32_t, const uint8_t*, int32_t) {
                   return 0;
                 }
                 """;
@@ -392,6 +396,17 @@ public interface CoreRuntime {
         return false;
     }
 
+    /**
+     * Whether, with threads on more than one carrier, a blocking library call (a TLS handshake) gives the runtime lock
+     * up until it returns, so the other carrier's Java keeps running instead of stalling at its next runtime call. Only
+     * for a port whose carriers already run Java at the same time, each thread on a native stack of its own, and whose
+     * library tolerates two calls in flight at once; the call's carrier stays outside Java meanwhile, so a collection on
+     * the other carrier scans its stack without waiting for it.
+     */
+    default boolean releasesLockDuringNativeCalls() {
+        return false;
+    }
+
     /** Core-specific header the thread port needs ({@code ""} when the core brings none). */
     String threadIncludes();
 
@@ -440,6 +455,22 @@ public interface CoreRuntime {
         return BleNames.ARDUINO_BLE;
     }
 
+    /**
+     * The header of this core's own color display panel, or empty for the M5Stack Cardputer's, which the shim reaches
+     * through the {@code M5Cardputer} library.
+     */
+    default Optional<String> displayPanelIncludes() {
+        return Optional.empty();
+    }
+
+    /**
+     * This core's own color display panel: the {@code juno_m5_display_*} functions the display intrinsics call, or
+     * empty for the M5Stack Cardputer's. A core that has one supports no other {@code M5_DEVICE} intrinsic.
+     */
+    default Optional<String> displayPanelHelpers() {
+        return Optional.empty();
+    }
+
     /** Core-specific headers of the camera driver; only a core whose board declares {@code CAMERA} provides them. */
     default String cameraIncludes() {
         throw new IllegalStateException("This core has no camera; the linker should have rejected MCU.getCamera");
@@ -448,6 +479,16 @@ public interface CoreRuntime {
     /** Core-specific implementation of the camera intrinsics, emitted only for a program that uses them. */
     default String cameraHelpers() {
         throw new IllegalStateException("This core has no camera; the linker should have rejected MCU.getCamera");
+    }
+
+    /** Headers of the core's USB host library, emitted only for a program that uses {@code NativeUsbHost}. */
+    default String usbHostIncludes() {
+        throw new IllegalStateException("This core has no USB host port; the linker should have rejected it");
+    }
+
+    /** Core-specific implementation of the USB host intrinsics, emitted only for a program that uses them. */
+    default String usbHostHelpers() {
+        throw new IllegalStateException("This core has no USB host port; the linker should have rejected it");
     }
 
     /** Core-specific explicit PSRAM buffer helpers; only ESP32-family cores provide them. */
@@ -475,6 +516,26 @@ public interface CoreRuntime {
         return "";
     }
 
+    /** Core-specific headers of the BLE HID keyboard; only the ESP32-family cores provide one. */
+    default String bleKeyboardIncludes() {
+        throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
+    }
+
+    /** Core-specific BLE HID keyboard behind the {@code juno_ble_keyboard_*} bindings; only the ESP32-family cores. */
+    default String bleKeyboardHelpers() {
+        throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
+    }
+
+    /** Core-specific headers of the over-the-air firmware updater; only the ESP32-family cores provide one. */
+    default String otaIncludes() {
+        throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
+    }
+
+    /** Core-specific OTA firmware updater behind the {@code juno_ota_*} bindings; only the ESP32-family cores. */
+    default String otaHelpers() {
+        throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
+    }
+
     /**
      * Statements that select the primary {@code Wire} bus's pins before {@code Wire.begin()}, each followed by a newline
      * and two-space indent; empty when the core's default pins are the board's I2C pins.
@@ -486,6 +547,22 @@ public interface CoreRuntime {
     /** The Arduino {@code TwoWire} instance used by Juno's primary I2C API. */
     default String i2cBus() {
         return "Wire";
+    }
+
+    /**
+     * The core's numbered I2C instances, index n naming its Wire n, behind {@code NativeI2cBus}; an empty name marks a
+     * number the core lacks. Most cores have only {@code Wire}.
+     */
+    default List<String> i2cBuses() {
+        return List.of("Wire");
+    }
+
+    /**
+     * The core's numbered hardware serial ports, index n naming its {@code Serial n}, behind {@code NativeUart}; an
+     * empty name marks a number the core lacks or that Juno's own {@code Serial} console holds. None by default.
+     */
+    default List<String> uartPorts() {
+        return List.of();
     }
 
     /** Whether this core targets the Portenta H7 variant with an onboard NXP SE050C2. */

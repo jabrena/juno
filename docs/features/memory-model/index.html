@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-H4XRNYTM.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
 
 </head>
 <body>
@@ -86,6 +86,7 @@
         <a class="" href="/juno/features">Overview</a>
         <a class="" href="/juno/features/java-subset">Java subset</a>
         <a class="" href="/juno/features/board-features">Board features</a>
+        <a class="" href="/juno/features/security">Security</a>
         <a class="active" href="/juno/features/memory-model">Memory Model</a>
         <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -95,6 +96,7 @@
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
+        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
@@ -296,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/features">Overview</a>
     <a class="" href="/juno/features/java-subset">Java subset</a>
     <a class="" href="/juno/features/board-features">Board features</a>
+    <a class="" href="/juno/features/security">Security</a>
     <a class="active" href="/juno/features/memory-model">Memory Model</a>
     <a class="" href="/juno/features/jls-17-conformance">JLS 17 Conformance</a>
     <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
@@ -390,23 +393,23 @@ through an explicit API or a subsystem that owns the buffers.</p>
 <tr>
 <td>Nano ESP32</td>
 <td>8 MB PSRAM</td>
-<td>Caller-owned byte buffers through the <code>Psram</code> API, plus large native/model buffers.</td>
+<td>Caller-owned byte buffers through the <code>ExternalMemory</code> API, plus large native/model buffers.</td>
 </tr>
 <tr>
 <td>AI Thinker ESP32-CAM</td>
 <td>4 MB PSRAM</td>
-<td>Camera-driver frame buffers and caller-owned byte buffers through <code>Psram</code>.</td>
+<td>Camera-driver frame buffers and caller-owned byte buffers through <code>ExternalMemory</code>.</td>
 </tr>
 <tr>
 <td>Portenta H7</td>
 <td>8 MB SDRAM</td>
-<td>External model memory for the JLM1 language-model engine; no general caller-owned SDRAM API.</td>
+<td>Caller-owned byte buffers and external model memory through <code>ExternalMemory</code>.</td>
 </tr>
 </tbody>
 </table>
 <p>PSRAM is pseudo-static RAM on the ESP32 boards; SDRAM is synchronous DRAM on the Portenta H7. Both are slower than
 internal SRAM and are outside garbage-collector management. See <a href="#psram-and-runtime-owned-buffers">PSRAM and runtime-owned buffers</a>
-for the <code>Psram</code> handle API and its ownership rules.</p>
+for the <code>ExternalMemory</code> handle API and its ownership rules.</p>
 <h2 id="startup">Startup</h2>
 <p>When the board starts, the runtime sets up the stack and the static data, and then runs the static initializers
 (<code>&lt;clinit&gt;</code>) of the classes the program uses. The initializers run before <code>main</code>, and they can only use the supported
@@ -454,17 +457,17 @@ runs. Allocate what you need at startup, so the arena is not under pressure duri
 </ul>
 <p>When the arena is full even after a collection, the program stops with a diagnostic on the serial port. There is no
 <code>OutOfMemoryError</code> to catch.</p>
-<h2 id="psram-and-runtime-owned-buffers">PSRAM and runtime-owned buffers</h2>
+<h2 id="external-memory-and-runtime-owned-buffers">External memory and runtime-owned buffers</h2>
 <p>PSRAM is a separate byte store. It is never part of the Java arena, so the garbage collector does not scan, move or
 reclaim it. Ordinary Java objects, arrays, strings and thread stacks therefore remain in internal SRAM. Juno's explicit
-PSRAM API is available only on the Nano ESP32 and AI Thinker ESP32-CAM; using it for another board is rejected during
+external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM and Portenta H7; using it for another board is rejected during
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, <code>Camera.begin()</code> asks the
 camera driver to place its frame buffers in PSRAM and <code>Camera.capture()</code> copies a frame into the caller's Java array.
 Those driver-owned buffers are not handles and are not visible to application code.</p>
-<p>For caller-owned bulk data on the Nano ESP32 and AI Thinker ESP32-CAM, the static <code>Psram</code> API provides an explicit,
-primitive-only handle. <code>Psram.allocate(bytes)</code> returns a positive opaque handle; <code>Psram.write</code> and <code>Psram.read</code> move
-bytes through a normal caller-owned Java array; <code>Psram.release</code> returns the storage. A handle is not a pointer and does
+<p>For caller-owned bulk data, the static <code>ExternalMemory</code> API provides an explicit, primitive-only handle.
+<code>ExternalMemory.allocate(bytes)</code> returns a positive opaque handle; <code>ExternalMemory.write</code> and <code>ExternalMemory.read</code> move
+bytes through a normal caller-owned Java array; <code>ExternalMemory.release</code> returns the storage. A handle is not a pointer and does
 not keep a Java object alive. Allocation is zero-initialized, at least four-byte aligned, byte-addressable and never
 falls back to internal SRAM. The implementation has a fixed 16-live-handle registry, so release each handle exactly once.</p>
 <p>The API reports availability, the board's nominal capacity, current free bytes and the largest contiguous free block.
@@ -582,7 +585,7 @@ with, and the largest sizes it accepts. The build checks every explicit <code>ju
 <td>8192 / 32768 bytes</td>
 <td>2</td>
 <td>The run-time heap</td>
-<td>8 MB, explicit <code>Psram</code> buffers only</td>
+<td>8 MB, explicit <code>ExternalMemory</code> buffers only</td>
 </tr>
 <tr>
 <td>AI Thinker ESP32-CAM</td>
@@ -591,7 +594,7 @@ with, and the largest sizes it accepts. The build checks every explicit <code>ju
 <td>8192 / 32768 bytes</td>
 <td>2</td>
 <td>The run-time heap</td>
-<td>4 MB; camera driver buffers plus explicit <code>Psram</code> buffers</td>
+<td>4 MB; camera driver buffers plus explicit <code>ExternalMemory</code> buffers</td>
 </tr>
 <tr>
 <td>M5Stack Cardputer</td>

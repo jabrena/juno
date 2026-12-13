@@ -105,6 +105,7 @@ static void juno_task_cancel(JunoThreadObject* task) {
       juno_slots[slot].ioWorker = ioWorker;
     }
     if (juno_live_threads != 0u) juno_live_threads--;
+    juno_live_threads_changed();
     return;
   }
 }

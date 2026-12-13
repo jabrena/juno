@@ -14,7 +14,7 @@ language itself, see the [Java subset](../java-subset) page.
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | GPIO and board-context pin resolution | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `BigInteger`, `BigDecimal`, `MathContext` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Explicit PSRAM byte buffers (`Psram`) | — | ✓ | — | ✓ | — | — | — |
+| Explicit external-memory byte buffers (`ExternalMemory`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
 | Double-precision `Math` functions | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | Wi-Fi station | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
@@ -28,6 +28,7 @@ language itself, see the [Java subset](../java-subset) page.
 | Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
 | Bluetooth LE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | USB HID mouse | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| Bluetooth LE HID keyboard (`MCU.getBluetoothKeyboard()`) | — | ✓ | ✓ | ✓ | — | — | — |
 | Onboard LED matrix | — | — | — | — | — | ✓ | — |
 | Camera (`MCU.getCamera()`) | — | — | — | ✓ | — | — | — |
 | `@Watchdog` | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
@@ -39,7 +40,7 @@ Legend: ✓ supported · — not available
 
 The AI Thinker ESP32-CAM supports Wi-Fi station and access-point modes, HTTPS server sessions, both implicit-TLS and
 STARTTLS email, the onboard microSD socket, Bluetooth LE for LEGO Powered Up, the OV2640 camera, HTTP response
-streaming, explicit PSRAM buffers, the task watchdog, hardware-random UUIDs and double-precision `Math`. It has no
+streaming, explicit external-memory buffers, the task watchdog, hardware-random UUIDs and double-precision `Math`. It has no
 native USB HID controller, onboard LED matrix or onboard IMU.
 
 The UNO R3 also supports `UUID.randomUUID()`, but its AVR implementation is non-cryptographic and suitable only for
@@ -108,6 +109,7 @@ mocks.
 | `getWifi()` | `Wifi` | Every board except UNO R3 |
 | `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3 |
 | `getMouse()` | `Mouse` | Portenta H7, Nano ESP32, M5Stack Cardputer, Raspberry Pi Pico 2 W and UNO R4 WiFi |
+| `getBluetoothKeyboard()` | `BluetoothKeyboard` | Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM and LILYGO T-Display-S3 |
 | `getCamera()` | `Camera` | AI Thinker ESP32-CAM |
 | `getSdCard()` | `SdCard` | M5Stack Cardputer and AI Thinker ESP32-CAM; shields and carriers expose their own card getters |
 | `getDisplay()` | `Display` | M5Stack Cardputer and UNO R4 WiFi |

@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.maven;
 
+import io.github.jabrena.juno.board.Fqbn;
 import io.github.jabrena.juno.thirdparty.pico.secure.PicoSecureFirmware;
 import org.jspecify.annotations.Nullable;
 
@@ -12,6 +13,8 @@ import java.util.function.Consumer;
 /** The {@code arduino-cli} commands the Maven goals run, behind a {@link CommandExecutor}. */
 final class ArduinoCli {
     private static final String PORTENTA_H7_FQBN = "arduino:mbed_portenta:envie_m7";
+    /** The Portenta H7 menu option that builds the M4 coprocessor image, which never uses SdFat. */
+    private static final String PORTENTA_M4_OPTION = "target_core=cm4";
     /** The Hat Carrier's microSD slot is SDMMC, which SdFat reaches only through its generic block device interface. */
     private static final String SDFAT_BLOCK_DEVICE_INTERFACE =
             "compiler.cpp.extra_flags=-DUSE_BLOCK_DEVICE_INTERFACE=1";
@@ -52,14 +55,25 @@ final class ArduinoCli {
         run(captured("lib", "install", requireText(library, "library")));
     }
 
+    /**
+     * Compiles the sketch and copies its binaries into {@link #binariesDirectory(Path)}, where an over-the-air update
+     * finds the application image ({@code <sketch>.ino.bin} on the ESP32 boards).
+     */
     void compile(String fqbn, Path sketchDirectory) {
         String requiredFqbn = requireText(fqbn, "FQBN");
         List<String> arguments = new ArrayList<>(List.of("compile", "--fqbn", requiredFqbn));
-        if (PORTENTA_H7_FQBN.equals(requiredFqbn)) {
+        Fqbn target = Fqbn.of(requiredFqbn);
+        if (PORTENTA_H7_FQBN.equals(target.board()) && !target.hasOption(PORTENTA_M4_OPTION)) {
             arguments.addAll(List.of("--build-property", SDFAT_BLOCK_DEVICE_INTERFACE));
         }
+        arguments.addAll(List.of("--output-dir", absolute(binariesDirectory(sketchDirectory))));
         arguments.add(absolute(sketchDirectory));
         run(captured(arguments.toArray(String[]::new)));
+    }
+
+    /** Where {@link #compile} leaves a sketch's binaries: its {@code build} folder, which Arduino CLI never compiles. */
+    static Path binariesDirectory(Path sketchDirectory) {
+        return sketchDirectory.resolve("build");
     }
 
     /**

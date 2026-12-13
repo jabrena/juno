@@ -46,6 +46,40 @@ public final class ShimLibraries {
                 .replace("${JUNO_I2C_BUS}", bus);
     }
 
+    /**
+     * Register reads and writes on a numbered bus: bus n is {@code buses.get(n)}, the core's Wire n, and an empty name
+     * leaves that number unused. {@code pinSetup} runs before {@code begin()} on the core's primary bus
+     * ({@code primaryBus}), as {@link #i2cHelpers(String, String)} does.
+     */
+    String i2cBusHelpers(List<String> buses, String primaryBus, String pinSetup) {
+        StringBuilder cases = new StringBuilder();
+        StringBuilder beginCases = new StringBuilder();
+        for (int bus = 0; bus < buses.size(); bus++) {
+            String name = buses.get(bus);
+            if (name.isEmpty()) {
+                continue;
+            }
+            String setup = name.equals(primaryBus) ? pinSetup : "";
+            cases.append("    case ").append(bus).append(":\n      return action(").append(name).append(");\n");
+            beginCases.append("    case ").append(bus).append(":\n      ").append(setup).append(name)
+                    .append(".begin();\n      break;\n");
+        }
+        return runtimeSource.load("common/i2c-bus.cpp").replace("${JUNO_I2C_BUS_CASES}", cases.toString())
+                .replace("${JUNO_I2C_BUS_BEGIN_CASES}", beginCases.toString());
+    }
+
+    /** Byte transfers on a numbered hardware serial port: port n is {@code ports.get(n)}, the core's Serial n. */
+    String uartHelpers(List<String> ports) {
+        StringBuilder cases = new StringBuilder();
+        for (int port = 0; port < ports.size(); port++) {
+            String name = ports.get(port);
+            if (!name.isEmpty()) {
+                cases.append("    case ").append(port).append(":\n      return action(").append(name).append(");\n");
+            }
+        }
+        return runtimeSource.load("common/uart.cpp").replace("${JUNO_UART_CASES}", cases.toString());
+    }
+
     /** Named-secret slots in an AVR UNO's on-chip EEPROM, through the core's EEPROM library. */
     String eepromHelpers() {
         return runtimeSource.load("common/eeprom.cpp");

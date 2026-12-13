@@ -3,7 +3,6 @@ package io.github.jabrena.juno.api.hardware.device.grove.sensors;
 import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
-import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.device.grove.GroveBaseShield;
 import io.github.jabrena.juno.hardware.device.grove.sensors.GroveDht11;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -15,7 +14,7 @@ import io.github.jabrena.juno.util.Delay;
 public final class GroveDht11Monitor {
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         Serial.begin(BaudRate.BAUD_115200);
         GroveDht11 dht11 = new GroveDht11();
         int[] reading = new int[GroveDht11.READING_LENGTH];

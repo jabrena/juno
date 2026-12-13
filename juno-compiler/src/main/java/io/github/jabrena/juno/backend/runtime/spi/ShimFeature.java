@@ -24,9 +24,13 @@ public enum ShimFeature {
     SERVO,
     /** {@code NativeBluetoothLe}: the board's BLE central (scan, connect, one characteristic) over the core's BLE library. */
     BLUETOOTH_LE,
+    /** {@code NativeBluetoothKeyboard}: a BLE HID keyboard (HID over GATT) over the core's BLE library. */
+    BLUETOOTH_KEYBOARD,
+    /** {@code NativeOta}: over-the-air firmware updates through the core's {@code Update} library and ESP-IDF OTA. */
+    OTA,
     /** {@code MCU.getCamera()}: the AI Thinker ESP32-CAM's OV2640 through the core's {@code esp_camera} driver. */
     CAMERA,
-    /** Explicit external PSRAM byte buffers on the Nano ESP32 and AI Thinker ESP32-CAM. */
+    /** Explicit external-memory byte buffers on boards with PSRAM or SDRAM. */
     PSRAM,
     /** {@code ParallelBus}: eight data pins and a strobe, written through the core's GPIO port registers. */
     PARALLEL_BUS,
@@ -34,8 +38,14 @@ public enum ShimFeature {
     INFRARED,
     /** {@code I2c}: register access on the primary {@code Wire} bus, with the core-bundled library. */
     I2C,
+    /** {@code NativeI2cBus}: register access on one of the core's numbered {@code Wire} buses, chosen at run time. */
+    I2C_BUS,
+    /** {@code NativeUart}: one of the core's numbered hardware serial ports ({@code Serial1}...), chosen at run time. */
+    UART,
     /** Portenta H7's NXP SE050C2 through Arduino's SE05X library. */
     SE050,
+    /** {@code NativeUsbHost}: the board's full-speed USB controller in host mode, through the core's USB host library. */
+    USB_HOST,
 
     /** Named secrets in an ESP32 board's non-volatile storage, through the core's Preferences library. */
     NVS,
@@ -71,8 +81,13 @@ public enum ShimFeature {
     HTTP_REQUEST_TEXT,
     HTTPS_REQUEST_TEXT_BODY,
     HTTP_REQUEST_TEXT_BODY,
+    /** {@code BodyHandlers.ofInputStream()}: {@code common/http-response-stream.cpp}, a body read from its connection. */
+    HTTP_RESPONSE_STREAM,
+    HTTPS_RESPONSE_OPEN,
+    HTTP_RESPONSE_OPEN,
     HTTP_TIMEOUT,
     HTTPS_TRUSTED_CERTIFICATE,
+    HTTPS_SPKI_PINNING,
     HTTP_SERVER,
     HTTP_SERVER_HEADERS,
     /** {@code HttpExchange.getRequestBody()}: {@code common/http-server-request-body.cpp} over the streams table. */

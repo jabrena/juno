@@ -23,6 +23,10 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   dependencies) run on every `verify`; documented exceptions live in the poms.
 - **External toolchain:** Arduino CLI with the `arduino:renesas_uno` (UNO R4 WiFi), `arduino:mbed_portenta`
   (Portenta H7) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
+  The experimental LLVM backend uses installed binaries for local development, never Docker: Espressif's `esp-clang`
+  is the toolchain for Xtensa ESP32 boards, while UNO R4 requires a separate installed ARM-capable clang selected
+  with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`, CPU `cortex-m4`). An LLVM binary supporting Xtensa
+  does not automatically support ARM.
 
 ## File structure
 
@@ -40,16 +44,17 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   classes of its own.
 - `juno-ai/juno-lm/` – the independent JLM1 model builder: trains a character-level transformer (designed after TINY 2.1)
   from facts files in pure Java, quantizes and writes the JLM1 file (a header with the dimensions, context and
-  alphabet, then signed-byte weights), runs it exactly as the board engine does, and converts TINY 2.1 TNY2 files; the tracked `juno-ai/juno-models/src/main/resources/lm/JUNO.BIN` is the model the language-model examples link with
+  alphabet, then signed-byte weights), runs it exactly as the board engine does, and converts TINY 2.1 TNY2 files; the tracked `juno-examples/src/main/resources/ai/lm/JUNO.BIN` is the model the language-model examples link with
   `-Djuno.lm.model` (`LanguageModel.begin()` links the file that option names; `juno-compiler` has no default model).
   It depends on neither `juno-api` nor `juno-compiler`.
 - `juno-ai/juno-dm/` – the independent JEV1 decision-model core: trains, quantizes, encodes and runs JEV models
   (a learned evaluation over a feature vector) exactly as the board evaluator does. It depends on neither `juno-api`
   nor `juno-compiler`.
-- `juno-ai/juno-models/` – datasets, oracles and the tracked `.JEV` files built with `juno-dm` (under
-  `src/main/resources/dm/`), which the decision-model examples link with `-Djuno.dm.model`.
 - `juno-examples/` – example programs buildable with `arduino-cli`, including the RCX firmware downloader; depends
-  on `juno-api` and the generated image from `juno-third-parties/juno-rcx-firmware`.
+  on `juno-api` and the generated image from `juno-third-parties/juno-rcx-firmware`. It also tracks the models the
+  AI examples link: `JUNO.BIN` in `src/main/resources/ai/lm/` (`-Djuno.lm.model`) and the `.JEV` files in
+  `src/main/resources/ai/dm/` (`-Djuno.dm.model`), built with `juno-dm` by the datasets, oracles and factories in the
+  `usecases.ai.dm` test package.
 - `juno-site/` – documentation site: edit prose in `src/main/resources/content/`, never hand-edit `docs/`. Images
   live once, in `src/main/resources/public/images/`; the README links to them there.
 - `documentation/openspec/` – OpenSpec project, currently removed. Recreate it only when a requirement is complex
@@ -77,8 +82,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   (on the UNO R3, which has no radio, `Wifi` comes from `new ArduinoWifiShield().getWifi()`), and `SdCard`, whose
   instances come from the `getSdCard()` of the shield holding the socket (`DataLoggerShield`, `TftTouchShield`,
   `LcdKeypadShield`, `ArduinoWifiShield`, `NanoConnectorCarrier`), so code using them can be unit-tested with a mock), and an example allocates its buffers and objects once at startup and never
-  inside its main loop. Follow `skills/juno-zero-allocation` when adding an API entry or an example, and
-  `skills/juno-debugging` when a program misbehaves between the source and the board.
+  inside its main loop. Follow `skills/juno-zero-allocation` when adding an API entry or an example,
+  `skills/juno-debugging` when a program misbehaves between the source and the board, and
+  `skills/juno-performance` when it is correct but too slow on the board.
 
 ## Commands
 
@@ -98,8 +104,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
 # Coverage reports for every module (target/site/jacoco); fails if juno-compiler drops below coverage.level (80%)
 ./mvnw clean verify -Pjacoco
 
-# Generate the juno-api module's Javadoc HTML into docs/javadocs/<version>/apidocs
-./mvnw -pl juno-api javadoc:aggregate
+# Generate the juno-api module's Javadoc HTML into juno-api/target/reports/apidocs (local preview only: every release
+# publishes the -javadoc.jar files to Maven Central, served by javadoc.io, so docs/ holds no Javadoc)
+./mvnw -pl juno-api javadoc:javadoc
 
 # Install reactor artifacts so the example module can resolve the development plugin
 ./mvnw install
@@ -110,7 +117,7 @@ java -cp juno-third-parties/juno-rcx-firmware/target/classes io.github.jabrena.j
 
 # Train JUNO.BIN on demand (the default build never trains; CI only compiles juno-lm). The command writes JUNO.BIN into
 # juno-ai/juno-lm/target/lm, failing below 95% of the facts answered; copy it over
-# juno-ai/juno-models/src/main/resources/lm/JUNO.BIN to make it the model the examples link with -Djuno.lm.model.
+# juno-examples/src/main/resources/ai/lm/JUNO.BIN to make it the model the examples link with -Djuno.lm.model.
 ./mvnw -pl juno-ai/juno-lm -Plm-model process-classes -Dlm.steps=16000
 java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder \
   ask juno-ai/juno-lm/target/lm/JUNO.BIN "What is Juno?"
@@ -120,11 +127,16 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # Generate Blink. The plugin has no default program: always pass -Djuno.main.
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
 
-# Generate an example with the experimental LLVM backend (Nano ESP32). It needs Espressif's esp-clang, pinned in
-# juno-compiler/src/test/docker/llvm/Dockerfile (CI's llvm job extracts it from that image); with JUNO_LLVM_HOME set,
-# LlvmBackendTest also runs its real-toolchain cases
+# Generate an example with the experimental LLVM backend (Nano ESP32). It needs the installed Espressif esp-clang;
+# with JUNO_LLVM_HOME set, LlvmBackendTest also runs its real-toolchain cases
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
   -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
+
+# Generate an example with the experimental LLVM backend (UNO R4 WiFi). It needs an installed ARM-capable clang;
+# the backend adds the Renesas core ABI flags (-mfloat-abi=hard -mfpu=fpv4-sp-d16) for arm-none-eabi automatically.
+./mvnw -f juno-examples/pom.xml compile juno:compile \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
+  -Djuno.board=arduino-uno-r4-wifi -Djuno.backend=llvm -Djuno.llvm.home=<arm-clang>
 
 # Generate Blink and compile it with the real Arduino toolchain (safe: does not touch hardware)
 ./mvnw -f juno-examples/pom.xml compile juno:verify -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
@@ -151,8 +163,8 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # Live-preview the documentation site while editing juno-site/src/main/resources/content/*.md
 ./mvnw -f juno-site/pom.xml quarkus:dev
 
-# Regenerate docs/ completely: wipes it, rebuilds the site, then the Javadoc on top — in order,
-# in one command (see README's Documentation site section)
+# Regenerate docs/ completely: wipes it and rebuilds the site in one command (see README's Documentation site
+# section); the Javadoc is published with each release on javadoc.io, not into docs/
 ./mvnw clean verify -Psite
 
 # Site-only change (juno-site content, templates, footer, CSS): regenerate docs/ without the unit suite, then run the
@@ -210,9 +222,10 @@ See [Getting Started](https://jabrena.github.io/juno/getting-started) for the fu
   (the `/dev/cu.*` entry that `juno:boards` lists for the plugged-in board). The network address that
   `juno:boards` may also list needs interactive credentials that the Maven goal cannot provide.
 - ✅ **Always do:** whenever you deploy an example to a board to test a feature, always follow `juno:flash`
-  with `juno:monitor` (never raw `arduino-cli`) and check the serial output against the expected result before
-  calling the feature verified — an upload that succeeds proves nothing about behavior; the program must call
-  `Serial.begin` and wait briefly before its first print, and the monitor needs a terminal (e.g.
+  with `juno:monitor` (never raw `arduino-cli`) and check the serial output, or the example's observable hardware
+  behavior when it intentionally has no serial output, against the expected result before calling the feature verified
+  — an upload that succeeds proves nothing about behavior; serial examples must call `Serial.begin` and wait briefly
+  before their first print, and the monitor needs a terminal (e.g.
   `sleep 12 | script -q log ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=<id>`); run
   `./mvnw test` before proposing changes that touch Java sources or a `pom.xml`; for documentation, image, and
   other non-Java/non-`pom.xml` changes, the full test suite is not required—run only the relevant validation (for a

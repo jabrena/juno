@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.linker;
 
+import io.github.jabrena.juno.HttpReachability;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.classfile.JavaClass;
 import io.github.jabrena.juno.classfile.MethodRef;
@@ -26,7 +27,8 @@ import java.util.Optional;
 public record Program(MethodRef entryPoint, List<LinkedMethod> methods, Map<String, JavaClass> classes,
                        Board board, Optional<Integer> watchdogTimeoutMillis,
                        Map<InterfaceCallSite, InterfaceDispatch> interfaceDispatches,
-                       Map<LambdaCallSite, LambdaSite> lambdaSites, List<MethodRef> clojureFunctions) {
+                       Map<LambdaCallSite, LambdaSite> lambdaSites, List<MethodRef> clojureFunctions,
+                       HttpReachability httpReachability) {
     public Program {
         interfaceDispatches = Map.copyOf(interfaceDispatches);
         lambdaSites = Map.copyOf(lambdaSites);

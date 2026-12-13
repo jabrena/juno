@@ -126,9 +126,9 @@
 
     <profiles>
         <!--
-          Single-command, full regenerate of the top-level docs/ directory: wipe it, rebuild the
-          site from this module's content, then aggregate the Javadoc on top. Run from the repo
-          root (not -f juno-site/pom.xml) so the Javadoc aggregate step sees the whole reactor:
+          Single-command, full regenerate of the top-level docs/ directory: wipe it, then rebuild the
+          site from this module's content. The Javadoc is not part of it: every release publishes
+          each module's -javadoc.jar to Maven Central, which javadoc.io serves. Run from the repo root:
 
             ./mvnw clean verify -Psite
 
@@ -176,41 +176,6 @@
                                             <directory>${project.build.directory}/roq</directory>
                                         </resource>
                                     </resources>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-javadoc-plugin</artifactId>
-                        <executions>
-                            <!--
-                              Plain (non-aggregator) javadoc:javadoc, not javadoc:aggregate: an
-                              aggregator mojo bound to a lifecycle phase only fires when ITS OWN
-                              module is the execution root, which juno-site never is when this
-                              profile is run from the repo root (required so this phase ordering
-                              — after the site copy above — is even reachable). Pointing this
-                              plain goal's sourcepath straight at juno's sources sidesteps that
-                              restriction entirely.
-                            -->
-                            <execution>
-                                <id>javadoc-after-site</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>javadoc</goal>
-                                </goals>
-                                <configuration>
-                                    <sourcepath>${project.basedir}/../juno-api/src/main/java/io/github/jabrena/juno</sourcepath>
-                                    <outputDirectory>${project.basedir}/../docs/javadocs/${project.version}</outputDirectory>
-                                    <doclint>none</doclint>
-                                    <!-- The sources above annotate nullness with JSpecify, which is provided-scope in their modules. -->
-                                    <additionalDependencies>
-                                        <additionalDependency>
-                                            <groupId>org.jspecify</groupId>
-                                            <artifactId>jspecify</artifactId>
-                                            <version>${jspecify.version}</version>
-                                        </additionalDependency>
-                                    </additionalDependencies>
                                 </configuration>
                             </execution>
                         </executions>

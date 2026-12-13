@@ -116,21 +116,11 @@ struct JunoHttpBodySink {
   void (*put)(JunoHttpBodySink* sink, uint8_t value);
 };
 
+// Writes the request line, the Host and Connection headers, the caller's header lines and the body, if any.
 template <typename Client>
-static int32_t juno_http_request(Client& client, const char* method, const char* host, int32_t port,
-                                  const char* path, const char* body,
-                                  const uint8_t* requestHeadersBuffer, int32_t requestHeadersLength,
-                                  const uint8_t* requestBodyBuffer, int32_t requestBodyLength,
-                                  uint8_t* responseBuffer, int32_t responseBufferLength,
-                                  uint8_t* headersBuffer, int32_t headersBufferLength,
-                                  int32_t* statusAndHeadersLength, JunoHttpBodySink* sink = nullptr) {
-  if (!juno_http_connect(client, host, port)) {
-    // A refused handshake can leave its socket open, and the next connect then fails, so close it here too.
-    client.stop();
-    statusAndHeadersLength[0] = 0;
-    statusAndHeadersLength[1] = 0;
-    return -1;
-  }
+static void juno_http_send(Client& client, const char* method, const char* host, const char* path, const char* body,
+                           const uint8_t* requestHeadersBuffer, int32_t requestHeadersLength,
+                           const uint8_t* requestBodyBuffer, int32_t requestBodyLength) {
   JunoHttpRequestWriter<Client> request(client);
   request.text(method);
   request.text(" ");
@@ -158,6 +148,25 @@ static int32_t juno_http_request(Client& client, const char* method, const char*
     request.text("\r\n");
   }
   request.flush();
+}
+
+template <typename Client>
+static int32_t juno_http_request(Client& client, const char* method, const char* host, int32_t port,
+                                  const char* path, const char* body,
+                                  const uint8_t* requestHeadersBuffer, int32_t requestHeadersLength,
+                                  const uint8_t* requestBodyBuffer, int32_t requestBodyLength,
+                                  uint8_t* responseBuffer, int32_t responseBufferLength,
+                                  uint8_t* headersBuffer, int32_t headersBufferLength,
+                                  int32_t* statusAndHeadersLength, JunoHttpBodySink* sink = nullptr) {
+  if (!juno_http_connect(client, host, port)) {
+    // A refused handshake can leave its socket open, and the next connect then fails, so close it here too.
+    client.stop();
+    statusAndHeadersLength[0] = 0;
+    statusAndHeadersLength[1] = 0;
+    return -1;
+  }
+  juno_http_send(client, method, host, path, body, requestHeadersBuffer, requestHeadersLength,
+                 requestBodyBuffer, requestBodyLength);
 
   const unsigned long deadline = millis() + juno_http_timeout_ms;
   // A HEAD response, and a CONNECT one (whose tunnel stays open), carry no body whatever Content-Length says, so the

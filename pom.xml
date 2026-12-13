@@ -72,7 +72,7 @@
         <testcontainers.version>2.0.5</testcontainers.version>
         <logback.version>1.6.7</logback.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <maven.version>3.10.2</maven.version>
+        <maven.version>3.10.3</maven.version>
         <maven.version.range>[3.9.16,4.0.0)</maven.version.range>
         <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
         <maven-plugin-clean.version>3.5.0</maven-plugin-clean.version>
@@ -89,7 +89,7 @@
         <!-- Overridden to true by the modules that are never published; the -Prelease attachments follow it too. -->
         <maven.deploy.skip>false</maven.deploy.skip>
         <maven-plugin-pmd.version>3.28.0</maven-plugin-pmd.version>
-        <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <pmd.version>7.30.0</pmd.version>
         <maven-plugin-jxr.version>3.6.0</maven-plugin-jxr.version>
         <maven-plugin-spotless.version>3.12.0</maven-plugin-spotless.version>
@@ -101,11 +101,12 @@
         <coverage.level>80</coverage.level>
         <maven-plugin-dependency.version>3.11.0</maven-plugin-dependency.version>
         <!-- Release versioning: ./mvnw versions:set -DnewVersion=<version> updates the parent and every module. -->
-        <maven-plugin-versions.version>2.25.3</maven-plugin-versions.version>
+        <maven-plugin-versions.version>2.26.0</maven-plugin-versions.version>
         <maven-plugin-pitest.version>1.30.2</maven-plugin-pitest.version>
         <!-- PIT parallelism per module; a mutant's test run is slow, so the default single thread takes hours. -->
         <pitest.threads>4</pitest.threads>
         <maven-plugin-pitest-junit5.version>1.2.3</maven-plugin-pitest-junit5.version>
+        <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
         <sonar.maven.plugin.version>5.9.0.7382</sonar.maven.plugin.version>
         <java.version>${maven.compiler.release}</java.version>
     </properties>
@@ -140,11 +141,6 @@
             <dependency>
                 <groupId>io.github.jabrena</groupId>
                 <artifactId>juno-dm</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.jabrena</groupId>
-                <artifactId>juno-models</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -252,6 +248,11 @@
                     <artifactId>maven-plugin-plugin</artifactId>
                     <version>${maven-plugin-tools.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.cyclonedx</groupId>
+                    <artifactId>cyclonedx-maven-plugin</artifactId>
+                    <version>${cyclonedx-maven-plugin.version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
         <plugins>
@@ -352,10 +353,28 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <configuration>
-                    <outputDirectory>${project.basedir}/docs/javadocs/${project.version}</outputDirectory>
                     <doclint>none</doclint>
                     <bottom>Copyright &#169; 2026 Juan Antonio Breña Moral. Licensed under the Apache License 2.0.</bottom>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>generate-maven-dependency-sbom</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                        <configuration>
+                            <outputFormat>json</outputFormat>
+                            <outputName>maven-dependencies</outputName>
+                            <outputDirectory>${project.build.directory}/cyclonedx</outputDirectory>
+                            <includeBomSerialNumber>false</includeBomSerialNumber>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
@@ -425,10 +444,14 @@
                                          with jacoco.skip, since its board programs need hardware to run. -->
                                     <haltOnFailure>true</haltOnFailure>
                                     <!-- The language model's PSRAM kernels and runtime are native calls that only run on
-                                         the board; JlmLanguageModelTest covers the Java engine over heap memory. -->
+                                         the board; JlmLanguageModelTest covers the Java engine over heap memory. The
+                                         numbered I2C bus and serial port only forward to native calls too; drivers are
+                                         tested against mocks of I2c and Uart. -->
                                     <excludes>
                                         <exclude>io/github/jabrena/juno/hardware/internal/PsramModelMemory*</exclude>
                                         <exclude>io/github/jabrena/juno/hardware/internal/PsramJlmRuntime*</exclude>
+                                        <exclude>io/github/jabrena/juno/hardware/internal/NativeI2cBus*</exclude>
+                                        <exclude>io/github/jabrena/juno/hardware/internal/NativeUart*</exclude>
                                     </excludes>
                                     <rules>
                                         <rule>
@@ -555,8 +578,8 @@
         <!--
           Paired with the "site" profile in juno-site/pom.xml: this half wipes docs/ once, at the
           very start of the reactor build (root builds before juno-site), so it isn't affected by
-          javadoc:javadoc's internal lifecycle fork inside juno-site's own build later on. See
-          juno-site/pom.xml for the rest of the pipeline (site generation, copy, Javadoc). Usage:
+          the rest of the build. See juno-site/pom.xml for the rest of the pipeline (site generation and
+          copy). Usage:
 
             ./mvnw clean verify -Psite
 
@@ -647,9 +670,6 @@
                                     <!-- An explicit skip wins over the maven.javadoc.skip the firmware modules set
                                          for the documentation site: Central needs their -javadoc.jar too. -->
                                     <skip>${maven.deploy.skip}</skip>
-                                    <!-- The plugin-wide outputDirectory writes the site's docs/javadocs; the jar is
-                                         built from target/ instead and never touches docs/. -->
-                                    <outputDirectory>${project.build.directory}/apidocs</outputDirectory>
                                 </configuration>
                             </execution>
                         </executions>

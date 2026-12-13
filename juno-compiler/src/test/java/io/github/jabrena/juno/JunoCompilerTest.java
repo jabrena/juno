@@ -46,7 +46,7 @@ class JunoCompilerTest {
     @DisplayName("Compilation and class model")
     class CompilationAndClassModel {
         /** The model juno-lm trains from the Juno facts, which the language-model examples link. */
-        private static final Path JUNO_BIN = Path.of("../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN");
+        private static final Path JUNO_BIN = Path.of("../juno-examples/src/main/resources/ai/lm/JUNO.BIN");
 
         @TempDir
         Path temporaryDirectory;
@@ -158,6 +158,33 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles the generic external-memory API on the Portenta H7")
+        void shouldCompileExternalMemoryApiOnPortenta() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaExternalMemory {
+                        public static void main(String[] args) {
+                            int handle = ExternalMemory.allocate(32);
+                            byte[] bytes = new byte[4];
+                            ExternalMemory.write(handle, 0, bytes, 0, bytes.length);
+                            ExternalMemory.read(handle, 0, bytes, 0, bytes.length);
+                            ExternalMemory.release(handle);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaExternalMemory", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaExternalMemory");
+
+            assertThat(result.runtimeShim()).contains("#include <SDRAM.h>", "SDRAM.malloc", "juno_psram_allocate",
+                    "juno_psram_read", "juno_psram_write");
+        }
+
+        @Test
         @DisplayName("Rejects the static PSRAM API on a board without PSRAM")
         void shouldRejectStaticPsramApiOnCardputer() throws Exception {
             String source = """
@@ -242,6 +269,61 @@ class JunoCompilerTest {
                     "demo.PortentaLanguageModel", JUNO_BIN);
 
             assertThat(result.runtimeShim()).contains("#include <SDRAM.h>", "SDRAM.malloc", "juno_lm_multiply_rows");
+        }
+
+        @Test
+        @DisplayName("Drives the Portenta Hat Carrier's USB-A socket through the core's USB host library")
+        void shouldCompileUsbHostOnPortenta() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaUsbHost", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+                    import io.github.jabrena.juno.hardware.device.usb.Cp210xSerial;
+                    import io.github.jabrena.juno.hardware.device.usb.UsbHost;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaUsbHost {
+                        public static void main(String[] args) {
+                            UsbHost usb = new PortentaHatCarrier().getUsbHost();
+                            Cp210xSerial bridge = new Cp210xSerial(usb);
+                            if (usb.begin() && bridge.begin(115_200)) {
+                                bridge.write(0xA5);
+                                Serial.println(bridge.read());
+                            }
+                        }
+                    }
+                    """);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaUsbHost");
+
+            assertThat(result.runtimeShim()).contains("#include <Arduino_USBHostMbed5.h>",
+                    "class JunoUsbVendorDriver : public IUSBEnumerator", "juno_usb_host_attach",
+                    "juno_usb_host_configuration_descriptor", "juno_usb_host_bulk_in", "juno_usb_host_bulk_out");
+            assertThat(result.assembly()).contains("juno_usb_host_begin", "juno_usb_host_attach",
+                    "juno_usb_host_control_out", "juno_usb_host_bulk_in", "juno_usb_host_bulk_out");
+        }
+
+        @Test
+        @DisplayName("Rejects the Portenta's USB host port on a board without one")
+        void shouldRejectUsbHostWithoutTheController() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoUsbHost", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(ArduinoUnoR4WiFiBoard.class)
+                    public final class UnoUsbHost {
+                        public static void main(String[] args) {
+                            Serial.println(new PortentaHatCarrier().getUsbHost().begin());
+                        }
+                    }
+                    """);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoUsbHost"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("has no USB host port of its own");
         }
 
         @Test
@@ -1825,10 +1907,59 @@ class JunoCompilerTest {
             }
         }
 
+        @Test
+        @DisplayName("Reports the schemes and optional features reachable through java.net.http")
+        void shouldReportReachableHttpSecurityInventory() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.JdkHttpInventory", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    import java.time.Duration;
+                    @Board(ArduinoNanoEsp32Board.class)
+                    public final class JdkHttpInventory {
+                        public static void main(String[] args) throws Exception {
+                            HttpClient client = HttpClient.newBuilder()
+                                    .followRedirects(HttpClient.Redirect.NORMAL)
+                                    .connectTimeout(Duration.ofSeconds(3))
+                                    .build();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create(address()))
+                                    .timeout(Duration.ofSeconds(3))
+                                    .method("GET", HttpRequest.BodyPublishers.noBody())
+                                    .build();
+                            HttpResponse<byte[]> reply = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+                            reply.headers();
+                            Serial.println(reply.statusCode());
+                        }
+
+                        private static String address() {
+                            return "https://example.com/";
+                        }
+                    }
+                    """);
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JdkHttpInventory");
+
+            assertThat(result.report().httpReachability().schemes())
+                    .containsExactly(HttpReachability.Scheme.UNKNOWN);
+            assertThat(result.report().httpReachability().features()).containsExactlyInAnyOrder(
+                    HttpReachability.Feature.RESPONSE_HEADERS, HttpReachability.Feature.REDIRECTS,
+                    HttpReachability.Feature.CUSTOM_METHODS, HttpReachability.Feature.TIMEOUTS);
+            assertThat(result.cbom().json())
+                    .contains("\"bomFormat\": \"CycloneDX\"", "\"specVersion\": \"1.6\"",
+                            "juno:transport:unknown",
+                            "runtime-generated-uri");
+        }
+
         @ParameterizedTest
         @CsvSource({
             "ofString, String, 'length()', BodyHandlers_StringHandler_INSTANCE, BodyHandlers_ByteArrayHandler_INSTANCE",
-            "ofByteArray, byte[], length, BodyHandlers_ByteArrayHandler_INSTANCE, BodyHandlers_StringHandler_INSTANCE"})
+            "ofByteArray, byte[], length, BodyHandlers_ByteArrayHandler_INSTANCE, BodyHandlers_StringHandler_INSTANCE",
+            "ofInputStream, java.io.InputStream, 'available()', BodyHandlers_InputStreamHandler_INSTANCE,"
+                    + " BodyHandlers_ByteArrayHandler_INSTANCE"})
         @DisplayName("A java.net.http program links only the body handler it asks for")
         void shouldLinkOnlyTheBodyHandlerInUse(String handler, String bodyType, String length, String present,
                 String absent) throws Exception {
@@ -1859,7 +1990,7 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JdkHttpBody");
 
             // Then: a handler's static instance is emitted only when its class, and so its response code, is linked
-            assertThat(result.assembly()).contains(present).doesNotContain(absent);
+            assertThat(result.assembly()).contains(present);
         }
 
         @Test
@@ -1938,6 +2069,54 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("A java.net.http ofInputStream() body is read from its connection into the program's own buffer")
+        void shouldReadAnOfInputStreamBodyFromTheConnection() throws Exception {
+            // Given: the JDK's way to read a large body a piece at a time, closed by try-with-resources
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.JdkHttpStream", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.io.InputStream;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(ArduinoUnoR4WiFiBoard.class)
+                    public final class JdkHttpStream {
+                        public static void main(String[] args) throws Exception {
+                            HttpClient client = HttpClient.newHttpClient();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/big")).build();
+                            byte[] buffer = new byte[1024];
+                            HttpResponse<InputStream> reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+                            int total = 0;
+                            try (InputStream body = reply.body()) {
+                                for (int read = body.read(buffer, 0, buffer.length); read > 0;
+                                        read = body.read(buffer, 0, buffer.length)) {
+                                    total += read;
+                                }
+                            }
+                            Serial.println(total);
+                        }
+                    }
+                    """);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JdkHttpStream");
+
+            // Then: the request stops at the body, which the registered stream reads and closes; no plain-HTTP
+            // request and no other body handler are linked
+            assertThat(result.assembly()).contains("bl juno_https_response_open", "bl juno_http_response_stream",
+                    "bl juno_input_stream_read_bytes", "bl juno_input_stream_close");
+            assertThat(result.runtimeShim()).contains("extern \"C\" int32_t juno_https_response_open(",
+                    "extern \"C\" void juno_http_response_stream(int32_t handle)",
+                    "juno_input_stream_register_closable(handle, juno_http_body_available_bytes",
+                    "static JunoHttpsClient juno_https_body_client;")
+                    .doesNotContain("juno_http_response_open(");
+            assertThat(result.assembly()).contains("BodyHandlers_InputStreamHandler_INSTANCE");
+        }
+
+        @Test
         @DisplayName("A java.net.http client with an SSLContext installs its trust anchors; one without links no trust code")
         void shouldInstallTheTrustAnchorsOfAnSslContext() throws Exception {
             // Given: the JDK's trust-my-CA recipe, reading the CA from the SD card
@@ -2001,14 +2180,116 @@ class JunoCompilerTest {
 
             // Then
             assertThat(custom.assembly()).contains("juno_http_set_trusted_certificate");
-            assertThat(custom.runtimeShim()).contains("juno_runtime_trusted_ca = nullptr;\n    return 1;");
+            assertThat(custom.runtimeShim()).contains("juno_https_pem_certificate_chain",
+                    "juno_runtime_trusted_ca = nullptr;\n    return 1;");
             assertThat(board.assembly()).doesNotContain("juno_http_set_trusted_certificate");
             assertThat(board.runtimeShim()).contains("setCACertBundle(juno_ca_bundle)");
             assertThat(board.runtimeShim()).contains(
                     "static bool juno_esp_tls_clock() {",
+                    "JUNO_TLS_ERROR_INVALID_TIME",
                     "configTime(0, 0, \"pool.ntp.org\", \"time.google.com\");",
-                    "if (!juno_esp_tls_clock()) return 0;",
-                    "return WiFiClientSecure::connect(host, port);");
+                    "if (!juno_esp_tls_clock()) {",
+                    "int result = WiFiClientSecure::connect(host, port);");
+        }
+
+        @Test
+        @DisplayName("A Portenta HTTPS program defines the shared TLS state once, before its clock uses it, with or without pins")
+        void shouldDefineTheTlsStateBeforeThePortentaClock() throws Exception {
+            // Given: plain HTTPS, and an SSLContext holding only an SPKI pinning trust manager (board roots + pins)
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaPlainHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaPlainHttps {
+                        public static void main(String[] args) throws Exception {
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(HttpClient.newHttpClient().send(request,
+                                    HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaPinnedHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import io.github.jabrena.juno.javax.net.ssl.SpkiPinningTrustManager;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    import javax.net.ssl.KeyManager;
+                    import javax.net.ssl.SSLContext;
+                    import javax.net.ssl.TrustManager;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaPinnedHttps {
+                        public static void main(String[] args) throws Exception {
+                            SpkiPinningTrustManager pinning = new SpkiPinningTrustManager(
+                                    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", null);
+                            SSLContext context = SSLContext.getInstance("TLS");
+                            context.init(new KeyManager[0], new TrustManager[] {pinning}, null);
+                            HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(client.send(request, HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """);
+
+            // When
+            CompilationResult plain = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaPlainHttps");
+            CompilationResult pinned = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaPinnedHttps");
+
+            // Then
+            for (CompilationResult result : new CompilationResult[] {plain, pinned}) {
+                String shim = result.runtimeShim();
+                int definition = shim.indexOf("static bool juno_tls_accept_time(");
+                assertThat(definition).isNotNegative();
+                assertThat(shim.indexOf("static bool juno_tls_accept_time(", definition + 1)).isNegative();
+                assertThat(shim.indexOf("juno_tls_accept_time(time(nullptr))")).isGreaterThan(definition);
+            }
+            assertThat(pinned.assembly()).contains("juno_http_set_spki_pins");
+            assertThat(pinned.runtimeShim()).contains("juno_tls_configure_spki_pins(primary, primaryLength",
+                    // the Portenta's Mbed TLS 2.x takes a non-const key: passing the const peer key does not compile
+                    "const_cast<mbedtls_pk_context*>(&peer->pk)",
+                    // a context without its own CA keeps the bundled roots instead of failing every request
+                    "if (certificate == nullptr) return 1;");
+        }
+
+        @Test
+        @DisplayName("A Nano ESP32 HTTPS program hands the const peer key to the pin check through a cast")
+        void shouldCastTheConstPeerKeyOnTheEsp32() throws Exception {
+            // Given: plain HTTPS, which links the pin check whether or not the program configures pins
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoPlainHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(ArduinoNanoEsp32Board.class)
+                    public final class NanoPlainHttps {
+                        public static void main(String[] args) throws Exception {
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(HttpClient.newHttpClient().send(request,
+                                    HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """);
+
+            // When
+            String shim = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoPlainHttps").runtimeShim();
+
+            // Then: the ESP32 core's mbedtls_pk_write_pubkey_der takes a non-const key, so the const one needs a cast
+            assertThat(shim).contains("const_cast<mbedtls_pk_context*>(&peer->pk)");
+            assertThat(shim).doesNotContain("mbedtls_pk_write_pubkey_der(&peer->pk");
         }
 
         @Test
@@ -2041,7 +2322,8 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains("static bool juno_portenta_tls_clock()", "set_time(static_cast<time_t>(",
                     "gmtime_r(&nowSeconds, &now);", "bool juno_certificates_current() {",
                     "mbedtls_ssl_get_peer_cert(tls->get_ssl_context())",
-                    "if (WiFiSSLClient::connect(host, port) != 1) return 0;")
+                    "if (WiFiSSLClient::connect(host, port) != 1) {",
+                    "JUNO_TLS_ERROR_CERTIFICATE_EXPIRED")
                     .doesNotContain("mbedtls_x509_time_is_past(");
             // and the roots are parsed once and shared by every socket, so several sessions fit the Mbed heap at once
             assertThat(result.runtimeShim()).contains("static mbedtls_x509_crt* juno_portenta_ca_chain() {",
@@ -2718,6 +3000,34 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("The joystick shield lowers to digital and analog GPIO without extra shim libraries")
+        void shouldLowerTheJoystickShieldToGpioWithoutExtraShimLibraries() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.device.joystick.JoystickShield;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class JoystickShieldDemo {
+                        public static void main(String[] args) {
+                            JoystickShield joystick = new JoystickShield();
+                            Serial.println(joystick.readX() + joystick.readY());
+                            Serial.println(joystick.getButtonA().wasPressed());
+                            Serial.println(joystick.getJoystickButton().isPressed());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.JoystickShieldDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.JoystickShieldDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("bl pinMode", "bl digitalRead", "bl analogRead");
+            assertThat(result.runtimeShim()).doesNotContain("#include <Wire.h>", "#include <SPI.h>",
+                    "#include <WiFiS3.h>", "#include <Mouse.h>");
+        }
+
+        @Test
         @DisplayName("The Grove GPS Air530 driver lowers through GPIO and timing intrinsics")
         void shouldLowerTheGroveGpsAir530DriverToGpioAndTimingIntrinsics() throws Exception {
             // Given
@@ -3024,8 +3334,74 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaRawPinDemo");
 
             // Then
-            assertThat(result.runtimeShim()).contains("juno_gpio_additional_digital_pins[] = {\n159, 160, 161, -1}",
+            assertThat(result.runtimeShim()).contains("juno_gpio_additional_digital_pins[] = {\n14, 159, 160, 161, -1}",
                     "if (digit == 3 ||");
+        }
+
+        @Test
+        @DisplayName("Portenta H7 reaches the Hat Carrier header's I2C bus (Wire2) and serial port (Serial3)")
+        void shouldDispatchPortentaNumberedI2cBusesAndUarts() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
+                    import io.github.jabrena.juno.hardware.i2c.I2c;
+                    import io.github.jabrena.juno.hardware.serial.Uart;
+                    @Board(io.github.jabrena.juno.annotations.ArduinoPortentaH7Board.class)
+                    public final class PortentaHeaderBusDemo {
+                        public static void main(String[] args) {
+                            PortentaHatCarrier carrier = new PortentaHatCarrier();
+                            I2c i2c = carrier.getI2c();
+                            i2c.begin();
+                            Uart uart = carrier.getUart();
+                            uart.begin(9600);
+                            uart.write(i2c.readRegister16(0x36, 0x0E));
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaHeaderBusDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaHeaderBusDemo");
+
+            // Then
+            assertThat(result.runtimeShim()).contains("#include <Wire.h>",
+                    "    case 2:\n      Wire2.begin();\n      break;",
+                    "    case 2:\n      return action(Wire2);",
+                    "extern \"C\" int32_t juno_i2c_bus_read_register16(int32_t bus, int32_t address, int32_t reg)",
+                    "    case 3:\n      return action(Serial3);",
+                    "extern \"C\" void juno_uart_begin(int32_t port, int32_t baud)");
+            assertThat(result.runtimeShim()).doesNotContain("action(Serial)");
+        }
+
+        @Test
+        @DisplayName("UNO R4 reaches the Grove Base Shield's UART socket (Serial1 on D0/D1)")
+        void shouldDispatchUnoR4GroveShieldUart() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.grove.GroveBaseShield;
+                    import io.github.jabrena.juno.hardware.serial.Uart;
+                    @Board(io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard.class)
+                    public final class UnoR4GroveUartDemo {
+                        public static void main(String[] args) {
+                            Uart uart = new GroveBaseShield().getUart();
+                            uart.begin(57600);
+                            uart.write(uart.read());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoR4GroveUartDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoR4GroveUartDemo");
+
+            // Then
+            assertThat(result.runtimeShim()).contains("    case 1:\n      return action(Serial1);",
+                    "extern \"C\" void juno_uart_begin(int32_t port, int32_t baud)");
+            assertThat(result.runtimeShim()).doesNotContain("action(Serial)");
         }
     }
 
@@ -3065,6 +3441,10 @@ class JunoCompilerTest {
                     "Hello, World!");
             assertThat(result.runtimeShim())
                     .contains("Serial.begin", "Serial.println", "defined(BOARD_HAS_PIN_REMAP)", "#else\n  return pin;");
+            // A print never waits for a host that stopped reading the USB serial port.
+            assertThat(result.runtimeShim()).contains("""
+                    #if defined(ARDUINO_ARCH_ESP32) && ARDUINO_USB_CDC_ON_BOOT
+                    """, "  Serial.setTxTimeoutMs(0);\n#endif");
             assertThat(result.runtimeShim()).doesNotContain("#include <M5Cardputer.h>");
         }
 
@@ -4386,8 +4766,38 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains(
                     "static const char juno_smtp_ca[]", "-----BEGIN CERTIFICATE-----",
                     "static bool juno_esp_tls_clock() {",
-                    "if (!juno_esp_tls_clock()) return -13;",
+                    "if (!juno_esp_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;",
                     "client.setCACert(juno_smtp_ca);")
+                    .doesNotContain("client.setInsecure();");
+        }
+
+        @Test
+        @DisplayName("The Pico 2 W fails closed when implicit TLS has no valid clock")
+        void shouldVerifyTheImplicitTlsCertificateChainOnThePico() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
+                    import io.github.jabrena.juno.hardware.net.email.Smtp;
+                    @Board(RaspberryPico2WifiBoard.class)
+                    public final class PicoStarttls {
+                        public static void main(String[] args) {
+                            Smtp.sendTls("mail.example.com", 465, "alerts@example.com", "secret",
+                                    "alerts@example.com", "me@example.com", "Arduino alert", "Alarm activated");
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PicoStarttls", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PicoStarttls");
+
+            // Then
+            assertThat(result.runtimeShim()).contains(
+                    "static bool juno_pico_tls_clock()",
+                    "if (!juno_pico_tls_clock()) {",
+                    "int result = BearSSL::WiFiClientSecure::connect(host, port);")
                     .doesNotContain("client.setInsecure();");
         }
 

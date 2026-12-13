@@ -61,6 +61,8 @@ class BoardTest {
                 arguments(Board.UNO_R3, Capability.WIFI, false),
                 arguments(Board.PORTENTA_H7, Capability.BIG_NUMBERS, true),
                 arguments(Board.PORTENTA_H7, Capability.WIFI, true),
+                arguments(Board.PORTENTA_H7, Capability.USB_HOST, true),
+                arguments(Board.UNO_R4_WIFI, Capability.USB_HOST, false),
                 arguments(Board.PORTENTA_H7, Capability.ONBOARD_WIFI, true),
                 arguments(Board.PORTENTA_H7, Capability.WIFI_ACCESS_POINT, true),
                 arguments(Board.PORTENTA_H7, Capability.HTTP_CLIENT, true),
@@ -145,11 +147,25 @@ class BoardTest {
                 arguments(Board.NANO_ESP32, Capability.M5_KEYBOARD, false),
                 arguments(Board.M5_CARDPUTER, Capability.M5_AUDIO, true),
                 arguments(Board.M5_CARDPUTER, Capability.M5_BATTERY, true),
+                arguments(Board.LILYGO_T_DISPLAY_S3, Capability.USB_HID, true),
                 arguments(Board.M5_CARDPUTER, Capability.WATCHDOG, true),
                 arguments(Board.M5_CARDPUTER, Capability.SECURE_ENTROPY, true),
                 arguments(Board.M5_CARDPUTER, Capability.STRUCTURED_CONCURRENCY, true),
                 arguments(Board.M5_CARDPUTER, Capability.DOUBLE_MATH, true),
                 arguments(Board.M5_CARDPUTER, Capability.BLUETOOTH_LE, true),
+                arguments(Board.M5_CARDPUTER, Capability.BLUETOOTH_HID, true),
+                arguments(Board.NANO_ESP32, Capability.BLUETOOTH_HID, true),
+                arguments(Board.AI_THINKER_ESP32_CAM, Capability.BLUETOOTH_HID, true),
+                arguments(Board.LILYGO_T_DISPLAY_S3, Capability.BLUETOOTH_HID, true),
+                arguments(Board.UNO_R4_WIFI, Capability.BLUETOOTH_HID, false),
+                arguments(Board.PICO_2_W, Capability.BLUETOOTH_HID, false),
+                arguments(Board.PORTENTA_H7, Capability.BLUETOOTH_HID, false),
+                arguments(Board.LILYGO_T_DISPLAY_S3, Capability.OTA, true),
+                arguments(Board.M5_CARDPUTER, Capability.OTA, true),
+                arguments(Board.NANO_ESP32, Capability.OTA, false),
+                arguments(Board.AI_THINKER_ESP32_CAM, Capability.OTA, false),
+                arguments(Board.UNO_R4_WIFI, Capability.OTA, false),
+                arguments(Board.PORTENTA_H7, Capability.OTA, false),
                 arguments(Board.M5_CARDPUTER, Capability.TLS_EMAIL, true),
                 arguments(Board.PICO_2_W, Capability.HTTPS_CLIENT, true),
                 arguments(Board.PICO_2_W, Capability.HTTPS_SERVER, true),
@@ -891,7 +907,7 @@ class BoardTest {
     }
 
     @Test
-    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM and the TLS server")
+    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM, the TLS server, a built-in USB host and the Bluetooth keyboard")
     void shouldSupportEveryGeneralCapabilityOnTheUnoR4WiFi() {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
@@ -899,7 +915,10 @@ class BoardTest {
                         && capability != Capability.M5_BATTERY && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM
-                        && capability != Capability.ONBOARD_SD_CARD)
+                        && capability != Capability.ONBOARD_SD_CARD
+                        && capability != Capability.USB_HOST
+                        && capability != Capability.BLUETOOTH_HID
+                        && capability != Capability.OTA)
                 .allMatch(Board.UNO_R4_WIFI::supports);
     }
 

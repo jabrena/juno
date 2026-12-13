@@ -11,6 +11,7 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The Arduino ESP32-family core. {@code delay()}/{@code delayMicroseconds()} and {@code yield()} are
@@ -211,9 +212,25 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return "using JunoTcpClient = WiFiClient;\n";
     }
 
+    /**
+     * The TLS client's includes. mbedTLS 3 (the Espressif 3.x cores, such as the LILYGO T-Display-S3's) dropped
+     * {@code mbedtls_sha256_ret}, which mbedTLS 2 (Arduino's 2.x core on the Nano ESP32) still needs, so the SPKI pin
+     * check hashes through {@code JUNO_SHA256}, chosen by the version the core ships.
+     */
     @Override
     public String httpsInclude() {
-        return "#include <WiFiClientSecure.h>\n";
+        return """
+                #include <WiFiClientSecure.h>
+                #include "mbedtls/version.h"
+                #include "mbedtls/x509_crt.h"
+                #include "mbedtls/pk.h"
+                #include "mbedtls/sha256.h"
+                #if MBEDTLS_VERSION_MAJOR >= 3
+                #define JUNO_SHA256(input, length, output) mbedtls_sha256(input, length, output, 0)
+                #else
+                #define JUNO_SHA256(input, length, output) mbedtls_sha256_ret(input, length, output, 0)
+                #endif
+                """;
     }
 
     /**
@@ -239,8 +256,26 @@ final class Esp32CoreRuntime implements CoreRuntime {
                       }
                       using WiFiClientSecure::connect;
                       int connect(const char* host, uint16_t port) override {
-                        if (!juno_esp_tls_clock()) return 0;
-                        return WiFiClientSecure::connect(host, port);
+                        if (!juno_esp_tls_clock()) {
+                          juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                          return 0;
+                        }
+                        int result = WiFiClientSecure::connect(host, port);
+                        if (result != 0 && juno_tls_spki_pinning_configured()) {
+                          const mbedtls_x509_crt* peer = getPeerCertificate();
+                          uint8_t der[1024];
+                          int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                              const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
+                          uint8_t digest[32];
+                          if (written <= 0 || JUNO_SHA256(der + sizeof(der) - written, written, digest) != 0
+                              || !juno_tls_spki_matches(digest)) {
+                            juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                            stop();
+                            return 0;
+                          }
+                        }
+                        juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
+                        return result;
                       }
                     };
                     """;
@@ -274,8 +309,26 @@ final class Esp32CoreRuntime implements CoreRuntime {
                   }
                   using WiFiClientSecure::connect;
                   int connect(const char* host, uint16_t port) override {
-                    if (!juno_esp_tls_clock()) return 0;
-                    return WiFiClientSecure::connect(host, port);
+                    if (!juno_esp_tls_clock()) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                      return 0;
+                    }
+                    int result = WiFiClientSecure::connect(host, port);
+                    if (result != 0 && juno_tls_spki_pinning_configured()) {
+                      const mbedtls_x509_crt* peer = getPeerCertificate();
+                      uint8_t der[1024];
+                      int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                          const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
+                      uint8_t digest[32];
+                      if (written <= 0 || JUNO_SHA256(der + sizeof(der) - written, written, digest) != 0
+                          || !juno_tls_spki_matches(digest)) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                        stop();
+                        return 0;
+                      }
+                    }
+                    juno_tls_set_error(result == 0 ? JUNO_TLS_ERROR_HANDSHAKE : JUNO_TLS_OK);
+                    return result;
                   }
                 };
                 """.replace("${JUNO_DEFAULT_TRUST}", defaultTrustConfiguration);
@@ -288,20 +341,21 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     @Override
     public String tlsClockHelpers() {
-        return """
+        return runtimeSource.load("common/tls-state.cpp") + """
                 static bool juno_esp_tls_clock() {
-                  if (time(nullptr) < 1700000000) {
+                  if (juno_tls_accept_time(time(nullptr))) return true;
+                  if (time(nullptr) < JUNO_TLS_MIN_VALID_TIME) {
                     configTime(0, 0, "pool.ntp.org", "time.google.com");
-                    for (int attempt = 0; attempt < 100 && time(nullptr) < 1700000000; attempt++) delay(100);
+                    for (int attempt = 0; attempt < 100 && !juno_tls_accept_time(time(nullptr)); attempt++) delay(100);
                   }
-                  return time(nullptr) >= 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
                 """;
     }
 
     @Override
     public String httpsTrustHelpers() {
-        return """
+        return runtimeSource.load("common/https-trust.cpp") + """
                 static const char* juno_runtime_trusted_ca = nullptr;
 
                 // A null certificate goes back to the board's own trust.
@@ -310,9 +364,17 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     juno_runtime_trusted_ca = nullptr;
                     return 1;
                   }
-                  if (length <= 0) return 0;
+                  if (!juno_https_pem_certificate_chain(certificate, length)) {
+                    juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
+                    return 0;
+                  }
                   juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate);
+                  juno_tls_set_error(JUNO_TLS_OK);
                   return 1;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t* primary, int32_t primaryLength,
+                    const uint8_t* backup, int32_t backupLength) {
+                  return juno_tls_configure_spki_pins(primary, primaryLength, backup, backupLength) ? 1 : 0;
                 }
                 """;
     }
@@ -331,7 +393,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
     @Override
     public String smtpStarttlsTrust() {
         return CertificateBundle.cPem("juno_smtp_ca", runtimeSource.load("esp32/ca-certificates.pem")) + """
-                  if (!juno_esp_tls_clock()) return -13;
+                  if (!juno_esp_tls_clock()) return JUNO_TLS_ERROR_INVALID_TIME;
                   client.setCACert(juno_smtp_ca);""";
     }
 
@@ -374,11 +436,24 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     private String taskWatchdogSetup(int timeoutSeconds) {
         return switch (core) {
-            case ESP32_CAM, M5STACK_ESP32 -> "esp_task_wdt_config_t config = {" + timeoutSeconds * 1000 + "u, 0u, true};\n"
+            case ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> "esp_task_wdt_config_t config = {" + timeoutSeconds * 1000 + "u, 0u, true};\n"
                     + "if (esp_task_wdt_init(&config) == ESP_ERR_INVALID_STATE) esp_task_wdt_reconfigure(&config);\n"
                     + "esp_task_wdt_add(nullptr);";
             default -> "esp_task_wdt_init(" + timeoutSeconds + "u, true);\nesp_task_wdt_add(nullptr);";
         };
+    }
+
+    /** The T-Display-S3's ST7789 panel, driven through M5GFX's LovyanGFX classes on the S3's 8-bit i80 bus. */
+    @Override
+    public Optional<String> displayPanelIncludes() {
+        return core == ArduinoCore.ESP32_S3 ? Optional.of("#include <M5GFX.h>\n#include <lgfx/v1/panel/Panel_ST7789.hpp>\n") : Optional.empty();
+    }
+
+    @Override
+    public Optional<String> displayPanelHelpers() {
+        return core == ArduinoCore.ESP32_S3
+                ? Optional.of(runtimeSource.load("esp32/t-display-s3-panel.cpp"))
+                : Optional.empty();
     }
 
     @Override
@@ -466,6 +541,41 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return new BleNames("JunoBLEDevice", "JunoBLECharacteristic", "juno_ble");
     }
 
+    /**
+     * The core's BLE server and HID device. Not its {@code HIDKeyboardTypes.h}: the adapter carries its own US layout,
+     * since that header's enumerators clash with M5Cardputer's keyboard macros.
+     */
+    @Override
+    public String bleKeyboardIncludes() {
+        return """
+                #include <BLEDevice.h>
+                #include <BLEHIDDevice.h>
+                #include <BLEServer.h>
+                #include <BLESecurity.h>
+                """;
+    }
+
+    @Override
+    public String bleKeyboardHelpers() {
+        return runtimeSource.load("esp32/ble-keyboard.cpp");
+    }
+
+    /** The core's {@code Update} library, ESP-IDF's OTA calls, and mbedTLS for the image's SHA-256. */
+    @Override
+    public String otaIncludes() {
+        return """
+                #include <Update.h>
+                #include "esp_ota_ops.h"
+                #include "mbedtls/version.h"
+                #include "mbedtls/sha256.h"
+                """;
+    }
+
+    @Override
+    public String otaHelpers() {
+        return runtimeSource.load("esp32/ota.cpp");
+    }
+
     /** The core's TinyUSB HID mouse, which the adapter below names {@code Mouse}. */
     @Override
     public String mouseIncludes() {
@@ -486,6 +596,15 @@ final class Esp32CoreRuntime implements CoreRuntime {
                 #include <freertos/task.h>
                 #include <xtensa/hal.h>
                 """;
+    }
+
+    /**
+     * Both cores run Java at once and every Juno thread is a FreeRTOS task with its own stack, so a TLS handshake on
+     * one carrier gives the runtime lock up and the other carrier, typically the program's frame loop, keeps drawing.
+     */
+    @Override
+    public boolean releasesLockDuringNativeCalls() {
+        return true;
     }
 
     /** FreeRTOS tasks carry the stacks; the backend preempts at safepoints rather than from a tick. */

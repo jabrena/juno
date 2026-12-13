@@ -12,6 +12,7 @@ import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -45,13 +46,33 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     }
 
     /**
+     * {@code Wire} is the H7's I2C0 (D11/D12, Hat Carrier header pins 27/28), {@code Wire1} its internal bus and
+     * {@code Wire2} its I2C2 (PH12/PH11, header pins 3/5, the Grove Base Hat's I2C sockets).
+     */
+    @Override
+    public List<String> i2cBuses() {
+        return List.of("Wire", "Wire1", "Wire2");
+    }
+
+    /**
+     * {@code Serial} is the USB console. {@code Serial1} is D13/D14 (Hat Carrier header pins 29/32), {@code Serial2}
+     * PA15/PF6 and {@code Serial3} PJ8/PJ9 (header pins 8/10, the Grove Base Hat's UART socket).
+     */
+    @Override
+    public List<String> uartPorts() {
+        return List.of("", "Serial1", "Serial2", "Serial3");
+    }
+
+    /**
      * The Hat Carrier's Raspberry Pi header reaches STM32 pins that have no Arduino number, so the core's raw pin
-     * indices are accepted under the names {@code GPIO159} (PI5), {@code GPIO160} (PI6) and {@code GPIO161} (PI7).
-     * Those are the variant's own indices into its pin table, which the core's {@code digitalWrite} also takes.
+     * indices are accepted under the names {@code GPIO159} (PI5, pin 16), {@code GPIO160} (PI6, pin 15) and
+     * {@code GPIO161} (PI7, pin 18). {@code GPIO14} is the variant's D14 (PA9, {@code Serial1} TX, pin 32), past the
+     * {@code D0}..{@code D13} names. Those are the variant's own indices into its pin table, which the core's
+     * {@code digitalWrite} also takes.
      */
     @Override
     public String gpioAdditionalDigitalPins() {
-        return "159, 160, 161, -1";
+        return "14, 159, 160, 161, -1";
     }
 
     /** The H7's SPI FIFO fed directly: the core's own transfer sends one byte per driver call. */
@@ -81,6 +102,21 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public boolean hasSe050C2() {
         return true;
+    }
+
+    /**
+     * The H7's full-speed USB controller in host mode, the Hat Carrier's USB-A socket, through Arduino's
+     * {@code Arduino_USBHostMbed5} library (not bundled with the core: {@code arduino-cli lib install
+     * Arduino_USBHostMbed5}). The USB-C port keeps the serial monitor.
+     */
+    @Override
+    public String usbHostIncludes() {
+        return "#include <Arduino_USBHostMbed5.h>\n#include \"USBHost/USBHost.h\"\n";
+    }
+
+    @Override
+    public String usbHostHelpers() {
+        return runtimeSource.load("mbed/usb-host.cpp");
     }
 
     /** The Portenta H7's 8 MiB external SDRAM backs the model-memory ABI used by the JLM1 engine. */
@@ -115,7 +151,18 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                 #include "MbedSSLClient.h"
                 #include "mbedtls/ssl.h"
                 #include "mbedtls/x509_crt.h"
+                #include "mbedtls/pk.h"
+                #include "mbedtls/sha256.h"
                 """;
+    }
+
+    /**
+     * The shared TLS state (accepted-time lower bound, diagnostics, SPKI pins): emitted for every HTTPS, SMTP and POP3
+     * program, ahead of {@link #httpsTrustHelpers} and {@link #httpsHelpers}, which both use it.
+     */
+    @Override
+    public String tlsClockHelpers() {
+        return runtimeSource.load("common/tls-state.cpp");
     }
 
     /**
@@ -161,17 +208,17 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                   juno_tls_clock_udp.stop();
                   if (seconds <= 2208988800ul) return false;
                   set_time(static_cast<time_t>(seconds - 2208988800ul));
-                  return time(nullptr) > 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
 
                 // The first UDP exchange after Wi-Fi joins can be lost, so the time is asked for up to three times.
                 static bool juno_portenta_tls_clock() {
                   for (int attempt = 0; attempt < 3; attempt++) {
-                    if (time(nullptr) > 1700000000) return true;
+                    if (juno_tls_accept_time(time(nullptr))) return true;
                     if (juno_portenta_tls_clock_once()) return true;
                     delay(500);
                   }
-                  return time(nullptr) > 1700000000;
+                  return juno_tls_accept_time(time(nullptr));
                 }
 
                 // A date as one number that orders like the date itself.
@@ -226,25 +273,78 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                         now.tm_min, now.tm_sec);
                     for (const mbedtls_x509_crt* crt = chain; crt != nullptr; crt = crt->next) {
                       if (juno_time_key(crt->valid_to.year, crt->valid_to.mon, crt->valid_to.day, crt->valid_to.hour,
-                              crt->valid_to.min, crt->valid_to.sec) < current) return false;
+                              crt->valid_to.min, crt->valid_to.sec) < current) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_CERTIFICATE_EXPIRED);
+                        return false;
+                      }
                       if (juno_time_key(crt->valid_from.year, crt->valid_from.mon, crt->valid_from.day,
-                              crt->valid_from.hour, crt->valid_from.min, crt->valid_from.sec) > current) return false;
+                              crt->valid_from.hour, crt->valid_from.min, crt->valid_from.sec) > current) {
+                        juno_tls_set_error(JUNO_TLS_ERROR_CERTIFICATE_NOT_YET_VALID);
+                        return false;
+                      }
+                    }
+                    return true;
+                  }
+
+                  bool juno_spki_matches() {
+                    if (!juno_tls_spki_pinning_configured() || !client) return true;
+                    TLSSocket* tls = static_cast<TLSSocket*>(client->getSocket());
+                    const mbedtls_x509_crt* peer = tls == nullptr ? nullptr
+                        : mbedtls_ssl_get_peer_cert(tls->get_ssl_context());
+                    uint8_t der[1024];
+                    // Mbed TLS 2.x declares the key non-const although it only reads it; the peer cert is const.
+                    int written = peer == nullptr ? 0 : mbedtls_pk_write_pubkey_der(
+                        const_cast<mbedtls_pk_context*>(&peer->pk), der, sizeof(der));
+                    uint8_t digest[32];
+                    if (written <= 0 || mbedtls_sha256_ret(der + sizeof(der) - written, written, digest, 0) != 0
+                        || !juno_tls_spki_matches(digest)) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_PIN_MISMATCH);
+                      return false;
                     }
                     return true;
                   }
 
                   int connect(const char* host, uint16_t port) override {
-                    if (!juno_portenta_tls_clock()) return 0;
-                    if (juno_portenta_ca_chain() == nullptr) return 0;
+                    if (!juno_portenta_tls_clock()) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TIME);
+                      return 0;
+                    }
+                    if (juno_portenta_ca_chain() == nullptr) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_UNTRUSTED_ROOT);
+                      return 0;
+                    }
                     if (!client) newMbedClient();
                     static_cast<JunoPortentaTlsClient*>(client.get())->juno_host = host;
-                    if (WiFiSSLClient::connect(host, port) != 1) return 0;
-                    if (juno_certificates_current()) return 1;
+                    if (WiFiSSLClient::connect(host, port) != 1) {
+                      juno_tls_set_error(JUNO_TLS_ERROR_HANDSHAKE);
+                      return 0;
+                    }
+                    if (juno_certificates_current() && juno_spki_matches()) {
+                      juno_tls_set_error(JUNO_TLS_OK);
+                      return 1;
+                    }
                     stop();
                     return 0;
                   }
                 };
                 """.replace("${HOST}", server.host()).replace("${PORT}", Integer.toString(server.port()));
+    }
+
+    @Override
+    public String httpsTrustHelpers() {
+        return """
+                // The shared chain is built once from the bundled roots, so a custom CA cannot replace it at runtime;
+                // a context without one (an SPKI-pinning context, say) keeps those roots and is accepted.
+                extern "C" int32_t juno_http_set_trusted_certificate(const uint8_t* certificate, int32_t) {
+                  if (certificate == nullptr) return 1;
+                  juno_tls_set_error(JUNO_TLS_ERROR_INVALID_TRUST);
+                  return 0;
+                }
+                extern "C" int32_t juno_http_set_spki_pins(const uint8_t* primary, int32_t primaryLength,
+                    const uint8_t* backup, int32_t backupLength) {
+                  return juno_tls_configure_spki_pins(primary, primaryLength, backup, backupLength) ? 1 : 0;
+                }
+                """;
     }
 
     /**
@@ -515,16 +615,26 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
         return carrierCount > 1 ? Optional.of(runtimeSource.load("mbed/double-dual.cpp")) : Optional.empty();
     }
 
+    /**
+     * With two carriers the flash splits 1.5 MB M7 + 0.5 MB M4 instead of the core's default 1 MB + 1 MB: the M4 image
+     * is only a carrier, and a large program such as DOOM does not fit in the 768 KB the default leaves the M7 sketch.
+     * Both images build with the same split, so the M7 starts the M4 image where it is uploaded.
+     */
+    @Override
+    public String fqbnOptions(int carrierCount) {
+        return dualCarrier(carrierCount, ",split=75_25");
+    }
+
     /** With two carriers, main's setup() starts the M4 carrier image before it runs main. */
     @Override
     public String mainLauncher(int carrierCount) {
-        return carrierCount > 1 ? "juno_launch_main" : "";
+        return dualCarrier(carrierCount, "juno_launch_main");
     }
 
     @Override
     public Optional<CoprocessorImage> coprocessorImage(int carrierCount) {
         return carrierCount > 1
-                ? Optional.of(new CoprocessorImage(threadRuntime.mbedM4Carrier(), ":target_core=cm4"))
+                ? Optional.of(new CoprocessorImage(threadRuntime.mbedM4Carrier(), ",target_core=cm4"))
                 : Optional.empty();
     }
 
@@ -578,7 +688,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     @Override
     public String volatileLoadFence(int carrierCount) {
-        return carrierCount > 1 ? "bl juno_cache_acquire_saving" : "";
+        return dualCarrier(carrierCount, "bl juno_cache_acquire_saving");
     }
 
     @Override
@@ -705,5 +815,10 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
 
     private CompileException unsupported(String feature) {
         return Architecture.THUMB2.unsupported(feature + " on the Portenta H7");
+    }
+
+    /** {@code text} when threads run on more than one carrier, else {@code ""}. */
+    private static String dualCarrier(int carrierCount, String text) {
+        return carrierCount > 1 ? text : "";
     }
 }

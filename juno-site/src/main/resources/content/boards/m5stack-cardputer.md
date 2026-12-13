@@ -1,6 +1,6 @@
 ---
 title: "M5Stack Cardputer"
-description: "Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi and USB HID."
+description: "Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard."
 layout: page
 ---
 
@@ -49,6 +49,7 @@ point for its peripherals.
 | `@Watchdog` | ✓ | ESP32-S3 task watchdog; the timeout is rounded up to whole seconds. | |
 | Battery | ✓ | `MCU.getBattery()`: estimated level and voltage. | [`M5CardputerBatteryLevel`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/battery/M5CardputerBatteryLevel.java) |
 | USB HID mouse | ✓ | `MCU.getMouse()` through TinyUSB; shares the USB port with `Serial`. | [`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) |
+| Bluetooth LE HID keyboard | ✓ | `MCU.getBluetoothKeyboard()`: pairs with a laptop as a wireless keyboard through the core's NimBLE HID service. | [`CardputerSlideClicker`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/CardputerSlideClicker.java) |
 | UUIDs and double-precision math | ✓ | Hardware random UUIDs and the Xtensa double-precision math implementation. | [`UuidValues`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java), [`MathFunctionsDoublePrecision`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java) |
 | Virtual threads and structured concurrency | ✓ | Virtual threads, structured task scopes and scoped values run on the dual-carrier scheduler. | [`VirtualThreads`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/VirtualThreads.java), [`StructuredConcurrency`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/StructuredConcurrency.java), [`ScopedValuesPrecision`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/ScopedValuesPrecision.java) |
 
@@ -195,6 +196,42 @@ another program to stop it.
 
 [`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) moves the host pointer around a square on every board with a USB HID mouse. The native TinyUSB device may receive a new serial-port path after flashing: use `arduino-cli board list` and pass
 that new `/dev/cu.usbmodem...` path as `-Djuno.port` if the monitor does not attach.
+
+### Bluetooth keyboard: a slide changer
+
+`MCU.getBluetoothKeyboard()` makes the Cardputer a Bluetooth LE HID keyboard. The laptop pairs with it like any wireless
+keyboard; after that, `write` sends one keystroke. A key is a printable ASCII character, typed on the US layout, or one
+of the `BluetoothKeyboard` constants (`LEFT_ARROW`, `RIGHT_ARROW`, `PAGE_DOWN`, `F5`, the modifiers...):
+
+```java
+BluetoothKeyboard clicker = MCU.getBluetoothKeyboard();
+clicker.begin("Juno Clicker");
+while (true) {
+    if (clicker.isConnected()) {
+        clicker.write(BluetoothKeyboard.RIGHT_ARROW);   // next slide
+    }
+    Delay.millis(5000);
+}
+```
+
+[`CardputerSlideClicker`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/CardputerSlideClicker.java)
+turns the Cardputer into a presentation clicker. It listens to the four keys printed with arrows: `;` sends Up Arrow,
+`,` Left Arrow, `.` Down Arrow and `/` Right Arrow, so the slides move in either direction. Every other key does
+nothing. The screen shows `Pairing...` until a laptop connects and `Paired` after it does. Below the status, the four
+arrows show which one was sent last. Flash it with:
+
+```bash
+./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.hid.CardputerSlideClicker \
+  -Djuno.board=m5stack-cardputer -Djuno.port=<PORT>
+```
+
+Pair **Juno Clicker** once from the laptop's Bluetooth settings. After a disconnect the Cardputer advertises again, so
+the laptop reconnects on its own. To unpair, hold **Fn** and press **esc** (the top-left key): the Cardputer drops the laptop,
+forgets the pairing and shows `Pairing...` again; remove **Juno Clicker** on the laptop as well before pairing it
+again. On a Mac the first pairing opens the
+Keyboard Setup Assistant, because macOS does not know the keyboard's layout; quit it, as a clicker only sends arrow
+keys.
 
 ## Build and run
 

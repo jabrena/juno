@@ -231,4 +231,18 @@ class UsbHostShieldTest {
         assertThat(usb.bulkOut(1, data, 0, 100, 64)).isEqualTo(100);
         assertThat(bus.uartOut()).hasSize(100).startsWith(0, 1, 2).endsWith(98, 99);
     }
+
+    @Test
+    @DisplayName("Is a UsbHost whose error codes are the interface's")
+    void shouldShareTheUsbHostErrorCodes() {
+        UsbHost usb = new UsbHostShield(new FakeUsbBus().gpio, new FakeUsbBus());
+
+        assertThat(usb).isInstanceOf(UsbHostShield.class);
+        assertThat(UsbHostShield.ERROR_NAK).isEqualTo(UsbHost.ERROR_NAK);
+        assertThat(UsbHostShield.ERROR_STALL).isEqualTo(UsbHost.ERROR_STALL);
+        assertThat(UsbHostShield.ERROR_TIMEOUT).isEqualTo(UsbHost.ERROR_TIMEOUT);
+        assertThat(UsbHostShield.ERROR_NO_RESPONSE).isEqualTo(UsbHost.ERROR_NO_RESPONSE);
+        assertThat(UsbHostShield.ERROR_NO_DATA).isEqualTo(UsbHost.ERROR_NO_DATA);
+        assertThat(UsbHostShield.ERROR_NOT_ATTACHED).isEqualTo(UsbHost.ERROR_NOT_ATTACHED);
+    }
 }

@@ -227,7 +227,7 @@ class RuntimeConfigTest {
                 .hasMessageContaining("UNO R4 WiFi")
                 .hasMessageContaining("juno.Xmx can be at most 25736 bytes")
                 .hasMessageContaining("32768 bytes internal SRAM")
-                .hasMessageContaining("never uses PSRAM");
+                .hasMessageContaining("never uses external memory");
     }
 
     @ParameterizedTest(name = "accepts known-good arena on {0}")

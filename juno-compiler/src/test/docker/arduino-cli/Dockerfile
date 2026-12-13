@@ -59,5 +59,8 @@ RUN arduino-cli lib install M5Cardputer@1.1.1 \
 # The UNO R3 reaches the retired shield's HDG104 module through the legacy WiFi library.
 RUN arduino-cli lib install WiFi@1.2.7
 
+# The Portenta H7's full-speed USB host (the Hat Carrier's USB-A socket) behind PortentaHatCarrier.getUsbHost().
+RUN arduino-cli lib install Arduino_USBHostMbed5@0.3.1
+
 WORKDIR /sketches
 CMD ["sleep", "infinity"]

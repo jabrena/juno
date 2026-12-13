@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -133,6 +135,28 @@ class XtensaAsmBackendTest {
                     Operation[] mixed = {new Doubler(), square, captured};
                     Serial.println(square.apply(raw) + captured.apply(1) + bound.apply(2)
                             + factory.create(raw).plus(3) + mixed[raw % 3].apply(4));
+                }
+            }
+            """;
+
+    private static final String THREADS_WITH_MATH = """
+            package demo;
+            import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+            import io.github.jabrena.juno.annotations.Board;
+            import io.github.jabrena.juno.hardware.MCU;
+            import io.github.jabrena.juno.hardware.serial.Serial;
+            @Board(ArduinoNanoEsp32Board.class)
+            public final class NanoThreadMath {
+                public static void main(String[] args) throws InterruptedException {
+                    int reading = MCU.getGpio().analogRead(MCU.getGpio().analogPin("A0"));
+                    Thread worker = Thread.startVirtualThread(() -> Serial.println(reading));
+                    worker.join();
+                    float total = 0f;
+                    for (int index = 0; index < reading; index++) {
+                        total = Math.max(total, Math.abs(index - reading * 0.5f));
+                    }
+                    Serial.println(Math.min(reading, 7));
+                    Serial.println((int) total);
                 }
             }
             """;
@@ -564,6 +588,151 @@ class XtensaAsmBackendTest {
                 .doesNotContain("#include <Mouse.h>");
         // A first move begins the HID class itself, so a program need not call begin() first
         assertThat(result.runtimeShim()).contains("void move(signed char x, signed char y) {\n    begin();");
+    }
+
+    @Test
+    @DisplayName("Lowers BluetoothKeyboard to a HID-over-GATT keyboard on the core's BLE library")
+    void shouldLowerTheBluetoothKeyboardToTheCoreBleHidDevice() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoBluetoothKeyboard", """
+                        BluetoothKeyboard keyboard = MCU.getBluetoothKeyboard();
+                        keyboard.begin("Juno Keys");
+                        if (keyboard.isConnected()) {
+                            keyboard.write(BluetoothKeyboard.RIGHT_ARROW);
+                            keyboard.press(BluetoothKeyboard.LEFT_SHIFT);
+                            keyboard.release(BluetoothKeyboard.LEFT_SHIFT);
+                            keyboard.releaseAll();
+                            keyboard.unpair();
+                        }
+                """, "import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;");
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_ble_keyboard_begin\n",
+                "call8 juno_ble_keyboard_is_connected\n", "call8 juno_ble_keyboard_write\n",
+                "call8 juno_ble_keyboard_press\n", "call8 juno_ble_keyboard_release\n",
+                "call8 juno_ble_keyboard_release_all\n", "call8 juno_ble_keyboard_unpair\n");
+        assertThat(result.runtimeShim())
+                .contains("#include <BLEHIDDevice.h>\n", "static uint8_t juno_ble_keyboard_ascii(int32_t c)",
+                        "extern \"C\" void juno_ble_keyboard_begin(const char* name)",
+                        "security->setAuthenticationMode(ESP_LE_AUTH_BOND);", "BLEDevice::startAdvertising();",
+                        "extern \"C\" void juno_ble_keyboard_unpair()", "ble_store_clear();",
+                        "esp_ble_remove_bond_device(bonded[i].bd_addr);")
+                // The keyboard is a BLE server: the central's scan and client stay out of the sketch, and the core's
+                // HIDKeyboardTypes.h, whose enumerators clash with M5Cardputer's KEY_* macros, is never included
+                .doesNotContain("#include <BLEScan.h>", "juno_ble_connect", "HIDKeyboardTypes.h");
+    }
+
+    @Test
+    @DisplayName("The Cardputer's NimBLE build gets the same Bluetooth keyboard as the Bluedroid boards")
+    void shouldLowerTheCardputerBluetoothKeyboard() throws Exception {
+        // When
+        CompilationResult result = compileSource("demo.CardputerBluetoothKeyboard", """
+                package demo;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
+                @Board(M5StackCardputerBoard.class)
+                public final class CardputerBluetoothKeyboard {
+                    public static void main(String[] args) {
+                        BluetoothKeyboard keyboard = MCU.getBluetoothKeyboard();
+                        keyboard.begin("Juno Clicker");
+                        keyboard.write(BluetoothKeyboard.LEFT_ARROW);
+                    }
+                }
+                """, "m5stack-cardputer");
+
+        // Then
+        assertThat(result.runtimeShim()).contains("#include <BLEHIDDevice.h>\n", "juno_ble_keyboard_write(int32_t key)",
+                        // macOS only creates the keyboard over an encrypted link: on NimBLE the Report References
+                        // need encryption to read, so the host pairs before it reads the HID service
+                        "getDescriptorByUUID(reportReference)->setAccessPermissions(",
+                        "security->setAuthenticationMode(true, false, true);",
+                        "BLESecurity::startSecurity(desc->conn_handle);")
+                .doesNotContain("Serial.printf");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"lilygo-t-display-s3", "m5stack-cardputer"})
+    @DisplayName("Lowers Ota to the core's Update library, a SHA-256 check and the ESP-IDF rollback calls")
+    void shouldLowerOtaToTheCoreUpdateLibrary(String board) throws Exception {
+        // When
+        CompilationResult result = compileSource("demo.OtaUpdate", """
+                package demo;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.ota.Ota;
+                public final class OtaUpdate {
+                    public static void main(String[] args) {
+                        Ota ota = MCU.getOta();
+                        byte[] buffer = new byte[16];
+                        if (ota.isPendingVerify()) {
+                            ota.confirm();
+                        }
+                        if (ota.runningSlot() < 0) {
+                            ota.rollback();
+                        }
+                        if (ota.begin(16) == Ota.OK && ota.write(buffer, 16) == 16
+                                && ota.end("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff") == Ota.OK) {
+                            ota.restart();
+                        }
+                        ota.abort();
+                    }
+                }
+                """, board);
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_ota_begin\n", "call8 juno_ota_write\n",
+                "call8 juno_ota_end\n", "call8 juno_ota_abort\n", "call8 juno_ota_is_pending_verify\n",
+                "call8 juno_ota_confirm\n", "call8 juno_ota_rollback\n", "call8 juno_ota_restart\n",
+                "call8 juno_ota_running_slot\n");
+        assertThat(result.runtimeShim())
+                .contains("#include <Update.h>\n", "#include \"esp_ota_ops.h\"\n",
+                        // the program confirms each updated image itself, so the core must not do it at startup
+                        "extern \"C\" bool verifyRollbackLater() {\n  return true;",
+                        "extern \"C\" int32_t juno_ota_end(const char* sha256)",
+                        "return JUNO_OTA_ERROR_CHECKSUM;", "esp_ota_mark_app_valid_cancel_rollback();",
+                        "esp_ota_mark_app_invalid_rollback_and_reboot();");
+    }
+
+    @Test
+    @DisplayName("A program without Ota leaves the updater and the rollback hook out of the sketch")
+    void shouldLeaveOtaOutOfProgramsThatDoNotUseIt() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoNoOta", """
+                        Delay.millis(1);
+                """, "import io.github.jabrena.juno.util.Delay;");
+
+        // Then
+        assertThat(result.runtimeShim()).doesNotContain("Update.h", "verifyRollbackLater", "juno_ota_");
+    }
+
+    @Test
+    @DisplayName("Lowers a Wi-Fi scan to the core's scan results, passing the name buffer's length")
+    void shouldLowerTheWifiScan() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoWifiScan", """
+                        Wifi wifi = MCU.getWifi();
+                        byte[] name = new byte[32];
+                        int count = wifi.scanNetworks();
+                        for (int i = 0; i < count; i++) {
+                            int length = wifi.scannedSsid(i, name);
+                            int strength = wifi.scannedRssi(i) + wifi.scannedChannel(i) + wifi.scannedBand(i)
+                                    + wifi.scannedSecurity(i);
+                            if (length + strength == 0 && wifi.scannedJoinable(i)
+                                    && wifi.status() == Wifi.STATUS_SSID_NOT_FOUND) {
+                                wifi.begin("Juno", "secret");
+                            }
+                        }
+                """, "import io.github.jabrena.juno.hardware.net.Wifi;");
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_wifi_scan_networks\n", "call8 juno_wifi_scanned_ssid\n",
+                "call8 juno_wifi_scanned_rssi\n", "call8 juno_wifi_scanned_channel\n",
+                "call8 juno_wifi_scanned_band\n", "call8 juno_wifi_scanned_security\n",
+                "call8 juno_wifi_scanned_joinable\n");
+        assertThat(result.runtimeShim()).contains("String ssid = WiFi.SSID(static_cast<uint8_t>(index));",
+                "bool enterprise = mode == WIFI_AUTH_WPA2_ENTERPRISE;",
+                "if (WiFi.SSID(static_cast<uint8_t>(i)) == ssid) {");
     }
 
     @Test
@@ -1111,7 +1280,7 @@ class XtensaAsmBackendTest {
     }
 
     @Test
-    @DisplayName("Threads get safepoints on method entry and backedges, a global entry symbol and a main-exit join")
+    @DisplayName("Threads get armed safepoints on method entry and backedges, a global entry symbol and a main-exit join")
     void shouldLowerThreadsWithSafepoints() throws Exception {
         // Given
         CompilationResult result = compileSource("demo.NanoThreads", THREADS);
@@ -1122,11 +1291,35 @@ class XtensaAsmBackendTest {
                 .contains("call8 juno_thread_start_virtual\n", "call8 juno_thread_join\n")
                 .contains("call8 juno_monitor_enter\n", "call8 juno_monitor_exit\n")
                 .contains("call8 juno_thread_backedge\n", "call8 juno_thread_main_exit\n")
-                .containsPattern("entry a1, \\d+\n(    s32i a\\d, a1, \\d+\n)*    call8 juno_thread_safepoint\n")
-                .doesNotContain("call8 juno_backedge_yield\n", "juno_java_code_start");
+                .containsPattern("entry a1, \\d+\n(?:    s32i a\\d, a1, \\d+\n)*    movi a8, juno_safepoint_armed\n"
+                        + "    l32i a8, a8, 0\n    beqz a8, (\\.Lsafepointskip\\d+)\n    call8 juno_thread_safepoint\n\\1:\n")
+                .containsPattern("    bnez a8, (\\.Lsafepointarmed\\d+)\n    call8 juno_backedge_yield\n"
+                        + "    j (\\.Lsafepointdone\\d+)\n\\1:\n    call8 juno_thread_backedge\n\\2:\n")
+                .doesNotContain("juno_java_code_start",
+                        "call8 juno_thread_backedge\n    call8 juno_thread_backedge\n",
+                        "call8 juno_java_leave\n    call8 juno_throw_pending\n");
         assertThat(result.runtimeShim())
-                .contains("#include <freertos/semphr.h>", "xTaskCreatePinnedToCore(juno_esp32_entry", "juno_thread_backedge")
+                .contains("#include <freertos/semphr.h>", "xTaskCreatePinnedToCore(juno_esp32_entry", "juno_thread_backedge",
+                        "volatile uint8_t juno_safepoint_armed[4]", "juno_live_threads_changed();")
                 .doesNotContain("juno_preempt_tick");
+    }
+
+    @Test
+    @DisplayName("With threads, a backedge polls once and Math and the pending-exception poll take no runtime lock")
+    void shouldCallPureShimsWithoutTheRuntimeLock() throws Exception {
+        // Given
+        CompilationResult result = compileSource("demo.NanoThreadMath", THREADS_WITH_MATH);
+
+        // When
+        String assembly = result.assembly();
+
+        // Then
+        assertThat(assembly).contains("call8 juno_math_max_float\n", "call8 juno_math_abs_float\n",
+                "call8 juno_math_min_int\n", "call8 juno_java_leave\n");
+        for (String bracketed : assembly.split("call8 juno_java_leave\n")) {
+            String locked = bracketed.substring(0, Math.max(0, bracketed.indexOf("call8 juno_java_return\n")));
+            assertThat(locked).doesNotContain("call8 juno_math_", "call8 juno_throw_pending\n");
+        }
     }
 
     @Test

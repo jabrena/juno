@@ -19,7 +19,7 @@ import io.github.jabrena.juno.util.Delay;
 public final class GroveSensorWiringMonitor {
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         Serial.begin(BaudRate.BAUD_115200);
         GrovePirMotion pir = new GrovePirMotion(MCU.getGpio());
         GroveAnalogGas gas = new GroveAnalogGas(MCU.getGpio());

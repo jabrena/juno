@@ -40,6 +40,7 @@ class ArduinoCliTest {
             // Then
             List<String> expected = new ArrayList<>(List.of("arduino-cli", "compile", "--fqbn", fqbn));
             expected.addAll(buildProperties);
+            expected.addAll(List.of("--output-dir", sketch.resolve("build").toAbsolutePath().normalize().toString()));
             expected.add(sketch.toAbsolutePath().normalize().toString());
             assertThat(executor.invocations()).containsExactly(captured(expected));
         }
@@ -78,7 +79,10 @@ class ArduinoCliTest {
                     Arguments.of(Board.UNO_R4_WIFI.fqbn(), "Blink", List.of()),
                     Arguments.of(Board.UNO_R3.fqbn(), "Blink", List.of()),
                     Arguments.of(Board.PORTENTA_H7.fqbn(), "Doom",
-                            List.of("--build-property", "compiler.cpp.extra_flags=-DUSE_BLOCK_DEVICE_INTERFACE=1")));
+                            List.of("--build-property", "compiler.cpp.extra_flags=-DUSE_BLOCK_DEVICE_INTERFACE=1")),
+                    Arguments.of(Board.PORTENTA_H7.fqbn() + ":split=75_25", "Doom",
+                            List.of("--build-property", "compiler.cpp.extra_flags=-DUSE_BLOCK_DEVICE_INTERFACE=1")),
+                    Arguments.of(Board.PORTENTA_H7.fqbn() + ":split=75_25,target_core=cm4", "DoomM4", List.of()));
         }
     }
 

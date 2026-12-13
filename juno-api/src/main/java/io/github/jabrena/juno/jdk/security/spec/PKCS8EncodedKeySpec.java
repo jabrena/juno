@@ -17,7 +17,7 @@ public final class PKCS8EncodedKeySpec implements KeySpec {
     }
 
     /** The length of the DER encoding, read from its outer length field. */
-    public int encodedLength() {
+    int encodedLength() {
         return length;
     }
 }

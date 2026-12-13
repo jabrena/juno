@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.jdk.net.http;
 
 import io.github.jabrena.juno.jdk.net.URI;
+import io.github.jabrena.juno.jdk.net.UriHttp;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -12,6 +13,7 @@ import java.time.Duration;
  * <p>Its headers are kept as the bytes the board sends, at most {@value #HEADERS_CAPACITY} of them, so a request
  * without headers allocates no header buffer. As in the JDK, {@code Connection}, {@code Content-Length},
  * {@code Expect}, {@code Host} and {@code Upgrade} are set by the client and rejected here.
+ *
  */
 public final class HttpRequest {
     /** The most bytes of header lines ({@code Name: value\r\n} each) a request can carry. */
@@ -29,7 +31,6 @@ public final class HttpRequest {
     private final byte[] headerBytes;
     private final int headersLength;
     private final int timeoutMillis;
-
     private HttpRequest(RequestBuilder builder, URI uri) {
         this.uri = uri;
         this.method = builder.method;
@@ -158,9 +159,6 @@ public final class HttpRequest {
     public interface BodyPublisher {
         /** The body's length in bytes. */
         long contentLength();
-
-        /** The bytes to send, valid up to {@link #contentLength()}. Board-side only: a program never calls this. */
-        byte[] bodyBytes();
     }
 
     /** The available {@link BodyPublisher}s. */
@@ -232,8 +230,7 @@ public final class HttpRequest {
             return length;
         }
 
-        @Override
-        public byte[] bodyBytes() {
+        byte[] bodyBytes() {
             return bytes;
         }
     }
@@ -251,7 +248,7 @@ public final class HttpRequest {
 
         @Override
         public Builder uri(URI uri) {
-            if (!uri.isHttp()) {
+            if (!UriHttp.isHttp(uri)) {
                 throw new IllegalArgumentException("Unsupported URI scheme: " + uri.toString());
             }
             if (uri.getHost() == null) {
@@ -282,7 +279,7 @@ public final class HttpRequest {
         @Override
         public Builder setHeader(String name, String value) {
             RequestHeaders.check(name, value);
-            ownHeaders();
+            ownHeaders(lineLength(name, value));
             headersLength = RequestHeaders.remove(headerBytes, headersLength, name);
             appendHeader(name, value);
             return this;
@@ -329,7 +326,7 @@ public final class HttpRequest {
             method = name;
             // Read here, not when the request is sent: a program that never calls this, or POST or PUT, then needs no
             // body publisher at all, and the client calls none.
-            bodyBytes = publisher.bodyBytes();
+            bodyBytes = bodyBytes(publisher);
             bodyLength = (int) publisher.contentLength();
             return this;
         }
@@ -352,21 +349,39 @@ public final class HttpRequest {
         }
 
         private void appendHeader(String name, String value) {
-            ownHeaders();
+            ownHeaders(lineLength(name, value));
             headersLength = RequestHeaders.append(headerBytes, headersLength, name, value);
         }
 
-        /** Gives the builder a header buffer of its own: a first one, or a copy of the one a built request shares. */
-        @SuppressWarnings("ReferenceEquality") // NO_HEADERS is the immutable empty-buffer sentinel.
-        private void ownHeaders() {
-            if (headerBytes == NO_HEADERS || headersShared) {
-                byte[] own = new byte[HEADERS_CAPACITY];
-                for (int i = 0; i < headersLength; i++) {
-                    own[i] = headerBytes[i];
-                }
-                headerBytes = own;
-                headersShared = false;
-            }
+        /** The bytes {@code name: value} and its line end take. */
+        private static int lineLength(String name, String value) {
+            return name.length() + 2 + value.length() + 2;
         }
+
+        /**
+         * Gives the builder a header buffer of its own with room for {@code extra} more bytes: a first one, a copy of
+         * the one a built request shares, or a larger one. It is sized to the headers, not to
+         * {@value HttpRequest#HEADERS_CAPACITY} bytes, so a request with one short header costs a few dozen bytes; it
+         * at least doubles when it grows, and never passes the limit, which {@link RequestHeaders#append} enforces.
+         */
+        @SuppressWarnings("ReferenceEquality") // NO_HEADERS is the immutable empty-buffer sentinel.
+        private void ownHeaders(int extra) {
+            int needed = headersLength + extra;
+            boolean empty = headerBytes == NO_HEADERS;
+            if (!empty && !headersShared && needed <= headerBytes.length) {
+                return;
+            }
+            int grown = empty || headersShared ? needed : Math.max(needed, 2 * headerBytes.length);
+            byte[] own = new byte[Math.min(HEADERS_CAPACITY, grown)];
+            for (int i = 0; i < headersLength; i++) {
+                own[i] = headerBytes[i];
+            }
+            headerBytes = own;
+            headersShared = false;
+        }
+    }
+
+    static byte[] bodyBytes(BodyPublisher publisher) {
+        return ((ByteArrayPublisher) publisher).bodyBytes();
     }
 }

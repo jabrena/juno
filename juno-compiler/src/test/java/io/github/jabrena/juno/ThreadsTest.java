@@ -406,6 +406,26 @@ class ThreadsTest {
     }
 
     @Test
+    @DisplayName("On the ESP32's two carriers a connect gives the runtime lock up, so a TLS handshake no longer stalls the other carrier")
+    void shouldReleaseTheRuntimeLockForAConnectOnTheEsp32() throws Exception {
+        // Given
+        String esp32 = parallelHttpsProgramShim("ArduinoNanoEsp32Board");
+        String esp32OneCarrier = parallelHttpsProgramShim("ArduinoNanoEsp32Board", ONE_CARRIER);
+        String portenta = parallelHttpsProgramShim("ArduinoPortentaH7Board");
+
+        // When & Then: the lock is given up and taken back at the same depth, with no scheduler handoff
+        assertThat(esp32).contains("static bool juno_native_leave(JunoNativeCall& call) {\n  call.depth = 0u;\n"
+                        + "  while (juno_runtime_owned()) {\n    juno_runtime_exit();",
+                        "static void juno_native_return(JunoNativeCall& call) {\n  while (call.depth > 0u) {\n"
+                        + "    juno_runtime_enter();",
+                        "juno_native_leave(call);", "juno_native_return(call);")
+                .doesNotContain("This port keeps the runtime through a blocking library call.", "JUNO_SLOT_NATIVE;");
+        // One ESP32 carrier has no lock to give up, and the dual-carrier Portenta keeps its handshakes one at a time.
+        assertThat(esp32OneCarrier).contains("This port keeps the runtime through a blocking library call.");
+        assertThat(portenta).doesNotContain("call.depth = 0u;");
+    }
+
+    @Test
     @DisplayName("On the Portenta's single carrier a connect leaves the runtime, so a TLS handshake no longer holds up the other threads")
     void shouldLeaveTheRuntimeForAConnectOnThePortenta() throws Exception {
         // Given

@@ -37,6 +37,8 @@ class ApiArchitectureTest {
                     "io.github.jabrena.juno.util..", "io.github.jabrena.juno.annotations..",
                     "io.github.jabrena.juno.robotics..", "io.github.jabrena.juno.jdk..",
                     "io.github.jabrena.juno.javax..", "io.github.jabrena.juno.ai..", "java..",
+                    // The JDK's TrustManager marker, so a Juno-only trust manager fits a javax.net.ssl.TrustManager[]
+                    "javax.net.ssl..",
                     "org.jspecify.annotations..")
             .because("programs compile against juno-api alone, so it must not use the compiler or third-party code");
 

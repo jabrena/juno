@@ -403,7 +403,7 @@ public final class FakeUsbBus implements Spi {
             case 0x52 -> receive(0xA5, 0x5A, 0x03, 0, 0, 0, 0x06, 1, 0, 0);
             case 0x50 -> receive(0xA5, 0x5A, 0x14, 0, 0, 0, 0x04, 0x28, 20, 1, 2,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-            case 0x20 -> receive(0xA5, 0x5A, 0x05, 0, 0, 0x40, 0x81);
+            case 0x20, 0x21 -> receive(0xA5, 0x5A, 0x05, 0, 0, 0x40, 0x81);
             default -> {
                 // STOP, RESET: no response
             }

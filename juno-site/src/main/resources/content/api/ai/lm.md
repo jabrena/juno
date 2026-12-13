@@ -51,9 +51,9 @@ card. `LanguageModelSdCardSecretStoreChat` is the separate SD-card variant for t
 ./mvnw -f juno-examples/pom.xml compile juno:verify \
   -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat \
   -Djuno.board=arduino-portenta-h7 \
-  -Djuno.lm.model=../juno-ai/juno-models/src/main/resources/lm/JUNO.BIN
+  -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
 ```
 
 The Nano ESP32 and ESP32-CAM use PSRAM; the Portenta H7 uses external SDRAM. The web example reads Wi-Fi credentials
 from the Secret Store and does not require an SD card. `JUNO.BIN` is maintained in
-`juno-ai/juno-models/src/main/resources/lm/`.
+`juno-examples/src/main/resources/ai/lm/`.

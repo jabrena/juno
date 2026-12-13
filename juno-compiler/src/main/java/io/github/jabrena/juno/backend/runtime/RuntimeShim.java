@@ -186,7 +186,7 @@ public final class RuntimeShim {
             shim.append(core.mouseIncludes());
         }
         if (uses(ShimFeature.M5_DEVICE)) {
-            shim.append("#include <M5Cardputer.h>\n");
+            shim.append(core.displayPanelIncludes().orElse("#include <M5Cardputer.h>\n"));
         }
         if (uses(ShimFeature.SERVO)) {
             shim.append("#include <Servo.h>\n");
@@ -201,11 +201,20 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleIncludes());
         }
-        if (uses(ShimFeature.I2C)) {
+        if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
+            shim.append(core.bleKeyboardIncludes());
+        }
+        if (uses(ShimFeature.OTA)) {
+            shim.append(core.otaIncludes());
+        }
+        if (usesAny(ShimFeature.I2C, ShimFeature.I2C_BUS)) {
             shim.append("#include <Wire.h>\n");
         }
         if (uses(ShimFeature.SE050)) {
             shim.append("#include <Arduino_SE05X.h>\n");
+        }
+        if (uses(ShimFeature.USB_HOST)) {
+            shim.append(core.usbHostIncludes());
         }
         if (uses(ShimFeature.NVS)) {
             shim.append("#include <Preferences.h>\n");
@@ -316,12 +325,19 @@ public final class RuntimeShim {
     }
 
     private void appendPeripheralHelpers(StringBuilder shim) {
-        shim.append(ioRuntime.preludeFor(features, carrierCount, nativeCalls()));
-        if (uses(ShimFeature.M5_DEVICE)) {
-            shim.append(runtimeSource.load("common/m5-device.cpp"));
-        }
-        if (uses(ShimFeature.M5_DISPLAY)) {
-            shim.append(runtimeSource.load("common/m5-display.cpp"));
+        shim.append(ioRuntime.preludeFor(features, carrierCount, nativeCalls(), lockReleasingCalls()));
+        Optional<String> displayPanel = core.displayPanelHelpers();
+        if (displayPanel.isPresent()) {
+            if (uses(ShimFeature.M5_DISPLAY)) {
+                shim.append(displayPanel.get());
+            }
+        } else {
+            if (uses(ShimFeature.M5_DEVICE)) {
+                shim.append(runtimeSource.load("common/m5-device.cpp"));
+            }
+            if (uses(ShimFeature.M5_DISPLAY)) {
+                shim.append(runtimeSource.load("common/m5-display.cpp"));
+            }
         }
         if (uses(ShimFeature.M5_KEYBOARD)) {
             shim.append(runtimeSource.load("common/m5-keyboard.cpp"));
@@ -342,6 +358,12 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleHelpers());
             shim.append(shimLibraries.bleCentralHelpers(uses(ShimFeature.THREADS), core.bleNames()));
+        }
+        if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
+            shim.append(core.bleKeyboardHelpers());
+        }
+        if (uses(ShimFeature.OTA)) {
+            shim.append(core.otaHelpers());
         }
         if (uses(ShimFeature.CAMERA)) {
             shim.append(core.cameraHelpers());
@@ -398,8 +420,17 @@ public final class RuntimeShim {
         if (uses(ShimFeature.I2C)) {
             shim.append(shimLibraries.i2cHelpers(core.i2cPinSetup(), core.i2cBus()));
         }
+        if (uses(ShimFeature.I2C_BUS)) {
+            shim.append(shimLibraries.i2cBusHelpers(core.i2cBuses(), core.i2cBus(), core.i2cPinSetup()));
+        }
+        if (uses(ShimFeature.UART)) {
+            shim.append(shimLibraries.uartHelpers(core.uartPorts()));
+        }
         if (uses(ShimFeature.SE050)) {
             shim.append(shimLibraries.se050Helpers());
+        }
+        if (uses(ShimFeature.USB_HOST)) {
+            shim.append(core.usbHostHelpers());
         }
         if (uses(ShimFeature.NVS)) {
             shim.append(core.nvsHelpers());
@@ -457,12 +488,14 @@ public final class RuntimeShim {
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"))),
                 new ShimFeatureBlock(ShimFeature.INPUT_STREAMS, shimLibraries::inputStreamHelpers),
                 new ShimFeatureBlock(ShimFeature.STRING_FROM_BYTES, shimLibraries::stringFromBytesHelpers)));
-        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.SMTP, ShimFeature.SMTP_TLS,
+        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING,
+                ShimFeature.SMTP, ShimFeature.SMTP_TLS,
                 ShimFeature.POP3)) {
             shim.append(core.tlsClockHelpers());
         }
-        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.SMTP_TLS, ShimFeature.POP3)) {
-            if (uses(ShimFeature.HTTPS_TRUSTED_CERTIFICATE)) {
+        if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING,
+                ShimFeature.SMTP_TLS, ShimFeature.POP3)) {
+            if (usesAny(ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING)) {
                 shim.append(core.httpsTrustHelpers());
             }
             shim.append(core.httpsHelpers(uses(ShimFeature.HTTPS_TRUSTED_CERTIFICATE)));
@@ -540,6 +573,12 @@ public final class RuntimeShim {
     /** Whether a blocking library call leaves the runtime: one carrier, a port that allows it, and I/O to make it. */
     private boolean nativeCalls() {
         return uses(ShimFeature.THREADS) && carrierCount == 1 && core.releasesDuringNativeCalls()
+                && ioRuntime.needed(features);
+    }
+
+    /** Whether a blocking library call gives the runtime lock up: several carriers and a core that allows it. */
+    private boolean lockReleasingCalls() {
+        return uses(ShimFeature.THREADS) && carrierCount > 1 && core.releasesLockDuringNativeCalls()
                 && ioRuntime.needed(features);
     }
 

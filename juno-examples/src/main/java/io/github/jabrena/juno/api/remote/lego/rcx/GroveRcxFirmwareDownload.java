@@ -21,7 +21,7 @@ public final class GroveRcxFirmwareDownload {
     }
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         GroveInfraredReceiver receiver = new GroveInfraredReceiver(shield.getD4());
         GroveInfraredEmitter emitter = new GroveInfraredEmitter(shield.getD3());
         RcxLink link = new RcxLink(emitter, receiver, MCU.getClock());

@@ -56,6 +56,7 @@ public final class RplidarA2 {
     private static final int COMMAND_STOP = 0x25;
     private static final int COMMAND_RESET = 0x40;
     private static final int COMMAND_SCAN = 0x20;
+    private static final int COMMAND_FORCE_SCAN = 0x21;
     private static final int COMMAND_GET_INFO = 0x50;
     private static final int COMMAND_GET_HEALTH = 0x52;
     private static final int COMMAND_SET_MOTOR_PWM = 0xF0;
@@ -169,8 +170,21 @@ public final class RplidarA2 {
 
     /** Starts the measurement stream. Returns {@code false} when the lidar does not acknowledge it. */
     public boolean startScan() {
+        return startScan(COMMAND_SCAN);
+    }
+
+    /**
+     * Starts the measurement stream with {@code FORCE_SCAN}, which the lidar honours even when it does not consider its
+     * motor speed stable; use it when {@link #startScan()} is not acknowledged. Returns {@code false} when the lidar
+     * does not acknowledge it either.
+     */
+    public boolean startForceScan() {
+        return startScan(COMMAND_FORCE_SCAN);
+    }
+
+    private boolean startScan(int request) {
         stop();
-        send(COMMAND_SCAN);
+        send(request);
         filled = 0;
         revolutionStarted = false;
         revolutions = 0;

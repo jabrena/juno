@@ -54,7 +54,8 @@ public final class AvrRuntimeShim {
 
     /** Shim features this board's runtime does not have; the linker's capability checks normally stop them first. */
     private static final Set<ShimFeature> UNSUPPORTED = EnumSet.of(ShimFeature.LED_MATRIX, ShimFeature.MOUSE,
-            ShimFeature.BLUETOOTH_LE, ShimFeature.SMTP, ShimFeature.SYSTEM_ARRAYCOPY);
+            ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_KEYBOARD, ShimFeature.OTA,
+            ShimFeature.SMTP, ShimFeature.SYSTEM_ARRAYCOPY);
 
     private final CoreRuntime core;
     private final ResolvedRuntimeConfig config;
@@ -119,7 +120,7 @@ public final class AvrRuntimeShim {
         if (uses(ShimFeature.SERVO)) {
             shim.append("#include <Servo.h>\n");
         }
-        if (uses(ShimFeature.I2C)) {
+        if (usesAny(ShimFeature.I2C, ShimFeature.I2C_BUS)) {
             shim.append("#include <Wire.h>\n");
         }
         if (uses(ShimFeature.SPI)) {
@@ -194,6 +195,9 @@ public final class AvrRuntimeShim {
                 new ShimFeatureBlock(ShimFeature.PARALLEL_BUS, core::parallelBusHelpers),
                 new ShimFeatureBlock(ShimFeature.INFRARED, shimLibraries::infraredHelpers),
                 new ShimFeatureBlock(ShimFeature.I2C, shimLibraries::i2cHelpers),
+                new ShimFeatureBlock(ShimFeature.I2C_BUS,
+                        () -> shimLibraries.i2cBusHelpers(core.i2cBuses(), core.i2cBus(), core.i2cPinSetup())),
+                new ShimFeatureBlock(ShimFeature.UART, () -> shimLibraries.uartHelpers(core.uartPorts())),
                 new ShimFeatureBlock(ShimFeature.SPI, () -> shimLibraries.spiHelpers(core)),
                 new ShimFeatureBlock(ShimFeature.EEPROM, shimLibraries::eepromHelpers),
                 new ShimFeatureBlock(ShimFeature.MEMORY, shimLibraries::memoryHelpers),

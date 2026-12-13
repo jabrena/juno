@@ -23,14 +23,18 @@
  *       {@value io.github.jabrena.juno.jdk.net.http.HttpRequest.BodyPublishers#STRING_CAPACITY} bytes),
  *       {@code ofByteArray} and {@code noBody}. A body without a {@code Content-Type} header is sent as
  *       {@code application/json}, the board's default, where the JDK sends none;</li>
- *   <li>responses: {@code BodyHandlers.ofByteArray()} and {@code BodyHandlers.ofString()}. With
+ *   <li>responses: {@code BodyHandlers.ofByteArray()}, {@code BodyHandlers.ofString()} and
+ *       {@code BodyHandlers.ofInputStream()}. With
  *       {@code ofByteArray()} the client receives the body into a buffer of fixed capacity,
  *       {@value io.github.jabrena.juno.jdk.net.http.HttpClient#BODY_CAPACITY} bytes, refilled by each request and
  *       zero-filled past the bytes received, so a longer body is truncated and {@code body().length} is the capacity
  *       rather than the size received; that path allocates nothing per request. With {@code ofString()} the body is a
  *       {@code String} of every byte received, not decoded, sized to the response ({@code Content-Length}, or grown
  *       as a chunked body arrives), with no limit but the free memory: a body that does not fit fails the request
- *       with an {@code IOException};</li>
+ *       with an {@code IOException}. With {@code ofInputStream()} the body stays on the connection and is read with
+ *       {@code read(buffer, offset, length)} into the program's own buffer, with no size limit; the board keeps one
+ *       such body open at a time, and closing the stream, reading it to its end or a later {@code ofInputStream()}
+ *       request closes its connection;</li>
  *   <li>{@code headers()}: {@code firstValue} and {@code firstValueAsLong}, from a buffer of
  *       {@value io.github.jabrena.juno.jdk.net.http.HttpClient#RESPONSE_HEADERS_CAPACITY} bytes that each request
  *       refills; a program that never reads headers or follows redirects keeps a 16-byte buffer instead;</li>
@@ -42,7 +46,8 @@
  *       {@value io.github.jabrena.juno.jdk.net.http.HttpClient#DEFAULT_TIMEOUT_MILLIS} ms; no response within it
  *       throws {@link io.github.jabrena.juno.jdk.net.http.HttpTimeoutException};</li>
  *   <li>the client allocates its buffers once, when it is built. With {@code ofByteArray()} and no redirect,
- *       {@code send} allocates nothing, as the response is the client's own; with {@code ofString()} each response
+ *       {@code send} allocates nothing, as the response is the client's own, and the same holds for
+ *       {@code ofInputStream()}; with {@code ofString()} each response
  *       allocates its {@code String}, and each redirect followed allocates the next {@code URI};</li>
  *   <li>a request that fails throws {@link java.io.IOException}, as the JDK does.</li>
  * </ul>

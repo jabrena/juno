@@ -15,6 +15,10 @@ record SketchFiles(Path assembly) {
         return assembly.resolveSibling(baseName() + ".ino");
     }
 
+    Path cbom() {
+        return assembly.resolveSibling(baseName() + ".cbom.json");
+    }
+
     private String baseName() {
         String fileName = assembly.getFileName().toString();
         int dot = fileName.lastIndexOf('.');

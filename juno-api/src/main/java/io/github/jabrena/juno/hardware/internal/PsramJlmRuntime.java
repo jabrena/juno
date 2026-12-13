@@ -1,6 +1,6 @@
 package io.github.jabrena.juno.hardware.internal;
 
-import io.github.jabrena.juno.hardware.Psram;
+import io.github.jabrena.juno.hardware.ExternalMemory;
 import io.github.jabrena.juno.util.Random;
 import org.jspecify.annotations.Nullable;
 
@@ -16,7 +16,7 @@ final class PsramJlmRuntime implements JlmRuntime {
 
     @Override
     public @Nullable ModelMemory allocate(int bytes) {
-        int handle = Psram.allocate(bytes);
+        int handle = ExternalMemory.allocate(bytes);
         return handle < 0 ? null : new PsramModelMemory(handle);
     }
 

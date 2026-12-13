@@ -16,7 +16,7 @@ import io.github.jabrena.juno.util.Delay;
 public final class GroveLightMonitor {
 
     public static void main(String[] args) {
-        GroveBaseShield shield = new GroveBaseShield(MCU.getGpio());
+        GroveBaseShield shield = new GroveBaseShield();
         Serial.begin(BaudRate.BAUD_115200);
         LightDetector light = new GroveLightV12(MCU.getGpio(), shield.getA2(), GroveLightV12.ADC_10_BIT);
         Delay.millis(1000);

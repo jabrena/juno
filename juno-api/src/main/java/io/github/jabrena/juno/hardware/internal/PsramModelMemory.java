@@ -1,6 +1,6 @@
 package io.github.jabrena.juno.hardware.internal;
 
-import io.github.jabrena.juno.hardware.Psram;
+import io.github.jabrena.juno.hardware.ExternalMemory;
 
 /**
  * A {@link ModelMemory} in a PSRAM buffer. The row loops are native: on the board they are the language model's only
@@ -13,7 +13,7 @@ final class PsramModelMemory implements ModelMemory {
 
     PsramModelMemory(int handle) {
         this.handle = handle;
-        this.size = Psram.capacity(handle);
+        this.size = ExternalMemory.capacity(handle);
     }
 
     @Override
@@ -23,12 +23,12 @@ final class PsramModelMemory implements ModelMemory {
 
     @Override
     public int readByte(int offset) {
-        return Psram.readByte(handle, offset);
+        return ExternalMemory.readByte(handle, offset);
     }
 
     @Override
     public void write(int offset, byte[] source, int length) {
-        check(Psram.write(handle, offset, source, 0, length));
+        check(ExternalMemory.write(handle, offset, source, 0, length));
     }
 
     @Override
@@ -70,7 +70,7 @@ final class PsramModelMemory implements ModelMemory {
 
     @Override
     public void release() {
-        Psram.release(handle);
+        ExternalMemory.release(handle);
     }
 
     private static void checkRange(int capacity, int offset, int length) {
