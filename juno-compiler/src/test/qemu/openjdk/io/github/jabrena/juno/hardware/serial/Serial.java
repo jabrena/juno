@@ -22,6 +22,14 @@ public final class Serial {
         System.out.println(value);
     }
 
+    public static void print(char value) {
+        System.out.print(value);
+    }
+
+    public static void println(char value) {
+        System.out.println(value);
+    }
+
     public static void print(int value) {
         System.out.print(value);
     }
