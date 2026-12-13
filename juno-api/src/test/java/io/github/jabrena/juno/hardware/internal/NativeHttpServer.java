@@ -67,6 +67,11 @@ public final class NativeHttpServer {
         responses.add(new Response(status, contentType, body));
     }
 
+    /** Records a flash resource response with {@code resource:} and the resource path as its body. */
+    public static void respondResource(int status, String resourcePath, String contentType) {
+        responses.add(new Response(status, contentType, "resource:" + resourcePath));
+    }
+
     public static void respond(int status, String contentType, StringBuilder body) {
         responses.add(new Response(status, contentType, body.toString()));
     }
