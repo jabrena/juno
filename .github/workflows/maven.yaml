@@ -850,18 +850,10 @@ jobs:
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
           -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
-      - name: Generate an UNO R3 LLVM sketch
-        timeout-minutes: 20
+      - name: Compare UNO R3 Group 1 examples with ASM and LLVM
+        timeout-minutes: 90
         env:
           AVR_LLVM_HOME: ${{ runner.temp }}/avr-clang
-        run: >-
-          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile
-          -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink
-          -Djuno.board=arduino-uno-r3 -Djuno.backend=llvm -Djuno.llvm.home="$AVR_LLVM_HOME"
-          -Djuno.outputDirectory="$RUNNER_TEMP/uno-r3-sketch"
-      - name: Compile the UNO R3 LLVM sketch in Docker
-        timeout-minutes: 30
-        env:
           ARDUINO_CLI_IMAGE: ${{ needs.arduino-cli-image.outputs.ref }}
         run: |
           set -euo pipefail
@@ -875,14 +867,20 @@ jobs:
             echo "Arduino CLI image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
             sleep $((attempt * 10))
           done
-          docker run --rm \
-            -v "$RUNNER_TEMP/uno-r3-sketch:/sketches:ro" \
-            "$ARDUINO_CLI_IMAGE" \
-            arduino-cli compile --fqbn arduino:avr:uno /sketches/BlinkAsm
+          bash .github/scripts/compare-llvm-avr-group1.sh \
+            "$AVR_LLVM_HOME" "$ARDUINO_CLI_IMAGE" "$RUNNER_TEMP/uno-r3-group1" 2
+      - name: Publish UNO R3 Group 1 comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: uno-r3-group1-asm-llvm
+          path: ${{ runner.temp }}/uno-r3-group1
+          if-no-files-found: ignore
+          retention-days: 14
 
   llvm-renesas:
     name: Compile UNO R4 WiFi examples with the LLVM backend
-    needs: [changes, arduino-cli-image, integration-build]
+    needs: [changes, llvm-avr-image, arduino-cli-image, integration-build]
     if: needs.changes.outputs.arduino == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -898,13 +896,28 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Prepare the installed ARM LLVM toolchain
+      - name: Extract the pinned ARM LLVM toolchain
+        # The upstream LLVM 22.1.4 release in the AVR image is built with every target, ARM included;
+        # the runner's Ubuntu clang is a different version and fails the backend's pinned-version check.
         timeout-minutes: 20
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/arm-clang/bin"
-          ln -s "$(command -v clang)" "$RUNNER_TEMP/arm-clang/bin/clang"
+          for attempt in 1 2 3 4 5; do
+            if timeout 600 docker pull "${{ needs.llvm-avr-image.outputs.ref }}"; then
+              break
+            fi
+            if [[ "$attempt" == 5 ]]; then
+              exit 1
+            fi
+            echo "LLVM image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
+            sleep $((attempt * 10))
+          done
+          container="$(docker create "${{ needs.llvm-avr-image.outputs.ref }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/arm-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arm-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --version
           printf 'int f(void) { return 0; }\n' > "$RUNNER_TEMP/arm-clang/probe.c"
           "$RUNNER_TEMP/arm-clang/bin/clang" --target=arm-none-eabi -mcpu=cortex-m4 \
             -c "$RUNNER_TEMP/arm-clang/probe.c" -o "$RUNNER_TEMP/arm-clang/probe.o"

@@ -652,6 +652,31 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("An UNO R3 double-to-float conversion calls the runtime and stores its i32 bits as the float")
+    void shouldStoreTheAvrDoubleToFloatBitsAsTheFloatWord() throws Exception {
+        CompilationResult result = compile("DoubleToFloat", """
+                import io.github.jabrena.juno.hardware.serial.Serial;
+
+                public class DoubleToFloat {
+                    private static double value = 2.5;
+
+                    public static void main(String[] args) {
+                        Serial.begin(9600);
+                        float single = (float) value;
+                        Serial.println(single);
+                    }
+                }
+                """, UNO_R3, copyingClang());
+
+        // clang rejected 'bitcast float' of the call's i32 result before: the bits are stored as they come
+        assertThat(result.assembly()).containsPattern(
+                "(%t\\d+) = call i32 \\(i64\\) @juno_d2f\\(i64 %t\\d+\\)\\n  store i32 \\1, ptr")
+                .doesNotContain("fptrunc");
+        // and the AVR runtime that defines juno_d2f is linked, or the sketch fails with an undefined reference
+        assertThat(result.runtimeShim()).contains("extern \"C\" juno_f32 juno_d2f(juno_f64 value)");
+    }
+
+    @Test
     @DisplayName("Compiles an UNO R3 program with a real AVR LLVM toolchain")
     void shouldCompileUnoR3WithARealToolchain() throws Exception {
         String home = System.getenv("JUNO_AVR_LLVM_HOME");
@@ -691,6 +716,28 @@ class LlvmBackendTest {
         assertThatThrownBy(() -> failing.compile("", "xtensa-esp-elf", "esp32s3"))
                 .isInstanceOf(CompileException.class)
                 .hasMessageContaining("clang rejected the generated LLVM IR", "error: bad module");
+    }
+
+    @Test
+    @DisplayName("Rejects an LLVM installation with the wrong version")
+    void shouldRejectWrongLlvmVersion() throws Exception {
+        LlvmToolchain wrongVersion = new LlvmToolchain(
+                fakeClang("wrong-version", "18.1.8", "avr arm xtensa", "cat \"$4\" > \"$6\""));
+
+        assertThatThrownBy(() -> wrongVersion.compile("", "avr", "atmega328p"))
+                .isInstanceOf(CompileException.class)
+                .hasMessageContaining("needs LLVM 22.1.4", "clang version 18.1.8");
+    }
+
+    @Test
+    @DisplayName("Rejects an LLVM installation without the board target")
+    void shouldRejectMissingLlvmTarget() throws Exception {
+        LlvmToolchain withoutAvr = new LlvmToolchain(
+                fakeClang("without-avr", "22.1.4", "arm xtensa", "cat \"$4\" > \"$6\""));
+
+        assertThatThrownBy(() -> withoutAvr.compile("", "avr", "atmega328p"))
+                .isInstanceOf(CompileException.class)
+                .hasMessageContaining("does not provide the avr target");
     }
 
     @Test
@@ -820,9 +867,24 @@ class LlvmBackendTest {
     }
 
     private Path fakeClang(String name, String body) throws IOException {
+        return fakeClang(name, "22.1.4", "avr arm xtensa", body);
+    }
+
+    private Path fakeClang(String name, String version, String targets, String body) throws IOException {
         Path home = temporaryDirectory.resolve(name);
         Path clang = Files.createDirectories(home.resolve("bin")).resolve("clang");
-        Files.writeString(clang, "#!/bin/sh\n" + body + "\n");
+        Files.writeString(clang, """
+                #!/bin/sh
+                if [ "$1" = "--version" ]; then
+                  echo "clang version %s"
+                  exit 0
+                fi
+                if [ "$1" = "--print-targets" ]; then
+                  echo "%s"
+                  exit 0
+                fi
+                %s
+                """.formatted(version, targets, body));
         Files.setPosixFilePermissions(clang, PosixFilePermissions.fromString("rwxr-xr-x"));
         return home;
     }

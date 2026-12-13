@@ -15,6 +15,9 @@ import java.util.List;
  * version, so the toolchain should be pinned.
  */
 public final class LlvmToolchain {
+    /** The LLVM release shared by upstream LLVM and Espressif's LLVM fork. */
+    public static final String VERSION = "22.1.4";
+
     private final Path executable;
 
     /** @param llvmHome an LLVM installation whose {@code bin/clang} has the target's backend */
@@ -28,10 +31,7 @@ public final class LlvmToolchain {
      * with clang's own diagnostics when it rejects the module.
      */
     String compile(String module, String triple, String cpu) {
-        if (!Files.isExecutable(executable)) {
-            throw new CompileException("The LLVM backend needs clang, and " + executable + " is not an executable: "
-                    + "point -Djuno.llvm.home at an LLVM installation with the " + triple + " target");
-        }
+        validate(triple);
         try {
             Path directory = Files.createTempDirectory("juno-llvm");
             try {
@@ -70,6 +70,48 @@ public final class LlvmToolchain {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new CompileException("Interrupted while running " + executable);
+        }
+    }
+
+    private void validate(String triple) {
+        if (!Files.isExecutable(executable)) {
+            throw new CompileException("The LLVM backend needs clang, and " + executable + " is not an executable: "
+                    + "point -Djuno.llvm.home at an LLVM installation with the " + triple + " target");
+        }
+        String version = run(List.of("--version"));
+        if (!version.contains("clang version " + VERSION)) {
+            throw new CompileException("The LLVM backend needs LLVM " + VERSION + ", but " + executable
+                    + " reports:\n" + version.trim());
+        }
+        String targets = run(List.of("--print-targets")).toLowerCase(java.util.Locale.ROOT);
+        String requiredTarget = switch (triple) {
+            case "avr" -> "avr";
+            case "arm-none-eabi" -> "arm";
+            case "xtensa-esp-elf" -> "xtensa";
+            default -> throw new CompileException("The LLVM backend has no toolchain target check for " + triple);
+        };
+        if (!targets.contains(requiredTarget)) {
+            throw new CompileException("LLVM " + VERSION + " at " + executable + " does not provide the "
+                    + requiredTarget + " target required by " + triple);
+        }
+    }
+
+    private String run(List<String> arguments) {
+        try {
+            List<String> command = new java.util.ArrayList<>();
+            command.add(executable.toString());
+            command.addAll(arguments);
+            Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            if (process.waitFor() != 0) {
+                throw new CompileException("Cannot validate LLVM toolchain " + executable + ":\n" + output);
+            }
+            return output;
+        } catch (IOException e) {
+            throw new CompileException("Cannot run " + executable + ": " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new CompileException("Interrupted while validating " + executable);
         }
     }
 }
