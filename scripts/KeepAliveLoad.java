@@ -18,9 +18,9 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManagerFactory;
 
 /**
- * HTTP/1.1 load client for the board HTTP benchmarks. ApacheBench sends HTTP/1.0, which a keep-alive server rightly
- * answers with Connection: close, so ab -k never reuses a connection here; this client keeps one persistent connection
- * per worker and reports how many connections it opened. Passing a CA certificate switches to HTTPS: the server
+ * HTTP/1.1 load client for the board HTTP benchmarks. ApacheBench sends HTTP/1.0; the board keeps those connections open
+ * when ab -k asks with Connection: Keep-Alive, but ab cannot measure HTTPS against a private CA. This client keeps one
+ * persistent connection per worker and reports how many connections it opened. Passing a CA certificate switches to HTTPS: the server
  * certificate must chain to it and match the host (IP addresses included), and each new connection costs a handshake.
  *
  * <p>Usage: java scripts/KeepAliveLoad.java host port path requests concurrency [keepalive|close] [ca.pem]

@@ -9,8 +9,9 @@ or `HttpsServer`, register a handler per path with `createContext`, and `start()
 Connect to Wi-Fi first, since the server listens on the board's network address. The
 [Board features](../../../features/board-features) page lists which boards serve plain HTTP and which serve HTTPS.
 
-The board's server is a bounded subset of the JDK's: it serves one connection at a time, on a virtual thread that
-`start()` launches, so the program's own `main` keeps running.
+The board's server is a bounded subset of the JDK's: it serves a fixed number of connections at a time (two on the
+ESP32 boards and the Portenta H7, and for HTTPS on the Pico 2 W; one on the UNO R4 WiFi and for plain HTTP on the
+Pico 2 W), on virtual threads that `start()` launches, so the program's own `main` keeps running.
 
 ## The API
 
@@ -78,6 +79,41 @@ try (OutputStream output = exchange.getResponseBody()) {
 } catch (IOException closed) {
     // the viewer disconnected
 }
+```
+
+## Connections and keep-alive
+
+The server keeps a connection open after a response with a known length, so the client's next request skips the TCP
+connect and, for HTTPS, the TLS handshake:
+
+- an HTTP/1.1 client's connection stays open unless it sends `Connection: close`;
+- an HTTP/1.0 client's connection stays open only when it sends `Connection: Keep-Alive`, which ApacheBench's `ab -k`
+  does;
+- a response sent with length `0` (unknown length, as in [Streaming](#streaming)) always closes the connection, since
+  its end is the end of the body.
+
+A kept-open response carries `Connection: Keep-Alive` and `Keep-Alive: timeout=N`, the seconds the board waits for
+the connection's next request. Every idle connection holds one of the server's few connections, so the board limits
+how long it waits:
+
+| Wait | Limit |
+|---|---|
+| A new connection's first request | 1 s; 3 s after the TLS handshake on the ESP32 boards and the Portenta H7 |
+| The next request on a kept-open connection, ESP32 boards and Pico 2 W | 5 s, cut short as soon as another client is waiting: the idle connection is closed and the waiting client is served |
+| The next request on a kept-open connection, UNO R4 WiFi and Portenta H7 | 1 s, since their Wi-Fi libraries cannot tell when another client is waiting |
+| The rest of a request once it has started | 5 s |
+
+A browser keeps several idle connections to a site, so a web page served from the board, such as
+`ConnectFourWebGame`, stays responsive: a new connection never waits behind an idle one for long. A client must expect a
+kept-open connection to be closed between requests, as HTTP allows, and resend on a new one.
+
+To measure keep-alive, `ab -k` works for plain HTTP. `scripts/KeepAliveLoad.java` sends HTTP/1.1, keeps one connection
+per worker, reports how many connections it opened, and also measures HTTPS when given the CA certificate that signed
+the board's certificate:
+
+```bash
+java scripts/KeepAliveLoad.java <address> 80 /status 500 2 keepalive
+java scripts/KeepAliveLoad.java <address> 443 /status 500 2 keepalive ca.crt
 ```
 
 ## HTTPS
