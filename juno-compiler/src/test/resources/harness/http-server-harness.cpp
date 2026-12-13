@@ -35,8 +35,10 @@ public:
     if (segment >= segments.size()) return 0;
     return static_cast<int>(segments[segment].size() - cursor);
   }
+  // A kept-open connection whose client has gone quiet: no data, but still connected.
+  bool holdOpen = false;
   bool connected() {
-    if (segment >= segments.size()) return false;
+    if (segment >= segments.size()) return holdOpen;
     return !flaky;
   }
   int read() {
@@ -72,6 +74,14 @@ static void juno_http_release(uint32_t) {}
 static void juno_http_server_transport_release(uint32_t) { releases++; }
 
 static bool juno_http_server_next_client(uint32_t) { return juno_http_server_has_client; }
+
+// The listener: whether another client is queued, as ESP32's and the Pico's WiFiServer::hasClient() report it.
+struct FakeServer {
+  bool queued = false;
+  bool hasClient() { return queued; }
+};
+static FakeServer juno_http_server_listener;
+static FakeServer* juno_http_server_instance = &juno_http_server_listener;
 
 // HTTP_SERVER_ACCEPT
 
@@ -139,6 +149,44 @@ int main() {
   assert(std::memcmp(body, "wrap", 4) == 0);
   assert(std::strcmp(path(), "/wrap") == 0);
   assert(now < nearWrap);
+
+  // A kept-open connection that stays silent holds its worker for the keep-alive limit when nobody else is waiting...
+  juno_http_server_listener.queued = false;
+  juno_http_server_request_keep_alive = true;
+  juno_http_server_clients[0] = SegmentedClient();
+  juno_http_server_clients[0].holdOpen = true;
+  now = 0;
+  assert(juno_http_server_accept(body, sizeof(body)) == -1);
+  assert(now >= JUNO_HTTP_SERVER_KEEP_ALIVE_MS && now < JUNO_HTTP_SERVER_KEEP_ALIVE_MS + 50);
+  // ...but gives it up at once when another client is queued, so that client need not wait out the limit.
+  juno_http_server_listener.queued = true;
+  juno_http_server_request_keep_alive = true;
+  juno_http_server_clients[0] = SegmentedClient();
+  juno_http_server_clients[0].holdOpen = true;
+  now = 0;
+  assert(juno_http_server_accept(body, sizeof(body)) == -1);
+  assert(now < 50);
+  assert(juno_http_server_client(0).stopped);
+  assert(!juno_http_server_request_keep_alive);
+  // A second idle worker keeps its connection while the first one's claim on the queued client stands...
+  juno_http_server_request_keep_alive = true;
+  juno_http_server_clients[0] = SegmentedClient();
+  juno_http_server_clients[0].holdOpen = true;
+  assert(juno_http_server_accept(body, sizeof(body)) == -1);
+  assert(now >= JUNO_HTTP_SERVER_YIELD_CLAIM_MS);
+  // ...and a request on a reused connection is still read while a client is queued.
+  juno_http_server_request_keep_alive = true;
+  length = accept({"GET /again HTTP/1.1\r\n\r\n"}, false, body, sizeof(body));
+  assert(length == 0);
+  assert(std::strcmp(path(), "/again") == 0);
+  // A connection that was just accepted is never closed for a queued client: it waits the first-request limit.
+  juno_http_server_request_keep_alive = false;
+  juno_http_server_clients[0] = SegmentedClient();
+  juno_http_server_clients[0].holdOpen = true;
+  now = 0;
+  assert(juno_http_server_accept(body, sizeof(body)) == -1);
+  assert(now >= JUNO_HTTP_SERVER_IDLE_MS);
+  juno_http_server_listener.queued = false;
 
 #ifdef JUNO_TEST_HEADERS
   // A header is found whatever the case of its name, with the spaces around its value trimmed.

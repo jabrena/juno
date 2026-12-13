@@ -64,8 +64,13 @@ static void juno_http_server_response_head_job(void* argument) {
     juno_http_server_response_append_text("\r\nContent-Length: ");
     juno_http_server_response_append_integer(job->length > 0 ? job->length : 0);
   }
-  juno_http_server_response_append_text(juno_http_server_response_keep_alive ? "\r\nConnection: keep-alive\r\n\r\n"
-                                                                               : "\r\nConnection: close\r\n\r\n");
+  if (juno_http_server_response_keep_alive) {
+    juno_http_server_response_append_text("\r\nConnection: keep-alive\r\nKeep-Alive: timeout=");
+    juno_http_server_response_append_integer(static_cast<int32_t>(juno_http_server_keep_alive_idle_ms() / 1000));
+    juno_http_server_response_append_text("\r\n\r\n");
+  } else {
+    juno_http_server_response_append_text("\r\nConnection: close\r\n\r\n");
+  }
 }
 
 static void juno_http_server_response_flush_job(void*) {
