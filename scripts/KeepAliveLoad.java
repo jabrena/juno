@@ -1,20 +1,29 @@
 import java.io.BufferedInputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.security.cert.CertificateFactory;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManagerFactory;
 
 /**
  * HTTP/1.1 load client for the board HTTP benchmarks. ApacheBench sends HTTP/1.0, which a keep-alive server rightly
  * answers with Connection: close, so ab -k never reuses a connection here; this client keeps one persistent connection
- * per worker and reports how many connections it opened.
+ * per worker and reports how many connections it opened. Passing a CA certificate switches to HTTPS: the server
+ * certificate must chain to it and match the host (IP addresses included), and each new connection costs a handshake.
  *
- * <p>Usage: java scripts/KeepAliveLoad.java host port path requests concurrency [keepalive|close]
+ * <p>Usage: java scripts/KeepAliveLoad.java host port path requests concurrency [keepalive|close] [ca.pem]
  */
 public class KeepAliveLoad {
     public static void main(String[] a) throws Exception {
@@ -24,6 +33,7 @@ public class KeepAliveLoad {
         int total = Integer.parseInt(a[3]);
         int conc = Integer.parseInt(a[4]);
         boolean keepAlive = a.length < 6 || a[5].equals("keepalive");
+        SSLSocketFactory tls = a.length < 7 ? null : trusting(a[6]);
         AtomicInteger next = new AtomicInteger();
         long[] lat = new long[total];
         AtomicInteger connects = new AtomicInteger();
@@ -47,6 +57,14 @@ public class KeepAliveLoad {
                             socket.setTcpNoDelay(true);
                             socket.setSoTimeout(10000);
                             socket.connect(new InetSocketAddress(host, port), 10000);
+                            if (tls != null) {
+                                SSLSocket secure = (SSLSocket) tls.createSocket(socket, host, port, true);
+                                SSLParameters parameters = secure.getSSLParameters();
+                                parameters.setEndpointIdentificationAlgorithm("HTTPS");
+                                secure.setSSLParameters(parameters);
+                                secure.startHandshake();
+                                socket = secure;
+                            }
                             in = new BufferedInputStream(socket.getInputStream());
                             out = socket.getOutputStream();
                             connects.incrementAndGet();
@@ -78,6 +96,20 @@ public class KeepAliveLoad {
         double p99 = ok.length == 0 ? 0 : ok[(int) Math.min(ok.length - 1, Math.ceil(ok.length * 0.99) - 1)] / 1e6;
         System.out.printf(Locale.ROOT, "rps=%.2f mean_ms=%.2f p50_ms=%.2f p99_ms=%.2f ok=%d errors=%d connects=%d%n",
                 done.get() / secs, mean, p50, p99, done.get(), errors.get(), connects.get());
+    }
+
+    /** A TLS socket factory that trusts only the given PEM certificate. */
+    static SSLSocketFactory trusting(String caPem) throws Exception {
+        KeyStore trust = KeyStore.getInstance(KeyStore.getDefaultType());
+        trust.load(null, null);
+        try (InputStream input = new FileInputStream(caPem)) {
+            trust.setCertificateEntry("ca", CertificateFactory.getInstance("X.509").generateCertificate(input));
+        }
+        TrustManagerFactory managers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        managers.init(trust);
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(null, managers.getTrustManagers(), null);
+        return context.getSocketFactory();
     }
 
     /** Reads one response; returns true when the server asked to close the connection. */
