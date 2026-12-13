@@ -138,7 +138,7 @@ public class HttpServer {
         int length = NativeHttpServer.accept(exchange.requestBuffer(), bodyCapacity);
         if (length < 0) return false;
         String path = NativeHttpServer.path();
-        HttpContext match = matchingContext(path);
+        HttpContext match = matchingContext(contexts, path);
         if (match == null) {
             exchange.getResponseHeaders().set("Content-Type", "text/plain");
             exchange.sendResponseHeaders(404, 9);
@@ -154,19 +154,16 @@ public class HttpServer {
         return true;
     }
 
-    private @Nullable HttpContext matchingContext(String path) {
-        for (HttpContext context = contexts; context != null; context = context.next()) {
-            String prefix = context.path();
-            if (hasPrefix(path, prefix)) return context;
+    /**
+     * The first context, most specific first, whose prefix starts {@code path}. The path's length and hash are taken
+     * once per request rather than once per context.
+     */
+    static @Nullable HttpContext matchingContext(@Nullable HttpContext first, String path) {
+        int length = path.length();
+        int hash = path.hashCode();
+        for (HttpContext context = first; context != null; context = context.next()) {
+            if (context.matches(path, length, hash)) return context;
         }
         return null;
-    }
-
-    private static boolean hasPrefix(String value, String prefix) {
-        if (prefix.length() > value.length()) return false;
-        for (int index = 0; index < prefix.length(); index++) {
-            if (value.charAt(index) != prefix.charAt(index)) return false;
-        }
-        return true;
     }
 }

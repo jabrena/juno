@@ -86,6 +86,58 @@ class HttpServerConfigurationTest {
     }
 
     @Test
+    void dispatchPicksTheMostSpecificMatchingPrefix() {
+        HttpHandler handler = exchange -> {
+        };
+        HttpContext root = new HttpContext("/", handler, null);
+        HttpContext api = new HttpContext("/api", handler, null);
+        HttpContext led = new HttpContext("/api/led", handler, null);
+        HttpContext lcd = new HttpContext("/api/lcd", handler, null);
+        HttpContext mailbox = new HttpContext("/api/v1/mailbox/", handler, null);
+        HttpContext ordered = null;
+        for (HttpContext context : new HttpContext[] {root, api, led, lcd, mailbox}) {
+            ordered = HttpServer.insertOrdered(ordered, context);
+        }
+
+        // Exact matches, including siblings that share all but their last character
+        assertThat(HttpServer.matchingContext(ordered, "/api/led")).isSameAs(led);
+        assertThat(HttpServer.matchingContext(ordered, "/api/lcd")).isSameAs(lcd);
+        assertThat(HttpServer.matchingContext(ordered, "/api")).isSameAs(api);
+        assertThat(HttpServer.matchingContext(ordered, "/")).isSameAs(root);
+        // Longer paths fall to their longest prefix
+        assertThat(HttpServer.matchingContext(ordered, "/api/led/on")).isSameAs(led);
+        assertThat(HttpServer.matchingContext(ordered, "/api/v1/mailbox/0f8fad5b-d9cb")).isSameAs(mailbox);
+        assertThat(HttpServer.matchingContext(ordered, "/api/lex")).isSameAs(api);
+        assertThat(HttpServer.matchingContext(ordered, "/apix")).isSameAs(api);
+        assertThat(HttpServer.matchingContext(ordered, "/status")).isSameAs(root);
+        // A same-length path that differs only before the last character is not taken for a sibling
+        assertThat(HttpServer.matchingContext(ordered, "/xpi/led")).isSameAs(root);
+    }
+
+    @Test
+    void dispatchFindsNothingWithoutARootContext() {
+        HttpHandler handler = exchange -> {
+        };
+        HttpContext ordered = HttpServer.insertOrdered(null, new HttpContext("/api/led", handler, null));
+        ordered = HttpServer.insertOrdered(ordered, new HttpContext("/api", handler, null));
+
+        assertThat(HttpServer.matchingContext(ordered, "/status")).isNull();
+        assertThat(HttpServer.matchingContext(ordered, "/ap")).isNull();
+        assertThat(HttpServer.matchingContext(ordered, "")).isNull();
+        assertThat(HttpServer.matchingContext(null, "/")).isNull();
+    }
+
+    @Test
+    void anEmptyContextMatchesEveryPath() {
+        HttpHandler handler = exchange -> {
+        };
+        HttpContext empty = new HttpContext("", handler, null);
+
+        assertThat(HttpServer.matchingContext(empty, "/anything")).isSameAs(empty);
+        assertThat(HttpServer.matchingContext(empty, "")).isSameAs(empty);
+    }
+
+    @Test
     void configuratorKeepsItsSslContext() throws Exception {
         SSLContext context = SSLContext.getInstance("TLS");
         assertThat(new HttpsConfigurator(context).getSSLContext()).isSameAs(context);
