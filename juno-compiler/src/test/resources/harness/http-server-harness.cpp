@@ -53,23 +53,32 @@ public:
     }
     return value;
   }
+  void flush() {}
   void stop() { stopped = true; }
 };
 
 using JunoHttpClient = SegmentedClient;
-static JunoHttpClient juno_http_server_client;
+static JunoHttpClient juno_http_server_clients[1];
 static bool juno_http_server_has_client = false;
 static int releases = 0;
+static constexpr uint32_t JUNO_IO_HTTP_FIRST = 1;
+static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 1;
 
-static bool juno_http_server_next_client() { return juno_http_server_has_client; }
-static void juno_http_server_release() { releases++; }
+static JunoHttpClient& juno_http_server_client(uint32_t) { return juno_http_server_clients[0]; }
+static uint32_t juno_http_server_current_device() { return 0; }
+static void juno_http_server_set_current_device(uint32_t) {}
+static uint32_t juno_http_acquire(void*, void (*)(void*)) { return 1; }
+static void juno_http_release(uint32_t) {}
+static void juno_http_server_transport_release(uint32_t) { releases++; }
+
+static bool juno_http_server_next_client(uint32_t) { return juno_http_server_has_client; }
 
 // HTTP_SERVER_ACCEPT
 
 static int32_t accept(std::vector<std::string> segments, bool flaky, uint8_t* body, int32_t capacity) {
   now = 0;
   releases = 0;
-  juno_http_server_client = SegmentedClient(segments, flaky);
+  juno_http_server_clients[0] = SegmentedClient(segments, flaky);
   juno_http_server_has_client = true;
   return juno_http_server_accept(body, capacity);
 }
@@ -89,7 +98,7 @@ int main() {
   assert(length == 0);
   assert(std::strcmp(method(), "GET") == 0);
   assert(uuidPath == path());
-  assert(!juno_http_server_client.stopped);
+  assert(!juno_http_server_client(0).stopped);
   assert(juno_http_server_content_length() == -1);
 
   // A POST body that arrives after its headers is read in full.
@@ -112,14 +121,14 @@ int main() {
   // A peer that leaves mid-path is dropped, never handed to the program with a partial path.
   length = accept({"GET ", uuidPath.substr(0, 20)}, false, body, sizeof(body));
   assert(length == -1);
-  assert(juno_http_server_client.stopped);
+  assert(juno_http_server_client(0).stopped);
   assert(releases == 1);
   assert(std::strcmp(path(), "") == 0);
 
   // So is one that leaves before the declared body arrived.
   length = accept({"POST / HTTP/1.1\r\nContent-Length: 11\r\n\r\n{\"a\""}, false, body, sizeof(body));
   assert(length == -1);
-  assert(juno_http_server_client.stopped);
+  assert(juno_http_server_client(0).stopped);
 
 #ifdef JUNO_TEST_HEADERS
   // A header is found whatever the case of its name, with the spaces around its value trimmed.

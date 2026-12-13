@@ -3,10 +3,6 @@
 // (common/streams.cpp). accept() fills the buffer and reports it through the hook below; a body larger than the buffer leaves the rest with the client, and
 // reads past the buffer take it from the client, within the same five-second wait accept() gives a request.
 static constexpr unsigned long JUNO_HTTP_SERVER_REQUEST_READ_MILLIS = 5000;
-static const uint8_t* juno_http_server_request_data = nullptr;
-static int32_t juno_http_server_request_length = 0;
-static int32_t juno_http_server_request_position = 0;
-static int32_t juno_http_server_request_unread = 0;
 
 extern "C" void juno_input_stream_register(int32_t handle, int32_t (*available)(int32_t), int32_t (*read)(int32_t),
                                            int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t));
@@ -20,7 +16,7 @@ struct JunoHttpServerRequestReadJob {
 // Reads up to job->length of the body's unread bytes from the client; -1 when the client sends none in time.
 static void juno_http_server_request_read_job(void* argument) {
   auto* job = static_cast<JunoHttpServerRequestReadJob*>(argument);
-  JunoHttpClient& client = juno_http_server_client;
+  JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
   int32_t count = 0;
   const unsigned long deadline = millis() + JUNO_HTTP_SERVER_REQUEST_READ_MILLIS;
   while (count < job->length && millis() < deadline) {
@@ -42,7 +38,6 @@ static void juno_http_server_request_read_job(void* argument) {
 static int32_t juno_http_server_request_read_client(uint8_t* buffer, int32_t length) {
   if (juno_http_server_request_unread <= 0) return -1;
   int32_t wanted = length < juno_http_server_request_unread ? length : juno_http_server_request_unread;
-  JunoIoGuard guard(JUNO_IO_NETWORK);
   JunoHttpServerRequestReadJob job = {buffer, wanted, -1};
   juno_io_offload(juno_http_server_request_read_job, &job);
   if (job.result > 0) {

@@ -2388,7 +2388,9 @@ class GeneratedAsmToolchainTest {
             }
             runtime = runtime.replace("${JUNO_HTTP_SERVER_HEADER_" + hook + "}", section);
         }
-        return runtime;
+        String headerMacros = hooks.isEmpty() ? "" : "#define juno_http_server_headers_buf (juno_http_server_state().headers)\n"
+                + "#define juno_http_server_headers_length (juno_http_server_state().headersLength)\n";
+        return runtime.replace("${JUNO_HTTP_SERVER_HEADER_MACROS}", headerMacros);
     }
 
     /** Compiles+links {@code shimSource} natively (like the JSON runtime test) and starts it, unstarted-timeout-free. */

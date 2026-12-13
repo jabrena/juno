@@ -26,10 +26,11 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>The Wi-Fi network comes from the Portenta's secret store ({@code wifi.ssid} and {@code wifi.password}, written
  * once with {@code SecretProvisioner}), and the address the board gets is shown on the TFT and printed over Serial. The
- * TLS certificate and private key are read at startup from {@code /server.crt} and {@code /server.key} (PEM) on the
- * carrier's microSD card, so the firmware image holds no key and a certificate is replaced without rebuilding (see
- * {@link io.github.jabrena.juno.usecases.mailbox.server.services.MailboxCredentials}); the certificate must name the
- * board's address in its {@code subjectAltName}, so give the board a fixed DHCP lease.
+ * TLS certificate and private key are read at startup from firmware-linked resources when
+ * {@code -Djuno.tls.certificate=<file>} and {@code -Djuno.tls.privateKey=<file>} are supplied; otherwise the server
+ * falls back to {@code /server.crt} and {@code /server.key} on the carrier's microSD card. The SD-card fallback lets a
+ * certificate be replaced without rebuilding (see {@link io.github.jabrena.juno.usecases.mailbox.server.services.MailboxCredentials});
+ * the certificate must name the board's address in its {@code subjectAltName}, so give the board a fixed DHCP lease.
  *
  * <p>The mailbox is available at {@code /api/v1/mailbox/}, and {@code GET /actuator/info} identifies the service.
  * Every mailbox request must carry the API key in a {@code Mailbox-API-Key} header, or it is answered {@code 401}; the
@@ -40,10 +41,12 @@ import io.github.jabrena.juno.util.Delay;
  * Only the small index is kept in the board arena.
  *
  * <p>The screens are laid out for 240x320 portrait, which the 320x480 panel scales up by 4/3.
- * Copy {@code server.crt} and {@code server.key} to the SD card's root, then build it, for example:
+ * Build it with embedded credentials, for example:
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
- *   -Djuno.main=io.github.jabrena.juno.usecases.mailbox.server.Mailbox -Djuno.board=arduino-portenta-h7
+ *   -Djuno.main=io.github.jabrena.juno.usecases.mailbox.server.Mailbox \
+ *   -Djuno.board=arduino-portenta-h7 \
+ *   -Djuno.tls.certificate=server.crt -Djuno.tls.privateKey=server.key
  * }</pre>
  */
 @Board(ArduinoPortentaH7Board.class)
@@ -56,10 +59,11 @@ public final class Mailbox {
     }
 
     public static void main(String[] args) {
-        PortentaHatCarrier carrier = new PortentaHatCarrier();
-        Mhs35TftDisplay tft = new Mhs35TftDisplay(carrier);
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
+        Serial.println("Mailbox: boot");
+        PortentaHatCarrier carrier = new PortentaHatCarrier();
+        Mhs35TftDisplay tft = new Mhs35TftDisplay(carrier);
         tft.setRotation(Mhs35TftDisplay.PORTRAIT);
         tft.fitLogicalSize(MailboxView.SCREEN_WIDTH, MailboxView.SCREEN_HEIGHT);
 

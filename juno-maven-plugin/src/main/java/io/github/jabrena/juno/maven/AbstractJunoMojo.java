@@ -16,6 +16,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -102,6 +103,18 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     @Parameter(property = "juno.lm.model")
     private @Nullable File languageModel;
 
+    /** PEM certificate to embed in the firmware for {@code HttpsServer}; requires {@link #tlsPrivateKey}. */
+    @Parameter(property = "juno.tls.certificate")
+    private @Nullable File tlsCertificate;
+
+    /** PEM private key to embed in the firmware for {@code HttpsServer}; requires {@link #tlsCertificate}. */
+    @Parameter(property = "juno.tls.privateKey")
+    private @Nullable File tlsPrivateKey;
+
+    /** PEM CA certificate to embed in the firmware for clients that install a custom trust anchor. */
+    @Parameter(property = "juno.tls.trustedCertificate")
+    private @Nullable File tlsTrustedCertificate;
+
     /**
      * The code generator: {@code asm} (the default), the board's own assembly backend, or {@code llvm}, which writes
      * LLVM IR and compiles it with {@code clang} from {@code juno.llvm.home} (experimental, Nano ESP32 {@code int} programs only).
@@ -132,13 +145,14 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
         List<Path> classpath;
         if (bundled.isPresent()) {
             getLog().info("No -Djuno.main given: using the plugin's own " + entryPoint);
-            classpath = bundled.get().classpath(output.resolve("bundled-classes"));
+            classpath = new ArrayList<>(bundled.get().classpath(output.resolve("bundled-classes")));
         } else {
             if (classpathElements == null || classpathElements.isEmpty()) {
                 throw new ArduinoCliException("Maven compile classpath is empty");
             }
-            classpath = classpathElements.stream().map(Path::of).toList();
+            classpath = new ArrayList<>(classpathElements.stream().map(Path::of).toList());
         }
+        classpath.add(embedTlsCredentials(outputDirectory.toPath()));
         SketchLayout layout = new SketchLayout(output, entryPoint);
 
         RuntimeConfig runtimeConfig = RuntimeConfig.of(Optional.ofNullable(arenaSize),
@@ -173,6 +187,30 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
             return new Coprocessor(layout.coprocessorDirectory(), fqbn);
         });
         return new CompiledSketch(layout.directory(), targetFqbn, report.usesPicoSecureFirmware(), coprocessor);
+    }
+
+    /** Adds the optional TLS identity to the closed-world resource classpath used by the compiler. */
+    private Path embedTlsCredentials(Path output) {
+        if ((tlsCertificate == null) != (tlsPrivateKey == null)) {
+            throw new ArduinoCliException("-Djuno.tls.certificate and -Djuno.tls.privateKey must be supplied together");
+        }
+        Path resourceRoot = output.toAbsolutePath().normalize().resolve("embedded-resources");
+        Path tlsRoot = resourceRoot.resolve("juno/tls");
+        try {
+            Files.createDirectories(tlsRoot);
+            // Keep the resources present even without the options: programs can fall back to the SD card, while the
+            // same source remains linkable in both modes. A newline is a non-parseable, harmless placeholder.
+            Files.write(tlsRoot.resolve("server.crt"), tlsCertificate == null
+                    ? new byte[] {'\n'} : Files.readAllBytes(tlsCertificate.toPath()));
+            Files.write(tlsRoot.resolve("server.key"), tlsPrivateKey == null
+                    ? new byte[] {'\n'} : Files.readAllBytes(tlsPrivateKey.toPath()));
+            Files.write(tlsRoot.resolve("trusted.crt"), tlsTrustedCertificate == null
+                    ? new byte[] {'\n'} : Files.readAllBytes(tlsTrustedCertificate.toPath()));
+            return resourceRoot;
+        } catch (IOException exception) {
+            throw new ArduinoCliException("Cannot embed HTTPS certificate, private key or trust anchor: "
+                    + exception.getMessage());
+        }
     }
 
     /** The LLVM installation when {@code juno.backend} is {@code llvm}, which then requires one. */

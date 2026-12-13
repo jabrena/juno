@@ -1,6 +1,7 @@
 package io.github.jabrena.juno;
 
 import io.github.jabrena.juno.board.Board;
+import io.github.jabrena.juno.board.TlsCapabilities;
 import io.github.jabrena.juno.board.TlsPolicy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("TLS policy evaluation")
 class TlsPolicyEvaluationTest {
+
+    private static TlsCapabilities withUnknownTrustAnchors(TlsCapabilities capabilities) {
+        // No shipped board reports unknown trust anchors any more, so derive one from a native-dependent TLS client.
+        return new TlsCapabilities(capabilities.implementation(), capabilities.minimumVersion(),
+                capabilities.maximumVersion(), capabilities.certificateChainValidation(),
+                capabilities.hostnameVerification(), capabilities.certificateValidityDates(),
+                TlsCapabilities.TrustAnchors.UNKNOWN, capabilities.clientCertificates(),
+                capabilities.trustBundleIdentity(), capabilities.trustBundleHash());
+    }
 
     private static HttpReachability reach(Set<HttpReachability.Scheme> schemes, Set<HttpReachability.Feature> features) {
         return new HttpReachability(schemes, features);
@@ -73,7 +83,7 @@ class TlsPolicyEvaluationTest {
     @Test
     void shouldReportUnprovenBoardTrustWithoutFailing() {
         TlsPolicyEvaluation evaluation = TlsPolicyEvaluation.evaluate(
-                reach(Set.of(HttpReachability.Scheme.HTTPS), Set.of()), Board.UNO_R4_WIFI.tlsCapabilities());
+                reach(Set.of(HttpReachability.Scheme.HTTPS), Set.of()), withUnknownTrustAnchors(Board.UNO_R4_WIFI.tlsCapabilities()));
 
         assertThat(evaluation.policy()).isEqualTo(TlsPolicy.DEFAULT);
         assertThat(evaluation.findings()).containsExactly(TlsPolicyEvaluation.Finding.TRUST_SOURCE_UNPROVEN);

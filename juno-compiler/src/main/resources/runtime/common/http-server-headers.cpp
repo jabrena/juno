@@ -1,7 +1,7 @@
 // @@ STATE
 // The request's header lines as received, up to the buffer's size: enough for a key header after the usual few.
-static char juno_http_server_headers_buf[384];
-static int32_t juno_http_server_headers_length = 0;
+  char headers[384];
+  int32_t headersLength;
 // @@ RESET
   juno_http_server_headers_length = 0;
 // @@ CAPTURE

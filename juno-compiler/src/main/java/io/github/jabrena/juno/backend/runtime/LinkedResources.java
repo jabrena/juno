@@ -32,7 +32,8 @@ public final class LinkedResources {
             for (IrBasicBlock block : method.blocks()) {
                 for (IrInstruction instruction : block.instructions()) {
                     if (instruction instanceof IrInstruction.IntrinsicCall call
-                            && call.intrinsic() == Intrinsic.CLASS_GET_RESOURCE_AS_STREAM) {
+                            && (call.intrinsic() == Intrinsic.CLASS_GET_RESOURCE_AS_STREAM
+                                    || call.intrinsic() == Intrinsic.HTTP_SERVER_RESPOND_RESOURCE)) {
                         paths.add(call.literalArguments().getFirst());
                     }
                 }
@@ -59,6 +60,8 @@ public final class LinkedResources {
                 extern "C" void juno_input_stream_register(int32_t handle,
                     int32_t (*available)(int32_t), int32_t (*read)(int32_t),
                     int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t));
+                extern "C" void juno_http_server_respond_flash(int32_t status, const char* contentType,
+                    const uint8_t* payload, int32_t length);
                 """);
         for (int index = 0; index < resources.size(); index++) {
             byte[] bytes = resources.get(index).bytes();
@@ -108,7 +111,17 @@ public final class LinkedResources {
                     .append(", juno_resource_available, juno_resource_read, juno_resource_read_bytes);\n")
                     .append("    return ").append(index + 1).append(";\n  }\n");
         }
-        return source.append("  return 0;\n}\n").toString();
+        source.append("  return 0;\n}\n\n");
+        source.append("extern \"C\" void juno_http_server_respond_resource(int32_t status, const char* path, "
+                + "const char* contentType) {\n")
+                .append("  if (path == nullptr || contentType == nullptr) return;\n");
+        for (int index = 0; index < resources.size(); index++) {
+            source.append("  if (strcmp(path, ").append(cString(resources.get(index).path())).append(") == 0) {\n")
+                    .append("    juno_http_server_respond_flash(status, contentType, juno_resource_").append(index)
+                    .append(", ").append(resources.get(index).bytes().length).append(");\n")
+                    .append("    return;\n  }\n");
+        }
+        return source.append("}\n").toString();
     }
 
     private int estimateSize() {

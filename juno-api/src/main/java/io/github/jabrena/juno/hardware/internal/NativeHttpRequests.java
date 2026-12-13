@@ -58,7 +58,7 @@ public final class NativeHttpRequests {
      * Makes later HTTPS requests trust only the certificates in {@code pem}, a PEM chain {@code length} characters
      * long, or, when it is {@code null}, the board's own trust again. The board keeps a pointer to {@code pem}, so it
      * must stay reachable while it is in use. Returns {@code false} when the board cannot take trust anchors at
-     * runtime: only the ESP32 boards and the Raspberry Pi Pico 2 W can.
+     * runtime: the ESP32 boards, UNO R4 WiFi and Raspberry Pi Pico 2 W can.
      */
     public static native boolean setTrustedCertificate(@Nullable String pem, int length);
 

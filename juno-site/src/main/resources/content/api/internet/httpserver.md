@@ -95,8 +95,11 @@ the address clients will connect to:
 
 ```bash
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
-  -subj /CN=<cert-ip> -addext subjectAltName=IP:<cert-ip> -keyout server.key -out server.crt
+  -subj /CN=<cert-ip> -addext subjectAltName=IP:<cert-ip>,DNS:<cert-ip> -keyout server.key -out server.crt
 ```
+
+Keep both entries. Clients built on mbedTLS 2.x, such as the Nano ESP32 and the UNO R4 WiFi, match the address only
+against the `DNS:` entry, while newer TLS stacks match the `IP:` one.
 
 `server.key` is the private key. Keep it private: anyone who has it can impersonate the server. `server.crt` is the
 public certificate that clients trust. A certificate signed by your own CA works the same way.

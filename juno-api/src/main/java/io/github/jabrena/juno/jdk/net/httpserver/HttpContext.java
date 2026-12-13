@@ -26,7 +26,7 @@ public final class HttpContext {
         return next;
     }
 
-    void next(HttpContext context) {
+    void next(@Nullable HttpContext context) {
         next = context;
     }
 }

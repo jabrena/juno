@@ -297,6 +297,64 @@ class CompileMojoTest extends AbstractMojoTestCase {
     }
 
     @Test
+    @DisplayName("Embeds the TLS certificate and private key when configured")
+    void shouldEmbedTlsCredentials() throws Exception {
+        // Given
+        Path credentials = Files.createDirectories(Path.of("target/juno-mojo-test/tls-input"));
+        Path certificate = credentials.resolve("server.crt");
+        Path privateKey = credentials.resolve("server.key");
+        Path trustedCertificate = credentials.resolve("mailbox-ca.crt");
+        Files.writeString(certificate, "test certificate");
+        Files.writeString(privateKey, "test private key");
+        Files.writeString(trustedCertificate, "test trusted certificate");
+        CompileMojo mojo = lookupEmptyMojo("compile", new File("."));
+        mojo = configureMojo(mojo, configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("mainClass", "io.github.jabrena.juno.maven.fixture.TinyProgram")
+                .set("board", "arduino-uno-r4-wifi")
+                .set("tlsCertificate", certificate.toString())
+                .set("tlsPrivateKey", privateKey.toString())
+                .set("tlsTrustedCertificate", trustedCertificate.toString())
+                .set("outputDirectory", "target/juno-mojo-test/tls-linked")
+                .list("classpathElements", "classpathElement", TinyProgramClasspath.elements())
+                .build());
+        mojo.setLog(new RecordingLog());
+
+        // When
+        mojo.execute();
+
+        // Then
+        Path resources = Path.of("target/juno-mojo-test/tls-linked/embedded-resources/juno/tls");
+        assertThat(resources.resolve("server.crt")).hasBinaryContent(Files.readAllBytes(certificate));
+        assertThat(resources.resolve("server.key")).hasBinaryContent(Files.readAllBytes(privateKey));
+        assertThat(resources.resolve("trusted.crt")).hasBinaryContent(Files.readAllBytes(trustedCertificate));
+    }
+
+    @Test
+    @DisplayName("Requires both TLS credential options")
+    void shouldRequireTheTlsCredentialPair() throws Exception {
+        // Given
+        Path certificate = Files.createDirectories(Path.of("target/juno-mojo-test/tls-incomplete"))
+                .resolve("server.crt");
+        Files.writeString(certificate, "test certificate");
+        CompileMojo mojo = lookupEmptyMojo("compile", new File("."));
+        mojo = configureMojo(mojo, configuration()
+                .set("arduinoCli", "arduino-cli")
+                .set("mainClass", "io.github.jabrena.juno.maven.fixture.TinyProgram")
+                .set("board", "arduino-uno-r4-wifi")
+                .set("tlsCertificate", certificate.toString())
+                .set("outputDirectory", "target/juno-mojo-test/tls-incomplete-output")
+                .list("classpathElements", "classpathElement", TinyProgramClasspath.elements())
+                .build());
+        mojo.setLog(new RecordingLog());
+
+        // When & Then
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("-Djuno.tls.certificate and -Djuno.tls.privateKey");
+    }
+
+    @Test
     @DisplayName("Fails a program that calls LanguageModel.begin() without juno.lm.model")
     void shouldRequireTheLanguageModelFile() throws Exception {
         // Given

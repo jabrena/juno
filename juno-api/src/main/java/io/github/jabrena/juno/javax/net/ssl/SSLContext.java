@@ -129,7 +129,8 @@ public final class SSLContext {
     }
 
     /**
-     * The trusted certificates as one PEM chain, or {@code null} for the board's own roots. Board-side only.
+     * The trusted certificates as one PEM chain, or {@code null} for the board's own roots. Board-side only. The
+     * UNO R4 WiFi, ESP32 and Raspberry Pi Pico 2 W runtimes support replacing the default roots.
      *
      * @throws IllegalStateException when the context was not initialised
      */
