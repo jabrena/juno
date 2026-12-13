@@ -14,7 +14,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 
 /**
- * A small UNO R4 WiFi HTTP benchmark: {@code /plaintext} writes one byte at a time, {@code /bulk} writes a fixed byte
+ * A small HTTP benchmark for any Wi-Fi board (pass {@code -Djuno.board}): {@code /plaintext} writes one byte at a time, {@code /bulk} writes a fixed byte
  * array, and {@code /status} reports request counts and uptime. The response buffers are allocated once at startup so
  * repeated host-side requests measure the HTTP transport rather than request-body construction.
  */
