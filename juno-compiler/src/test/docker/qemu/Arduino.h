@@ -44,6 +44,12 @@ struct HarnessSerial {
   void begin(unsigned long) {}
   int available() { return 0; }
   int read() { return -1; }
+  // One raw byte, as Print::write does: print(char) sends a character's UTF-8 bytes through it.
+  size_t write(uint8_t value) {
+    const char text[2] = {static_cast<char>(value), '\0'};
+    juno_harness_write(text);
+    return 1;
+  }
   void print(const char* text) { juno_harness_write(text); }
   void print(unsigned long long value) {
     char digits[24];

@@ -612,6 +612,28 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Prints a char as the character itself, not as its numeric code")
+        void shouldPrintACharAsTheCharacterItself() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class SerialChar {
+                        public static void main(String[] args) {
+                            Serial.print('.');
+                            Serial.println('!');
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.SerialChar", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.SerialChar");
+
+            assertThat(result.runtimeShim()).contains("void juno_serial_write(int32_t value)");
+            assertThat(result.assembly()).contains("juno_serial_write")
+                    .doesNotContainPattern("\\bjuno_serial_print\\b");
+        }
+
+        @Test
         @DisplayName("Compiles symbolic GPIO lookup for the Cardputer")
         void shouldCompileSymbolicGpioLookupForCardputer() throws Exception {
             // Given

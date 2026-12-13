@@ -72,6 +72,35 @@ public final class Serial {
     }
 
     /**
+     * Prints a character, such as {@code '.'}, without a trailing line ending: the character itself, encoded as UTF-8,
+     * the way {@code System.out.print(char)} does, not its numeric code the way {@link #print(int)} would.
+     *
+     * @param value the character to print
+     */
+    public static void print(char value) {
+        if (value < 0x80) {
+            write(value);
+        } else if (value < 0x800) {
+            write(0xC0 | (value >> 6));
+            write(0x80 | (value & 0x3F));
+        } else {
+            write(0xE0 | (value >> 12));
+            write(0x80 | ((value >> 6) & 0x3F));
+            write(0x80 | (value & 0x3F));
+        }
+    }
+
+    /**
+     * Prints a character, encoded as UTF-8, followed by a line ending.
+     *
+     * @param value the character to print
+     */
+    public static void println(char value) {
+        print(value);
+        println("");
+    }
+
+    /**
      * Prints an integer without a trailing line ending.
      *
      * @param value the integer to print
