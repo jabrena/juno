@@ -176,6 +176,17 @@ public enum Capability {
             return board.displayName() + " is outside Juno's explicit external-model-memory support";
         }
     },
+    /**
+     * {@code ExternalMemory.newByteArray}/{@code newShortArray}/{@code newIntArray}: Java arrays whose elements the
+     * generated code reads and writes directly in external memory. The original ESP32 is left out: its PSRAM needs a
+     * cache workaround the C compiler applies but Juno's generated assembly does not.
+     */
+    EXTERNAL_ARRAYS("ExternalMemory.new*Array") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " cannot place Java arrays in external memory";
+        }
+    },
     WATCHDOG("@Watchdog") {
         @Override
         public String unsupportedReason(Board board) {

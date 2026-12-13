@@ -166,6 +166,12 @@ class BoardTest {
                 arguments(Board.AI_THINKER_ESP32_CAM, Capability.OTA, false),
                 arguments(Board.UNO_R4_WIFI, Capability.OTA, false),
                 arguments(Board.PORTENTA_H7, Capability.OTA, false),
+                arguments(Board.LILYGO_T_DISPLAY_S3, Capability.EXTERNAL_ARRAYS, true),
+                arguments(Board.NANO_ESP32, Capability.EXTERNAL_ARRAYS, true),
+                arguments(Board.PORTENTA_H7, Capability.EXTERNAL_ARRAYS, true),
+                arguments(Board.AI_THINKER_ESP32_CAM, Capability.EXTERNAL_ARRAYS, false),
+                arguments(Board.M5_CARDPUTER, Capability.EXTERNAL_ARRAYS, false),
+                arguments(Board.UNO_R4_WIFI, Capability.EXTERNAL_ARRAYS, false),
                 arguments(Board.M5_CARDPUTER, Capability.TLS_EMAIL, true),
                 arguments(Board.PICO_2_W, Capability.HTTPS_CLIENT, true),
                 arguments(Board.PICO_2_W, Capability.HTTPS_SERVER, true),
@@ -907,7 +913,7 @@ class BoardTest {
     }
 
     @Test
-    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM, the TLS server, a built-in USB host and the Bluetooth keyboard")
+    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM and external arrays, the TLS server, a built-in USB host and the Bluetooth keyboard")
     void shouldSupportEveryGeneralCapabilityOnTheUnoR4WiFi() {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
@@ -915,6 +921,7 @@ class BoardTest {
                         && capability != Capability.M5_BATTERY && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM
+                        && capability != Capability.EXTERNAL_ARRAYS
                         && capability != Capability.ONBOARD_SD_CARD
                         && capability != Capability.USB_HOST
                         && capability != Capability.BLUETOOTH_HID

@@ -124,6 +124,8 @@ final class CapabilityRequirements {
         require(required, Capability.HTTPS_SERVER, Intrinsic.HTTP_SERVER_BEGIN_TLS, Intrinsic.HTTP_SERVER_BEGIN_TLS_BACKLOG);
         require(required, Capability.CAMERA, Intrinsic.CAMERA_BEGIN, Intrinsic.CAMERA_CAPTURE,
                 Intrinsic.CAMERA_SET_FRAME_SIZE);
+        require(required, Capability.EXTERNAL_ARRAYS, Intrinsic.PSRAM_NEW_BYTE_ARRAY, Intrinsic.PSRAM_NEW_SHORT_ARRAY,
+                Intrinsic.PSRAM_NEW_INT_ARRAY);
         require(required, Capability.PSRAM, Intrinsic.PSRAM_AVAILABLE, Intrinsic.PSRAM_NOMINAL_CAPACITY,
                 Intrinsic.PSRAM_TOTAL_BYTES, Intrinsic.PSRAM_FREE_BYTES, Intrinsic.PSRAM_LARGEST_FREE_BLOCK,
                 Intrinsic.PSRAM_ALLOCATE, Intrinsic.PSRAM_CAPACITY, Intrinsic.PSRAM_READ_BYTE,

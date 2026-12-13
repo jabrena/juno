@@ -2,6 +2,7 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.hardware.ExternalMemory;
 import io.github.jabrena.juno.hardware.Psram;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
@@ -23,6 +24,11 @@ public final class PsramApi {
             Serial.println(Psram.write(handle, 0, data, 0, data.length));
             Serial.println(Psram.readByte(handle, 2));
             Serial.println(Psram.release(handle));
+        }
+        short[] table = ExternalMemory.newShortArray(1024);
+        if (table != null) {
+            table[1023] = 7;
+            Serial.println(table[1023] + table.length);
         }
     }
 }

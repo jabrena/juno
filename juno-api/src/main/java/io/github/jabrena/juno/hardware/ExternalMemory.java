@@ -1,5 +1,7 @@
 package io.github.jabrena.juno.hardware;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Explicit access to the board's external memory, such as PSRAM on ESP32 boards or SDRAM on the Portenta H7.
  *
@@ -11,6 +13,9 @@ package io.github.jabrena.juno.hardware;
  * only; they are not an implicit DMA or interrupt-safe allocation. On dual-core ESP32 boards Juno serializes each
  * intrinsic call across carriers, including registry mutation and payload copies; callers still need higher-level
  * synchronization when several calls form one logical transaction. The runtime never falls back to internal SRAM.
+ *
+ * <p>{@link #newByteArray(int)}, {@link #newShortArray(int)} and {@link #newIntArray(int)} instead return ordinary
+ * Java arrays whose elements live in external memory, for large tables a program indexes directly.
  */
 public final class ExternalMemory {
 
@@ -98,4 +103,40 @@ public final class ExternalMemory {
 
     /** Releases a live buffer exactly once. */
     public static native int release(int handle);
+
+    /**
+     * Allocates a zero-filled {@code byte[]} whose elements live in external memory.
+     *
+     * <p>The result is an ordinary Java array: {@code array[i]} and {@code array.length} work as usual, with the same
+     * bounds checks, and it can be passed wherever a {@code byte[]} is accepted. Use it for large tables a program
+     * allocates once at startup and keeps for its whole run, such as map or model data that does not fit the arena.
+     *
+     * <p>The array is pinned: the garbage collector never moves, scans or reclaims it, and there is no way to free it.
+     * It does not use a handle, so it does not count against {@link #MAX_LIVE_HANDLES}. Elements are read through the
+     * external-memory cache, so random access is slower than in internal SRAM. Do not hand the array to a peripheral
+     * that reads memory by DMA. Not available on the AI Thinker ESP32-CAM.
+     *
+     * @param length number of elements, zero or more
+     * @return the array, or {@code null} when {@code length} is negative or the external memory has no block that
+     *     large; the runtime never falls back to internal SRAM
+     */
+    public static native byte @Nullable [] newByteArray(int length);
+
+    /**
+     * Allocates a zero-filled {@code short[]} whose elements live in external memory; the rules of
+     * {@link #newByteArray(int)} apply.
+     *
+     * @param length number of elements, zero or more
+     * @return the array, or {@code null} when {@code length} is negative or the request does not fit
+     */
+    public static native short @Nullable [] newShortArray(int length);
+
+    /**
+     * Allocates a zero-filled {@code int[]} whose elements live in external memory; the rules of
+     * {@link #newByteArray(int)} apply.
+     *
+     * @param length number of elements, zero or more
+     * @return the array, or {@code null} when {@code length} is negative or the request does not fit
+     */
+    public static native int @Nullable [] newIntArray(int length);
 }

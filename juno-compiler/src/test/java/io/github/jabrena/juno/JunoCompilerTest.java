@@ -207,6 +207,89 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Places primitive arrays in PSRAM on the T-Display-S3 through one runtime function")
+        void shouldCompileExternalArraysOnTDisplayS3() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(LilygoTDisplayS3Board.class)
+                    public final class TDisplayExternalArrays {
+                        public static void main(String[] args) {
+                            byte[] bytes = ExternalMemory.newByteArray(4096);
+                            short[] shorts = ExternalMemory.newShortArray(65536);
+                            int[] ints = ExternalMemory.newIntArray(1024);
+                            if (bytes == null || shorts == null || ints == null) {
+                                Serial.println(-1);
+                                return;
+                            }
+                            shorts[65535] = (short) -2;
+                            ints[3] = shorts[65535] + bytes.length;
+                            Serial.println(ints[3] + shorts.length + ints.length);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.TDisplayExternalArrays", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.TDisplayExternalArrays");
+
+            assertThat(result.runtimeShim()).contains("heap_caps_calloc(1u, bytes, JUNO_PSRAM_CAPS)",
+                    "*reinterpret_cast<int32_t*>(block) = length;");
+            assertThat(result.runtimeShim().split("void\\* juno_psram_new_array\\(", -1)).hasSize(2);
+            assertThat(result.assembly().split("juno_psram_new_array", -1)).hasSize(4);
+        }
+
+        @Test
+        @DisplayName("Places primitive arrays in SDRAM on the Portenta H7")
+        void shouldCompileExternalArraysOnPortenta() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaExternalArrays {
+                        public static void main(String[] args) {
+                            int[] table = ExternalMemory.newIntArray(100000);
+                            Serial.println(table == null ? -1 : table.length);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaExternalArrays", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaExternalArrays");
+
+            assertThat(result.runtimeShim()).contains("#include <SDRAM.h>", "juno_psram_new_array",
+                    "SDRAM.malloc(static_cast<size_t>(bytes))");
+        }
+
+        @Test
+        @DisplayName("Rejects external arrays on the ESP32-CAM, whose PSRAM needs a cache workaround")
+        void shouldRejectExternalArraysOnEsp32Cam() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(AiThinkerEsp32CamBoard.class)
+                    public final class CamExternalArrays {
+                        public static void main(String[] args) {
+                            short[] table = ExternalMemory.newShortArray(16);
+                            Serial.println(table == null ? -1 : table.length);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CamExternalArrays", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CamExternalArrays"))
+                    .hasMessageContaining("cannot place Java arrays in external memory");
+        }
+
+        @Test
         @DisplayName("Rejects the static PSRAM API on a board without PSRAM")
         void shouldRejectStaticPsramApiOnCardputer() throws Exception {
             String source = """

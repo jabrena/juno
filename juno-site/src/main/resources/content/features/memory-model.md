@@ -106,8 +106,9 @@ When the arena is full even after a collection, the program stops with a diagnos
 ## External memory and runtime-owned buffers
 
 PSRAM is a separate byte store. It is never part of the Java arena, so the garbage collector does not scan, move or
-reclaim it. Ordinary Java objects, arrays, strings and thread stacks therefore remain in internal SRAM. Juno's explicit
-external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM and Portenta H7; using it for another board is rejected during
+reclaim it. Ordinary Java objects, arrays, strings and thread stacks therefore remain in internal SRAM; the only
+exception is the pinned primitive arrays described [below](#primitive-arrays-in-external-memory). Juno's explicit
+external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO T-Display-S3 and Portenta H7; using it for another board is rejected during
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, `Camera.begin()` asks the
 camera driver to place its frame buffers in PSRAM and `Camera.capture()` copies a frame into the caller's Java array.
@@ -128,6 +129,24 @@ must coordinate higher-level ownership when several calls share a handle or race
 boards each individual Juno intrinsic call is serialized by the shared runtime lock, but a sequence of calls is not one
 atomic transaction. Use fixed-size buffers and numeric/ASCII encodings for
 large payloads; creating a `String` still allocates in the Java arena and does not move its characters to PSRAM.
+
+### Primitive arrays in external memory
+
+A handle suits data a program copies in and out. A large table that the program indexes in a tight loop (map geometry,
+lookup tables, model weights) is better kept as an ordinary array. `ExternalMemory.newByteArray(length)`,
+`ExternalMemory.newShortArray(length)` and `ExternalMemory.newIntArray(length)` return such arrays with their elements in
+PSRAM or SDRAM: `table[i]`, `table.length` and the bounds checks work exactly as for an arena array, so the arena keeps
+its size and does not count the bytes. They are available on the Nano ESP32, the LILYGO T-Display-S3 and the Portenta
+H7. The AI Thinker ESP32-CAM is left out: its original ESP32 needs a PSRAM cache workaround that Juno's generated
+assembly does not apply.
+
+These arrays are pinned for the whole run. The collector never scans, moves or frees them, there is no release call, and
+they do not use one of the 16 handles, so allocate them once at startup. Each call returns `null` when the length is
+negative or no external block is large enough; the runtime never falls back to internal SRAM. Only primitive arrays
+are offered, because the collector does not scan external memory for references. Reads go through the external-memory
+cache, so sequential access stays fast while random access over a large table costs more than in internal SRAM; the
+`ExternalMemoryArrays` example measures both on the board. Do not pass these arrays to a peripheral that reads memory
+by DMA.
 
 ### Choosing storage for large text or binary data
 

@@ -46,6 +46,7 @@ as the Nano ESP32 and the ESP32-CAM but have not yet been run on a T-Display-S3.
 | `@Watchdog` | ✓ | ESP32-S3 task watchdog; not yet run on the board. | |
 | Virtual threads and structured concurrency | ✓ | Dual-carrier scheduler; not yet run on the board. | |
 | External-memory byte buffers | ✓ | The static `ExternalMemory` API; Java objects and stacks never live in PSRAM. Not yet run on the board. | |
+| Primitive arrays in PSRAM | ✓ | `ExternalMemory.newByteArray`, `newShortArray` and `newIntArray` return ordinary, pinned Java arrays backed by the 8 MB PSRAM. Not yet run on the board. | `ExternalMemoryArrays` |
 | USB HID mouse | ✓ | Uses the ESP32-S3's native USB HID support; not yet run on the board. | |
 | SD card | — | The board has no microSD socket. | |
 
