@@ -105,6 +105,51 @@ joins the network and shows the connection status on the display.
   -Djuno.main=io.github.jabrena.juno.api.hardware.net.wifi.M5CardputerWifiStatusSD
 ```
 
+### Server-Sent Events
+
+A `com.sun.net.httpserver.HttpServer` handler can stream [Server-Sent
+Events](https://html.spec.whatwg.org/multipage/server-sent-events.html) to a browser's `EventSource`.
+`EventStreamWriter` writes the `event:`, `id:`, `retry:` and `data:` fields straight into the response body from
+caller-owned scratch. `send()` ends the event and flushes it, so each event leaves the board as soon as it is
+complete and the writer allocates nothing per event:
+
+```java
+private static final EventStreamWriter EVENTS = new EventStreamWriter();
+
+private static void events(HttpExchange exchange) throws IOException {
+    exchange.getResponseHeaders().set("Content-Type", EventStreamWriter.CONTENT_TYPE);
+    exchange.sendResponseHeaders(200, 0);
+    try (OutputStream body = exchange.getResponseBody()) {
+        EVENTS.open(body).retry(2000);
+        while (true) {
+            EVENTS.event("uptime").data(clock.millis() / 1000).send();
+            Delay.millis(1000);
+        }
+    }
+}
+```
+
+Each open stream holds one of the server's two workers until the browser leaves. The next `send()` after that throws
+an `IOException`, which ends the handler.
+
+`BoardMemory` measures both halves of the zero-allocation claim on the board:
+
+- `arenaAllocatedBytes()` counts every byte handed out since boot. Two equal readings mean nothing in the whole
+  program allocated in between.
+- `arenaLiveBytes()` collects and returns the bytes still reachable. Read at the same point of a repeated cycle, a
+  value that stays put shows that the cycle leaks nothing.
+
+[`CardputerServerSentEvents`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/CardputerServerSentEvents.java)
+joins the network stored as `wifi.ssid`/`wifi.password` in the secret store. It then streams the uptime, the battery
+level and every key typed on the keyboard to a page served from the board. Every second it also sends the bytes
+allocated since the stream started, which stays at 0. After each browser disconnects, it prints the live bytes,
+which return to the same value.
+
+```bash
+./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.CardputerServerSentEvents -Djuno.board=m5stack-cardputer
+```
+
 ### Display
 
 `MCU.getDisplay()` returns the Cardputer's 240 by 135 pixel color display. Colors use RGB565 values, with common colors
