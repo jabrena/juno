@@ -340,6 +340,12 @@ public enum Intrinsic {
     PSRAM_READ,
     PSRAM_WRITE,
     PSRAM_RELEASE,
+    /** {@code ExternalMemory.newByteArray}: a pinned {@code byte[]} whose elements live in external memory. */
+    PSRAM_NEW_BYTE_ARRAY,
+    /** {@code ExternalMemory.newShortArray}: a pinned {@code short[]} whose elements live in external memory. */
+    PSRAM_NEW_SHORT_ARRAY,
+    /** {@code ExternalMemory.newIntArray}: a pinned {@code int[]} whose elements live in external memory. */
+    PSRAM_NEW_INT_ARRAY,
     LANGUAGE_MODEL_BUNDLED,
     LANGUAGE_MODEL_READ_FLOATS,
     LANGUAGE_MODEL_MULTIPLY_ROWS,
@@ -676,7 +682,8 @@ public enum Intrinsic {
     /** The explicit PSRAM operations behind the static {@code Psram} API; they have no Java receiver. */
     private static final Set<Intrinsic> PSRAM_OPERATIONS = EnumSet.of(PSRAM_AVAILABLE, PSRAM_NOMINAL_CAPACITY,
             PSRAM_TOTAL_BYTES, PSRAM_FREE_BYTES, PSRAM_LARGEST_FREE_BLOCK, PSRAM_ALLOCATE, PSRAM_CAPACITY,
-            PSRAM_READ_BYTE, PSRAM_WRITE_BYTE, PSRAM_READ, PSRAM_WRITE, PSRAM_RELEASE);
+            PSRAM_READ_BYTE, PSRAM_WRITE_BYTE, PSRAM_READ, PSRAM_WRITE, PSRAM_RELEASE, PSRAM_NEW_BYTE_ARRAY,
+            PSRAM_NEW_SHORT_ARRAY, PSRAM_NEW_INT_ARRAY);
 
     /**
      * The float kernels behind {@code PsramModelMemory} and {@code PsramJlmRuntime}, the only native code of the Java

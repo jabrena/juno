@@ -47,7 +47,7 @@ public enum Board {
                     Capability.ONBOARD_WIFI, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
                     Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
-                    Capability.WATCHDOG, Capability.USB_HID, Capability.PSRAM)),
+                    Capability.WATCHDOG, Capability.USB_HID, Capability.PSRAM, Capability.EXTERNAL_ARRAYS)),
     /**
      * AI Thinker ESP32-CAM: the original ESP32 with the OV2640 camera, GPIO33 status LED and GPIO4 flash LED. The
      * Juno exposes its GPIO, serial, onboard Wi-Fi (station and access-point modes), Bluetooth LE for
@@ -96,7 +96,8 @@ public enum Board {
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
                     Capability.BLUETOOTH_LE, Capability.USB_HID, Capability.WATCHDOG, Capability.BIG_NUMBERS,
-                    Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM, Capability.USB_HOST)),
+                    Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
+                    Capability.USB_HOST)),
     /**
      * LILYGO T-Display-S3: an ESP32-S3 with 8 MB of PSRAM, a 1.9" 320x170 ST7789 panel on an 8-bit parallel bus, drawn
      * through {@code MCU.getDisplay()} in landscape, and two buttons (BOOT on GPIO0, KEY on GPIO14) read through
@@ -114,7 +115,7 @@ public enum Board {
                     Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
                     Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM,
-                    Capability.OTA));
+                    Capability.EXTERNAL_ARRAYS, Capability.OTA));
 
     private final String apiClassName;
     private final String id;

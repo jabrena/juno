@@ -413,6 +413,13 @@ public final class IntrinsicLowering {
         shim(Intrinsic.PSRAM_WRITE, "juno_psram_write", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_RELEASE, "juno_psram_release", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
+        // One runtime function for every element type: the immediate is the element width in bytes.
+        shim(Intrinsic.PSRAM_NEW_BYTE_ARRAY, "juno_psram_new_array", Result.WORD,
+                List.of(arg(0), new Immediate(Byte.BYTES)), ShimFeature.PSRAM);
+        shim(Intrinsic.PSRAM_NEW_SHORT_ARRAY, "juno_psram_new_array", Result.WORD,
+                List.of(arg(0), new Immediate(Short.BYTES)), ShimFeature.PSRAM);
+        shim(Intrinsic.PSRAM_NEW_INT_ARRAY, "juno_psram_new_array", Result.WORD,
+                List.of(arg(0), new Immediate(Integer.BYTES)), ShimFeature.PSRAM);
         shim(Intrinsic.LANGUAGE_MODEL_BUNDLED, "juno_lm_bundled_model", Result.WORD, List.of(),
                 ShimFeature.LANGUAGE_MODEL);
         shim(Intrinsic.LANGUAGE_MODEL_READ_FLOATS, "juno_lm_read_floats", Result.WORD,

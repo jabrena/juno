@@ -15,6 +15,7 @@ language itself, see the [Java subset](../java-subset) page.
 | GPIO and board-context pin resolution | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `BigInteger`, `BigDecimal`, `MathContext` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Explicit external-memory byte buffers (`ExternalMemory`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
+| Primitive arrays in external memory (`ExternalMemory.newShortArray` and friends) | ✓ | ✓ | — | — | — | — | — |
 | Double-precision `Math` functions | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | Wi-Fi station | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |

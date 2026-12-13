@@ -125,3 +125,20 @@ extern "C" int32_t juno_psram_release(int32_t handle) {
   heap_caps_free(pointer);
   return 0;
 }
+
+// ExternalMemory.new*Array: a Java array whose elements live in PSRAM. The block has the arena's array layout (a 4-byte
+// length word, then the elements) and the reference points at the first element, so the generated code indexes it and
+// reads its length exactly as it does an arena array. The conservative collector ignores every word outside the arena,
+// so the array is pinned for the whole run: it is never scanned, moved or freed, and it holds no handle slot.
+static constexpr uint32_t JUNO_PSRAM_ARRAY_LENGTH_BYTES = 4u;
+
+extern "C" void* juno_psram_new_array(int32_t length, int32_t element_bytes) {
+  if (length < 0 || element_bytes <= 0) return nullptr;
+  uint32_t limit = (0x7fffffffu - JUNO_PSRAM_ARRAY_LENGTH_BYTES) / static_cast<uint32_t>(element_bytes);
+  if (static_cast<uint32_t>(length) > limit) return nullptr;
+  size_t bytes = JUNO_PSRAM_ARRAY_LENGTH_BYTES + static_cast<size_t>(length) * static_cast<size_t>(element_bytes);
+  uint8_t* block = static_cast<uint8_t*>(heap_caps_calloc(1u, bytes, JUNO_PSRAM_CAPS));
+  if (block == nullptr) return nullptr;
+  *reinterpret_cast<int32_t*>(block) = length;
+  return block + JUNO_PSRAM_ARRAY_LENGTH_BYTES;
+}
