@@ -26,6 +26,7 @@ static JunoHttpClient& juno_http_server_client(uint32_t) { return client; }
 static uint32_t juno_http_server_current_slot() { return 0; }
 static void juno_http_server_transport_flush(uint32_t) { client.transportFlushes++; }
 static void juno_http_server_release() {}
+static unsigned long juno_http_server_keep_alive_idle_ms() { return 5000; }
 
 static uint8_t juno_http_server_response_buffer[512];
 static int32_t juno_http_server_response_length = 0;
