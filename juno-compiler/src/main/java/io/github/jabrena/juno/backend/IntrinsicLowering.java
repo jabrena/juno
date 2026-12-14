@@ -915,6 +915,16 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
         shim(Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, "juno_m5_battery_voltage_millivolts", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
+        shim(Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER, "juno_m5_internal_i2c_write_register", Result.NONE,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
+        shim(Intrinsic.M5_INTERNAL_I2C_READ_REGISTER, "juno_m5_internal_i2c_read_register", Result.WORD,
+                List.of(arg(0), arg(1)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
+        shim(Intrinsic.M5_INTERNAL_I2C_READ_REGISTER16, "juno_m5_internal_i2c_read_register16", Result.WORD,
+                List.of(arg(0), arg(1)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
+        shim(Intrinsic.M5_INTERNAL_I2C_WRITE, "juno_m5_internal_i2c_write", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
+        shim(Intrinsic.M5_INTERNAL_I2C_READ, "juno_m5_internal_i2c_read", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
         shim(Intrinsic.MOUSE_BEGIN, "juno_mouse_begin", Result.NONE, List.of(), ShimFeature.MOUSE);
         shim(Intrinsic.MOUSE_MOVE, "juno_mouse_move", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.MOUSE);
         shim(Intrinsic.SERVO_OF, "juno_servo_attach", Result.FIRST_ARGUMENT, List.of(arg(0)), ShimFeature.SERVO);
@@ -985,6 +995,8 @@ public final class IntrinsicLowering {
         shim(Intrinsic.I2C_BUS_READ, "juno_i2c_bus_read", Result.WORD, List.of(arg(0), arg(1), arg(2), arg(3)),
                 ShimFeature.I2C_BUS);
         shim(Intrinsic.UART_BEGIN, "juno_uart_begin", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.UART);
+        shim(Intrinsic.UART_BEGIN_PINS, "juno_uart_begin_pins", Result.NONE, List.of(arg(0), arg(1), arg(2), arg(3)),
+                ShimFeature.UART);
         shim(Intrinsic.UART_AVAILABLE, "juno_uart_available", Result.WORD, List.of(arg(0)), ShimFeature.UART);
         shim(Intrinsic.UART_READ, "juno_uart_read", Result.WORD, List.of(arg(0)), ShimFeature.UART);
         shim(Intrinsic.UART_WRITE, "juno_uart_write", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.UART);

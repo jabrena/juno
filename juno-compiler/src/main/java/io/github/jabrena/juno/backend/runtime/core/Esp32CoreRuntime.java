@@ -10,6 +10,7 @@ import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -155,6 +156,20 @@ final class Esp32CoreRuntime implements CoreRuntime {
     @Override
     public String pulseInPin() {
         return "juno_nano_pin(pin)";
+    }
+
+    /**
+     * The ESP32 family's two spare UARTs; {@code Serial} is the console. Their pins are routed through the GPIO
+     * matrix, so {@code NativeUart.of(port, rx, tx)} can open them on any pins, such as a Cardputer Cap's GPS.
+     */
+    @Override
+    public List<String> uartPorts() {
+        return List.of("", "Serial1", "Serial2");
+    }
+
+    @Override
+    public String uartBeginOnPins() {
+        return "port.begin(static_cast<unsigned long>(baud), SERIAL_8N1, rx, tx);";
     }
 
     /** The Cardputer's Grove port (SDA GPIO2, SCL GPIO1) and the ESP32-CAM's SCCB pins (SDA GPIO26, SCL GPIO27). */

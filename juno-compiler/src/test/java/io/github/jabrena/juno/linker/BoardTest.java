@@ -918,7 +918,8 @@ class BoardTest {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
                         && capability != Capability.M5_KEYBOARD && capability != Capability.M5_AUDIO
-                        && capability != Capability.M5_BATTERY && capability != Capability.HTTPS_SERVER
+                        && capability != Capability.M5_BATTERY && capability != Capability.M5_INTERNAL_I2C
+                        && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM
                         && capability != Capability.EXTERNAL_ARRAYS

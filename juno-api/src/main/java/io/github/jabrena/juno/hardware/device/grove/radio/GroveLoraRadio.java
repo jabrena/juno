@@ -41,6 +41,8 @@ public final class GroveLoraRadio {
     public static final int SX1276_VERSION = 0x12;
     /** The largest payload {@link #send(byte[], int)} takes: the 255-byte FIFO minus the 4-byte header. */
     public static final int MAX_PAYLOAD = 251;
+    /** The largest packet {@link #sendRaw(byte[], int)} takes: the whole 255-byte FIFO. */
+    public static final int MAX_RAW_PAYLOAD = 255;
 
     private static final int NO_ANSWER = -1;
     private static final int WRITE_MASK = 0x80;
@@ -195,17 +197,35 @@ public final class GroveLoraRadio {
         if (length < 0 || length > MAX_PAYLOAD || length > data.length) {
             return false;
         }
-        writeRegister(REG_OP_MODE, MODE_STANDBY | LONG_RANGE);
-        writeRegister(REG_FIFO_ADDR_PTR, 0);
         header[0] = (byte) BROADCAST;
         header[1] = (byte) BROADCAST;
         header[2] = (byte) nextId;
         header[3] = 0;
         nextId = (nextId + 1) & 0xFF;
-        command('W', REG_FIFO | WRITE_MASK, HEADER_LENGTH + length);
-        uart.write(header, HEADER_LENGTH);
+        return transmit(header, HEADER_LENGTH, data, length);
+    }
+
+    /**
+     * Like {@link #send(byte[], int)}, but sends {@code data} as the whole packet, without RadioHead's header: for
+     * radios that read raw LoRa payloads, such as an SX1262 on RadioLib or Juno's {@code Sx1262Radio}. Takes up to
+     * {@link #MAX_RAW_PAYLOAD} bytes.
+     */
+    public boolean sendRaw(byte[] data, int length) {
+        if (length < 0 || length > MAX_RAW_PAYLOAD || length > data.length) {
+            return false;
+        }
+        return transmit(header, 0, data, length);
+    }
+
+    private boolean transmit(byte[] prefix, int prefixLength, byte[] data, int length) {
+        writeRegister(REG_OP_MODE, MODE_STANDBY | LONG_RANGE);
+        writeRegister(REG_FIFO_ADDR_PTR, 0);
+        command('W', REG_FIFO | WRITE_MASK, prefixLength + length);
+        if (prefixLength > 0) {
+            uart.write(prefix, prefixLength);
+        }
         uart.write(data, length);
-        writeRegister(REG_PAYLOAD_LENGTH, HEADER_LENGTH + length);
+        writeRegister(REG_PAYLOAD_LENGTH, prefixLength + length);
         writeRegister(REG_IRQ_FLAGS, ALL_FLAGS);
         writeRegister(REG_OP_MODE, MODE_TX | LONG_RANGE);
         boolean sent = false;

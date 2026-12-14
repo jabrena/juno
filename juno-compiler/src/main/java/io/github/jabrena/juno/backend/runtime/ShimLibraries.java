@@ -70,6 +70,14 @@ public final class ShimLibraries {
 
     /** Byte transfers on a numbered hardware serial port: port n is {@code ports.get(n)}, the core's Serial n. */
     String uartHelpers(List<String> ports) {
+        return uartHelpers(ports, "port.begin(static_cast<unsigned long>(baud));");
+    }
+
+    /**
+     * {@link #uartHelpers(List)} with {@code beginOnPins}, the core's statement that opens a port on chosen RX and TX
+     * pins ({@link io.github.jabrena.juno.backend.runtime.spi.CoreRuntime#uartBeginOnPins()}).
+     */
+    String uartHelpers(List<String> ports, String beginOnPins) {
         StringBuilder cases = new StringBuilder();
         for (int port = 0; port < ports.size(); port++) {
             String name = ports.get(port);
@@ -77,7 +85,8 @@ public final class ShimLibraries {
                 cases.append("    case ").append(port).append(":\n      return action(").append(name).append(");\n");
             }
         }
-        return runtimeSource.load("common/uart.cpp").replace("${JUNO_UART_CASES}", cases.toString());
+        return runtimeSource.load("common/uart.cpp").replace("${JUNO_UART_CASES}", cases.toString())
+                .replace("${JUNO_UART_BEGIN_ON_PINS}", beginOnPins);
     }
 
     /** Named-secret slots in an AVR UNO's on-chip EEPROM, through the core's EEPROM library. */

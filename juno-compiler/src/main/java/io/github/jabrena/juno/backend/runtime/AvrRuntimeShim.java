@@ -197,7 +197,7 @@ public final class AvrRuntimeShim {
                 new ShimFeatureBlock(ShimFeature.I2C, shimLibraries::i2cHelpers),
                 new ShimFeatureBlock(ShimFeature.I2C_BUS,
                         () -> shimLibraries.i2cBusHelpers(core.i2cBuses(), core.i2cBus(), core.i2cPinSetup())),
-                new ShimFeatureBlock(ShimFeature.UART, () -> shimLibraries.uartHelpers(core.uartPorts())),
+                new ShimFeatureBlock(ShimFeature.UART, () -> shimLibraries.uartHelpers(core.uartPorts(), core.uartBeginOnPins())),
                 new ShimFeatureBlock(ShimFeature.SPI, () -> shimLibraries.spiHelpers(core)),
                 new ShimFeatureBlock(ShimFeature.EEPROM, shimLibraries::eepromHelpers),
                 new ShimFeatureBlock(ShimFeature.MEMORY, shimLibraries::memoryHelpers),
