@@ -3530,6 +3530,61 @@ class JunoCompilerTest {
                     "extern \"C\" void juno_uart_begin(int32_t port, int32_t baud)");
             assertThat(result.runtimeShim()).doesNotContain("action(Serial)");
         }
+
+        @Test
+        @DisplayName("Cardputer reaches Cap LoRa-1262: GPS on Serial1's routed pins, expander on M5's internal I2C")
+        void shouldCompileCapLora1262OnCardputer() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.m5stack.CapLora1262;
+                    @Board(io.github.jabrena.juno.annotations.M5StackCardputerBoard.class)
+                    public final class CapLoraDemo {
+                        public static void main(String[] args) {
+                            CapLora1262 cap = new CapLora1262();
+                            cap.begin();
+                            cap.getRadio().begin(868000);
+                            cap.getGps().poll();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CapLoraDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CapLoraDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("call8 juno_uart_begin_pins",
+                    "call8 juno_m5_internal_i2c_read_register", "call8 juno_m5_internal_i2c_write_register");
+            assertThat(result.runtimeShim()).contains("    case 1:\n      return action(Serial1);",
+                    "port.begin(static_cast<unsigned long>(baud), SERIAL_8N1, rx, tx);",
+                    "extern \"C\" void juno_uart_begin_pins(int32_t port, int32_t baud, int32_t rx, int32_t tx)",
+                    "m5::In_I2C.writeRegister8", "m5::In_I2C.readRegister");
+        }
+
+        @Test
+        @DisplayName("Rejects Cap LoRa-1262 on a board without the Cardputer's internal I2C bus")
+        void shouldRejectCapLora1262OffCardputer() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.device.m5stack.CapLora1262;
+                    @Board(io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board.class)
+                    public final class CapLoraNano {
+                        public static void main(String[] args) {
+                            new CapLora1262().begin();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CapLoraNano", source);
+
+            // When / Then
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CapLoraNano"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("internal I2C");
+        }
     }
 
     @Nested

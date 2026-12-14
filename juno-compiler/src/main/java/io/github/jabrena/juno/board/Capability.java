@@ -62,6 +62,12 @@ public enum Capability {
             return board.displayName() + " has no M5Stack Cardputer battery";
         }
     },
+    M5_INTERNAL_I2C("CapLora1262") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no M5Stack Cardputer internal I2C bus for a Cap";
+        }
+    },
     WIFI("Wifi") {
         @Override
         public String unsupportedReason(Board board) {

@@ -9,20 +9,39 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  * {@link Uart} instead.
  */
 public final class NativeUart implements Uart {
-    private final int port;
+    private static final int DEFAULT_PIN = -1;
 
-    private NativeUart(int port) {
+    private final int port;
+    private final int rxPin;
+    private final int txPin;
+
+    private NativeUart(int port, int rxPin, int txPin) {
         this.port = port;
+        this.rxPin = rxPin;
+        this.txPin = txPin;
     }
 
     /** The core's {@code Serial port}. Allocates the handle: get it once, at startup, and reuse it. */
     public static Uart of(int port) {
-        return new NativeUart(port);
+        return new NativeUart(port, DEFAULT_PIN, DEFAULT_PIN);
+    }
+
+    /**
+     * The core's {@code Serial port} on the RX pin {@code rxPin} and TX pin {@code txPin}, for a core that routes its
+     * serial ports to any pin, as the ESP32 family does; a core with fixed pins ignores them. Allocates the handle:
+     * get it once, at startup, and reuse it.
+     */
+    public static Uart of(int port, int rxPin, int txPin) {
+        return new NativeUart(port, rxPin, txPin);
     }
 
     @Override
     public void begin(int baud) {
-        uartBegin(port, baud);
+        if (rxPin == DEFAULT_PIN && txPin == DEFAULT_PIN) {
+            uartBegin(port, baud);
+        } else {
+            uartBeginPins(port, baud, rxPin, txPin);
+        }
     }
 
     @Override
@@ -46,6 +65,8 @@ public final class NativeUart implements Uart {
     }
 
     private static native void uartBegin(int port, int baud);
+
+    private static native void uartBeginPins(int port, int baud, int rxPin, int txPin);
 
     private static native int uartAvailable(int port);
 

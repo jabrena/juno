@@ -348,6 +348,9 @@ public final class RuntimeShim {
         if (uses(ShimFeature.M5_BATTERY)) {
             shim.append(runtimeSource.load("common/m5-battery.cpp"));
         }
+        if (uses(ShimFeature.M5_INTERNAL_I2C)) {
+            shim.append(runtimeSource.load("common/m5-internal-i2c.cpp"));
+        }
         if (uses(ShimFeature.MOUSE)) {
             shim.append(core.mouseHelpers());
             shim.append(shimLibraries.mouseHelpers());
@@ -424,7 +427,7 @@ public final class RuntimeShim {
             shim.append(shimLibraries.i2cBusHelpers(core.i2cBuses(), core.i2cBus(), core.i2cPinSetup()));
         }
         if (uses(ShimFeature.UART)) {
-            shim.append(shimLibraries.uartHelpers(core.uartPorts()));
+            shim.append(shimLibraries.uartHelpers(core.uartPorts(), core.uartBeginOnPins()));
         }
         if (uses(ShimFeature.SE050)) {
             shim.append(shimLibraries.se050Helpers());

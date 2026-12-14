@@ -565,6 +565,14 @@ public interface CoreRuntime {
         return List.of();
     }
 
+    /**
+     * The statement that opens {@code port} at {@code baud} on the RX and TX pins {@code rx} and {@code tx}, all in
+     * scope where it runs. A core whose serial ports have fixed pins ignores them, as this default does.
+     */
+    default String uartBeginOnPins() {
+        return "port.begin(static_cast<unsigned long>(baud));";
+    }
+
     /** Whether this core targets the Portenta H7 variant with an onboard NXP SE050C2. */
     default boolean hasSe050C2() {
         return false;

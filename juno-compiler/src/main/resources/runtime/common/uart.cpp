@@ -10,6 +10,20 @@ struct JunoUartBegin {
   }
 };
 
+// Opens the port on chosen RX and TX pins where the core can route them; a core with fixed pins ignores them.
+struct JunoUartBeginPins {
+  int32_t baud;
+  int32_t rx;
+  int32_t tx;
+
+  template <typename Port> int32_t operator()(Port& port) const {
+    (void) rx;
+    (void) tx;
+    ${JUNO_UART_BEGIN_ON_PINS}
+    return 0;
+  }
+};
+
 struct JunoUartAvailable {
   template <typename Port> int32_t operator()(Port& port) const {
     return static_cast<int32_t>(port.available());
@@ -40,6 +54,10 @@ ${JUNO_UART_CASES}    default:
 
 extern "C" void juno_uart_begin(int32_t port, int32_t baud) {
   juno_uart_apply(port, JunoUartBegin{baud}, 0);
+}
+
+extern "C" void juno_uart_begin_pins(int32_t port, int32_t baud, int32_t rx, int32_t tx) {
+  juno_uart_apply(port, JunoUartBeginPins{baud, rx, tx}, 0);
 }
 
 extern "C" int32_t juno_uart_available(int32_t port) {

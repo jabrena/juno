@@ -20,6 +20,8 @@ public enum ShimFeature {
     M5_AUDIO,
     /** The M5Stack Cardputer's built-in battery. */
     M5_BATTERY,
+    /** The M5Stack Cardputer's internal I2C bus ({@code m5::In_I2C}), shared with its keyboard and caps. */
+    M5_INTERNAL_I2C,
     MOUSE,
     SERVO,
     /** {@code NativeBluetoothLe}: the board's BLE central (scan, connect, one characteristic) over the core's BLE library. */
