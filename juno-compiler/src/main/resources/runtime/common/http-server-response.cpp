@@ -7,6 +7,9 @@
 #define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 512
 #endif
 static constexpr int32_t JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE = JUNO_HTTP_SERVER_RESPONSE_CAPACITY;
+// The buffer must hold the capacity: a buffer smaller than it was filled past its end (#635).
+static_assert(sizeof(juno_http_server_response_buffer) >= JUNO_HTTP_SERVER_RESPONSE_CAPACITY_VALUE,
+    "the response buffer is smaller than JUNO_HTTP_SERVER_RESPONSE_CAPACITY");
 
 struct JunoHttpServerDirectWriteJob {
   const uint8_t* payload;
@@ -20,14 +23,52 @@ struct JunoHttpServerResponseHeadJob {
   int32_t length;
 };
 
+// How a write to the client went: the bytes it took, 0 when it took none for now, or -1 once the connection is gone.
+// A transport whose client can answer without waiting overloads this for its client type (ESP32's does); any other
+// client's own write() is used, and taking no bytes counts as a try that may be repeated.
+template <typename Client>
+static int32_t juno_http_server_transport_write(Client& client, const uint8_t* payload, size_t length) {
+  return static_cast<int32_t>(client.write(payload, length));
+}
+
+// Whether the client has stopped sending (closed its end of the connection, or reset it), asked before an explicit
+// flush of a response with no length. Transports that can tell without waiting overload it; the rest answer no.
+template <typename Client>
+static bool juno_http_server_transport_peer_closed(Client&) {
+  return false;
+}
+
+// A write gives up after JUNO_HTTP_SERVER_WRITE_ATTEMPTS tries in a row that took no bytes, and only once the client has
+// also taken nothing for JUNO_HTTP_SERVER_WRITE_STALL_MS: a transport whose write never waits sets that, so a full
+// socket buffer is waited out for a while rather than for eight milliseconds. Between tries the worker sleeps with
+// juno_io_wait, which lets the other threads run (and, on two carriers, gives the runtime lock up) meanwhile, so a client
+// that stops reading holds up only its own worker (#635).
+#ifndef JUNO_HTTP_SERVER_WRITE_STALL_MS
+#define JUNO_HTTP_SERVER_WRITE_STALL_MS 0
+#endif
+static constexpr uint32_t JUNO_HTTP_SERVER_WRITE_ATTEMPTS = 8u;
+static constexpr unsigned long JUNO_HTTP_SERVER_WRITE_STALL_MS_VALUE = JUNO_HTTP_SERVER_WRITE_STALL_MS;
+
 static bool juno_http_server_write_all(JunoHttpClient& client, const uint8_t* payload, size_t length) {
   size_t written = 0;
-  for (uint32_t attempt = 0; written < length && attempt < 8u; ++attempt) {
-    size_t count = client.write(payload + written, length - written);
-    written += count;
-    if (written < length) delay(1);
+  uint32_t idleTries = 0u;
+  unsigned long lastProgress = millis();
+  while (written < length) {
+    int32_t count = juno_http_server_transport_write(client, payload + written, length - written);
+    if (count < 0) return false;
+    if (count > 0) {
+      written += static_cast<size_t>(count);
+      idleTries = 0u;
+      lastProgress = millis();
+      continue;
+    }
+    if (++idleTries >= JUNO_HTTP_SERVER_WRITE_ATTEMPTS
+        && millis() - lastProgress >= JUNO_HTTP_SERVER_WRITE_STALL_MS_VALUE) {
+      return false;
+    }
+    juno_io_wait(1);
   }
-  return written == length;
+  return true;
 }
 
 static void juno_http_server_response_append_text(const char* text) {
@@ -79,10 +120,11 @@ static void juno_http_server_response_flush_job(void*) {
     size_t length = static_cast<size_t>(juno_http_server_response_length);
     JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
     uint32_t slot = juno_http_server_current_slot();
-    if (!juno_http_server_write_all(client, juno_http_server_response_buffer, length)) {
+    // A TLS transport sends its record only when flushed, so a client that has gone can show up only then.
+    if (!juno_http_server_write_all(client, juno_http_server_response_buffer, length)
+        || !juno_http_server_transport_flush(slot)) {
       juno_http_server_response_failed = true;
     }
-    juno_http_server_transport_flush(slot);
   }
   juno_http_server_response_length = 0;
 }
@@ -95,8 +137,8 @@ static void juno_http_server_response_direct_write_job(void* argument) {
   auto* job = static_cast<JunoHttpServerDirectWriteJob*>(argument);
   size_t length = static_cast<size_t>(job->length);
   JunoHttpClient& client = juno_http_server_client(juno_http_server_current_slot());
-  job->success = juno_http_server_write_all(client, job->payload, length);
-  juno_http_server_transport_flush(juno_http_server_current_slot());
+  job->success = juno_http_server_write_all(client, job->payload, length)
+      && juno_http_server_transport_flush(juno_http_server_current_slot());
 }
 
 // Large caller-owned buffers bypass the fixed response buffer when it is empty. This avoids a second copy for static
@@ -168,9 +210,15 @@ static void juno_http_server_response_stream_write_byte(int32_t, int32_t value) 
 }
 
 // OutputStream.flush(): sends the buffered body now, so small writes such as Server-Sent Events reach the client at
-// once instead of waiting for the buffer to fill or the response to end.
+// once instead of waiting for the buffer to fill or the response to end. A response with no length runs until the client
+// goes; a client that has closed its end is gone, but writes to it can keep succeeding for a while before one fails, so
+// such a stream asks first and ends at once instead of holding its worker until a later write fails (#635).
 static void juno_http_server_response_stream_flush(int32_t) {
   if (!juno_http_server_response_open) return;
+  if (juno_http_server_response_unbounded && !juno_http_server_response_failed
+      && juno_http_server_transport_peer_closed(juno_http_server_client(juno_http_server_current_slot()))) {
+    juno_http_server_response_failed = true;
+  }
   juno_http_server_response_flush();
   if (juno_http_server_response_failed) juno_http_server_response_raise();
 }
@@ -191,6 +239,7 @@ extern "C" void juno_http_server_response_begin(int32_t status, const char* cont
   juno_http_server_response_length = 0;
   juno_http_server_response_open = true;
   juno_http_server_response_failed = false;
+  juno_http_server_response_unbounded = length == 0;
   // Unknown-length responses (length == 0) require connection close for framing; -1 is the JDK no-body form.
   juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;
   JunoHttpServerResponseHeadJob job = {status, contentType, length};

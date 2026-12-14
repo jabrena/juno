@@ -155,6 +155,70 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("A response capacity larger than the response buffer does not compile")
+    void shouldRejectAResponseCapacityLargerThanItsBuffer() throws Exception {
+        // Given: ESP32's HTTPS transport raised the capacity to 1024 over a 512-byte buffer, which was filled past its end
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String runtime = Files.readString(Path.of("src/main/resources/runtime/common/http-server-response.cpp"));
+        String harness = Files.readString(Path.of("src/test/resources/harness/http-server-response-harness.cpp"));
+        Path source = temporaryDirectory.resolve("http-server-response-capacity.cpp");
+        Files.writeString(source, harness.replace("// HTTP_SERVER_RESPONSE",
+                "#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 1024\n" + runtime), StandardCharsets.UTF_8);
+
+        // When
+        Process compile = new ProcessBuilder(compiler, "-std=c++17", "-fsyntax-only", "-x", "c++",
+                "-Isrc/test/resources/include", source.toString())
+                .redirectErrorStream(true)
+                .start();
+
+        // Then
+        Assumptions.assumeTrue(compile.waitFor(20, TimeUnit.SECONDS), "C++ compiler timed out");
+        String diagnostics = new String(compile.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(compile.exitValue()).as(diagnostics).isNotZero();
+        assertThat(diagnostics).contains("the response buffer is smaller than JUNO_HTTP_SERVER_RESPONSE_CAPACITY");
+    }
+
+    @Test
+    @DisplayName("A response write waits out a transport's stall budget before it gives a silent client up")
+    void shouldWaitOutTheTransportStallBudgetBeforeGivingUp() throws Exception {
+        // Given: a transport whose writes never wait, as ESP32's, sets the budget ahead of the shared response code
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String runtime = Files.readString(Path.of("src/main/resources/runtime/common/http-server-response.cpp"));
+        String harness = Files.readString(Path.of("src/test/resources/harness/http-server-response-harness.cpp"));
+
+        // When
+        Process run = compileAndStart(compiler, harness.replace("// HTTP_SERVER_RESPONSE",
+                "#define JUNO_HTTP_SERVER_WRITE_STALL_MS 50\n" + runtime), "http-server-response-stall-runtime");
+
+        // Then
+        assertThat(run.waitFor(20, TimeUnit.SECONDS)).isTrue();
+        String diagnostics = new String(run.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(run.exitValue()).as(diagnostics).isZero();
+    }
+
+    @Test
+    @DisplayName("The ESP32 HTTP server transport writes without waiting and sees a client that has closed its end")
+    void shouldWriteWithoutWaitingAndSeeAClosedClientOnEsp32() throws Exception {
+        // Given: the transport over a host socket pair, which answers send() and recv() as lwIP's sockets do
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String transport = Files.readString(Path.of("src/main/resources/runtime/esp32/http-server-transport.cpp"))
+                .replace("#include <lwip/sockets.h>", "#include <sys/socket.h>");
+        String harness = Files.readString(Path.of("src/test/resources/harness/esp32-http-server-transport-harness.cpp"));
+
+        // When
+        Process run = compileAndStart(compiler, harness.replace("// ESP32_HTTP_SERVER_TRANSPORT", transport),
+                "esp32-http-server-transport");
+
+        // Then
+        assertThat(run.waitFor(20, TimeUnit.SECONDS)).isTrue();
+        String diagnostics = new String(run.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(run.exitValue()).as(diagnostics).isZero();
+    }
+
+    @Test
     @DisplayName("An internet-backed LocalDateTime shim compiles with a C++ compiler")
     void shouldCompileAnInternetBackedLocalDateTimeShimWithACppCompiler() throws Exception {
         // Given

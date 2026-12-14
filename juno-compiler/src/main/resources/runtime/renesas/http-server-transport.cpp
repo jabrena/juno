@@ -39,6 +39,7 @@ static void juno_http_server_transport_release(uint32_t slot) {
   client = JunoHttpClient();
 }
 
-static void juno_http_server_transport_flush(uint32_t slot) {
+static bool juno_http_server_transport_flush(uint32_t slot) {
   juno_http_server_client(slot).flush();
+  return true;
 }

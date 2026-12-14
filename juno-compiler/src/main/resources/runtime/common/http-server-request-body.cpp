@@ -22,7 +22,7 @@ static void juno_http_server_request_read_job(void* argument) {
   const unsigned long started = millis();
   while (count < job->length && millis() - started < JUNO_HTTP_SERVER_REQUEST_READ_MILLIS) {
     if (!client.available()) {
-      if (count > 0 || !client.connected()) break;
+      if (count > 0 || !juno_http_server_transport_connected(client)) break;
       juno_io_wait(1);
       continue;
     }

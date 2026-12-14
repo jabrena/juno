@@ -8,6 +8,12 @@ static uint32_t juno_http_server_current_slot() {
       ? device - JUNO_IO_HTTP_FIRST : 0u;
 }
 
+// Bytes of a response collected before they are sent. A transport may raise it (ESP32's HTTPS transport, to keep a normal
+// response in one TLS record); every worker's buffer is sized from it.
+#ifndef JUNO_HTTP_SERVER_RESPONSE_CAPACITY
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 512
+#endif
+
 struct JunoHttpServerState {
   char method[8];
   char path[96];
@@ -18,11 +24,12 @@ ${JUNO_HTTP_SERVER_HEADER_STATE}
   int32_t requestLength;
   int32_t requestPosition;
   int32_t requestUnread;
-  uint8_t responseBuffer[512];
+  uint8_t responseBuffer[JUNO_HTTP_SERVER_RESPONSE_CAPACITY];
   int32_t responseLength;
   bool responseOpen;
   bool responseKeepAlive;
   bool responseFailed;
+  bool responseUnbounded;
 };
 
 static JunoHttpServerState juno_http_server_states[JUNO_HTTP_SERVER_MAX_WORKERS] = {};
@@ -45,6 +52,7 @@ ${JUNO_HTTP_SERVER_HEADER_MACROS}
 #define juno_http_server_response_open (juno_http_server_state().responseOpen)
 #define juno_http_server_response_keep_alive (juno_http_server_state().responseKeepAlive)
 #define juno_http_server_response_failed (juno_http_server_state().responseFailed)
+#define juno_http_server_response_unbounded (juno_http_server_state().responseUnbounded)
 
 // Set by the request parser and consumed by the response shim. It remains true while a connection is reused: an
 // HTTP/1.1 one unless it sent Connection: close, an HTTP/1.0 one (ApacheBench's ab -k) only if it sent
@@ -52,6 +60,13 @@ ${JUNO_HTTP_SERVER_HEADER_MACROS}
 static constexpr int32_t JUNO_HTTP_SERVER_DISCONNECTED_POLLS = 3;
 static constexpr int32_t JUNO_HTTP_SERVER_MAX_HEADER_BYTES = 2048;
 static constexpr unsigned long JUNO_HTTP_SERVER_IDLE_MS = 1000;
+
+// Whether the client is still connected, asked while a request is read. A transport whose library cannot be relied on
+// to tell overloads this for its client type (ESP32's does); the rest ask the client.
+template <typename Client>
+static bool juno_http_server_transport_connected(Client& client) {
+  return client.connected();
+}
 
 // How long a new connection may stay silent before its first request: JUNO_HTTP_SERVER_IDLE_MS, unless the transport
 // overloads this for its client type (the TLS transport does, for connections that have just finished a handshake).
@@ -101,7 +116,7 @@ static volatile bool juno_http_server_yield_claimed = false;
 static volatile unsigned long juno_http_server_yield_claimed_at = 0;
 
 static void juno_http_server_transport_release(uint32_t slot);
-static void juno_http_server_transport_flush(uint32_t slot);
+static bool juno_http_server_transport_flush(uint32_t slot);
 
 static void juno_http_server_release() {
   uint32_t device = juno_http_server_current_device();
@@ -205,7 +220,9 @@ ${JUNO_HTTP_SERVER_HEADER_RESET}  juno_http_server_content_length_value = -1;
           break;
         }
       }
-      if (!client.connected() && ++disconnectedPolls >= JUNO_HTTP_SERVER_DISCONNECTED_POLLS) break;
+      if (!juno_http_server_transport_connected(client) && ++disconnectedPolls >= JUNO_HTTP_SERVER_DISCONNECTED_POLLS) {
+        break;
+      }
       juno_io_wait(1);
       continue;
     }
