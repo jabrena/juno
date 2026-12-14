@@ -21,8 +21,13 @@ static constexpr unsigned long JUNO_HTTPS_HANDSHAKE_MILLIS = 5000;
 // A client that has just finished a handshake sends its request next, but a slow TLS stack sends it late: the Nano
 // ESP32's mbedTLS 2.x client takes about a second after the server's Finished, past the plain-HTTP idle limit.
 static constexpr unsigned long JUNO_HTTPS_FIRST_REQUEST_MILLIS = 3000;
-// ESP32 has enough heap for a full response record per worker; this keeps headers and normal bodies in one TLS record.
+// A response buffer as large as a TLS record keeps headers and normal bodies in one record. The classic ESP32 (the
+// ESP32-CAM) has no static RAM to spare for it, so its responses leave in 512-byte records instead.
+#if defined(CONFIG_IDF_TARGET_ESP32)
+#define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 512
+#else
 #define JUNO_HTTP_SERVER_RESPONSE_CAPACITY 1024
+#endif
 static constexpr size_t JUNO_HTTPS_RECORD_BYTES = 1024;
 
 static bool juno_https_configured = false;
@@ -36,17 +41,90 @@ static bool juno_https_tickets_ready = false;
 static mbedtls_ssl_cache_context juno_https_session_cache;
 static bool juno_https_session_cache_ready = false;
 
+// The socket under a connection. On ESP32 it is asked directly (#635): WiFiClient::write waits in select() up to ten
+// seconds a call, and never returns for a client that has gone while the runtime lock is held, and
+// WiFiClient::connected() on the Arduino core 2.0.x (the Nano ESP32's) judges the connection by a stale errno, so a
+// client queued after one that hung up was closed unread the moment it was accepted. Mbed's WiFiClient (the Portenta,
+// which shares this transport) is asked as before.
+#if defined(ARDUINO_ARCH_ESP32)
+#include <errno.h>
+#include <lwip/sockets.h>
+
+// The socket calls leave errno as they found it, for any library code that still reads it.
+struct JunoErrnoKeeper {
+  int saved = errno;
+  ~JunoErrnoKeeper() { errno = saved; }
+};
+
+// The bytes the socket took, 0 while its send buffer is full, or -1 once the connection is gone.
+static int32_t juno_https_socket_write(WiFiClient& socket, const uint8_t* data, size_t length) {
+  int descriptor = socket.fd();
+  if (descriptor < 0) return -1;
+  JunoErrnoKeeper keeper;
+  int sent = send(descriptor, data, length, MSG_DONTWAIT);
+  if (sent >= 0) return sent;
+  return errno == EAGAIN || errno == EWOULDBLOCK ? 0 : -1;
+}
+
+// Open while the client has not closed its end, or has closed it with bytes still to be read. lwIP reports a FIN as a
+// read of 0 bytes once and as ENOTCONN after that, and a reset as ECONNRESET.
+static bool juno_https_socket_open(WiFiClient& socket) {
+  int descriptor = socket.fd();
+  if (descriptor < 0) return false;
+  JunoErrnoKeeper keeper;
+  uint8_t next;
+  int peeked = recv(descriptor, &next, 1, MSG_PEEK | MSG_DONTWAIT);
+  if (peeked >= 0) return peeked > 0;
+  switch (errno) {
+    case ENOTCONN:
+    case EPIPE:
+    case ECONNRESET:
+    case ECONNREFUSED:
+    case ECONNABORTED:
+      return false;
+    default:
+      return true;
+  }
+}
+
+// Whether available() handed out a connection, judged by its socket rather than by WiFiClient's bool (connected()).
+static bool juno_https_socket_accepted(WiFiClient& socket) {
+  return socket.fd() >= 0;
+}
+
+// A write never waits here, so the shared response code waits between writes, outside the runtime lock, for this long
+// before it gives a client that takes nothing up.
+#define JUNO_HTTP_SERVER_WRITE_STALL_MS 5000
+#else
+static int32_t juno_https_socket_write(WiFiClient& socket, const uint8_t* data, size_t length) {
+  size_t written = socket.write(data, length);
+  if (written > 0) return static_cast<int32_t>(written);
+  return socket.connected() ? 0 : -1;
+}
+
+static bool juno_https_socket_open(WiFiClient& socket) {
+  return socket.connected();
+}
+
+static bool juno_https_socket_accepted(WiFiClient& socket) {
+  return static_cast<bool>(socket);
+}
+#endif
+
+// How long a TLS record may wait for room in the socket before the client counts as gone.
+static constexpr unsigned long JUNO_HTTPS_WRITE_STALL_MILLIS = 5000;
+
 static int juno_https_send(void* context, const unsigned char* data, size_t length) {
   auto* socket = static_cast<WiFiClient*>(context);
-  size_t written = socket->write(data, length);
+  int32_t written = juno_https_socket_write(*socket, data, length);
   if (written > 0) return static_cast<int>(written);
-  return socket->connected() ? MBEDTLS_ERR_SSL_WANT_WRITE : MBEDTLS_ERR_SSL_CONN_EOF;
+  return written == 0 ? MBEDTLS_ERR_SSL_WANT_WRITE : MBEDTLS_ERR_SSL_CONN_EOF;
 }
 
 static int juno_https_receive(void* context, unsigned char* data, size_t length) {
   auto* socket = static_cast<WiFiClient*>(context);
   int waiting = socket->available();
-  if (waiting <= 0) return socket->connected() ? MBEDTLS_ERR_SSL_WANT_READ : MBEDTLS_ERR_SSL_CONN_EOF;
+  if (waiting <= 0) return juno_https_socket_open(*socket) ? MBEDTLS_ERR_SSL_WANT_READ : MBEDTLS_ERR_SSL_CONN_EOF;
   size_t wanted = length < static_cast<size_t>(waiting) ? length : static_cast<size_t>(waiting);
   int received = socket->read(data, wanted);
   return received > 0 ? received : MBEDTLS_ERR_SSL_WANT_READ;
@@ -60,6 +138,8 @@ class JunoHttpsServerClient {
   mbedtls_ssl_context session;
   bool secure = false;
   bool closed = false;
+  // Set once a record could not be sent: the client has gone, and nothing more is written to it.
+  bool failed = false;
   int lookahead = -1;
   uint8_t record[JUNO_HTTPS_RECORD_BYTES];
   size_t recordUsed = 0;
@@ -75,17 +155,25 @@ class JunoHttpsServerClient {
     }
   }
 
-  void flush() {
+  // Sends the buffered record; false, and nothing more is sent, once the client has gone or has taken nothing for
+  // JUNO_HTTPS_WRITE_STALL_MILLIS. A retry waits through the runtime, so the other threads run meanwhile.
+  bool flush() {
     size_t sent = 0;
-    while (sent < recordUsed) {
+    unsigned long lastProgress = millis();
+    while (sent < recordUsed && !failed) {
       int result = mbedtls_ssl_write(&session, record + sent, recordUsed - sent);
       if (result > 0) {
         sent += static_cast<size_t>(result);
-      } else if (result != MBEDTLS_ERR_SSL_WANT_READ && result != MBEDTLS_ERR_SSL_WANT_WRITE) {
-        break;
+        lastProgress = millis();
+      } else if ((result != MBEDTLS_ERR_SSL_WANT_READ && result != MBEDTLS_ERR_SSL_WANT_WRITE)
+          || millis() - lastProgress >= JUNO_HTTPS_WRITE_STALL_MILLIS) {
+        failed = true;
+      } else {
+        juno_io_wait(1);
       }
     }
     recordUsed = 0;
+    return !failed;
   }
 
 public:
@@ -100,6 +188,7 @@ public:
     socket.setNoDelay(true);
     secure = false;
     closed = false;
+    failed = false;
     lookahead = -1;
     recordUsed = 0;
     if (!juno_https_configured) return true;
@@ -135,8 +224,17 @@ public:
   }
 
   bool connected() {
-    if (!secure) return socket.connected();
-    return lookahead >= 0 || mbedtls_ssl_get_bytes_avail(&session) > 0 || (!closed && socket.connected());
+    if (!secure) return juno_https_socket_open(socket);
+    return lookahead >= 0 || mbedtls_ssl_get_bytes_avail(&session) > 0
+        || (!closed && !failed && juno_https_socket_open(socket));
+  }
+
+  // Whether the client has finished: it closed the connection (a TLS client sends close_notify first), reset it, or
+  // stopped taking bytes, with nothing of it left to read.
+  bool peerClosed() {
+    if (!secure) return !juno_https_socket_open(socket);
+    fill();
+    return !connected();
   }
 
   int read() {
@@ -147,13 +245,21 @@ public:
     return value;
   }
 
-  size_t write(const uint8_t* data, size_t length) {
-    if (!secure) return socket.write(data, length);
+  // The bytes taken, 0 when the socket took none for now, or -1 once the client has gone. Over TLS the bytes collect
+  // in the record, which leaves when it fills or the response is flushed.
+  int32_t send(const uint8_t* data, size_t length) {
+    if (!secure) return juno_https_socket_write(socket, data, length);
+    if (failed) return -1;
     for (size_t index = 0; index < length; index++) {
-      if (recordUsed == JUNO_HTTPS_RECORD_BYTES) flush();
+      if (recordUsed == JUNO_HTTPS_RECORD_BYTES && !flush()) return -1;
       record[recordUsed++] = data[index];
     }
-    return length;
+    return static_cast<int32_t>(length);
+  }
+
+  size_t write(const uint8_t* data, size_t length) {
+    int32_t taken = send(data, length);
+    return taken > 0 ? static_cast<size_t>(taken) : 0u;
   }
 
   size_t print(const char* text) {
@@ -168,8 +274,8 @@ public:
 
   void stop() {
     if (secure) {
-      flush();
-      mbedtls_ssl_close_notify(&session);
+      // A client that has gone gets no close_notify: sending one would only wait for it.
+      if (flush()) mbedtls_ssl_close_notify(&session);
       mbedtls_ssl_free(&session);
       mbedtls_ssl_init(&session);
       secure = false;
@@ -177,10 +283,22 @@ public:
     socket.stop();
   }
 
-  void flushOutput() {
-    flush();
+  bool flushOutput() {
+    return flush();
   }
 };
+
+static int32_t juno_http_server_transport_write(JunoHttpsServerClient& client, const uint8_t* payload, size_t length) {
+  return client.send(payload, length);
+}
+
+static bool juno_http_server_transport_peer_closed(JunoHttpsServerClient& client) {
+  return client.peerClosed();
+}
+
+static bool juno_http_server_transport_connected(JunoHttpsServerClient& client) {
+  return client.connected();
+}
 
 using JunoHttpClient = JunoHttpsServerClient;
 
@@ -300,13 +418,13 @@ static bool juno_http_server_next_client(uint32_t slot) {
   JunoHttpClient& client = juno_http_server_client(slot);
   if (client.connected()) return true;
   WiFiClient accepted = juno_http_server_instance->available();
-  if (!accepted) return false;
+  if (!juno_https_socket_accepted(accepted)) return false;
   return client.open(accepted);
 }
 
 static void juno_http_server_transport_release(uint32_t) {
 }
 
-static void juno_http_server_transport_flush(uint32_t slot) {
-  juno_http_server_client(slot).flushOutput();
+static bool juno_http_server_transport_flush(uint32_t slot) {
+  return juno_http_server_client(slot).flushOutput();
 }

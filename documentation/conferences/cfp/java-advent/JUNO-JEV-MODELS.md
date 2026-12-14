@@ -1,4 +1,4 @@
-# Running JEV Models on Microcontrollers with Juno
+# Running JEV Models on Microcontrollers with Juno
 
 When we think about Java and Artificial Intelligence, we usually imagine applications running on servers, cloud infrastructure or powerful computers. When we think about microcontrollers, however, languages such as C, C++ are often the first choices.
 
