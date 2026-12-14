@@ -158,9 +158,7 @@ public final class XtensaAsmBackend implements AsmBackend {
                 .append("# Author: Juan Antonio Brena Moral\n")
                 .append("# Entry point: ").append(program.entryPoint().displayName()).append('\n');
         layout.emitDataSections(output, ProgramLayout.DataDirectives.XTENSA);
-        output.append("    .text\n")
-                .append("    .literal_position\n")
-                .append(text);
+        output.append(text);
         String runtimeShim = new RuntimeShim(coreRuntime, runtimeConfig, gcLoggingEnabled, features, usedMath,
                 layout.throwableClasses(), program.watchdogTimeoutMillis()).generate();
         return new GeneratedCode(output.toString(), runtimeShim, Objects.requireNonNull(functionLabels.get(entryPoint)));
@@ -195,7 +193,12 @@ public final class XtensaAsmBackend implements AsmBackend {
         FrameLayout frame = FrameLayout.packed(method);
         xtensa.beginFrame(outgoingBytes);
         int frameBytes = outgoingBytes + roundUp(frame.frameSize(), STACK_ALIGNMENT) + FRAME_OVERHEAD_BYTES;
+        // Each function in its own section, as gcc's -ffunction-sections does: the assembler then keeps the literals
+        // its l32r loads reach in a matching .literal.<label> that the linker places right beside it. With one .text
+        // and one .literal for the whole program, a function more than 256 KB past the start of the literal pool
+        // cannot reach its constants and the link fails with "dangerous relocation: l32r: literal target out of range".
         output.append('\n')
+                .append("    .section .text.").append(label).append(",\"ax\",@progbits\n")
                 .append("    .balign 4\n");
         if (isEntryPoint || RuntimeEntryPoints.SYMBOLS.containsValue(label)) {
             output.append("    .global ").append(label).append('\n');
