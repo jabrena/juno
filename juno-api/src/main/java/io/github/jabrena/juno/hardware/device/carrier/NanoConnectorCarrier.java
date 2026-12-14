@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.NativeSdCard;
+import io.github.jabrena.juno.hardware.internal.NativeUart;
+import io.github.jabrena.juno.hardware.serial.Uart;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -75,7 +77,11 @@ public final class NanoConnectorCarrier {
     private final int i2cScl;
     private final int uartRx;
     private final int uartTx;
+    /** The hardware serial port behind the Grove UART socket: {@code Serial1}, opened on D0 and D1. */
+    private static final int GROVE_UART_PORT = 1;
+
     private @Nullable SdCard sdCard;
+    private @Nullable Uart uart;
 
     /** Creates the carrier handle on the board's own GPIO pins ({@link MCU#getGpio()}). Create it once, at startup. */
     public NanoConnectorCarrier() {
@@ -204,5 +210,19 @@ public final class NanoConnectorCarrier {
     /** The Grove UART socket's TX, D1. */
     public int getUartTx() {
         return uartTx;
+    }
+
+    /**
+     * The Grove UART socket as a hardware serial port, such as for a {@code GroveLoraRadio}: the core's
+     * {@code Serial1} opened on D0 (RX) and D1 (TX). On the Nano ESP32, whose {@code Serial} is USB, the pins are
+     * routed to the UART by the ESP32's GPIO matrix. The same instance every call; the first call allocates it.
+     */
+    public Uart getUart() {
+        Uart port = uart;
+        if (port == null) {
+            port = NativeUart.of(GROVE_UART_PORT, uartRx, uartTx);
+            uart = port;
+        }
+        return port;
     }
 }
