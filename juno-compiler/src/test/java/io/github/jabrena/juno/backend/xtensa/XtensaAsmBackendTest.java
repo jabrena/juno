@@ -483,6 +483,23 @@ class XtensaAsmBackendTest {
     }
 
     @Test
+    @DisplayName("Puts every function in its own text section, so its l32r literals stay within reach in a large program")
+    void shouldEmitEachFunctionInItsOwnSection() throws Exception {
+        // Given
+        CompilationResult result = compile("demo.NanoSerial", SERIAL, SERIAL_IMPORTS);
+
+        // When
+        String assembly = result.assembly();
+        long functions = assembly.lines().filter(line -> line.endsWith(", @function")).count();
+        long sections = assembly.lines().filter(line -> line.startsWith("    .section .text.")).count();
+
+        // Then
+        assertThat(functions).isPositive();
+        assertThat(sections).isEqualTo(functions);
+        assertThat(assembly).doesNotContain("    .literal_position\n").doesNotContain("\n    .text\n");
+    }
+
+    @Test
     @DisplayName("Yields to FreeRTOS from loop backedges at most once a millisecond, on the core's cycle counter")
     void shouldTimeSliceBackedgeYields() throws Exception {
         // Given
