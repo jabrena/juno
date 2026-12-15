@@ -127,7 +127,10 @@ public final class LogoFinder {
         }
         parallelMicros = (clock.micros() - start) / RUNS;
         int parallelMatches = search.matches();
-        int parallelFound = parallelResult instanceof Found result ? result.icon() : -1;
+        int parallelFound = switch (parallelResult) {
+            case Found result -> result.icon();
+            case NoLogoFound ignored -> -1;
+        };
 
         Serial.print("icons: ");
         Serial.print(catalog.count());
