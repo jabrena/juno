@@ -55,8 +55,8 @@
  *
  * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoSearch#parallel LogoSearch.parallel} splits the 1,481 icons
  * into 4 equal slices ({@code slice * count / 4} up to {@code (slice + 1) * count / 4}) and opens a
- * {@link java.util.concurrent.StructuredTaskScope} that forks one subtask per slice and joins them all before the
- * scope closes. Each subtask, for each icon of its slice:
+ * {@link java.util.concurrent.StructuredTaskScope} with the {@code anySuccessfulOrThrow} policy. Each subtask scans
+ * its slice until it finds a logo:
  *
  * <ol>
  *   <li>unpacks the icon's 576 bits into its own {@code int[576]} with
@@ -65,13 +65,12 @@
  *   <li>calls {@code model.evaluate(features, {0, 1})}. For each of the two actions the board's engine computes
  *       {@code bias + sum(weight[i] * scale * feature[i])} over the cells that are ink, with the INT8 weights and the
  *       per-action scale of the model, and returns the action with the higher score;</li>
- *   <li>when the answer is {@code 1} ("logo"), records the icon: the first one in the slice, and how many.</li>
+ *   <li>when the answer is {@code 1} ("logo"), returns the icon immediately.</li>
  * </ol>
  *
- * <p>Each subtask writes only its own feature buffer and result slot, and the model is only read, so the subtasks
- * share nothing they write and need no locks. The owner reads the slots only after {@code join}, which the structured
- * scope guarantees happens after every subtask has finished. It then returns the first icon found, in slice order, and
- * counts the matches over all slices: a good model gives exactly one.
+ * <p>Each subtask writes only its own feature buffer, and the model is only read, so the subtasks share nothing they
+ * write and need no locks. A subtask throws when its slice has no logo; the first subtask that finds one completes the
+ * joiner, returns its icon index and cancels its siblings. A good model gives one successful result.
  *
  * <h2>What the board reports</h2>
  *
@@ -85,14 +84,15 @@
  * <h2>Performance</h2>
  *
  * <p>One search takes about 410 ms: 1,481 icons, each 576 bits unpacked and scored against two actions, about 280 us
- * per icon. The 4 subtasks do not make it faster than one thread today: the generated code calls
+ * per icon. The 4 subtasks can now stop the other slices when one finds the logo, although they do not make the model
+ * evaluation itself faster today: the generated code calls
  * {@code model.evaluate} while holding the runtime lock that the ESP32-S3's two cores share, so the subtasks take
  * turns, and the turn-taking costs a few percent. The S3 has two cores, so even without that lock 4 subtasks could
  * at best halve the time.
  *
  * <h2>Memory</h2>
  *
- * <p>The catalog, the row buffer, the feature buffers and the result slots are allocated once at startup. Each search
+ * <p>The catalog, the row buffer and the feature buffers are allocated once at startup. Each search
  * still allocates a little: the structured scope and its 4 subtasks, and the footer text with the time. The runtime
  * collects that garbage, and a search happens only on a button press.
  */
