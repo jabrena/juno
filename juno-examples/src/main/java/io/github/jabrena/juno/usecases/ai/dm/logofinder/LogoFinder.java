@@ -121,12 +121,13 @@ public final class LogoFinder {
     /** Times the search over the structured scope, reports it on serial, and returns the logo's icon index, or -1. */
     private int findLogo() throws InterruptedException, ExecutionException {
         int start = clock.micros();
-        int parallelFound = -1;
+        SearchResult parallelResult = new NoLogoFound();
         for (int run = 0; run < RUNS; run++) {
-            parallelFound = search.parallel();
+            parallelResult = search.parallel();
         }
         parallelMicros = (clock.micros() - start) / RUNS;
         int parallelMatches = search.matches();
+        int parallelFound = parallelResult instanceof Found result ? result.icon() : -1;
 
         Serial.print("icons: ");
         Serial.print(catalog.count());

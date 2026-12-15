@@ -31,8 +31,8 @@ final class LogoSearch {
         }
     }
 
-    /** One pass with the icons split over {@value #SLICES} subtasks; returns the first logo index, or -1. */
-    int parallel() throws InterruptedException, ExecutionException {
+    /** One pass with the icons split over {@value #SLICES} subtasks; returns the first search result. */
+    SearchResult parallel() throws InterruptedException, ExecutionException {
         found = false;
         winner = -1;
         try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<SearchResult>allSuccessfulOrThrow())) {
@@ -41,7 +41,7 @@ final class LogoSearch {
             scope.fork(() -> searchSlice(2));
             scope.fork(() -> searchSlice(3));
             scope.join();
-            return winner;
+            return found ? new Found(winner) : new NoLogoFound();
         }
     }
 
@@ -75,12 +75,4 @@ final class LogoSearch {
         return new NoLogoFound();
     }
 
-    private sealed interface SearchResult permits Found, NoLogoFound {
-    }
-
-    private record NoLogoFound() implements SearchResult {
-    }
-
-    private record Found(int icon) implements SearchResult {
-    }
 }
