@@ -540,6 +540,15 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
         return false;
     }
 
+    /**
+     * The Arduino {@code yield()} drives the Cortex-M7's Mbed kernel, which code on the Cortex-M4 must not enter; the
+     * runtime's own safepoints keep both cores serviced, as in the assembly backend's code.
+     */
+    @Override
+    public boolean yieldsOnUnarmedBackedges() {
+        return false;
+    }
+
     /** Every Juno thread is an Mbed RTOS thread with a stack of its own, so a blocking call can let the others run. */
     @Override
     public boolean releasesDuringNativeCalls() {

@@ -570,7 +570,8 @@ public final class LlvmBackend implements AsmBackend {
             if (!usesThreads) {
                 llvm.callVoid(output, backedgeYieldFunction());
             } else {
-                boolean yields = board.core().architecture() != Architecture.AVR;
+                boolean yields = board.core().architecture() != Architecture.AVR
+                        && coreRuntimes.of(board.core()).yieldsOnUnarmedBackedges();
                 emitArmedSafepoint(output, "juno_thread_backedge", yields ? backedgeYieldFunction() : null);
             }
         }

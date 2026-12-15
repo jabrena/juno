@@ -392,6 +392,15 @@ public interface CoreRuntime {
     }
 
     /**
+     * Whether code generated with threads calls the core's yield on a loop backedge while no safepoint is armed, as
+     * code without threads does: the ESP32 cores need it to let FreeRTOS run its own tasks. A core whose yield belongs
+     * to one carrier's kernel returns {@code false}: code that may run on the other carrier must not call it.
+     */
+    default boolean yieldsOnUnarmedBackedges() {
+        return true;
+    }
+
+    /**
      * For a core preempted at safepoints: whether a safepoint asks the port whether the slice is over
      * ({@code juno_port_slice_due}, per carrier and without the runtime lock) and its backedges never yield on their
      * own; otherwise a safepoint reads the clock and every backedge yields to the core.
