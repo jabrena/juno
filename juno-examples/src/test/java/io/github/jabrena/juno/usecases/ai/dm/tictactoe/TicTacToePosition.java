@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm;
+package io.github.jabrena.juno.usecases.ai.dm.tictactoe;
 
 import java.util.Arrays;
 
