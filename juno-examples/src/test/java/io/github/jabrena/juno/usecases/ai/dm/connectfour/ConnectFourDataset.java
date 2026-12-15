@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm;
+package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

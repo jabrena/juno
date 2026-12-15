@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm;
+package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.SharedWeightJevTrainer;
