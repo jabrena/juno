@@ -279,14 +279,14 @@ public final class RuntimeShim {
                 """.replace("${JUNO_WATCHDOG_REFRESH}", watchdogRuntime.refresh())
                 .replace("${JUNO_WATCHDOG_BEGIN}", watchdogRuntime.begin())).orElse("");
         // With threads every live thread's stack is a root, not just the one running (see ThreadRuntime).
-        String gcStackScan = (uses(ShimFeature.REGISTER_WINDOW_SPILL) ? "xthal_window_spill();\n  " : "")
+        String gcStackScan = (uses(ShimFeature.REGISTER_SPILL) ? core.registerSpill() + "\n  " : "")
                 + (uses(ShimFeature.THREADS)
                 ? "juno_thread_gc_scan(&stackMarker);"
                 : "juno_gc_scan_range(&stackMarker, reinterpret_cast<const uint8_t*>(juno_gc_stack_top));");
         String gcThreadDeclaration = (uses(ShimFeature.THREADS)
                 ? "static void juno_thread_gc_scan(const uint8_t* marker);\n"
                 : "")
-                + (uses(ShimFeature.REGISTER_WINDOW_SPILL) ? "extern \"C\" void xthal_window_spill(void);\n" : "");
+                + (uses(ShimFeature.REGISTER_SPILL) ? core.registerSpillDeclaration() : "");
         String ledMatrixFunctions = ledMatrixFunctions();
         String yieldFunction = watchdog.isPresent() ? core.watchdogYieldFunction() : core.yieldFunction();
         String watchdogRefreshDeclaration = watchdog.isPresent()
@@ -553,7 +553,7 @@ public final class RuntimeShim {
                     throwableClasses.indexOf("java/util/NoSuchElementException"), carrierCount));
         }
         if (uses(ShimFeature.THREADS)) {
-            shim.append(carrierGcRuntime.source(core, carrierCount, uses(ShimFeature.REGISTER_WINDOW_SPILL)));
+            shim.append(carrierGcRuntime.source(core, carrierCount, uses(ShimFeature.REGISTER_SPILL)));
             shim.append(core.carrierRuntime(carrierCount));
             shim.append(core.threadPort(config, carrierCount));
             shim.append(threadRuntime.scheduler(core.preemptsAsynchronously() ? ThreadRuntime.Preemption.TICK

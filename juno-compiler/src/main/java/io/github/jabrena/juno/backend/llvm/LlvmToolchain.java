@@ -29,8 +29,10 @@ public final class LlvmToolchain {
      * Compiles {@code module} with {@code -O2}, without unwind tables (whose {@code .cfi} directives the board
      * toolchain's assembler rejects) and without fusing a multiply and an add, which Java rounds separately; fails
      * with clang's own diagnostics when it rejects the module.
+     *
+     * @param targetOptions further target options, after the CPU: the core's floating-point ABI and FPU
      */
-    String compile(String module, String triple, String cpu) {
+    String compile(String module, String triple, String cpu, List<String> targetOptions) {
         validate(triple);
         try {
             Path directory = Files.createTempDirectory("juno-llvm");
@@ -41,11 +43,8 @@ public final class LlvmToolchain {
                 String cpuOption = triple.equals("avr") ? "-mmcu=" : "-mcpu=";
                 List<String> command = new java.util.ArrayList<>(List.of(executable.toString(), "--target=" + triple,
                         cpuOption + cpu));
-                if (triple.equals("arm-none-eabi")) {
-                    // The Renesas core is built with the hard-float Cortex-M4 ABI; clang otherwise emits a soft-float
-                    // object whose EABI attributes cannot be linked with arduino:renesas_uno.
-                    command.addAll(List.of("-mfloat-abi=hard", "-mfpu=fpv4-sp-d16"));
-                }
+                // Without the core's float ABI clang emits an object whose EABI attributes the core's link rejects.
+                command.addAll(targetOptions);
                 command.addAll(List.of("-O2", "-ffp-contract=off", "-fno-addrsig", "-S", "-ffunction-sections",
                         "-fdata-sections", "-fno-asynchronous-unwind-tables", "-fno-unwind-tables", "-x", "ir",
                         input.toString(), "-o", output.toString()));

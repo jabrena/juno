@@ -49,6 +49,11 @@ public interface CoreRuntime {
         return "__builtin_unwind_init();";
     }
 
+    /** What {@link #registerSpill()} needs declared before the collector uses it, if anything; nothing by default. */
+    default String registerSpillDeclaration() {
+        return "";
+    }
+
     /**
      * Board menu options the sketch needs on top of the board's FQBN when its threads run on {@code carrierCount}
      * carriers, each starting with a comma; none by default.
@@ -102,6 +107,15 @@ public interface CoreRuntime {
      */
     default String volatileLoadFence(int carrierCount) {
         return "";
+    }
+
+    /**
+     * For a code generator that cannot emit {@link #volatileLoadFence} itself (the LLVM backend): the {@code extern "C"}
+     * function, taking and returning nothing, to call before every load of a {@code volatile} field when threads run
+     * on {@code carrierCount} carriers; absent by default.
+     */
+    default Optional<String> volatileLoadAcquireFunction(int carrierCount) {
+        return Optional.empty();
     }
 
     /**

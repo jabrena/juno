@@ -118,7 +118,7 @@ final class LlvmMemoryLowering {
         if (wide != null) {
             return wide;
         }
-        carrierAccess.barrier(output, volatileWord);
+        carrierAccess.loadBarrier(output, volatileWord);
         return load(output, address, LlvmEmitter.slotType(target), volatileWord);
     }
 
