@@ -35,8 +35,8 @@ as the Nano ESP32 and the ESP32-CAM but have not yet been run on a T-Display-S3.
 
 | Feature | Status | Notes | Example |
 |---|:---:|---|---|
-| Display | ✓ | 320 × 170 RGB565 in landscape through `MCU.getDisplay()`; it starts on first use. | [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java) |
-| Buttons | ✓ | `MCU.getButtons()`: BOOT, then KEY, polled without allocation. | [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java) |
+| Display | ✓ | 320 × 170 RGB565 in landscape through `MCU.getDisplay()`; it starts on first use. | [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java) |
+| Buttons | ✓ | `MCU.getButtons()`: BOOT, then KEY, polled without allocation. | [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java) |
 | `Gpio`, `DigitalOutput`, `Delay`, `Serial` | ✓ | GPIO numbers are the ESP32-S3's own; `Serial` runs over the native USB port at 115200 baud. | |
 | Classes, interfaces and inheritance | ✓ | | [`Inheritance`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Inheritance.java), [`Interfaces`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Interfaces.java) |
 | `BigInteger`, `BigDecimal`, double-precision math, UUIDs | ✓ | Not yet run on the board. | |
@@ -96,7 +96,7 @@ while the board resets enters the ESP32-S3's download mode, so press it only onc
 
 ### Juno Run
 
-[`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java)
+[`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java)
 is an endless runner written for this board: a small robot runs across the desert and jumps over rows of one, two or
 three crates, a stone pillar and a taller one, and low-flying drones while near and far clouds drift past slower than
 the ground, in parallax. Either button jumps: a tap gives a short hop over a crate, and holding the button longer jumps
@@ -114,7 +114,7 @@ supported board cores and libraries. Then compile and upload the game:
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.usecases.runner.Runner \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.runner.Runner \
   -Djuno.board=lilygo-t-display-s3 \
   -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV
 ```

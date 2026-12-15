@@ -178,7 +178,7 @@ router.start(RunnerViews.TITLE);
 router.run();
 ```
 
-The [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java)
+The [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java)
 game follows this pattern. Its `model` package holds the robot, the obstacles, the scrolling backdrop and the score with
 no drawing code, so a unit test can check the jump physics and the scoring without a board. The `view` package holds
 the three screens and the renderers they share; because the panel has no frame buffer, each renderer remembers what it
