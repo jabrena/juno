@@ -186,7 +186,8 @@ public final class RuntimeShim {
             shim.append(core.mouseIncludes());
         }
         if (uses(ShimFeature.M5_DEVICE)) {
-            shim.append(core.displayPanelIncludes().orElse("#include <M5Cardputer.h>\n"));
+            shim.append(core.usesM5Unified() ? "#include <M5Unified.h>\n"
+                    : core.displayPanelIncludes().orElse("#include <M5Cardputer.h>\n"));
         }
         if (uses(ShimFeature.SERVO)) {
             shim.append("#include <Servo.h>\n");
@@ -333,23 +334,31 @@ public final class RuntimeShim {
             }
         } else {
             if (uses(ShimFeature.M5_DEVICE)) {
-                shim.append(runtimeSource.load("common/m5-device.cpp"));
+                String device = runtimeSource.load("common/m5-device.cpp");
+                if (core.usesM5Unified()) {
+                    device = device.replace("M5Cardputer", "M5")
+                            .replace("M5.begin(M5.config(), keyboard)", "M5.begin(M5.config())");
+                }
+                shim.append(device);
             }
             if (uses(ShimFeature.M5_DISPLAY)) {
-                shim.append(runtimeSource.load("common/m5-display.cpp"));
+                shim.append(m5Helper("common/m5-display.cpp"));
             }
         }
         if (uses(ShimFeature.M5_KEYBOARD)) {
             shim.append(runtimeSource.load("common/m5-keyboard.cpp"));
         }
         if (uses(ShimFeature.M5_AUDIO)) {
-            shim.append(runtimeSource.load("common/m5-audio.cpp"));
+            shim.append(m5Helper("common/m5-audio.cpp"));
+        }
+        if (usesAny(ShimFeature.M5_MICROPHONE, ShimFeature.M5_BUTTON)) {
+            shim.append(m5Helper("common/m5-microphone.cpp"));
         }
         if (uses(ShimFeature.M5_BATTERY)) {
-            shim.append(runtimeSource.load("common/m5-battery.cpp"));
+            shim.append(m5Helper("common/m5-battery.cpp"));
         }
         if (uses(ShimFeature.M5_INTERNAL_I2C)) {
-            shim.append(runtimeSource.load("common/m5-internal-i2c.cpp"));
+            shim.append(m5Helper("common/m5-internal-i2c.cpp"));
         }
         if (uses(ShimFeature.MOUSE)) {
             shim.append(core.mouseHelpers());
@@ -444,6 +453,11 @@ public final class RuntimeShim {
         if (uses(ShimFeature.SPI)) {
             shim.append(shimLibraries.spiHelpers(core));
         }
+    }
+
+    private String m5Helper(String resource) {
+        String source = runtimeSource.load(resource);
+        return core.usesM5Unified() ? source.replace("M5Cardputer", "M5") : source;
     }
 
     private void appendHelpers(StringBuilder shim) {

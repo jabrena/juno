@@ -7,6 +7,7 @@ public sealed interface BoardSupported permits
         ArduinoNanoEsp32Board,
         AiThinkerEsp32CamBoard,
         M5StackCardputerBoard,
+        M5StackChainCaptainBoard,
         RaspberryPico2WifiBoard,
         ArduinoPortentaH7Board,
         LilygoTDisplayS3Board {

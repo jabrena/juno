@@ -21,12 +21,14 @@ record DetectedPort(String address, String protocol, List<String> boardNames, Li
      * sketch built with {@code os=freertos}, say) do not change which board it is.
      */
     boolean hosts(String fqbn) {
-        boolean cardputer = fqbn.equals("m5stack:esp32:m5stack_cardputer")
-                || fqbn.startsWith("m5stack:esp32:m5stack_cardputer:");
+        boolean m5NativeUsb = fqbn.equals("m5stack:esp32:m5stack_cardputer")
+                || fqbn.startsWith("m5stack:esp32:m5stack_cardputer:")
+                || fqbn.equals("m5stack:esp32:m5stack_chain_captain")
+                || fqbn.startsWith("m5stack:esp32:m5stack_chain_captain:");
         boolean tDisplayS3 = boardOf(fqbn).equals("esp32:esp32:lilygo_t_display_s3");
         boolean pico = fqbn.startsWith("rp2040:rp2040:");
         return fqbns.contains(fqbn) || fqbns.contains(boardOf(fqbn))
-                || ((cardputer || tDisplayS3) && protocol.equals("serial") && vendorId.equalsIgnoreCase("0x303A"))
+                || ((m5NativeUsb || tDisplayS3) && protocol.equals("serial") && vendorId.equalsIgnoreCase("0x303A"))
                 || (pico && protocol.equals("uf2conv") && fqbns.isEmpty());
     }
 

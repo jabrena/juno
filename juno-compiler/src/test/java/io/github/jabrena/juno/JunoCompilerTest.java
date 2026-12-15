@@ -749,6 +749,39 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles Chain Captain microphone and four-button support through M5Unified")
+        void shouldCompileChainCaptainMicrophoneAndButtons() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.audio.Microphone;
+                    import io.github.jabrena.juno.hardware.button.Button;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ChainCaptainPeripherals {
+                        public static void main(String[] args) {
+                            Button[] buttons = MCU.getButtons();
+                            Microphone microphone = MCU.getMicrophone();
+                            short[] samples = new short[16];
+                            buttons[3].wasPressed();
+                            microphone.begin();
+                            microphone.record(samples, samples.length, 16000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ChainCaptainPeripherals", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainPeripherals");
+
+            assertThat(result.assembly()).contains("juno_m5_microphone_begin", "juno_m5_microphone_record",
+                    "juno_m5_power_button_was_pressed");
+            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Mic", "M5.BtnPWR")
+                    .doesNotContain("M5Cardputer");
+            assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
+        }
+
+        @Test
         @DisplayName("Compiles programs against the board-independent motor contracts")
         void shouldCompileBoardIndependentMotorContracts() throws Exception {
             // Given

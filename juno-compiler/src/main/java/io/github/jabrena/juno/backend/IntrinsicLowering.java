@@ -911,6 +911,16 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_AUDIO_STOP, "juno_m5_audio_stop", Result.NONE, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
+        shim(Intrinsic.M5_MICROPHONE_BEGIN, "juno_m5_microphone_begin", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
+        shim(Intrinsic.M5_MICROPHONE_IS_RECORDING, "juno_m5_microphone_is_recording", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
+        shim(Intrinsic.M5_MICROPHONE_RECORD, "juno_m5_microphone_record", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
+        shim(Intrinsic.M5_POWER_BUTTON_IS_PRESSED, "juno_m5_power_button_is_pressed", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_BUTTON);
+        shim(Intrinsic.M5_POWER_BUTTON_WAS_PRESSED, "juno_m5_power_button_was_pressed", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_BUTTON);
         shim(Intrinsic.M5_BATTERY_LEVEL_PERCENT, "juno_m5_battery_level_percent", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
         shim(Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, "juno_m5_battery_voltage_millivolts", Result.WORD, List.of(),

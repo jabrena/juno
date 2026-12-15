@@ -14,6 +14,7 @@ arduino-uno-r4-wifi            arduino:renesas_uno@1.6.0         6744     327
 arduino-nano-esp32             arduino:esp32@2.0.18-arduino.5   30560    3276
 ai-thinker-esp32-cam           esp32:esp32@3.3.12               22172    3276
 m5stack-cardputer              m5stack:esp32@3.3.10             53988    3276
+m5stack-chain-captain          m5stack:esp32@3.3.10             53988    3276
 raspberry-pi-pico-2-w          rp2040:rp2040@6.3.2              87792    5242
 arduino-portenta-h7            arduino:mbed_portenta@4.6.0     341864     655
 lilygo-t-display-s3            esp32:esp32@3.3.12               22492    3276

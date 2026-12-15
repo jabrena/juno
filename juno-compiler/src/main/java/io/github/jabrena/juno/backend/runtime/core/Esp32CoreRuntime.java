@@ -182,6 +182,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
     public String i2cPinSetup() {
         return switch (core) {
             case M5STACK_ESP32 -> "Wire.setPins(2, 1);\n  ";
+            case M5STACK_CHAIN_CAPTAIN -> "Wire.setPins(3, 2);\n  ";
             case ESP32_CAM -> "Wire.setPins(26, 27);\n  ";
             default -> "";
         };
@@ -189,14 +190,20 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String gpioAdditionalDigitalPins() {
-        return core == ArduinoCore.M5STACK_ESP32
+        return core == ArduinoCore.M5STACK_ESP32 || core == ArduinoCore.M5STACK_CHAIN_CAPTAIN
                 ? "1, 2, 10, 12, 14, 38, 39, 40, 41, 42, 43, 44, 46, -1"
                 : "-1";
     }
 
     @Override
     public String gpioAdditionalAnalogPins() {
-        return core == ArduinoCore.M5STACK_ESP32 ? "1, 2, 10, -1" : "-1";
+        return core == ArduinoCore.M5STACK_ESP32 || core == ArduinoCore.M5STACK_CHAIN_CAPTAIN
+                ? "1, 2, 10, -1" : "-1";
+    }
+
+    @Override
+    public boolean usesM5Unified() {
+        return core == ArduinoCore.M5STACK_CHAIN_CAPTAIN;
     }
 
     /** {@code LED_BUILTIN} under the core's default "By Arduino pin" numbering. */

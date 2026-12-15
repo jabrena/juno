@@ -26,12 +26,15 @@ public final class NativeButton implements Button {
     }
 
     /**
-     * The board's buttons, in the board's order: on the T-Display-S3, BOOT (GPIO0) then KEY (GPIO14). The switch is on
+     * The board's buttons, in the board's order: on the T-Display-S3, BOOT (GPIO0) then KEY (GPIO14), or on the Chain
+     * Captain, A (GPIO1), B (GPIO4), C (GPIO5), then the PMIC-managed power button. The switch is on
      * {@code MCU.getBoardModel()} itself so the compiler folds it and links only the target's arm.
      */
     private static Button[] forBoard() {
         return switch (MCU.getBoardModel()) {
             case LILYGO_T_DISPLAY_S3 -> new Button[] {new NativeButton(0), new NativeButton(14)};
+            case M5_CHAIN_CAPTAIN -> new Button[] {new NativeButton(1), new NativeButton(4), new NativeButton(5),
+                    new NativeButton(-1)};
             default -> new Button[0];
         };
     }
@@ -48,6 +51,9 @@ public final class NativeButton implements Button {
 
     @Override
     public boolean isPressed() {
+        if (pin == -1) {
+            return powerButtonIsPressed();
+        }
         if (!configured) {
             NativeGpio.INSTANCE.pinMode(pin, NativeGpio.INSTANCE.getInputPullup());
             configured = true;
@@ -61,6 +67,9 @@ public final class NativeButton implements Button {
      */
     @Override
     public boolean wasPressed() {
+        if (pin == -1) {
+            return powerButtonWasPressed();
+        }
         if (!configured) {
             wasDown = isPressed();
             return false;
@@ -70,4 +79,8 @@ public final class NativeButton implements Button {
         wasDown = down;
         return pressed;
     }
+
+    private native boolean powerButtonIsPressed();
+
+    private native boolean powerButtonWasPressed();
 }

@@ -27,6 +27,8 @@ public enum ArduinoCore {
      * structure instead of a timeout in seconds.
      */
     M5STACK_ESP32("M5Stack ESP32", Architecture.XTENSA),
+    /** {@code m5stack:esp32}: the M5Stack Chain Captain's ESP32-S3 core and M5Unified device library. */
+    M5STACK_CHAIN_CAPTAIN("M5Stack Chain Captain", Architecture.XTENSA),
     /**
      * {@code esp32:esp32} built for an ESP32-S3 board (the LILYGO T-Display-S3): Espressif's ESP-IDF 5 core, like the
      * ESP32-CAM's, with plain GPIO numbering and the S3's native USB serial.
@@ -63,7 +65,7 @@ public enum ArduinoCore {
             case CLASSIC_AVR -> Optional.of("atmega328p");
             case RENESAS_UNO -> Optional.of("cortex-m4");
             case MBED_PORTENTA -> Optional.of("cortex-m7");
-            case ESP32, M5STACK_ESP32, ESP32_S3 -> Optional.of("esp32s3");
+            case ESP32, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, ESP32_S3 -> Optional.of("esp32s3");
             case ESP32_CAM -> Optional.of("esp32");
             default -> Optional.empty();
         };
@@ -96,7 +98,7 @@ public enum ArduinoCore {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("avr");
             case RENESAS_UNO, MBED_PORTENTA -> Optional.of("arm-none-eabi");
-            case ESP32, ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> Optional.of("xtensa-esp-elf");
+            case ESP32, ESP32_CAM, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, ESP32_S3 -> Optional.of("xtensa-esp-elf");
             default -> Optional.empty();
         };
     }
@@ -104,7 +106,7 @@ public enum ArduinoCore {
     /** Number of physical carriers available to a runtime built for this core: the most {@code juno.carriers} accepts. */
     public int carrierCount() {
         return switch (this) {
-            case ESP32, ESP32_CAM, M5STACK_ESP32, ESP32_S3, RP2350, MBED_PORTENTA -> 2;
+            case ESP32, ESP32_CAM, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, ESP32_S3, RP2350, MBED_PORTENTA -> 2;
             default -> 1;
         };
     }
