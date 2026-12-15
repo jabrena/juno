@@ -39,7 +39,7 @@ static `ExternalMemory` byte-buffer API; the camera board also keeps its driver-
 | MicroSD reader | — | — | Built-in microSD reader | — | — |
 | Camera | — | — | — | — | OV2640 camera |
 
-### Other boards
+### Arduino boards
 
 |  | Portenta H7 | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
 | --- | --- | --- | --- | --- |
