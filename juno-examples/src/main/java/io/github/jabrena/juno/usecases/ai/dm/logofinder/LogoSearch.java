@@ -7,9 +7,8 @@ import java.util.concurrent.StructuredTaskScope;
 
 /**
  * Asks the JEV model, icon by icon, "logo or other?". The parallel search splits the icons into one slice per
- * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. A
- * Each slice returns a sealed result record, and the first slice that finds a logo publishes the winner so the other
- * slices can stop cooperatively.
+ * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. The
+ * first slice that finds a logo publishes the winner so the other slices can stop cooperatively.
  */
 final class LogoSearch {
     static final int SLICES = 4;
@@ -35,7 +34,7 @@ final class LogoSearch {
     SearchResult parallel() throws InterruptedException, ExecutionException {
         found = false;
         winner = -1;
-        try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<SearchResult>allSuccessfulOrThrow())) {
+        try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<NoLogoFound>allSuccessfulOrThrow())) {
             scope.fork(() -> searchSlice(0));
             scope.fork(() -> searchSlice(1));
             scope.fork(() -> searchSlice(2));
@@ -51,12 +50,12 @@ final class LogoSearch {
     }
 
     /** Searches the {@code slice}-th of {@value #SLICES} equal runs of icons. */
-    private SearchResult searchSlice(int slice) {
+    private NoLogoFound searchSlice(int slice) {
         int count = catalog.count();
         return searchSlice(slice * count / SLICES, (slice + 1) * count / SLICES, features[slice]);
     }
 
-    private SearchResult searchSlice(int from, int to, int[] buffer) {
+    private NoLogoFound searchSlice(int from, int to, int[] buffer) {
         for (int icon = from; icon < to; icon++) {
             if (found) {
                 return new NoLogoFound();
@@ -69,7 +68,7 @@ final class LogoSearch {
                         found = true;
                     }
                 }
-                return new Found(icon);
+                return new NoLogoFound();
             }
         }
         return new NoLogoFound();

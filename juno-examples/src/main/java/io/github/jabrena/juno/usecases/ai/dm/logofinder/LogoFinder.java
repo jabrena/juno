@@ -73,6 +73,7 @@ public final class LogoFinder {
         Display display = MCU.getDisplay();
         SceneView view = new SceneView(display);
         IconCatalog catalog;
+        //TODO Convert JPG -> Icons
         try (InputStream icons = LogoFinder.class.getResourceAsStream("/ai/dm/logofinder/ICONS.BIN")) {
             catalog = icons == null ? null : IconCatalog.load(icons, icons.available());
         }
@@ -98,7 +99,6 @@ public final class LogoFinder {
                 continue;
             }
             caption("Press a button to find the logo");
-            Serial.println("scene shown: press a button to search");
             waitForPress(-1);
             caption("Searching with JEV...");
             int found = findLogo();
@@ -127,27 +127,14 @@ public final class LogoFinder {
         }
         parallelMicros = (clock.micros() - start) / RUNS;
         int parallelMatches = search.matches();
-        int parallelFound = switch (parallelResult) {
-            case Found result -> result.icon();
-            case NoLogoFound ignored -> -1;
-        };
+        int parallelFound = iconOf(parallelResult);
 
-        Serial.print("icons: ");
-        Serial.print(catalog.count());
-        Serial.print(", grid ");
-        Serial.print(catalog.grid());
-        Serial.print("x");
-        Serial.println(catalog.grid());
-        report("structured scope", parallelFound, parallelMatches, parallelMicros);
-        if (parallelFound >= 0) {
-            Serial.print("logo at scene pixel ");
-            Serial.print(catalog.centerX(parallelFound));
-            Serial.print(",");
-            Serial.println(catalog.centerY(parallelFound));
-        } else {
-            Serial.println("logo not found");
-        }
+        report(parallelFound, parallelMatches, parallelMicros);
         return parallelFound;
+    }
+
+    private static int iconOf(SearchResult result) {
+        return result instanceof Found found ? found.icon() : -1;
     }
 
     /** Microseconds as milliseconds with one decimal, such as 412.3. */
@@ -156,9 +143,8 @@ public final class LogoFinder {
         return (tenths / 10) + "." + (tenths % 10);
     }
 
-    private static void report(String label, int found, int matches, int micros) {
-        Serial.print(label);
-        Serial.print(": icon ");
+    private static void report(int found, int matches, int micros) {
+        Serial.print("search: icon ");
         Serial.print(found);
         Serial.print(" (");
         Serial.print(matches);

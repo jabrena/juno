@@ -75,10 +75,7 @@
  * <h2>What the board reports</h2>
  *
  * <pre>
- * scene shown: press a button to search
- * icons: 1481, grid 24x24
- * structured scope: icon 965 (1 match), 409987 us per search
- * logo at scene pixel 1186,613
+ * search: icon 965 (1 match), 409987 us per search
  * </pre>
  *
  * <h2>Performance</h2>
