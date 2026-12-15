@@ -133,7 +133,10 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
     </td>
     <td align="center" width="50%">
       <strong>M5Stack Chain Captain</strong><br>
-      <a href="https://docs.m5stack.com/en/chain/Chain_Captain">ESP32-S3, 240x240 display, buttons and audio</a>
+      <a href="https://docs.m5stack.com/en/chain/Chain_Captain">
+        <img src="./juno-site/src/main/resources/public/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
+      </a><br>
+      ESP32-S3, 240x240 display, four buttons, microphone and audio
     </td>
   </tr>
 </table>
