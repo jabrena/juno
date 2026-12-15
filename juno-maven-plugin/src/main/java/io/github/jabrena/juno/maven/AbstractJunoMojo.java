@@ -117,12 +117,16 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
 
     /**
      * The code generator: {@code asm} (the default), the board's own assembly backend, or {@code llvm}, which writes
-     * LLVM IR and compiles it with {@code clang} from {@code juno.llvm.home} (experimental, Nano ESP32 {@code int} programs only).
+     * LLVM IR and compiles it with {@code clang} from {@code juno.llvm.home} (experimental: the ESP32 boards, UNO R3,
+     * UNO R4 WiFi and Portenta H7).
      */
     @Parameter(property = "juno.backend", defaultValue = "asm")
     private String backend = "asm";
 
-    /** The LLVM installation whose {@code bin/clang} {@code -Djuno.backend=llvm} uses, e.g. Espressif's esp-clang. */
+    /**
+     * The LLVM installation whose {@code bin/clang} {@code -Djuno.backend=llvm} uses: Espressif's esp-clang for the ESP32
+     * boards, upstream LLVM for the AVR and ARM boards.
+     */
     @Parameter(property = "juno.llvm.home")
     private @Nullable File llvmHome;
 

@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="M5Stack Cardputer">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi and USB HID.">
-  <meta property="og:description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi and USB HID." />
-  <meta name="twitter:description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi and USB HID.">
+  <meta name="description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard.">
+  <meta property="og:description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard." />
+  <meta name="twitter:description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/boards/m5stack-cardputer/" />
@@ -496,6 +496,12 @@ point for its peripherals.</p>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java"><code>RatonLoco</code></a></td>
 </tr>
 <tr>
+<td>Bluetooth LE HID keyboard</td>
+<td align="center">✓</td>
+<td><code>MCU.getBluetoothKeyboard()</code>: pairs with a laptop as a wireless keyboard through the core's NimBLE HID service.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/CardputerSlideClicker.java"><code>CardputerSlideClicker</code></a></td>
+</tr>
+<tr>
 <td>UUIDs and double-precision math</td>
 <td align="center">✓</td>
 <td>Hardware random UUIDs and the Xtensa double-precision math implementation.</td>
@@ -546,6 +552,43 @@ joins the network and shows the connection status on the display.</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.api.hardware.net.wifi.M5CardputerWifiStatusSD
 </code></pre>
+<h3 id="server-sent-events">Server-Sent Events</h3>
+<p>A <code>com.sun.net.httpserver.HttpServer</code> handler can stream <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html">Server-Sent
+Events</a> to a browser's <code>EventSource</code>.
+<code>EventStreamWriter</code> writes the <code>event:</code>, <code>id:</code>, <code>retry:</code> and <code>data:</code> fields straight into the response body from
+caller-owned scratch. <code>send()</code> ends the event and flushes it, so each event leaves the board as soon as it is
+complete and the writer allocates nothing per event:</p>
+<pre><code class="language-java">private static final EventStreamWriter EVENTS = new EventStreamWriter();
+
+private static void events(HttpExchange exchange) throws IOException {
+    exchange.getResponseHeaders().set(&quot;Content-Type&quot;, EventStreamWriter.CONTENT_TYPE);
+    exchange.sendResponseHeaders(200, 0);
+    try (OutputStream body = exchange.getResponseBody()) {
+        EVENTS.open(body).retry(2000);
+        while (true) {
+            EVENTS.event(&quot;uptime&quot;).data(clock.millis() / 1000).send();
+            Delay.millis(1000);
+        }
+    }
+}
+</code></pre>
+<p>Each open stream holds one of the server's two workers until the browser leaves. The next <code>send()</code> after that throws
+an <code>IOException</code>, which ends the handler.</p>
+<p><code>BoardMemory</code> measures both halves of the zero-allocation claim on the board:</p>
+<ul>
+<li><code>arenaAllocatedBytes()</code> counts every byte handed out since boot. Two equal readings mean nothing in the whole
+program allocated in between.</li>
+<li><code>arenaLiveBytes()</code> collects and returns the bytes still reachable. Read at the same point of a repeated cycle, a
+value that stays put shows that the cycle leaks nothing.</li>
+</ul>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/CardputerServerSentEvents.java"><code>CardputerServerSentEvents</code></a>
+joins the network stored as <code>wifi.ssid</code>/<code>wifi.password</code> in the secret store. It then streams the uptime, the battery
+level and every key typed on the keyboard to a page served from the board. Every second it also sends the bytes
+allocated since the stream started, which stays at 0. After each browser disconnects, it prints the live bytes,
+which return to the same value.</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.CardputerServerSentEvents -Djuno.board=m5stack-cardputer
+</code></pre>
 <h3 id="display">Display</h3>
 <p><code>MCU.getDisplay()</code> returns the Cardputer's 240 by 135 pixel color display. Colors use RGB565 values, with common colors
 available as constants and <code>Display.color(red, green, blue)</code> for custom colors. Call <code>begin()</code> once before drawing.</p>
@@ -560,6 +603,27 @@ display.println(&quot;Hello, Juno!&quot;);
 </code></pre>
 <p>The display interface also provides <code>height()</code>, <code>drawPixel(...)</code>, <code>print(...)</code>, and <code>println(...)</code>. Applications can
 receive a mock <code>Display</code> in desktop unit tests.</p>
+<h3 id="qr-codes-and-wi-fi-provisioning">QR codes and Wi-Fi provisioning</h3>
+<p><code>QrCode</code> (package <code>io.github.jabrena.juno.util.qr</code>) encodes a QR code on the board and draws it on any <code>Display</code>. It
+handles text, URLs, and the <code>WIFI:</code> payload that phone cameras offer to join, using versions 1 to 10 (up to 271 bytes)
+at one of the four <code>QrErrorCorrection</code> levels. Create the encoder once at startup: encoding and drawing allocate
+nothing.</p>
+<pre><code class="language-java">QrCode qr = new QrCode();
+qr.encodeWifi(&quot;Juno-Setup&quot;, &quot;passphrase&quot;, QrErrorCorrection.MEDIUM);
+qr.draw(display, 0, 0, qr.scaleToFit(display.height()));
+qr.encodeText(&quot;http://192.168.4.1/&quot;, QrErrorCorrection.MEDIUM);
+</code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/qr/CardputerWifiQrProvisioning.java"><code>CardputerWifiQrProvisioning</code></a>
+uses a QR code to provision Wi-Fi. <code>WifiProvisioner.openAccessPoint(...)</code> scans for nearby networks, then opens a setup
+access point with a random passphrase. The display shows that access point as a QR code, plus the address of the setup
+page. Scanning the code joins the phone to the access point. The page, <code>wifi-setup.html</code>, is served from flash and
+lists the scanned networks; a hidden network can be typed in instead. Pick a network and type its password.
+<code>WifiProvisioner.serve(...)</code> then joins it, stores <code>wifi.ssid</code> and <code>wifi.password</code> in the secret store, and the display
+shows <code>Connected to &lt;ssid&gt;</code>. If the join fails, the setup network comes back and the form can be sent again.</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.display.qr.CardputerWifiQrProvisioning \
+  -Djuno.board=m5stack-cardputer
+</code></pre>
 <h3 id="keyboard">Keyboard</h3>
 <p><code>MCU.getKeyboard()</code> returns the Cardputer's built-in keyboard. Initialize it once, call <code>update()</code> in the main loop,
 and inspect the state after <code>isChanged()</code> reports a transition.</p>
@@ -614,6 +678,34 @@ while (true) {
 another program to stop it.</p>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java"><code>RatonLoco</code></a> moves the host pointer around a square on every board with a USB HID mouse. The native TinyUSB device may receive a new serial-port path after flashing: use <code>arduino-cli board list</code> and pass
 that new <code>/dev/cu.usbmodem...</code> path as <code>-Djuno.port</code> if the monitor does not attach.</p>
+<h3 id="bluetooth-keyboard-a-slide-changer">Bluetooth keyboard: a slide changer</h3>
+<p><code>MCU.getBluetoothKeyboard()</code> makes the Cardputer a Bluetooth LE HID keyboard. The laptop pairs with it like any wireless
+keyboard; after that, <code>write</code> sends one keystroke. A key is a printable ASCII character, typed on the US layout, or one
+of the <code>BluetoothKeyboard</code> constants (<code>LEFT_ARROW</code>, <code>RIGHT_ARROW</code>, <code>PAGE_DOWN</code>, <code>F5</code>, the modifiers...):</p>
+<pre><code class="language-java">BluetoothKeyboard clicker = MCU.getBluetoothKeyboard();
+clicker.begin(&quot;Juno Clicker&quot;);
+while (true) {
+    if (clicker.isConnected()) {
+        clicker.write(BluetoothKeyboard.RIGHT_ARROW);   // next slide
+    }
+    Delay.millis(5000);
+}
+</code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/CardputerSlideClicker.java"><code>CardputerSlideClicker</code></a>
+turns the Cardputer into a presentation clicker. It listens to the four keys printed with arrows: <code>;</code> sends Up Arrow,
+<code>,</code> Left Arrow, <code>.</code> Down Arrow and <code>/</code> Right Arrow, so the slides move in either direction. Every other key does
+nothing. The screen shows <code>Pairing...</code> until a laptop connects and <code>Paired</code> after it does. Below the status, the four
+arrows show which one was sent last. Flash it with:</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.hid.CardputerSlideClicker \
+  -Djuno.board=m5stack-cardputer -Djuno.port=&lt;PORT&gt;
+</code></pre>
+<p>Pair <strong>Juno Clicker</strong> once from the laptop's Bluetooth settings. After a disconnect the Cardputer advertises again, so
+the laptop reconnects on its own. To unpair, hold <strong>Fn</strong> and press <strong>esc</strong> (the top-left key): the Cardputer drops the laptop,
+forgets the pairing and shows <code>Pairing...</code> again; remove <strong>Juno Clicker</strong> on the laptop as well before pairing it
+again. On a Mac the first pairing opens the
+Keyboard Setup Assistant, because macOS does not know the keyboard's layout; quit it, as a clicker only sends arrow
+keys.</p>
 <h2 id="build-and-run">Build and run</h2>
 <p>Run <code>juno:install-deps</code> once to install the M5Stack ESP32 board package and the official M5Cardputer library along with
 the other supported board cores and libraries. Then compile and upload an example, for instance the battery report:</p>

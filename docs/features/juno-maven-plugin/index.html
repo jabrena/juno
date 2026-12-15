@@ -458,7 +458,7 @@ many programs, so every <code>compile</code>, <code>verify</code> or <code>flash
 <td><code>juno.llvm.home</code></td>
 <td><code>compile</code>, <code>verify</code>, <code>flash</code></td>
 <td><em>(required with <code>juno.backend=llvm</code>)</em></td>
-<td>The directory whose <code>bin/clang</code> is Espressif's clang (see <a href="#installing-esp-clang">Installing esp-clang</a>).</td>
+<td>The directory whose <code>bin/clang</code> is LLVM 22.1.4 with the board's target: Espressif's clang for the ESP32 boards (see <a href="#installing-esp-clang">Installing esp-clang</a>), upstream LLVM for the UNO R3, UNO R4 WiFi and Portenta H7 (see <a href="#installing-an-arm-clang">Installing an ARM clang</a>).</td>
 </tr>
 <tr>
 <td><code>juno.syslog</code></td>
@@ -598,8 +598,13 @@ exactly once; the collector only manages ordinary Java objects and arrays in the
 caller-owned Java array.</p>
 <h2 id="experimental-llvm-backend">Experimental LLVM backend</h2>
 <p>With <code>-Djuno.backend=llvm</code>, Juno writes LLVM IR instead of assembly and has <code>clang -O2</code> turn it into the board's code.
-It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3) and
-the Arduino UNO R3. CPU-bound code runs about 1.4 to 2.3 times as fast as with the assembly backend.</p>
+It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3), the
+Arduino UNO R3, the Arduino UNO R4 WiFi and the Arduino Portenta H7. CPU-bound code runs about 1.4 to 2.3 times as fast
+as with the assembly backend on the ESP32 boards.</p>
+<p>On the Portenta H7, threads run on both cores by default (<code>juno.carriers=2</code>). The Cortex-M4 runs the same code as the
+Cortex-M7 but has no double-precision FPU, so with two carriers the backend generates code for the Cortex-M4, and
+<code>double</code> arithmetic goes through software routines on both cores. With <code>-Djuno.carriers=1</code>, or in a program without
+threads, it generates code for the Cortex-M7 and its double-precision FPU.</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
   -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=$HOME/esp-clang-22.1.4
 </code></pre>
@@ -631,6 +636,33 @@ tar -xJf clang-esp-22.1.4_20260825-aarch64-apple-darwin.tar.xz -C ~/esp-clang-22
 <li>
 <p>Delete the archive, and pass <code>-Djuno.llvm.home=$HOME/esp-clang-22.1.4</code> to <code>juno:compile</code>, <code>juno:verify</code> and
 <code>juno:flash</code>.</p>
+</li>
+</ol>
+<h3 id="installing-an-arm-clang">Installing an ARM clang</h3>
+<p>The UNO R4 WiFi and the Portenta H7 need a clang with the ARM target. esp-clang has only Xtensa, so use upstream LLVM,
+the same 22.1.4 release (it also has the AVR target the UNO R3 needs):</p>
+<ol>
+<li>
+<p>From the <a href="https://github.com/llvm/llvm-project/releases/tag/llvmorg-22.1.4">release page</a>, download
+<code>LLVM-22.1.4-&lt;platform&gt;.tar.xz</code> for your machine, e.g. <code>LLVM-22.1.4-macOS-ARM64.tar.xz</code> (Apple silicon Mac) or
+<code>LLVM-22.1.4-Linux-X64.tar.xz</code>. It is about 1.5 GB.</p>
+</li>
+<li>
+<p>Check it against the SHA-256 the release page lists for it:</p>
+<pre><code class="language-bash">shasum -a 256 LLVM-22.1.4-macOS-ARM64.tar.xz
+</code></pre>
+</li>
+<li>
+<p>Extract only <code>clang</code>, which needs about 240 MB:</p>
+<pre><code class="language-bash">tar -xJf LLVM-22.1.4-macOS-ARM64.tar.xz LLVM-22.1.4-macOS-ARM64/bin/clang LLVM-22.1.4-macOS-ARM64/bin/clang-22
+mv LLVM-22.1.4-macOS-ARM64 ~/llvm-22.1.4
+~/llvm-22.1.4/bin/clang --print-targets | grep -w arm
+</code></pre>
+</li>
+<li>
+<p>Delete the archive, and pass <code>-Djuno.llvm.home=$HOME/llvm-22.1.4</code>. The backend adds each core's floating-point
+ABI itself: <code>-mfloat-abi=hard -mfpu=fpv4-sp-d16</code> for the UNO R4's Renesas core, <code>-mfloat-abi=softfp</code> with
+<code>-mfpu=fpv5-d16</code> (or <code>fpv4-sp-d16</code> on two carriers) for the Portenta H7's Mbed core.</p>
 </li>
 </ol>
 <h2 id="runtime-risk-inspection">Runtime-risk inspection</h2>
