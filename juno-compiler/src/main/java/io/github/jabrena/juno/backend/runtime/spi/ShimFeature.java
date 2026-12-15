@@ -160,10 +160,10 @@ public enum ShimFeature {
     /** {@code DecisionModel.begin(SdCard, String)}: pointing the evaluator at a JEV1 copy in a PSRAM buffer. */
     DECISION_MODEL_PSRAM,
     /**
-     * Spills the Xtensa register windows to the stack before each conservative stack scan, and on a carrier that leaves
-     * Java while another one may collect ({@code juno_java_pause}), for a code generator that keeps references in
-     * registers across calls (the LLVM backend); the assembly backends keep every value in a stack slot and need no
-     * spill.
+     * Spills the registers to the stack ({@code CoreRuntime.registerSpill}: the Xtensa register windows, or the
+     * callee-saved registers on Thumb-2) before each conservative stack scan, and on a carrier that leaves Java while
+     * another one may collect ({@code juno_java_pause}), for a code generator that keeps references in registers
+     * across calls (the LLVM backend); the assembly backends keep every value in a stack slot and need no spill.
      */
-    REGISTER_WINDOW_SPILL
+    REGISTER_SPILL
 }

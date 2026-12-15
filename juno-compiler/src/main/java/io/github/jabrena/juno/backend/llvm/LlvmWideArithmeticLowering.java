@@ -16,20 +16,28 @@ import java.util.Set;
  * ({@link LlvmIntArithmeticLowering#arithmetic}); no floating-point operation carries a fast-math flag, so results
  * round as IEEE 754 requires ({@code clang -ffp-contract=off} keeps a multiply-add from fusing); a comparison yields
  * {@code fcmpl}/{@code fcmpg}'s NaN result; a conversion to an integer saturates and maps NaN to 0
- * ({@code llvm.fptosi.sat}); and {@code %} is {@code frem}, C's {@code fmod}, which is Java's remainder.
+ * ({@code llvm.fptosi.sat}); and {@code %} is {@code frem}, C's {@code fmod}, which is Java's remainder. Where a
+ * carrier lacks a double-precision FPU but runs code linked against a libm built for one (the Portenta H7's
+ * Cortex-M4), a {@code double} remainder calls the runtime's {@code juno_drem} instead, which works on the bits.
  */
 final class LlvmWideArithmeticLowering {
     private final LlvmEmitter llvm;
     private final LlvmIntArithmeticLowering ints;
     private final Architecture architecture;
     private final Set<ShimFeature> features;
+    private final boolean runtimeDoubleRemainder;
 
+    /**
+     * @param runtimeDoubleRemainder whether a {@code double} remainder calls the runtime's {@code juno_drem} rather
+     *                               than libm's {@code fmod}
+     */
     LlvmWideArithmeticLowering(LlvmEmitter llvm, LlvmIntArithmeticLowering ints, Architecture architecture,
-            Set<ShimFeature> features) {
+            Set<ShimFeature> features, boolean runtimeDoubleRemainder) {
         this.llvm = llvm;
         this.ints = ints;
         this.architecture = architecture;
         this.features = features;
+        this.runtimeDoubleRemainder = runtimeDoubleRemainder;
     }
 
     void emit(StringBuilder output, IrInstruction instruction) {
@@ -81,6 +89,14 @@ final class LlvmWideArithmeticLowering {
                     conversion.targetLow(), conversion.targetHigh());
             case IrInstruction.DoubleConst constant -> llvm.storeWide(output,
                     Long.toString(Double.doubleToRawLongBits(constant.value())), constant.target());
+            case IrInstruction.DoubleBinary binary when runtimeDoubleRemainder
+                    && binary.operation() == FloatBinaryOp.REMAINDER -> {
+                // juno_drem takes and returns the doubles as words, which the i64 slots already hold.
+                features.add(ShimFeature.DOUBLE);
+                llvm.storeWide(output, llvm.call(output, "i64", "juno_drem", List.of("i64", "i64"),
+                        List.of(llvm.loadWide(output, binary.left()), llvm.loadWide(output, binary.right()))),
+                        binary.target());
+            }
             case IrInstruction.DoubleBinary binary -> llvm.storeDouble(output, floating(output, "double",
                     binary.operation(), llvm.loadDouble(output, binary.left()),
                     llvm.loadDouble(output, binary.right())), binary.target());

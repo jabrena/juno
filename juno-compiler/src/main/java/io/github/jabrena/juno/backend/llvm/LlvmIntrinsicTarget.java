@@ -17,7 +17,8 @@ import java.util.Optional;
  * {@link #storeResult} makes it an {@code i32} call, a {@link #storeWideResult} an {@code i64} one, anything else (or
  * {@link #flush}) a {@code void} one. The frame layout is ignored, since every value has its own slot. With two
  * carriers the runtime lock brackets a shim call and a barrier is a {@code fence seq_cst}, which Xtensa lowers to
- * {@code memw}.
+ * {@code memw} and Thumb-2 to {@code dmb}. A call the core hands to another core goes through a
+ * {@link LlvmNativeCallStubs stub}.
  */
 final class LlvmIntrinsicTarget implements IntrinsicTarget {
     private record PendingCall(String function, List<String> arguments) {
@@ -25,16 +26,28 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
 
     private final LlvmEmitter llvm;
     private final boolean dualCarrier;
+    private final String leaveClobber;
+    private final LlvmNativeCallStubs stubs;
     private @Nullable PendingCall pending;
 
-    LlvmIntrinsicTarget(LlvmEmitter llvm, boolean dualCarrier) {
+    /**
+     * @param leaveClobber an inline-assembly call emitted right before {@code juno_java_leave}, or empty: on a core
+     *                     whose registers a collector on the other carrier cannot see once this carrier left Java, it
+     *                     clobbers the callee-saved registers so every value live across the runtime call is in the
+     *                     frame, which that collector scans
+     * @param stubs        the stubs of the calls handed to another core
+     */
+    LlvmIntrinsicTarget(LlvmEmitter llvm, boolean dualCarrier, String leaveClobber, LlvmNativeCallStubs stubs) {
         this.llvm = llvm;
         this.dualCarrier = dualCarrier;
+        this.leaveClobber = leaveClobber;
+        this.stubs = stubs;
     }
 
     @Override
     public void emitRuntimeLockEnter(StringBuilder output) {
         flush(output);
+        output.append(leaveClobber);
         llvm.callVoid(output, "juno_java_leave");
     }
 
@@ -60,6 +73,12 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
             arguments.add(llvm.word(output, word));
         }
         pending = new PendingCall(function, List.copyOf(arguments));
+    }
+
+    @Override
+    public void emitShimCallThrough(StringBuilder output, FrameLayout frame, String dispatcher, String function,
+                                    List<WordSource> words) {
+        emitShimCall(output, frame, stubs.through(dispatcher, function, words.size()), words);
     }
 
     /** Emits the call still waiting for its result, as a {@code void} call. */

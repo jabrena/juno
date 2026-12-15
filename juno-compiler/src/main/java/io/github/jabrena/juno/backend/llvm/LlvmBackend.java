@@ -52,7 +52,8 @@ import java.util.Set;
  *
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
- * so the shim spills the register windows to the stack before every scan ({@link ShimFeature#REGISTER_WINDOW_SPILL}).
+ * so the shim spills the registers to the stack before every scan ({@link ShimFeature#REGISTER_SPILL}): the register
+ * windows on Xtensa, the callee-saved registers on Thumb-2.
  * The entry point is a small wrapper that records the stack top the scan stops at and zeroes the stack below it, as
  * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame. {@code main} is
  * {@code noinline}: LLVM would otherwise inline it into the wrapper, whose frame and register-window save areas lie
@@ -63,10 +64,22 @@ import java.util.Set;
  * ({@code juno_thread_safepoint}) and loop backedge ({@code juno_thread_backedge}), and two carriers bracket each
  * runtime call with the runtime lock ({@code juno_java_leave}/{@code juno_java_return}). Unlike the assembly backends,
  * LLVM keeps values in registers across those calls, so every place another thread's frames can be scanned must find
- * them spilled: FreeRTOS spills every register window when it switches a task out, a carrier parking for a collection
- * spills its own, and with {@link ShimFeature#REGISTER_WINDOW_SPILL} so does a carrier leaving Java for the runtime.
+ * them spilled: an RTOS saves every register when it switches a task out, a carrier parking for a collection
+ * spills its own, and with {@link ShimFeature#REGISTER_SPILL} so does an Xtensa carrier leaving Java for the runtime.
+ * A Thumb-2 spill does not outlive {@code juno_java_pause}, so there generated code clobbers the callee-saved registers
+ * right before {@code juno_java_leave} instead, which leaves every value live across the runtime call in its frame.
  * With two carriers a {@code volatile} access is preceded by a {@code fence}, and a {@code long}/{@code double} field
  * goes through the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, as on the assembly backends.
+ * A core whose tick preempts at any instruction (the UNO R4's) needs no safepoints; every other core gets them as
+ * above, the Portenta H7's Mbed core included.
+ *
+ * <h2>The Portenta H7's two carriers</h2>
+ * The Cortex-M4 runs the Cortex-M7 image's code, so with two carriers that code is generated for the Cortex-M4
+ * ({@link io.github.jabrena.juno.board.ArduinoCore#llvmCpu(int)}), whose single-precision FPU leaves {@code double}
+ * arithmetic to libgcc's integer routines on both cores. A call to the board's libraries goes through the core's
+ * native-call dispatcher ({@link LlvmNativeCallStubs}), a {@code volatile} load first drops the Cortex-M7's cached
+ * copies ({@code CoreRuntime.volatileLoadAcquireFunction}), and the sketch carries the core's board options, main
+ * launcher and Cortex-M4 image, as the Thumb-2 assembly backend's does.
  */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 public final class LlvmBackend implements AsmBackend {
@@ -86,9 +99,13 @@ public final class LlvmBackend implements AsmBackend {
      * {@code l32r}'s reach and fails the link ({@code -fno-jump-tables} does not apply to IR input).
      */
     private static final String FUNCTION_ATTRIBUTES = "nounwind \"no-jump-tables\"=\"true\"";
+    /** Clobbers the Thumb-2 callee-saved registers, so no value LLVM keeps live across this point stays in one. */
+    private static final String THUMB2_CALLEE_SAVED_CLOBBER =
+            "  call void asm sideeffect \"\", \"~{r4},~{r5},~{r6},~{r7},~{r8},~{r9},~{r10},~{r11}\"()\n";
 
     private final CoreRuntimes coreRuntimes = new CoreRuntimes();
     private final RuntimeEntryPoints runtimeEntryPoints = new RuntimeEntryPoints();
+    private final LlvmNativeCallStubs nativeCallStubs = new LlvmNativeCallStubs();
     private final Map<MethodRef, String> functionLabels = new LinkedHashMap<>();
     private final Set<ShimFeature> features = EnumSet.noneOf(ShimFeature.class);
     private final Set<Intrinsic> usedMath = EnumSet.noneOf(Intrinsic.class);
@@ -102,6 +119,8 @@ public final class LlvmBackend implements AsmBackend {
     private final ProgramLayout.DataDirectives dataDirectives;
     private boolean usesThreads;
     private boolean usesWatchdog;
+    /** Carriers the program's code runs on: the configured count with threads, otherwise one. */
+    private int imageCarriers;
     private MethodRef entryPoint;
     private String entryLabel;
     private ProgramLayout layout;
@@ -138,19 +157,22 @@ public final class LlvmBackend implements AsmBackend {
     @Override
     public GeneratedCode generate(IrProgram program) {
         String module = module(program);
-        String generatedAssembly = toolchain.compile(module, triple, cpu);
+        String imageCpu = board.core().llvmCpu(imageCarriers).orElse(cpu);
+        String generatedAssembly = toolchain.compile(module, triple, imageCpu,
+                board.core().llvmFloatOptions(imageCarriers));
         if (board.core().architecture() == Architecture.THUMB2) {
             generatedAssembly = runtimeEntryPoints.preemptibleCode(usesThreads, generatedAssembly).toString();
         }
         StringBuilder assembly = new StringBuilder()
                 .append("# Generated by Juno's LLVM backend (clang -O2 ")
-                .append(triple.equals("avr") ? "-mmcu=" : "-mcpu=").append(cpu).append("). Do not edit.\n")
+                .append(triple.equals("avr") ? "-mmcu=" : "-mcpu=").append(imageCpu).append("). Do not edit.\n")
                 .append("# Author: Juan Antonio Brena Moral\n")
                 .append("# Entry point: ").append(program.entryPoint().displayName()).append('\n')
                 .append(generatedAssembly);
+        nativeCallStubs.appendTo(assembly);
         layout.emitDataSections(assembly, dataDirectives);
-        if (board.core().architecture() == Architecture.XTENSA) {
-            features.add(ShimFeature.REGISTER_WINDOW_SPILL);
+        if (board.core().architecture() != Architecture.AVR) {
+            features.add(ShimFeature.REGISTER_SPILL);
         }
         CoreRuntime coreRuntime = coreRuntimes.of(board.core());
         String runtimeShim = board.core().architecture() == Architecture.AVR
@@ -158,7 +180,8 @@ public final class LlvmBackend implements AsmBackend {
                         layout.throwableClasses(), Set.of(), 0, program.watchdogTimeoutMillis()).generate()
                 : new RuntimeShim(coreRuntime, runtimeConfig, gcLoggingEnabled, features, usedMath,
                         layout.throwableClasses(), program.watchdogTimeoutMillis()).generate();
-        return new GeneratedCode(assembly.toString(), runtimeShim, entryLabel);
+        return new GeneratedCode(assembly.toString(), runtimeShim, entryLabel, coreRuntime.fqbnOptions(imageCarriers),
+                coreRuntime.mainLauncher(imageCarriers), coreRuntime.coprocessorImage(imageCarriers));
     }
 
     /** The program as one LLVM IR module, before clang. */
@@ -183,14 +206,21 @@ public final class LlvmBackend implements AsmBackend {
         layout = new ProgramLayout(program);
         llvm = new LlvmEmitter(board.core().architecture(), layout.stringLiteralSymbols(), defined);
         ints = new LlvmIntArithmeticLowering(llvm);
-        wides = new LlvmWideArithmeticLowering(llvm, ints, board.core().architecture(), features);
         int carrierCount = runtimeConfig.carrierCount();
         boolean dualCarrier = usesThreads && carrierCount > 1;
+        imageCarriers = dualCarrier ? carrierCount : 1;
+        CoreRuntime coreRuntime = coreRuntimes.of(board.core());
+        // A core whose carriers need out-of-line double helpers also needs the runtime's remainder (see the lowering).
+        wides = new LlvmWideArithmeticLowering(llvm, ints, board.core().architecture(), features,
+                coreRuntime.doubleHelpers(imageCarriers).isPresent());
         String allocationFunction = board.core().architecture() == Architecture.AVR ? "juno_avr_alloc" : "juno_alloc";
-        memory = new LlvmMemoryLowering(llvm, layout, new LlvmCarrierAccess(llvm, dualCarrier), allocationFunction);
+        memory = new LlvmMemoryLowering(llvm, layout, new LlvmCarrierAccess(llvm, dualCarrier,
+                coreRuntime.volatileLoadAcquireFunction(imageCarriers)), allocationFunction);
         lambdas = new LlvmLambdaLowering(llvm, layout, memory, functionLabels);
-        intrinsicTarget = new LlvmIntrinsicTarget(llvm, dualCarrier);
-        intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntimes.of(board.core()), board,
+        String leaveClobber = dualCarrier && board.core().architecture() == Architecture.THUMB2
+                ? THUMB2_CALLEE_SAVED_CLOBBER : "";
+        intrinsicTarget = new LlvmIntrinsicTarget(llvm, dualCarrier, leaveClobber, nativeCallStubs);
+        intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntime, board,
                 board.onboardSdChipSelect(), features, usedMath, usesThreads, inputStreamRoute, carrierCount);
 
         StringBuilder functions = new StringBuilder();
@@ -311,7 +341,7 @@ public final class LlvmBackend implements AsmBackend {
                     .append(", align 4\n");
             local += type.equals("i64") ? 2 : 1;
         }
-        if (usesThreads && !isEntryPoint && board.core().architecture() != Architecture.THUMB2) {
+        if (usesThreads && !isEntryPoint && preemptsAtSafepoints()) {
             // A safepoint: with the backedges this bounds how long a thread runs unpreempted, loop-free recursion
             // included.
             emitArmedSafepoint(output, "juno_thread_safepoint", null);
@@ -544,6 +574,14 @@ public final class LlvmBackend implements AsmBackend {
                 emitArmedSafepoint(output, "juno_thread_backedge", yields ? backedgeYieldFunction() : null);
             }
         }
+    }
+
+    /**
+     * Whether threads hand the carrier over at safepoints: on AVR, whose shim always preempts there, and on every core
+     * whose port brings no tick that preempts at any instruction (the ESP32's and the Portenta H7's Mbed core).
+     */
+    private boolean preemptsAtSafepoints() {
+        return board.core().architecture() == Architecture.AVR || !coreRuntimes.of(board.core()).preemptsAsynchronously();
     }
 
     private String backedgeYieldFunction() {

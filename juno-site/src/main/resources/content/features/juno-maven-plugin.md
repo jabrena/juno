@@ -57,7 +57,7 @@ many programs, so every `compile`, `verify` or `flash` names one, for example
 | `juno.baudRate` | `monitor` | `115200` | Must match the program's `Serial.begin(...)` rate (see [docs/SERIAL.md](../../api/observability/serial)). |
 | `juno.monitorDtr` / `juno.monitorRts` | `monitor` | on; off on the AI Thinker ESP32-CAM | Whether the monitor asserts the port's DTR / RTS lines. The ESP32-CAM's USB-serial adapter wires them to EN and GPIO0, so asserted lines hold it in reset or download mode; set `true` to override. |
 | `juno.backend` | `compile`, `verify`, `flash` | `asm` | `llvm` builds with the experimental [LLVM backend](#experimental-llvm-backend) instead of Juno's own assembly backend. |
-| `juno.llvm.home` | `compile`, `verify`, `flash` | *(required with `juno.backend=llvm`)* | The directory whose `bin/clang` is Espressif's clang (see [Installing esp-clang](#installing-esp-clang)). |
+| `juno.llvm.home` | `compile`, `verify`, `flash` | *(required with `juno.backend=llvm`)* | The directory whose `bin/clang` is LLVM 22.1.4 with the board's target: Espressif's clang for the ESP32 boards (see [Installing esp-clang](#installing-esp-clang)), upstream LLVM for the UNO R3, UNO R4 WiFi and Portenta H7 (see [Installing an ARM clang](#installing-an-arm-clang)). |
 | `juno.syslog` | `monitor` | *(unset: serial)* | UDP port to receive RFC 5424 syslog on, e.g. `5514`; no board or serial port is needed (see [Remote logging with syslog](../../api/internet/wifi#remote-logging-with-syslog)). |
 
 Every property can be set in `<configuration>` or passed with `-D` on the command line; `-D`
@@ -172,8 +172,14 @@ caller-owned Java array.
 ## Experimental LLVM backend
 
 With `-Djuno.backend=llvm`, Juno writes LLVM IR instead of assembly and has `clang -O2` turn it into the board's code.
-It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3) and
-the Arduino UNO R3. CPU-bound code runs about 1.4 to 2.3 times as fast as with the assembly backend.
+It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3), the
+Arduino UNO R3, the Arduino UNO R4 WiFi and the Arduino Portenta H7. CPU-bound code runs about 1.4 to 2.3 times as fast
+as with the assembly backend on the ESP32 boards.
+
+On the Portenta H7, threads run on both cores by default (`juno.carriers=2`). The Cortex-M4 runs the same code as the
+Cortex-M7 but has no double-precision FPU, so with two carriers the backend generates code for the Cortex-M4, and
+`double` arithmetic goes through software routines on both cores. With `-Djuno.carriers=1`, or in a program without
+threads, it generates code for the Cortex-M7 and its double-precision FPU.
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
@@ -209,6 +215,32 @@ install it: download it once per machine. Use the release that CI uses, `esp-22.
 
 4. Delete the archive, and pass `-Djuno.llvm.home=$HOME/esp-clang-22.1.4` to `juno:compile`, `juno:verify` and
    `juno:flash`.
+
+### Installing an ARM clang
+
+The UNO R4 WiFi and the Portenta H7 need a clang with the ARM target. esp-clang has only Xtensa, so use upstream LLVM,
+the same 22.1.4 release (it also has the AVR target the UNO R3 needs):
+
+1. From the [release page](https://github.com/llvm/llvm-project/releases/tag/llvmorg-22.1.4), download
+   `LLVM-22.1.4-<platform>.tar.xz` for your machine, e.g. `LLVM-22.1.4-macOS-ARM64.tar.xz` (Apple silicon Mac) or
+   `LLVM-22.1.4-Linux-X64.tar.xz`. It is about 1.5 GB.
+2. Check it against the SHA-256 the release page lists for it:
+
+   ```bash
+   shasum -a 256 LLVM-22.1.4-macOS-ARM64.tar.xz
+   ```
+
+3. Extract only `clang`, which needs about 240 MB:
+
+   ```bash
+   tar -xJf LLVM-22.1.4-macOS-ARM64.tar.xz LLVM-22.1.4-macOS-ARM64/bin/clang LLVM-22.1.4-macOS-ARM64/bin/clang-22
+   mv LLVM-22.1.4-macOS-ARM64 ~/llvm-22.1.4
+   ~/llvm-22.1.4/bin/clang --print-targets | grep -w arm
+   ```
+
+4. Delete the archive, and pass `-Djuno.llvm.home=$HOME/llvm-22.1.4`. The backend adds each core's floating-point
+   ABI itself: `-mfloat-abi=hard -mfpu=fpv4-sp-d16` for the UNO R4's Renesas core, `-mfloat-abi=softfp` with
+   `-mfpu=fpv5-d16` (or `fpv4-sp-d16` on two carriers) for the Portenta H7's Mbed core.
 
 ## Runtime-risk inspection
 

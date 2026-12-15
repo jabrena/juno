@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.board;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -61,9 +62,32 @@ public enum ArduinoCore {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("atmega328p");
             case RENESAS_UNO -> Optional.of("cortex-m4");
+            case MBED_PORTENTA -> Optional.of("cortex-m7");
             case ESP32, M5STACK_ESP32, ESP32_S3 -> Optional.of("esp32s3");
             case ESP32_CAM -> Optional.of("esp32");
             default -> Optional.empty();
+        };
+    }
+
+    /**
+     * The CPU LLVM generates for when the program's threads run on {@code carrierCount} carriers. On the Portenta H7
+     * the second carrier is the Cortex-M4, which runs the same code as the Cortex-M7 but has no double-precision FPU:
+     * code for both cores is generated for the Cortex-M4, whose instructions the Cortex-M7 also runs.
+     */
+    public Optional<String> llvmCpu(int carrierCount) {
+        return this == MBED_PORTENTA && carrierCount > 1 ? Optional.of("cortex-m4") : llvmCpu();
+    }
+
+    /**
+     * The floating-point ABI and FPU options clang needs so its object links with the core's own objects: the
+     * Renesas core is built for the hard-float Cortex-M4 ABI, the Portenta H7's Mbed core for {@code softfp} with the
+     * Cortex-M7's double-precision FPU, or with two carriers the Cortex-M4's single-precision one. None elsewhere.
+     */
+    public List<String> llvmFloatOptions(int carrierCount) {
+        return switch (this) {
+            case RENESAS_UNO -> List.of("-mfloat-abi=hard", "-mfpu=fpv4-sp-d16");
+            case MBED_PORTENTA -> List.of("-mfloat-abi=softfp", carrierCount > 1 ? "-mfpu=fpv4-sp-d16" : "-mfpu=fpv5-d16");
+            default -> List.of();
         };
     }
 
@@ -71,7 +95,7 @@ public enum ArduinoCore {
     public Optional<String> llvmTriple() {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("avr");
-            case RENESAS_UNO -> Optional.of("arm-none-eabi");
+            case RENESAS_UNO, MBED_PORTENTA -> Optional.of("arm-none-eabi");
             case ESP32, ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> Optional.of("xtensa-esp-elf");
             default -> Optional.empty();
         };

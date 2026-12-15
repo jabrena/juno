@@ -661,6 +661,12 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
         return dualCarrier(carrierCount, "bl juno_cache_acquire_saving");
     }
 
+    /** The plain {@code juno_cache_acquire}: an LLVM call keeps the registers it needs on its own. */
+    @Override
+    public Optional<String> volatileLoadAcquireFunction(int carrierCount) {
+        return carrierCount > 1 ? Optional.of("juno_cache_acquire") : Optional.empty();
+    }
+
     @Override
     public String runtimeLock() {
         return """

@@ -56,6 +56,11 @@ final class Esp32CoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String registerSpillDeclaration() {
+        return "extern \"C\" void xthal_window_spill(void);\n";
+    }
+
+    @Override
     public String runtimeLock() {
         return """
                 // Recursive lock shared by both Java carriers. Blocking scheduler/device paths release it before parking.

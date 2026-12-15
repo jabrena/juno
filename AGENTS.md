@@ -24,9 +24,10 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
 - **External toolchain:** Arduino CLI with the `arduino:renesas_uno` (UNO R4 WiFi), `arduino:mbed_portenta`
   (Portenta H7) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
   The experimental LLVM backend uses installed binaries for local development, never Docker: Espressif's `esp-clang`
-  is the toolchain for Xtensa ESP32 boards, while UNO R4 requires a separate installed ARM-capable clang selected
-  with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`, CPU `cortex-m4`). An LLVM binary supporting Xtensa
-  does not automatically support ARM.
+  is the toolchain for Xtensa ESP32 boards, while UNO R4 and Portenta H7 require a separate installed ARM-capable
+  clang (upstream LLVM 22.1.4) selected with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`; CPU `cortex-m4`
+  for the UNO R4, `cortex-m7` for the Portenta H7, or `cortex-m4` for its two-carrier code, which the M4 also runs).
+  An LLVM binary supporting Xtensa does not automatically support ARM.
 
 ## File structure
 
@@ -134,9 +135,16 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 
 # Generate an example with the experimental LLVM backend (UNO R4 WiFi). It needs an installed ARM-capable clang;
 # the backend adds the Renesas core ABI flags (-mfloat-abi=hard -mfpu=fpv4-sp-d16) for arm-none-eabi automatically.
+# With JUNO_RENESAS_LLVM_HOME set, LlvmBackendTest also runs its UNO R4 and Portenta H7 real-toolchain cases.
 ./mvnw -f juno-examples/pom.xml compile juno:compile \
   -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
   -Djuno.board=arduino-uno-r4-wifi -Djuno.backend=llvm -Djuno.llvm.home=<arm-clang>
+
+# The same for the Portenta H7 (Mbed core: -mfloat-abi=softfp, added automatically). A threaded program runs on both
+# cores by default; -Djuno.carriers=1 keeps it on the Cortex-M7.
+./mvnw -f juno-examples/pom.xml compile juno:verify \
+  -Djuno.main=io.github.jabrena.juno.language.VirtualThreads \
+  -Djuno.board=arduino-portenta-h7 -Djuno.backend=llvm -Djuno.llvm.home=<arm-clang>
 
 # Generate Blink and compile it with the real Arduino toolchain (safe: does not touch hardware)
 ./mvnw -f juno-examples/pom.xml compile juno:verify -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi

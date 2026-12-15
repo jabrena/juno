@@ -18,7 +18,7 @@ final class CarrierGcRuntime {
 
     /**
      * @param spillOnPause whether generated code keeps references in registers across calls (the LLVM backend), so a
-     *                     carrier leaving Java spills its register windows before the collector may scan its stack
+     *                     carrier leaving Java spills its registers before the collector may scan its stack
      */
     String source(CoreRuntime core, int carrierCount, boolean spillOnPause) {
         if (carrierCount == 1) return "";
