@@ -55,8 +55,8 @@
  *
  * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoSearch#parallel LogoSearch.parallel} splits the 1,481 icons
  * into 4 equal slices ({@code slice * count / 4} up to {@code (slice + 1) * count / 4}) and opens a
- * {@link java.util.concurrent.StructuredTaskScope} with the {@code anySuccessfulOrThrow} policy. Each subtask scans
- * its slice until it finds a logo:
+ * {@link java.util.concurrent.StructuredTaskScope}; each subtask returns a sealed result record after scanning its
+ * slice until it finds a logo:
  *
  * <ol>
  *   <li>unpacks the icon's 576 bits into its own {@code int[576]} with
@@ -69,8 +69,8 @@
  * </ol>
  *
  * <p>Each subtask writes only its own feature buffer, and the model is only read, so the subtasks share nothing they
- * write and need no locks. A subtask throws when its slice has no logo; the first subtask that finds one completes the
- * joiner, returns its icon index and cancels its siblings. A good model gives one successful result.
+ * write and need no locks. A slice returns {@code NoLogoFound} when it has no match; the first slice that finds one
+ * publishes a {@code Found} record, and the other slices stop cooperatively. A good model gives one winner.
  *
  * <h2>What the board reports</h2>
  *
