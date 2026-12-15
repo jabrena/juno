@@ -7,8 +7,9 @@ import java.util.concurrent.StructuredTaskScope;
 
 /**
  * Asks the JEV model, icon by icon, "logo or other?". The parallel search splits the icons into one slice per
- * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. The
- * first slice that finds a logo publishes the winner so the other slices can stop cooperatively.
+ * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. A
+ * slice completes successfully only when it finds a logo, so the scope's {@code anySuccessfulOrThrow} policy returns
+ * the first successful task and cancels the remaining slices.
  */
 final class LogoSearch {
     static final int SLICES = 4;
@@ -19,8 +20,6 @@ final class LogoSearch {
     private final IconCatalog catalog;
     private final DecisionModel model;
     private final int[][] features = new int[SLICES][];
-    private volatile boolean found;
-    private volatile int winner;
 
     LogoSearch(IconCatalog catalog, DecisionModel model) {
         this.catalog = catalog;
@@ -32,46 +31,38 @@ final class LogoSearch {
 
     /** One pass with the icons split over {@value #SLICES} subtasks; returns the first search result. */
     SearchResult parallel() throws InterruptedException, ExecutionException {
-        found = false;
-        winner = -1;
-        try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<NoLogoFound>allSuccessfulOrThrow())) {
+        try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<Found>anySuccessfulOrThrow())) {
             scope.fork(() -> searchSlice(0));
             scope.fork(() -> searchSlice(1));
             scope.fork(() -> searchSlice(2));
             scope.fork(() -> searchSlice(3));
-            scope.join();
-            return found ? new Found(winner) : new NoLogoFound();
+            Found result = scope.join();
+            return result;
+        } catch (ExecutionException noLogoFound) {
+            return new NoLogoFound();
         }
     }
 
     /** How many icons the last successful search called a logo: one winner. */
-    int matches() {
-        return found ? 1 : 0;
+    int matches(SearchResult result) {
+        return result instanceof Found ? 1 : 0;
     }
 
     /** Searches the {@code slice}-th of {@value #SLICES} equal runs of icons. */
-    private NoLogoFound searchSlice(int slice) {
+    private Found searchSlice(int slice) throws NoLogoFoundException {
         int count = catalog.count();
-        return searchSlice(slice * count / SLICES, (slice + 1) * count / SLICES, features[slice]);
-    }
-
-    private NoLogoFound searchSlice(int from, int to, int[] buffer) {
+        int from = slice * count / SLICES;
+        int to = (slice + 1) * count / SLICES;
+        int[] buffer = features[slice];
         for (int icon = from; icon < to; icon++) {
-            if (found) {
-                return new NoLogoFound();
-            }
             catalog.features(icon, buffer);
             if (model.evaluate(buffer, LEGAL_ACTIONS) == LOGO) {
-                synchronized (this) {
-                    if (!found) {
-                        winner = icon;
-                        found = true;
-                    }
-                }
-                return new NoLogoFound();
+                return new Found(icon);
             }
         }
-        return new NoLogoFound();
+        throw new NoLogoFoundException();
     }
 
+    private static final class NoLogoFoundException extends Exception {
+    }
 }

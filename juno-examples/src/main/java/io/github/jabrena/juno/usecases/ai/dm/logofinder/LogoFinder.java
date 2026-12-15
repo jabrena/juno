@@ -126,7 +126,7 @@ public final class LogoFinder {
             parallelResult = search.parallel();
         }
         parallelMicros = (clock.micros() - start) / RUNS;
-        int parallelMatches = search.matches();
+        int parallelMatches = search.matches(parallelResult);
         int parallelFound = iconOf(parallelResult);
 
         report(parallelFound, parallelMatches, parallelMicros);
