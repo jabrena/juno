@@ -980,6 +980,116 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  llvm-portenta:
+    name: Compile Portenta H7 examples with the LLVM backend
+    needs: [changes, llvm-avr-image, arduino-cli-image, integration-build]
+    if: needs.changes.outputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract the pinned ARM LLVM toolchain
+        # The same upstream LLVM 22.1.4 as the UNO R4 job: built with every target, ARM included.
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if timeout 600 docker pull "${{ needs.llvm-avr-image.outputs.ref }}"; then
+              break
+            fi
+            if [[ "$attempt" == 5 ]]; then
+              exit 1
+            fi
+            echo "LLVM image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
+            sleep $((attempt * 10))
+          done
+          container="$(docker create "${{ needs.llvm-avr-image.outputs.ref }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/arm-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arm-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --version
+          printf 'int f(void) { return 0; }\n' > "$RUNNER_TEMP/arm-clang/probe.c"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --target=arm-none-eabi -mcpu=cortex-m7 -mfloat-abi=softfp \
+            -mfpu=fpv5-d16 -c "$RUNNER_TEMP/arm-clang/probe.c" -o "$RUNNER_TEMP/arm-clang/probe.o"
+      - uses: actions/download-artifact@v8
+        with:
+          name: integration-build-${{ github.sha }}
+      - name: Restore integration build outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .ci
+          tar -xzf integration-build.tar.gz -C .ci
+          cp -a .ci/integration-build/m2/. "$HOME/.m2/repository/"
+          for module in juno-compiler juno-examples; do
+            cp -a ".ci/integration-build/$module/target" "$module/"
+          done
+      - name: Run the Portenta H7 LLVM backend tests with the real toolchain
+        timeout-minutes: 20
+        env:
+          JUNO_RENESAS_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
+          -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+      - name: Compile every Portenta H7 example with -Djuno.backend=llvm
+        timeout-minutes: 45
+        run: .github/scripts/llvm-compile-examples.sh "$RUNNER_TEMP/arm-clang" "$RUNNER_TEMP/llvm-portenta-reports" arduino-portenta-h7 ArduinoPortentaH7Board.class 4
+      - name: Generate Portenta H7 LLVM sketches on two carriers and on one
+        timeout-minutes: 20
+        env:
+          ARM_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: |
+          set -euo pipefail
+          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile \
+            -Djuno.main=io.github.jabrena.juno.language.VirtualThreads \
+            -Djuno.board=arduino-portenta-h7 -Djuno.backend=llvm -Djuno.llvm.home="$ARM_LLVM_HOME" \
+            -Djuno.outputDirectory="$RUNNER_TEMP/portenta-sketches"
+          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
+            -Djuno.main=io.github.jabrena.juno.language.MathFunctionsDoublePrecision -Djuno.carriers=1 \
+            -Djuno.board=arduino-portenta-h7 -Djuno.backend=llvm -Djuno.llvm.home="$ARM_LLVM_HOME" \
+            -Djuno.outputDirectory="$RUNNER_TEMP/portenta-sketches"
+      - name: Compile the Portenta H7 LLVM sketches in Docker
+        timeout-minutes: 45
+        env:
+          ARDUINO_CLI_IMAGE: ${{ needs.arduino-cli-image.outputs.ref }}
+        run: |
+          set -euo pipefail
+          docker pull "$ARDUINO_CLI_IMAGE"
+          # Two carriers: the Cortex-M7 image LLVM generated, and the Cortex-M4 carrier image, on the split flash.
+          docker run --rm -v "$RUNNER_TEMP/portenta-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:mbed_portenta:envie_m7:split=75_25 /sketches/VirtualThreadsAsm
+          docker run --rm -v "$RUNNER_TEMP/portenta-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:mbed_portenta:envie_m7:split=75_25,target_core=cm4 \
+            /sketches/VirtualThreadsAsmM4
+          docker run --rm -v "$RUNNER_TEMP/portenta-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:mbed_portenta:envie_m7 /sketches/MathFunctionsDoublePrecisionAsm
+      - name: Publish the Portenta H7 LLVM compile summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/llvm-portenta-reports/summary.md" ]]; then
+            cat "$RUNNER_TEMP/llvm-portenta-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish Portenta H7 LLVM compile logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-portenta-compile-logs
+          path: ${{ runner.temp }}/llvm-portenta-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
   arduino:
     name: Compile ${{ matrix.language }}
     needs: [changes, arduino-cli-image, integration-build]
