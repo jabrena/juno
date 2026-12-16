@@ -13,232 +13,56 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
 
 ## Boards supported
 
-### Arduino Portenta family
-
 <table>
   <tr>
     <td align="center" width="50%">
       <strong>Arduino Portenta H7</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7">
     </td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
-#### Arduino Portenta carriers supported
-
-<table>
-  <thead>
-    <tr>
-      <th>Carrier</th>
-      <th>Image</th>
-      <th>Supported features</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td><strong>Arduino Portenta Hat Carrier</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="220"></td>
-    <td>Raspberry Pi 40-pin header for HATs, with its SPI bus on <code>MCU.getSpi()</code> and its pins named by <code>PortentaHatCarrier</code>; the carrier's own microSD slot on SDMMC, read with <code>SdCard</code>.</td>
-  </tr>
-  </tbody>
-</table>
-
-#### Portenta HATs supported
-
-<table>
-  <thead>
-    <tr>
-      <th>HAT</th>
-      <th>Image</th>
-      <th>Supported features</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td><strong>MHS-3.5 TFT touch HAT</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/hats/hat-mhs35.png" alt="MHS-3.5 TFT touch HAT" width="220"></td>
-    <td>480x320 ILI9486 display with resistive XPT2046 touch, driven through <code>Mhs35TftDisplay</code> on the Hat Carrier's header.</td>
-  </tr>
-  <tr>
-    <td><strong>Grove Base Hat for Raspberry Pi</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" width="220"></td>
-    <td>Grove digital sockets D5, D16, D22, D24, D26 and PWM, plus the I2C bus (<code>Wire2</code>) and UART (<code>Serial3</code>) behind its I2C and UART sockets, through <code>GroveBaseHat</code> on the Hat Carrier's header.</td>
-  </tr>
-  </tbody>
-</table>
-
-### LILYGO boards supported
-
-<table>
-  <tr>
     <td align="center" width="50%">
-      <strong>LILYGO T-Display-S3</strong><br>
-      <img src="./juno-site/src/main/resources/public/images/boards/lilygo-t-display-s3-landscape.png" alt="LILYGO T-Display-S3">
+      <strong>M5Stack Chain Captain</strong><br>
+      <a href="https://docs.m5stack.com/en/chain/Chain_Captain">
+        <img src="./juno-site/src/main/resources/public/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
+      </a>
     </td>
-    <td width="50%"></td>
   </tr>
-</table>
-
-### Arduino Nano Family
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Arduino Nano ESP32</strong><br>
-      <img src="./juno-site/src/main/resources/public/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32">
-    </td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
-#### Arduino Nano shields supported
-
-<table>
-  <thead>
-    <tr>
-      <th>Shield</th>
-      <th>Image</th>
-      <th>Supported features</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td><strong>Arduino Nano Connector Carrier</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-nano-connector-carrier.png" alt="Arduino Nano Connector Carrier" width="220"></td>
-    <td>Passive carrier for the Arduino Nano ESP32: microSD card slot on SPI, four Grove sockets, and one Qwiic connector.</td>
-  </tr>
-  </tbody>
-</table>
-
-### Vision boards supported
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>AI Thinker ESP32-CAM</strong><br>
-      <img src="./juno-site/src/main/resources/public/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM">
-    </td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
-### M5Stack boards supported
-
-<table>
   <tr>
     <td align="center" width="50%">
       <strong>M5Stack Cardputer Adv</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer">
     </td>
     <td align="center" width="50%">
-      <strong>M5Stack Chain Captain</strong><br>
-      <a href="https://docs.m5stack.com/en/chain/Chain_Captain">
-        <img src="./juno-site/src/main/resources/public/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
-      </a><br>
-      ESP32-S3, 240x240 display, four buttons, microphone and audio
+      <strong>LILYGO T-Display-S3</strong><br>
+      <img src="./juno-site/src/main/resources/public/images/boards/lilygo-t-display-s3-landscape.png" alt="LILYGO T-Display-S3">
     </td>
   </tr>
-</table>
-
-### Raspberry Pi boards supported
-
-<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Arduino Nano ESP32</strong><br>
+      <img src="./juno-site/src/main/resources/public/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32">
+    </td>
+    <td align="center" width="50%">
+      <strong>AI Thinker ESP32-CAM</strong><br>
+      <img src="./juno-site/src/main/resources/public/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM">
+    </td>
+  </tr>
   <tr>
     <td align="center" width="50%">
       <strong>Raspberry Pi Pico 2 W</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W">
     </td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
-#### Raspberry Pi Pico shields supported
-
-<table>
-  <thead>
-    <tr>
-      <th>Shield</th>
-      <th>Image</th>
-      <th>Supported features</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td><strong>Grove Shield for Pi Pico</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-grove-pico.png" alt="Grove Shield for Pi Pico" width="220"></td>
-    <td>Grove digital, analog, I2C, UART, and SPI connectors.</td>
-  </tr>
-  </tbody>
-</table>
-
-### Arduino Uno Family
-
-<table>
-  <tr>
     <td align="center" width="50%">
       <strong>Arduino UNO R4 WiFi</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi">
     </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <strong>Arduino UNO R3</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3">
     </td>
+    <td width="50%"></td>
   </tr>
-</table>
-
-#### Arduino Uno shields supported
-
-<table>
-  <thead>
-    <tr>
-      <th>Shield</th>
-      <th>Image</th>
-      <th>Supported features</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td><strong>LCD Keypad Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-lcd.png" alt="LCD Keypad Shield" width="220"></td>
-    <td>16x2 HD44780 character display, five-button keypad, and controllable backlight.</td>
-  </tr>
-  <tr>
-    <td><strong>JoyStick Shield V1.A</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="220"></td>
-    <td>Two-axis analog thumbstick with push click (K), and six buttons A to F with press detection.</td>
-  </tr>
-  <tr>
-    <td><strong>ELEGOO 2.8-inch TFT Touch Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-tft.png" alt="ELEGOO 2.8-inch TFT Touch Shield" width="220"></td>
-    <td>240x320 ILI9341 display, resistive touch input, and an onboard microSD socket.</td>
-  </tr>
-  <tr>
-    <td><strong>Arduino 9 Axis Motion Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-nine-axis.png" alt="Arduino 9 Axis Motion Shield" width="220"></td>
-    <td>BNO055 heading, pitch, roll, gyroscope, and calibration data over I2C.</td>
-  </tr>
-  <tr>
-    <td><strong>PCA9685 PWM &amp; Servo Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-pwm-servo.png" alt="PCA9685 PWM and Servo Shield" width="220"></td>
-    <td>Sixteen independently controlled 12-bit PWM/servo channels over I2C.</td>
-  </tr>
-  <tr>
-    <td><strong>AZDelivery Data Logger Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="220"></td>
-    <td>SPI SD-card access. The shield's real-time clock is not currently exposed.</td>
-  </tr>
-  <tr>
-    <td><strong>Arduino USB Host Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-usb-host.png" alt="Arduino USB Host Shield" width="220"></td>
-    <td>MAX3421E USB host over SPI: one full- or low-speed device on the USB-A socket (no hubs), with control and bulk transfers.</td>
-  </tr>
-  <tr>
-    <td><strong>Grove Base Shield</strong></td>
-    <td align="center"><img src="./juno-site/src/main/resources/public/images/shields/shield-grove.png" alt="Grove Base Shield" width="220"></td>
-    <td>Grove digital, analog, I2C, and UART connectors.</td>
-  </tr>
-  </tbody>
 </table>
 
 ## Quick start
