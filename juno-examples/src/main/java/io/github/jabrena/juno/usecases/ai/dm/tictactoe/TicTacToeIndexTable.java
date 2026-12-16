@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.dm.tictactoe;
 
 /**
  * Flash-resident mapping from tic-tac-toe boards to the exhaustive JEV feature index: entries of four hex digits

@@ -49,7 +49,7 @@ The current web example reads `wifi.ssid` and `wifi.password` from `MCU.getSecre
 card. `LanguageModelSdCardSecretStoreChat` is the separate SD-card variant for the Nano Connector Carrier.
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelSecretStoreChat \
   -Djuno.board=arduino-portenta-h7 \
   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
 ```

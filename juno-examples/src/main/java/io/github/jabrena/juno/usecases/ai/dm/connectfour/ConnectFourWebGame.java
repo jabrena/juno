@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -27,7 +27,7 @@ import java.net.InetSocketAddress;
  *
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
- *   -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame -Djuno.board=arduino-nano-esp32 \
+ *   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
  * }</pre>
  */

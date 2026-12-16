@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.lm;
 
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;

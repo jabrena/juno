@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
 
 import io.github.jabrena.juno.ai.DecisionModel;
 
@@ -7,9 +7,8 @@ import java.util.concurrent.StructuredTaskScope;
 
 /**
  * Asks the JEV model, icon by icon, "logo or other?". The parallel search splits the icons into one slice per
- * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. A
- * slice completes successfully only when it finds a logo, so the scope's {@code anySuccessfulOrThrow} policy returns
- * the first successful task and cancels the remaining slices.
+ * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. The
+ * first slice that finds a logo publishes the winner so the other slices can stop cooperatively.
  */
 final class LogoSearch {
     static final int SLICES = 4;
@@ -36,14 +35,13 @@ final class LogoSearch {
             scope.fork(() -> searchSlice(1));
             scope.fork(() -> searchSlice(2));
             scope.fork(() -> searchSlice(3));
-            Found result = scope.join();
-            return result;
+            return scope.join();
         } catch (ExecutionException noLogoFound) {
             return new NoLogoFound();
         }
     }
 
-    /** How many icons the last successful search called a logo: one winner. */
+    /** How many icons the search result called a logo: one winner. */
     int matches(SearchResult result) {
         return result instanceof Found ? 1 : 0;
     }

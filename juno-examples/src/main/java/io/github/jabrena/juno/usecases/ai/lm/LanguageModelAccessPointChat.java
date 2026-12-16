@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.lm;
 
 import com.sun.net.httpserver.HttpServer;
 import io.github.jabrena.juno.ai.LanguageModel;
@@ -20,7 +20,7 @@ import java.net.InetSocketAddress;
  *
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
- *   -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelAccessPointChat -Djuno.board=arduino-nano-esp32 \
+ *   -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelAccessPointChat -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
  */

@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.lm;
 
 import io.github.jabrena.juno.ai.LanguageModel;
 import io.github.jabrena.juno.ai.ModelStatus;
@@ -17,7 +17,7 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
- *   -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSerialChat -Djuno.board=arduino-nano-esp32 \
+ *   -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelSerialChat -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
  */

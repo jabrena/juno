@@ -1,6 +1,7 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.view;
 
 import io.github.jabrena.juno.hardware.display.Display;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconCatalog;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,7 +11,7 @@ import java.io.InputStream;
  * marks icons on it in scene coordinates. Runs of one color become one {@code fillRect}, so the black background costs
  * little.
  */
-final class SceneView {
+public final class SceneView {
     private final Display display;
     private final byte[] row;
     private int width;
@@ -18,13 +19,13 @@ final class SceneView {
     private int left;
     private int top;
 
-    SceneView(Display display) {
+    public SceneView(Display display) {
         this.display = display;
         this.row = new byte[display.width() * 2];
     }
 
     /** Streams the thumbnail onto the panel; returns false when the resource is missing or wider than the panel. */
-    boolean draw(InputStream input) throws IOException {
+    public boolean draw(InputStream input) throws IOException {
         if (input == null || !readFully(input, row, 4)) {
             return false;
         }
@@ -58,7 +59,7 @@ final class SceneView {
     }
 
     /** Frames the icon at scene point ({@code sceneX}, {@code sceneY}) with a box and a circle. */
-    void mark(IconCatalog catalog, int sceneX, int sceneY, int color) {
+    public void mark(IconCatalog catalog, int sceneX, int sceneY, int color) {
         int x = left + sceneX * width / catalog.sceneWidth();
         int y = top + sceneY * height / catalog.sceneHeight();
         display.drawRect(x - 5, y - 5, 11, 11, color);
@@ -68,7 +69,7 @@ final class SceneView {
     }
 
     /** Shows the grid the model saw for {@code icon}, enlarged, in the corner away from the mark. */
-    void inset(IconCatalog catalog, int icon, int[] features, int color) {
+    public void inset(IconCatalog catalog, int icon, int[] features, int color) {
         int cell = Math.max(2, 72 / catalog.grid());
         int side = catalog.grid() * cell;
         int markX = left + catalog.centerX(icon) * width / catalog.sceneWidth();

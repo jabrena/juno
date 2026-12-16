@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -7,7 +7,7 @@ import java.io.InputStream;
  * The scene's icons, read once from the linked {@code ICONS.BIN}: per icon its center in scene pixels and its grid
  * cells packed one bit each. A search unpacks one icon at a time into a feature buffer the caller owns.
  */
-final class IconCatalog {
+public final class IconCatalog {
     private static final int HEADER_BYTES = 11;
     private static final int CENTER_BYTES = 4;
 
@@ -28,7 +28,7 @@ final class IconCatalog {
     }
 
     /** Reads the whole catalog, or returns {@code null} when it is missing, truncated or not {@code ICN1}. */
-    static IconCatalog load(InputStream input, int size) throws IOException {
+    public static IconCatalog load(InputStream input, int size) throws IOException {
         byte[] bytes = new byte[size];
         int offset = 0;
         while (offset < size) {
@@ -44,32 +44,32 @@ final class IconCatalog {
         return new IconCatalog(bytes);
     }
 
-    int sceneWidth() {
+    public int sceneWidth() {
         return sceneWidth;
     }
 
-    int sceneHeight() {
+    public int sceneHeight() {
         return sceneHeight;
     }
 
-    int grid() {
+    public int grid() {
         return grid;
     }
 
-    int count() {
+    public int count() {
         return count;
     }
 
-    int centerX(int icon) {
+    public int centerX(int icon) {
         return u16(HEADER_BYTES + icon * recordBytes);
     }
 
-    int centerY(int icon) {
+    public int centerY(int icon) {
         return u16(HEADER_BYTES + icon * recordBytes + 2);
     }
 
     /** Unpacks icon {@code icon}'s cells into {@code features}: 1 for ink, 0 for background. */
-    void features(int icon, int[] features) {
+    public void features(int icon, int[] features) {
         int bits = HEADER_BYTES + icon * recordBytes + CENTER_BYTES;
         int cells = grid * grid;
         for (int cell = 0; cell < cells; cell++) {

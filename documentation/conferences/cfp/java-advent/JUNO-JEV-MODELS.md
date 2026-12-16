@@ -148,7 +148,7 @@ Then compile the example, link the model into the firmware with `-Djuno.dm.model
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.ai.TicTacToeWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
 ```
@@ -271,7 +271,7 @@ With the project cloned and installed and the port found with `juno:boards`, as 
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
 ```

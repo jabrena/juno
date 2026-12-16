@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 /**
  * A Connect Four board for the JEV model, with every buffer allocated once: the 7 × 6 cells, the 56 model features and

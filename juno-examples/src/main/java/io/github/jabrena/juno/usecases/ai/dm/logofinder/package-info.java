@@ -23,20 +23,20 @@
  *
  * <ol>
  *   <li>Serial starts at 115200 baud, and the board waits 2 s so the monitor can attach.</li>
- *   <li>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.IconCatalog#load IconCatalog.load} reads the whole of
+ *   <li>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconCatalog#load IconCatalog.load} reads the whole of
  *       {@code ICONS.BIN} (112 KB) into one {@code byte[]} in the arena, which is why the build passes
  *       {@code -Djuno.Xmx=144k}. A linked resource is a stream with a single read position, so it is read once,
  *       here, and not by the search subtasks.</li>
  *   <li>{@code MCU.getDecisionModel().begin()} loads the linked {@code LOGO.JEV}.</li>
  *   <li>If the catalog or the model is missing, the board prints why on serial every 5 s and goes no further.</li>
- *   <li>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoSearch} allocates its per-slice buffers: one
+ *   <li>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.model.LogoSearch} allocates its per-slice buffers: one
  *       {@code int[576]} feature buffer and one result slot per subtask.</li>
  * </ol>
  *
  * <h2>The loop: show, wait, search, mark</h2>
  *
  * <ol>
- *   <li><b>Show.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.SceneView#draw SceneView.draw} streams
+ *   <li><b>Show.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.view.SceneView#draw SceneView.draw} streams
  *       {@code SCENE.565} onto the panel one row at a time through a 640-byte row buffer, turning each run of
  *       one color into a single {@code fillRect}, so the black background costs little. The footer reads "Press a
  *       button to find the logo".</li>
@@ -53,14 +53,14 @@
  *
  * <h2>The search</h2>
  *
- * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoSearch#parallel LogoSearch.parallel} splits the 1,481 icons
+ * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.model.LogoSearch#parallel LogoSearch.parallel} splits the 1,481 icons
  * into 4 equal slices ({@code slice * count / 4} up to {@code (slice + 1) * count / 4}) and opens a
  * {@link java.util.concurrent.StructuredTaskScope} with the {@code anySuccessfulOrThrow} policy. Each subtask scans
  * its slice until it finds a logo:
  *
  * <ol>
  *   <li>unpacks the icon's 576 bits into its own {@code int[576]} with
- *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.IconCatalog#features IconCatalog.features}: 1 for ink,
+ *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconCatalog#features IconCatalog.features}: 1 for ink,
  *       0 for background;</li>
  *   <li>calls {@code model.evaluate(features, {0, 1})}. For each of the two actions the board's engine computes
  *       {@code bias + sum(weight[i] * scale * feature[i])} over the cells that are ink, with the INT8 weights and the

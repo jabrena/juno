@@ -1,9 +1,7 @@
-package io.github.jabrena.juno.api.ai;
+package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
-import io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourFeatures;
-import io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourPosition;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
