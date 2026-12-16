@@ -2,13 +2,14 @@ package io.github.jabrena.juno.collections;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 import org.eclipse.collections.impl.list.primitive.IntInterval;
 
 /** Demonstrates allocation-free Eclipse Collections primitive ranges. */
-@Board(ArduinoNanoEsp32Board.class)
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class})
 public final class EclipseCollectionsPrimitiveRanges {
 
     public static void main(String[] args) {

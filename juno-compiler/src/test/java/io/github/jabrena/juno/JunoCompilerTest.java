@@ -782,6 +782,34 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles Lilygo GPIO buttons without M5Unified power-button helpers")
+        void shouldCompileLilygoGpioButtonsWithoutM5Helpers() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.button.Button;
+                    @Board(LilygoTDisplayS3Board.class)
+                    public final class LilygoButtons {
+                        public static void main(String[] args) {
+                            Button[] buttons = MCU.getButtons();
+                            buttons[0].wasPressed();
+                            buttons[1].isPressed();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.LilygoButtons", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.LilygoButtons");
+
+            assertThat(result.assembly()).doesNotContain("juno_m5_power_button_is_pressed", "juno_m5_power_button_was_pressed");
+            assertThat(result.runtimeShim()).doesNotContain("M5Unified.h", "M5Cardputer.h", "M5.BtnPWR",
+                    "juno_m5_begin");
+            assertThat(result.report().board()).isEqualTo(Board.LILYGO_T_DISPLAY_S3);
+        }
+
+        @Test
         @DisplayName("Compiles programs against the board-independent motor contracts")
         void shouldCompileBoardIndependentMotorContracts() throws Exception {
             // Given

@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.jabrena.juno.ai.LanguageModel;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -24,7 +25,7 @@ import java.net.InetSocketAddress;
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
  */
-@Board({ArduinoNanoEsp32Board.class})
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class})
 public final class LanguageModelAccessPointChat {
     private static final LanguageModel MODEL = MCU.getLanguageModel();
     private static final String SSID = "JLM1-NEURAL";

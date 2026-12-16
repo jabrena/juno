@@ -2,6 +2,7 @@ package io.github.jabrena.juno.collections;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import org.eclipse.collections.impl.list.mutable.primitive.BooleanArrayList;
 import org.eclipse.collections.impl.list.mutable.primitive.ByteArrayList;
@@ -12,7 +13,7 @@ import org.eclipse.collections.impl.list.mutable.primitive.LongArrayList;
 import org.eclipse.collections.impl.list.mutable.primitive.ShortArrayList;
 
 /** Demonstrates Eclipse Collections primitive lists for every primitive specialization except int. */
-@Board(ArduinoNanoEsp32Board.class)
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class})
 public final class EclipseCollectionsPrimitiveListsAllTypes {
     private EclipseCollectionsPrimitiveListsAllTypes() {
     }

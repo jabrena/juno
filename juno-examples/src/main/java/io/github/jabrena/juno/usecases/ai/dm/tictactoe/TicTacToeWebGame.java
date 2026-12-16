@@ -8,6 +8,7 @@ import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.security.SecretStore;
@@ -30,7 +31,7 @@ import java.net.InetSocketAddress;
  *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
  * }</pre>
  */
-@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class})
+@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
 public final class TicTacToeWebGame {
     private static final int[] STATE = new int[4520];
     private static final int[] LEGAL_ACTIONS = new int[9];

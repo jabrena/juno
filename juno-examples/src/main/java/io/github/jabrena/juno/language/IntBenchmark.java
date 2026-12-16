@@ -2,6 +2,7 @@ package io.github.jabrena.juno.language;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
@@ -11,7 +12,7 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * small enough for every backend, so the same program compares code generators: build it with and without
  * {@code -Djuno.backend=llvm} and compare the reported microseconds.
  */
-@Board(ArduinoNanoEsp32Board.class)
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class})
 public final class IntBenchmark {
     private static final int RUNS = 5;
     private static final int SIEVE_SIZE = 10_000;
