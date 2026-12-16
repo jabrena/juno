@@ -337,7 +337,15 @@ public final class RuntimeShim {
                 String device = runtimeSource.load("common/m5-device.cpp");
                 if (core.usesM5Unified()) {
                     device = device.replace("M5Cardputer", "M5")
-                            .replace("M5.begin(M5.config(), keyboard)", "M5.begin(M5.config())");
+                            .replace("M5.begin(M5.config(), keyboard)", "M5.begin(M5.config())")
+                            .replace("""
+                                      } else if (keyboard && !juno_m5_keyboard_started) {
+                                        M5.Keyboard.begin();
+                                        juno_m5_keyboard_started = true;
+                                      }
+                                      """,
+                                    "")
+                            .replace("M5.Keyboard.begin();", "");
                 }
                 shim.append(device);
             }

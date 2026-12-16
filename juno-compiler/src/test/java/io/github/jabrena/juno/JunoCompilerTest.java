@@ -810,6 +810,36 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles Chain Captain display and audio without Cardputer keyboard calls")
+        void shouldCompileChainCaptainDisplayAndAudio() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.audio.Audio;
+                    import io.github.jabrena.juno.hardware.display.Display;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ChainCaptainDisplayAudio {
+                        public static void main(String[] args) {
+                            Display display = MCU.getDisplay();
+                            Audio audio = MCU.getAudio();
+                            display.fillScreen(Display.BLUE);
+                            audio.setVolume(96);
+                            audio.tone(880, 100);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ChainCaptainDisplayAudio", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainDisplayAudio");
+
+            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Display", "M5.Speaker")
+                    .doesNotContain("M5.Keyboard");
+            assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
+        }
+
+        @Test
         @DisplayName("Compiles programs against the board-independent motor contracts")
         void shouldCompileBoardIndependentMotorContracts() throws Exception {
             // Given
