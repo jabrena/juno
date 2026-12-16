@@ -1181,6 +1181,8 @@ jobs:
             board_id: ai-thinker-esp32-cam
           - board: M5Stack Cardputer
             board_id: m5stack-cardputer
+          - board: M5Stack Chain Captain
+            board_id: m5stack-chain-captain
           - board: Raspberry Pi Pico 2 W
             board_id: raspberry-pi-pico-2-w
           - board: Portenta H7

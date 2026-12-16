@@ -18,6 +18,11 @@ import java.util.Optional;
  */
 public interface CoreRuntime {
 
+    /** Whether the M5 peripheral shim uses the M5Unified global instead of the Cardputer-specific global. */
+    default boolean usesM5Unified() {
+        return false;
+    }
+
     /**
      * Number of Juno carriers supplied by this core. A carrier is the scheduler context that runs generated Java on
      * one hardware core. The default keeps every existing single-core port byte-for-byte unchanged.

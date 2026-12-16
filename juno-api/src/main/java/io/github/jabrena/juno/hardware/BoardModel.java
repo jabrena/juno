@@ -34,6 +34,8 @@ public enum BoardModel {
     AI_THINKER_ESP32_CAM,
     /** M5Stack Cardputer: an ESP32-S3 with a display, a keyboard and a speaker. */
     M5_CARDPUTER,
+    /** M5Stack Chain Captain: an ESP32-S3 with a 240x240 display, three buttons, audio and a battery. */
+    M5_CHAIN_CAPTAIN,
     /** Raspberry Pi Pico 2 W: an RP2350 with Wi-Fi. */
     PICO_2_W,
     /** Arduino Portenta H7: a Cortex-M7 with an onboard NXP SE050C2 secure element. */

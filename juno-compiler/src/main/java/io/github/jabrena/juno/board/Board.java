@@ -74,6 +74,20 @@ public enum Board {
                     Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.M5_KEYBOARD, Capability.M5_AUDIO,
                     Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
                     Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD, Capability.OTA), OptionalInt.of(12)),
+    /** M5Stack Chain Captain: ESP32-S3 with M5Unified display, audio, battery and Wi-Fi support. */
+    M5_CHAIN_CAPTAIN("io/github/jabrena/juno/annotations/M5StackChainCaptainBoard", "m5stack-chain-captain",
+            "M5Stack Chain Captain", "m5stack:esp32:m5stack_chain_captain", ArduinoCore.M5STACK_CHAIN_CAPTAIN,
+            M5StackFamily.CHAIN_CAPTAIN,
+            new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP,
+                    OptionalInt.empty()),
+            EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
+                    Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT,
+                    Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
+                    Capability.HTTPS_SERVER, Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY,
+                    Capability.M5_AUDIO, Capability.M5_MICROPHONE, Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C,
+                    Capability.WATCHDOG,
+                    Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE,
+                    Capability.BLUETOOTH_HID, Capability.TLS_EMAIL, Capability.USB_HID, Capability.OTA)),
     /**
      * Raspberry Pi Pico 2 W: the RP2350's Cortex-M33 on Earle Philhower's arduino-pico core, reached through
      * {@code MCU} on the Pico 2 W. It runs GPIO, delays, USB serial, {@code java.math} and the onboard CYW43439 Wi-Fi
@@ -208,7 +222,7 @@ public enum Board {
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED, TlsCapabilities.ClientCertificates.UNKNOWN,
                     "wifis3-native", "unknown");
-            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, LILYGO_T_DISPLAY_S3 -> new TlsCapabilities("ESP32 TLS client",
+            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, M5_CHAIN_CAPTAIN, LILYGO_T_DISPLAY_S3 -> new TlsCapabilities("ESP32 TLS client",
                     TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED,

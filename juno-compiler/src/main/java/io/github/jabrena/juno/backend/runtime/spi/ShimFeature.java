@@ -18,6 +18,10 @@ public enum ShimFeature {
     M5_KEYBOARD,
     /** The M5Stack Cardputer's built-in speaker. */
     M5_AUDIO,
+    /** The Chain Captain's onboard microphone. */
+    M5_MICROPHONE,
+    /** The Chain Captain's PMIC-managed power button. */
+    M5_BUTTON,
     /** The M5Stack Cardputer's built-in battery. */
     M5_BATTERY,
     /** The M5Stack Cardputer's internal I2C bus ({@code m5::In_I2C}), shared with its keyboard and caps. */

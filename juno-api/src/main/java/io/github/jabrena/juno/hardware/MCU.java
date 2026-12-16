@@ -3,6 +3,7 @@ package io.github.jabrena.juno.hardware;
 import io.github.jabrena.juno.ai.DecisionModel;
 import io.github.jabrena.juno.ai.LanguageModel;
 import io.github.jabrena.juno.hardware.audio.Audio;
+import io.github.jabrena.juno.hardware.audio.Microphone;
 import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.device.camera.Camera;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
@@ -27,6 +28,7 @@ import io.github.jabrena.juno.hardware.internal.NativeGpio;
 import io.github.jabrena.juno.hardware.internal.NativeI2c;
 import io.github.jabrena.juno.hardware.internal.NativeKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeLedMatrix;
+import io.github.jabrena.juno.hardware.internal.NativeMicrophone;
 import io.github.jabrena.juno.hardware.internal.NativeMouse;
 import io.github.jabrena.juno.hardware.internal.NativeOnboardSdCard;
 import io.github.jabrena.juno.hardware.internal.NativeOta;
@@ -163,6 +165,11 @@ public final class MCU {
     /** The selected board's onboard speaker. */
     public static Audio getAudio() {
         return NativeAudio.audio();
+    }
+
+    /** The selected board's onboard microphone. */
+    public static Microphone getMicrophone() {
+        return NativeMicrophone.microphone();
     }
 
     /** The selected board's onboard battery monitor. */

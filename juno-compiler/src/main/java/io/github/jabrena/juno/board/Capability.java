@@ -56,6 +56,12 @@ public enum Capability {
             return board.displayName() + " has no M5Stack Cardputer speaker";
         }
     },
+    M5_MICROPHONE("MCU.getMicrophone") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no onboard microphone support";
+        }
+    },
     M5_BATTERY("MCU.getBattery") {
         @Override
         public String unsupportedReason(Board board) {

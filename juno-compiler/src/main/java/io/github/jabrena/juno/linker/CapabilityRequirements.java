@@ -32,6 +32,7 @@ final class CapabilityRequirements {
             Map.entry("Lio/github/jabrena/juno/hardware/display/Display;", Capability.DISPLAY),
             Map.entry("Lio/github/jabrena/juno/hardware/keyboard/Keyboard;", Capability.M5_KEYBOARD),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Audio;", Capability.M5_AUDIO),
+            Map.entry("Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
             Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY));
 
     private final Map<Intrinsic, Capability> intrinsicCapabilities = intrinsicCapabilities();
@@ -72,6 +73,8 @@ final class CapabilityRequirements {
                 Intrinsic.M5_KEYBOARD_IS_OPTION_PRESSED);
         require(required, Capability.M5_AUDIO, Intrinsic.M5_AUDIO_SET_VOLUME, Intrinsic.M5_AUDIO_STOP,
                 Intrinsic.M5_AUDIO_TONE);
+        require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN,
+                Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD);
         require(required, Capability.M5_BATTERY, Intrinsic.M5_BATTERY_LEVEL_PERCENT,
                 Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS);
         require(required, Capability.M5_INTERNAL_I2C, Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER,
