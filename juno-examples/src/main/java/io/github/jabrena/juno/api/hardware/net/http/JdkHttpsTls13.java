@@ -5,6 +5,7 @@ import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
@@ -28,7 +29,7 @@ import java.time.LocalDateTime;
  * that Wi-Fi, DNS, the certificate clock or the trusted roots are unavailable.
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class,
-        AiThinkerEsp32CamBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class})
+        AiThinkerEsp32CamBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
 public final class JdkHttpsTls13 {
     private static final Wifi WIFI = MCU.getWifi();
     private static final int MAX_CONNECTION_ATTEMPTS = 30;

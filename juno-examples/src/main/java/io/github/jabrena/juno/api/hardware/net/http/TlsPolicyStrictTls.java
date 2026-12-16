@@ -4,6 +4,7 @@ import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -35,7 +36,7 @@ import javax.net.ssl.TrustManager;
  *
  * <p>A pin that does not match refuses the connection. Prints the status every 10 seconds at 115200 baud.
  */
-@Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class})
+@Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
 public final class TlsPolicyStrictTls {
     private static final Wifi WIFI = MCU.getWifi();
     private static final int MAX_CONNECTION_ATTEMPTS = 30;

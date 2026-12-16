@@ -5,6 +5,7 @@ import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
@@ -31,7 +32,7 @@ import java.util.concurrent.StructuredTaskScope;
  * the body is read with {@code ofByteArray()}, whose fixed buffer keeps the first bytes of a page of any size.
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, AiThinkerEsp32CamBoard.class,
-        M5StackCardputerBoard.class})
+        M5StackCardputerBoard.class, LilygoTDisplayS3Board.class})
 public final class ParallelHttpsGet {
     private static final Wifi WIFI = MCU.getWifi();
 
