@@ -1,5 +1,9 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconBox;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid;
+
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;

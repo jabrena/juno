@@ -61,11 +61,11 @@
  * <h2>From pixels to features</h2>
  *
  * <ol>
- *   <li><b>Icons.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.ForegroundMask} marks the pink pixels
+ *   <li><b>Icons.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask} marks the pink pixels
  *       of the scene and groups them into connected icons, joining pixels up to 2 px apart so a stroke JPEG
  *       compression broke stays one icon. Each icon is an
- *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.IconBox}.</li>
- *   <li><b>Grid.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.IconGrid} lays a 24x24 grid over the
+ *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconBox}.</li>
+ *   <li><b>Grid.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid} lays a 24x24 grid over the
  *       icon's square box (its longer side, centered), samples each cell at 3x3 points, and sets the cell to 1 when
  *       at least 3 of the 9 are ink. Icons are about 20-30 px, so 24x24 keeps them near full resolution, and the
  *       one-third rule keeps thin outlines such as the logo's, which a majority rule erased. Scaling every icon to the
@@ -120,7 +120,7 @@
  *
  * <h2>Reproducing and checking</h2>
  *
- * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderSceneArtifacts} transforms the scene into
+ * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts} transforms the scene into
  * {@code ICONS.TXT}, and {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderLogoArtifacts} transforms
  * the reference image into {@code LOGO.TXT}. Both files are maintained in test resources and are consumed by the
  * training pipeline. {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderArtifacts} then runs the whole

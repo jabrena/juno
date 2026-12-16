@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.utils;
 
 /** The bounding box of one connected icon, in scene pixels, with its foreground pixel count. */
 public record IconBox(int left, int top, int right, int bottom, int area) {

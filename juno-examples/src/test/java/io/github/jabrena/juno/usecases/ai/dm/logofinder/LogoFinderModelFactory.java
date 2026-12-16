@@ -5,6 +5,8 @@ import io.github.jabrena.juno.dm.JevTrainer;
 import io.github.jabrena.juno.dm.JevTrainingExample;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
 import io.github.jabrena.juno.dm.QuantizedJevModel;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid;
 
 import java.util.ArrayList;
 import java.util.Collections;

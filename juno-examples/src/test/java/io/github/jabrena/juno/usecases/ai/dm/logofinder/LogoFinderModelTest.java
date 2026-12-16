@@ -2,10 +2,14 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconBox;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogData;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogText;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconRecord;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
@@ -34,7 +38,7 @@ class LogoFinderModelTest {
 
     @Test
     void trackedIconTextIsProducedFromTheScene() throws IOException {
-        var scene = LogoFinderSceneArtifacts.read(MAIN_SOURCES.resolve("scene.jpg"));
+        var scene = LogoFinderSceneArtifacts.read(ImageIO.read(MAIN_SOURCES.resolve("scene.jpg").toFile()));
 
         assertThat(Files.readString(SOURCES.resolve("ICONS.TXT"))).isEqualTo(scene.catalogText());
     }

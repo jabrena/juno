@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.utils;
 
 /**
  * Turns an icon into the JEV feature vector the board reads: a {@code size} by {@code size} grid over the icon's square
