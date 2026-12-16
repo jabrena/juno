@@ -776,7 +776,8 @@ class JunoCompilerTest {
 
             assertThat(result.assembly()).contains("juno_m5_microphone_begin", "juno_m5_microphone_record",
                     "juno_m5_power_button_was_pressed");
-            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Mic", "M5.BtnPWR")
+            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Mic", "M5.BtnPWR", "M5.update()",
+                            "ARDUINO_M5STACK_CHAIN_CAPTAIN", "M5.Power.getKeyState()")
                     .doesNotContain("M5Cardputer");
             assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
         }
@@ -834,7 +835,8 @@ class JunoCompilerTest {
 
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainDisplayAudio");
 
-            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Display", "M5.Speaker")
+            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Display", "M5.Speaker",
+                            "ARDUINO_M5STACK_CHAIN_CAPTAIN", "M5.In_I2C.bitOn(0x6E, 0x4A, 0x01, 100000)")
                     .doesNotContain("M5.Keyboard");
             assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
         }
