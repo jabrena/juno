@@ -24,7 +24,7 @@ jobs:
         timeout-minutes: 30
         run: >-
           ./mvnw --batch-mode --no-transfer-progress
-          -DskipTests -DskipITs dependency:go-offline dependency:resolve-plugins
+          -DskipTests -DskipITs -DexcludeGroupIds=org.eclipse.m2e dependency:go-offline
 
   build:
     name: Build
@@ -52,13 +52,13 @@ jobs:
           set -euo pipefail
           ./mvnw --batch-mode --no-transfer-progress -q -pl juno-api dependency:build-classpath \
             -Dmdep.outputFile="$RUNNER_TEMP/juno-api.classpath"
-          sources="$(find juno-api/src/main/java -name '*.java')"
+          mapfile -t sources < <(find juno-api/src/main/java -name '*.java')
           log="$RUNNER_TEMP/javadoc-gate.log"
           # doclint reports undocumented members as warnings, so javadoc's exit status is ignored and the log is counted.
           javadoc -Xdoclint:all -Xmaxwarns 100000 -Xmaxerrs 100000 -quiet \
             -d "$RUNNER_TEMP/javadoc-gate" \
             --module-path "$(cat "$RUNNER_TEMP/juno-api.classpath")" \
-            -cp "$(cat "$RUNNER_TEMP/juno-api.classpath")" $sources > "$log" 2>&1 || true
+            -cp "$(cat "$RUNNER_TEMP/juno-api.classpath")" "${sources[@]}" > "$log" 2>&1 || true
           errors="$(grep -c ': error: ' "$log" || true)"
           undocumented="$(grep -c ': warning: no comment' "$log" || true)"
           echo "doclint errors: $errors; undocumented (no comment): $undocumented; baseline: $NO_COMMENT_BASELINE"
