@@ -16,7 +16,7 @@ import javax.imageio.ImageIO;
  * {@code ai/dm/logofinder/scene.jpg} (the tweet image) and {@code ai/dm/logofinder/logo.png} (the logo):
  *
  * <ul>
- *   <li>{@code ICONS.TXT} (test resources): every scene icon as a grid of {@code #} and {@code .}, to read and debug;</li>
+ *   <li>{@code ICONS.TXT} (main resources): every scene icon as a grid of {@code #} and {@code .}, to read and debug;</li>
  *   <li>{@code LOGO.TXT} (test resources): the reference logo on the same grid;</li>
  *   <li>{@code ai/dm/logofinder/ICONS.BIN}: {@code ICONS.TXT} converted for the board;</li>
  *   <li>{@code ai/dm/logofinder/SCENE.565}: {@code scene.jpg} shrunk to the panel, in RGB565;</li>
@@ -55,11 +55,12 @@ public final class LogoFinderArtifacts {
         byte[] jev = new JevModelCodec().write(model);
         Path jevFile = resources.resolve("ai/dm/logofinder/LOGO.JEV");
         Path catalogFile = resources.resolve("ai/dm/logofinder/ICONS.BIN");
+        Path catalogTextFile = resources.resolve("ai/dm/logofinder/ICONS.TXT");
         Path sceneFile = resources.resolve("ai/dm/logofinder/SCENE.565");
         Path debug = Path.of(args[3]).resolve("ai/dm/logofinder");
         Files.createDirectories(catalogFile.getParent());
         Files.createDirectories(debug);
-        Files.writeString(debug.resolve("ICONS.TXT"), scene.catalogText());
+        Files.writeString(catalogTextFile, scene.catalogText());
         Files.writeString(debug.resolve("LOGO.TXT"), logo.text());
         byte[] catalog = IconCatalogConverter.convert(scene.catalogText());
         Files.write(jevFile, jev);

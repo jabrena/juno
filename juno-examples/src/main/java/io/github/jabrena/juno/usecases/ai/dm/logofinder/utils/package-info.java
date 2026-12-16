@@ -7,7 +7,7 @@
  * ./mvnw -f juno-examples/pom.xml compile
  * java -cp juno-examples/target/classes \
  *   io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter \
- *   juno-examples/src/test/resources/ai/dm/logofinder/ICONS.TXT \
+ *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.TXT \
  *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.BIN
  * }</pre>
  *

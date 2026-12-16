@@ -31,7 +31,7 @@ class LogoFinderModelTest {
 
     @Test
     void trackedBinaryCatalogIsTheTextCatalogConverted() throws IOException {
-        byte[] converted = IconCatalogConverter.convert(Files.readString(SOURCES.resolve("ICONS.TXT")));
+        byte[] converted = IconCatalogConverter.convert(Files.readString(MAIN_SOURCES.resolve("ICONS.TXT")));
 
         assertThat(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/ICONS.BIN"))).isEqualTo(converted);
     }
@@ -40,7 +40,7 @@ class LogoFinderModelTest {
     void trackedIconTextIsProducedFromTheScene() throws IOException {
         var scene = LogoFinderSceneArtifacts.read(ImageIO.read(MAIN_SOURCES.resolve("scene.jpg").toFile()));
 
-        assertThat(Files.readString(SOURCES.resolve("ICONS.TXT"))).isEqualTo(scene.catalogText());
+        assertThat(Files.readString(MAIN_SOURCES.resolve("ICONS.TXT"))).isEqualTo(scene.catalogText());
     }
 
     @Test

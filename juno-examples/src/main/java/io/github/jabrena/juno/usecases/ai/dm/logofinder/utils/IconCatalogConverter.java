@@ -9,7 +9,7 @@ import java.nio.file.Path;
  *
  * <pre>{@code
  * java -cp <juno-examples classpath> io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter \
- *   juno-examples/src/test/resources/ai/dm/logofinder/ICONS.TXT \
+ *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.TXT \
  *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.BIN
  * }</pre>
  */
