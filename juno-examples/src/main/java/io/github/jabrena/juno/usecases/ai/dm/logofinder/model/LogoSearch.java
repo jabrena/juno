@@ -31,19 +31,14 @@ final class LogoSearch {
     /** One pass with the icons split over {@value #SLICES} subtasks; returns the first search result. */
     SearchResult parallel() throws InterruptedException, ExecutionException {
         try (var scope = StructuredTaskScope.open(StructuredTaskScope.Joiner.<Found>anySuccessfulOrThrow())) {
-            scope.fork(() -> searchSlice(0));
-            scope.fork(() -> searchSlice(1));
-            scope.fork(() -> searchSlice(2));
-            scope.fork(() -> searchSlice(3));
+            for (int slice = 0; slice < SLICES; slice++) {
+                int current = slice;
+                scope.fork(() -> searchSlice(current));
+            }
             return scope.join();
         } catch (ExecutionException noLogoFound) {
             return new NoLogoFound();
         }
-    }
-
-    /** How many icons the search result called a logo: one winner. */
-    int matches(SearchResult result) {
-        return result instanceof Found ? 1 : 0;
     }
 
     /** Searches the {@code slice}-th of {@value #SLICES} equal runs of icons. */
