@@ -5,7 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Extracts the scene icons and maintains their human-readable {@code ICONS.TXT} catalog. */
+/**
+ * Extracts the scene icons and maintains
+ * their human-readable {@code ICONS.TXT} catalog.
+ */
 public final class LogoFinderSceneArtifacts {
     public static final int GRID = 24;
     static final int MIN_AREA = 40;

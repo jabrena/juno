@@ -72,12 +72,6 @@
  * write and need no locks. A subtask throws when its slice has no logo; the first subtask that finds one completes the
  * joiner, returns its icon index and cancels its siblings. A good model gives one successful result.
  *
- * <h2>What the board reports</h2>
- *
- * <pre>
- * search: icon 965 (1 match), 409987 us per search
- * </pre>
- *
  * <h2>Performance</h2>
  *
  * <p>One search takes about 410 ms: 1,481 icons, each 576 bits unpacked and scored against two actions, about 280 us
