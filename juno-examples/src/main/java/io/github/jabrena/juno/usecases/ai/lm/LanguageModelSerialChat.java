@@ -4,6 +4,7 @@ import io.github.jabrena.juno.ai.LanguageModel;
 import io.github.jabrena.juno.ai.ModelStatus;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -21,7 +22,7 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
  */
-@Board({ArduinoNanoEsp32Board.class})
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class})
 public final class LanguageModelSerialChat {
     private static final LanguageModel MODEL = MCU.getLanguageModel();
     private static final Clock CLOCK = MCU.getClock();
