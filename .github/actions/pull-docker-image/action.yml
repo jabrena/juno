@@ -1,0 +1,28 @@
+name: Pull Docker image
+description: Pull a Docker image with bounded retries for transient registry failures.
+
+inputs:
+  image:
+    description: Fully qualified Docker image reference.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Pull ${{ inputs.image }}
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        set -euo pipefail
+        for attempt in 1 2 3 4 5; do
+          # A stalled pull is cut after 10 minutes; completed layers remain available for the next attempt.
+          if timeout 600 docker pull "$IMAGE"; then
+            exit 0
+          fi
+          if [[ "$attempt" == 5 ]]; then
+            exit 1
+          fi
+          echo "Docker image pull failed (attempt $attempt of 5); retrying in $((attempt * 10)) s"
+          sleep $((attempt * 10))
+        done

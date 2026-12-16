@@ -1,0 +1,30 @@
+name: Restore integration build
+description: Download and restore the Maven reactor outputs shared with integration jobs.
+
+inputs:
+  artifact-name:
+    description: Name of the integration build artifact.
+    required: true
+  modules:
+    description: Space-separated module names whose target directories should be restored.
+    required: false
+    default: juno-compiler juno-examples
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.artifact-name }}
+    - name: Restore integration build outputs
+      shell: bash
+      env:
+        MODULES: ${{ inputs.modules }}
+      run: |
+        set -euo pipefail
+        mkdir -p .ci
+        tar -xzf integration-build.tar.gz -C .ci
+        cp -a .ci/integration-build/m2/. "$HOME/.m2/repository/"
+        for module in $MODULES; do
+          cp -a ".ci/integration-build/$module/target" "$module/"
+        done
