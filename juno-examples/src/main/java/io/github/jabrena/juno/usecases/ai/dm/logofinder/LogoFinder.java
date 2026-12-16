@@ -9,7 +9,10 @@ import io.github.jabrena.juno.hardware.button.Button;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
-import io.github.jabrena.juno.hardware.time.Clock;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconCatalog;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.LogoFinderModel;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.SearchResult;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.view.LogoFinderView;
 import io.github.jabrena.juno.util.Delay;
 
 import java.io.IOException;
@@ -25,7 +28,7 @@ import java.util.concurrent.ExecutionException;
  * the next one searches again.
  *
  * <p>The model ({@code LOGO.JEV}), the icon grids ({@code ICONS.BIN}) and the panel-sized scene ({@code SCENE.565})
- * are built on the host by {@code usecases.ai.dm.logofinder.LogoFinderArtifacts} in the test sources; {@code ICONS.BIN} is converted from the
+ * are built on the host by {@code usecases.ai.dm.logofinder.LogoFinderArtifacts} in the test sources; {@code ICONS.BIN} can be converted from the
  * readable {@code ICONS.TXT}. The 112 KB catalog is read into the arena, hence {@code -Djuno.Xmx=144k}. Buffers are
  * allocated once at startup; the package documentation explains the search step by step.
  *
@@ -38,40 +41,23 @@ import java.util.concurrent.ExecutionException;
  */
 @Board(LilygoTDisplayS3Board.class)
 public final class LogoFinder {
-    /** Searches per timing: one pass over 1,500 icons takes only milliseconds. */
-    private static final int RUNS = 5;
     private static final int POLL_MILLIS = 20;
     private static final int BLINK_MILLIS = 400;
-    private static final int MARK = Display.color(0, 255, 255);
-    private static final int MARK_DIM = Display.color(0, 96, 96);
-    private static final int TEXT = Display.color(255, 255, 255);
 
-    private final Display display;
     private final Button[] buttons;
-    private final Clock clock;
-    private final SceneView view;
-    private final IconCatalog catalog;
-    private final LogoSearch search;
-    private final int[] inset;
-    /** The last search's average time, in microseconds, split over the structured scope. */
-    private int parallelMicros;
+    private final LogoFinderModel model;
+    private final LogoFinderView view;
 
-    private LogoFinder(Display display, Button[] buttons, Clock clock, SceneView view, IconCatalog catalog,
-            DecisionModel model) {
-        this.display = display;
+    private LogoFinder(Button[] buttons, LogoFinderModel model, LogoFinderView view) {
         this.buttons = buttons;
-        this.clock = clock;
+        this.model = model;
         this.view = view;
-        this.catalog = catalog;
-        this.search = new LogoSearch(catalog, model);
-        this.inset = new int[catalog.grid() * catalog.grid()];
     }
 
     public static void main(String[] args) throws IOException, InterruptedException, ExecutionException {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
         Display display = MCU.getDisplay();
-        SceneView view = new SceneView(display);
         IconCatalog catalog;
         //TODO Convert JPG -> Icons
         try (InputStream icons = LogoFinder.class.getResourceAsStream("/ai/dm/logofinder/ICONS.BIN")) {
@@ -88,59 +74,27 @@ public final class LogoFinder {
                 Delay.millis(5000);
             }
         }
-        new LogoFinder(display, MCU.getButtons(), MCU.getClock(), view, catalog, model).run();
+        LogoFinderView view = new LogoFinderView(display, catalog);
+        LogoFinderModel finderModel = new LogoFinderModel(catalog, model, MCU.getClock());
+        new LogoFinder(MCU.getButtons(), finderModel, view).run();
     }
 
     private void run() throws IOException, InterruptedException, ExecutionException {
         while (true) {
-            if (!showScene()) {
+            if (!view.showScene()) {
                 Serial.println("scene image missing");
                 Delay.millis(5000);
                 continue;
             }
-            caption("Press a button to find the logo");
+            view.caption("Press a button to find the logo");
             waitForPress(-1);
-            caption("Searching with JEV...");
-            int found = findLogo();
-            if (found >= 0) {
-                view.inset(catalog, found, inset, MARK);
-                caption("Found in " + millis(parallelMicros) + " ms. Press to reset");
-            } else {
-                caption("No logo found in " + millis(parallelMicros) + " ms. Press to reset");
-            }
+            view.caption("Searching with JEV...");
+            SearchResult result = model.find();
+            int found = LogoFinderModel.iconOf(result);
+            view.showResult(found, model.micros());
+            report(found, model.matches(result), model.micros());
             waitForPress(found);
         }
-    }
-
-    private boolean showScene() throws IOException {
-        try (InputStream scene = LogoFinder.class.getResourceAsStream("/ai/dm/logofinder/SCENE.565")) {
-            return view.draw(scene);
-        }
-    }
-
-    /** Times the search over the structured scope, reports it on serial, and returns the logo's icon index, or -1. */
-    private int findLogo() throws InterruptedException, ExecutionException {
-        int start = clock.micros();
-        SearchResult parallelResult = new NoLogoFound();
-        for (int run = 0; run < RUNS; run++) {
-            parallelResult = search.parallel();
-        }
-        parallelMicros = (clock.micros() - start) / RUNS;
-        int parallelMatches = search.matches();
-        int parallelFound = iconOf(parallelResult);
-
-        report(parallelFound, parallelMatches, parallelMicros);
-        return parallelFound;
-    }
-
-    private static int iconOf(SearchResult result) {
-        return result instanceof Found found ? found.icon() : -1;
-    }
-
-    /** Microseconds as milliseconds with one decimal, such as 412.3. */
-    private static String millis(int micros) {
-        int tenths = (micros + 50) / 100;
-        return (tenths / 10) + "." + (tenths % 10);
     }
 
     private static void report(int found, int matches, int micros) {
@@ -168,21 +122,11 @@ public final class LogoFinder {
             }
             if (found >= 0 && elapsed % BLINK_MILLIS == 0) {
                 bright = !bright;
-                view.mark(catalog, catalog.centerX(found), catalog.centerY(found), bright ? MARK : MARK_DIM);
+                view.mark(found, bright);
             }
             Delay.millis(POLL_MILLIS);
             elapsed += POLL_MILLIS;
         }
     }
 
-    /** One line of text on a black band at the bottom of the panel. */
-    private void caption(String text) {
-        int height = 12;
-        display.fillRect(0, display.height() - height, display.width(), height, 0);
-        display.setTextSize(1);
-        display.setTextColor(TEXT, 0);
-        display.setCursor(4, display.height() - height + 2);
-        display.print(text);
-        display.flush();
-    }
 }

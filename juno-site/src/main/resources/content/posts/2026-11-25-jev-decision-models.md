@@ -16,7 +16,7 @@ trained Connect Four player.
 
 | Field | Value |
 |---|---|
-| Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm) (datasets, oracles), [`ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm) (tracked `.JEV` files), [`api/ai`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/api/ai) (examples) |
+| Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm) (datasets, oracles), [`ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm) (tracked `.JEV` files), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm) (examples) |
 | Boards supported | [`Nano ESP32`](../../boards/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino-portenta-h7); linked JEV models run from flash |
 | Features used | `MCU.getDecisionModel()`, flash tables, Secret Store, Wi-Fi, JDK `HttpServer` |
 
@@ -115,7 +115,7 @@ the model plays `X`:
 ./mvnw -f juno-examples/pom.xml juno:secret -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> -Djuno.secret.key=wifi.ssid
 ./mvnw -f juno-examples/pom.xml juno:secret -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> -Djuno.secret.key=wifi.password
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.ai.TicTacToeWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port>
@@ -189,7 +189,7 @@ game with the same Secret Store Wi-Fi as the tic-tac-toe example:
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> -Djuno.baudRate=115200

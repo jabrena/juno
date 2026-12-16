@@ -321,7 +321,7 @@ After uploading the program, you could monitor what happen in the board using th
 
 ### AI web examples: JEV and JLM1
 
-[`LanguageModelSecretStoreChat`](juno-examples/src/main/java/io/github/jabrena/juno/api/ai/LanguageModelSecretStoreChat.java)
+[`LanguageModelSecretStoreChat`](juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/lm/LanguageModelSecretStoreChat.java)
 runs JLM1, a small language model that answers questions about Juno, on the board itself. It loads `JUNO.BIN`,
 which the build links into the firmware with `-Djuno.lm.model`, into external model memory, joins Wi-Fi with the credentials in the board's Secret Store, and serves a
 chat page with the JDK's `HttpServer`. The answer streams back one character at a time as the model generates it. Its
@@ -351,7 +351,7 @@ and Portenta H7; these web examples do not use an SD card:
 ./mvnw -f juno-examples/pom.xml juno:secret -Djuno.board=arduino-portenta-h7 -Djuno.secret.key=wifi.ssid
 ./mvnw -f juno-examples/pom.xml juno:secret -Djuno.board=arduino-portenta-h7 -Djuno.secret.key=wifi.password
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelSecretStoreChat \
   -Djuno.board=arduino-portenta-h7 \
   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-portenta-h7

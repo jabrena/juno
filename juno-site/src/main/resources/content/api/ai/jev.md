@@ -49,7 +49,7 @@ board or carrier with an SD card.
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.ai.TicTacToeWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeWebGame \
   -Djuno.board=arduino-portenta-h7 \
   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
 ```
