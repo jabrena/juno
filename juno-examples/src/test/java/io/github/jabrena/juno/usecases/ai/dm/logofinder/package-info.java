@@ -120,7 +120,11 @@
  *
  * <h2>Reproducing and checking</h2>
  *
- * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderArtifacts} runs the whole pipeline and writes
+ * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderSceneArtifacts} transforms the scene into
+ * {@code ICONS.TXT}, and {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderLogoArtifacts} transforms
+ * the reference image into {@code LOGO.TXT}. Both files are maintained in test resources and are consumed by the
+ * training pipeline. {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderArtifacts} then runs the whole
+ * pipeline and writes
  * {@code LOGO.JEV}, {@code ICONS.TXT}, {@code LOGO.TXT}, {@code ICONS.BIN} and {@code SCENE.565} (the scene shrunk to
  * the panel by {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.SceneThumbnail}). Training is deterministic
  * (seed 42), so a rerun reproduces the tracked files. {@code LogoFinderModelTest} replays the board's search over the

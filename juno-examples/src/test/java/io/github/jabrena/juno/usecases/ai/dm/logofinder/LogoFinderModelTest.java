@@ -33,6 +33,20 @@ class LogoFinderModelTest {
     }
 
     @Test
+    void trackedIconTextIsProducedFromTheScene() throws IOException {
+        var scene = LogoFinderSceneArtifacts.read(MAIN_SOURCES.resolve("scene.jpg"));
+
+        assertThat(Files.readString(SOURCES.resolve("ICONS.TXT"))).isEqualTo(scene.catalogText());
+    }
+
+    @Test
+    void trackedLogoTextIsProducedFromTheReferenceLogo() throws IOException {
+        var logo = LogoFinderLogoArtifacts.read(SOURCES.resolve("logo.png"));
+
+        assertThat(Files.readString(SOURCES.resolve("LOGO.TXT"))).isEqualTo(logo.text());
+    }
+
+    @Test
     void trackedSceneIsTheOriginalImageShrunkToThePanel() throws IOException {
         BufferedImage scene = ImageIO.read(MAIN_SOURCES.resolve("scene.jpg").toFile());
         byte[] expected = new SceneThumbnail(LogoFinderArtifacts.PANEL_WIDTH, LogoFinderArtifacts.PANEL_HEIGHT).write(scene);
