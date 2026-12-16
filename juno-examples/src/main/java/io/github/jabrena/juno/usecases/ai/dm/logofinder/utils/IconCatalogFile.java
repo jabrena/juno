@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.utils;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -11,7 +11,6 @@ import java.io.IOException;
  */
 public final class IconCatalogFile {
     public byte[] write(IconCatalogData catalog) throws IOException {
-        IconGrid grid = new IconGrid(catalog.grid());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (DataOutputStream out = new DataOutputStream(bytes)) {
             out.writeBytes("ICN1");
@@ -22,9 +21,19 @@ public final class IconCatalogFile {
             for (IconRecord icon : catalog.icons()) {
                 out.writeShort(icon.x());
                 out.writeShort(icon.y());
-                out.write(grid.pack(icon.cells()));
+                out.write(pack(icon.cells()));
             }
         }
         return bytes.toByteArray();
+    }
+
+    private static byte[] pack(int[] cells) {
+        byte[] packed = new byte[(cells.length + 7) / 8];
+        for (int index = 0; index < cells.length; index++) {
+            if (cells[index] != 0) {
+                packed[index >> 3] |= (byte) (0x80 >>> (index & 7));
+            }
+        }
+        return packed;
     }
 }

@@ -73,7 +73,7 @@
  *       bit.</li>
  *   <li><b>Text first.</b> The features of every icon are written to {@code ICONS.TXT} as rows of {@code #} and
  *       {@code .}, the reference logo to {@code LOGO.TXT}, and {@code ICONS.BIN} is converted from the text by
- *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.IconCatalogConverter}, so what the board reads can be
+ *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter}, so what the board reads can be
  *       inspected and edited.</li>
  * </ol>
  *
@@ -126,6 +126,6 @@
  * (seed 42), so a rerun reproduces the tracked files. {@code LogoFinderModelTest} replays the board's search over the
  * tracked files with the quantized inference and requires exactly one match, at scene pixel (1186, 613), and checks
  * that {@code ICONS.BIN} and {@code SCENE.565} are exactly what the converters make from {@code ICONS.TXT} and
- * {@code scene.jpg}.
+ * {@code ai/dm/logofinder/scene.jpg}.
  */
 package io.github.jabrena.juno.usecases.ai.dm.logofinder;

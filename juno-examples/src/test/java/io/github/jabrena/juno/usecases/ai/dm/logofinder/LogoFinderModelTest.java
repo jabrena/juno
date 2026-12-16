@@ -2,6 +2,10 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogData;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogText;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconRecord;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
@@ -19,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LogoFinderModelTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
     private static final Path SOURCES = Path.of("src/test/resources/ai/dm/logofinder");
+    private static final Path MAIN_SOURCES = Path.of("src/main/resources/ai/dm/logofinder");
 
     @Test
     void trackedBinaryCatalogIsTheTextCatalogConverted() throws IOException {
@@ -29,7 +34,7 @@ class LogoFinderModelTest {
 
     @Test
     void trackedSceneIsTheOriginalImageShrunkToThePanel() throws IOException {
-        BufferedImage scene = ImageIO.read(SOURCES.resolve("scene.jpg").toFile());
+        BufferedImage scene = ImageIO.read(MAIN_SOURCES.resolve("scene.jpg").toFile());
         byte[] expected = new SceneThumbnail(LogoFinderArtifacts.PANEL_WIDTH, LogoFinderArtifacts.PANEL_HEIGHT).write(scene);
 
         assertThat(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/SCENE.565"))).isEqualTo(expected);

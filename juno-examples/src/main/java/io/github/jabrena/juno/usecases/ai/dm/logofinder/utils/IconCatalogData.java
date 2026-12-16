@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.utils;
 
 import java.util.List;
 

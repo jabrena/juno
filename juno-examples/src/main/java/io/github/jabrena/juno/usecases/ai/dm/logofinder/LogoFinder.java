@@ -28,7 +28,7 @@ import java.util.concurrent.ExecutionException;
  * the next one searches again.
  *
  * <p>The model ({@code LOGO.JEV}), the icon grids ({@code ICONS.BIN}) and the panel-sized scene ({@code SCENE.565})
- * are built on the host by {@code usecases.ai.dm.logofinder.LogoFinderArtifacts} in the test sources; {@code ICONS.BIN} is converted from the
+ * are built on the host by {@code usecases.ai.dm.logofinder.LogoFinderArtifacts} in the test sources; {@code ICONS.BIN} can be converted from the
  * readable {@code ICONS.TXT}. The 112 KB catalog is read into the arena, hence {@code -Djuno.Xmx=144k}. Buffers are
  * allocated once at startup; the package documentation explains the search step by step.
  *

@@ -2,6 +2,10 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevModel;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogData;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogText;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconRecord;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -26,7 +30,7 @@ import javax.imageio.ImageIO;
  *
  * <pre>{@code
  * java -cp <juno-examples test classpath> io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderArtifacts \
- *   juno-examples/src/test/resources/ai/dm/logofinder/scene.jpg \
+ *   juno-examples/src/main/resources/ai/dm/logofinder/scene.jpg \
  *   juno-examples/src/test/resources/ai/dm/logofinder/logo.png \
  *   juno-examples/src/main/resources juno-examples/src/test/resources
  * }</pre>

@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.usecases.ai.dm.logofinder;
+package io.github.jabrena.juno.usecases.ai.dm.logofinder.utils;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -8,7 +8,7 @@ import java.nio.file.Path;
  * Converts {@code ICONS.TXT} into {@code ICONS.BIN}, so an edited text catalog reaches the board.
  *
  * <pre>{@code
- * java -cp <juno-examples test classpath> io.github.jabrena.juno.usecases.ai.dm.logofinder.IconCatalogConverter \
+ * java -cp <juno-examples classpath> io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter \
  *   juno-examples/src/test/resources/ai/dm/logofinder/ICONS.TXT \
  *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.BIN
  * }</pre>
