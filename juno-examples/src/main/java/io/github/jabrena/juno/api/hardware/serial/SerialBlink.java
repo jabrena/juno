@@ -3,6 +3,7 @@ package io.github.jabrena.juno.api.hardware.serial;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.gpio.DigitalOutput;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -17,7 +18,7 @@ import io.github.jabrena.juno.util.Delay;
  * <p>The board's USB port re-enumerates when the program starts, so it waits two seconds before the first line,
  * giving a serial monitor time to reattach.
  */
-@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class})
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class SerialBlink {
     /**
      * Opens the serial port and blinks the built-in LED indefinitely, printing each state with a cycle counter.
