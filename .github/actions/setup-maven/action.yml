@@ -16,6 +16,9 @@ runs:
         distribution: temurin
         java-version: 27
         cache: maven
+        cache-dependency-path: |
+          **/pom.xml
+          .github/maven-cache-version
         cache-read-only: ${{ inputs.cache-read-only }}
     - name: Fetch the Maven wrapper distribution
       shell: bash
