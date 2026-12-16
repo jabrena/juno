@@ -126,7 +126,7 @@
  * training pipeline. {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderArtifacts} then runs the whole
  * pipeline and writes
  * {@code LOGO.JEV}, {@code ICONS.TXT}, {@code LOGO.TXT}, {@code ICONS.BIN} and {@code SCENE.565} (the scene shrunk to
- * the panel by {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.SceneThumbnail}). Training is deterministic
+ * the panel by {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneThumbnail}). Training is deterministic
  * (seed 42), so a rerun reproduces the tracked files. {@code LogoFinderModelTest} replays the board's search over the
  * tracked files with the quantized inference and requires exactly one match, at scene pixel (1186, 613), and checks
  * that {@code ICONS.BIN} and {@code SCENE.565} are exactly what the converters make from {@code ICONS.TXT} and

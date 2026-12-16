@@ -4,6 +4,7 @@ import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevModel;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneThumbnail;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;

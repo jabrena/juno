@@ -10,6 +10,7 @@ import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogText;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconRecord;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneThumbnail;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
