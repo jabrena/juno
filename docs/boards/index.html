@@ -316,9 +316,9 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Boards</h1>
 </header>
     <div class="content-prose">
-<p>Juno compiles the same Java program for eight boards through four backends: <strong>AVR</strong> for the 8-bit
+<p>Juno compiles the same Java program for nine boards through four backends: <strong>AVR</strong> for the 8-bit
 UNO R3, <strong>Thumb-2</strong> for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and Portenta H7,
-and <strong>Xtensa</strong> for the LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
+and <strong>Xtensa</strong> for the LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer, M5Stack Chain Captain and AI Thinker ESP32-CAM. Pick the target with the entry point's
 <code>@Board</code> annotation or with <code>-Djuno.board=&lt;id&gt;</code>.</p>
 <img src="../images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
 <h2 id="hardware-at-a-glance">Hardware at a glance</h2>
@@ -326,97 +326,66 @@ and <strong>Xtensa</strong> for the LILYGO T-Display-S3, Nano ESP32, M5Stack Car
 module, slower than the SRAM inside the chip.</p>
 <p>Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32, LILYGO T-Display-S3 and AI Thinker ESP32-CAM expose the
 static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind <code>Camera</code>.</p>
+<h3 id="esp32-boards">ESP32 boards</h3>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Portenta H7</th>
 <th>LILYGO T-Display-S3</th>
 <th>Nano ESP32</th>
 <th>M5Stack Cardputer</th>
+<th>M5Stack Chain Captain</th>
 <th>AI Thinker ESP32-CAM</th>
-<th>Raspberry Pi Pico 2 W</th>
-<th>UNO R4 WiFi</th>
-<th>UNO R3</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Microcontroller</td>
-<td>STM32H747XI</td>
 <td>ESP32-S3</td>
 <td>ESP32-S3 (NORA-W106)</td>
 <td>ESP32-S3</td>
+<td>ESP32-S3R8</td>
 <td>ESP32 Q</td>
-<td>RP2350A</td>
-<td>Renesas RA4M1</td>
-<td>ATmega328P</td>
 </tr>
 <tr>
 <td>CPU</td>
-<td>Cortex-M7 at 480 MHz; M4 at 240 MHz</td>
+<td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX6</td>
-<td>Dual-core 32-bit Cortex-M33F</td>
-<td>32-bit Cortex-M4F</td>
-<td>8-bit AVR</td>
 </tr>
 <tr>
 <td>Clock</td>
-<td>480 MHz (M7)</td>
 <td>240 MHz</td>
 <td>240 MHz</td>
 <td>240 MHz</td>
 <td>240 MHz</td>
-<td>150 MHz</td>
-<td>48 MHz</td>
-<td>16 MHz</td>
+<td>240 MHz</td>
 </tr>
 <tr>
 <td>Flash</td>
-<td>2 MB internal + 16 MB NOR</td>
 <td>16 MB</td>
 <td>16 MB</td>
 <td>8 MB</td>
+<td>16 MB</td>
 <td>4 MB</td>
-<td>4 MB</td>
-<td>256 kB</td>
-<td>32 kB</td>
 </tr>
 <tr>
 <td>SRAM</td>
-<td>1 MB</td>
+<td>512 kB</td>
 <td>512 kB</td>
 <td>512 kB</td>
 <td>512 kB</td>
 <td>520 kB</td>
-<td>520 kB</td>
-<td>32 kB</td>
-<td>2 kB</td>
-</tr>
-<tr>
-<td>SDRAM</td>
-<td>8 MB</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
 </tr>
 <tr>
 <td>PSRAM</td>
-<td>—</td>
 <td>8 MB</td>
 <td>8 MB</td>
 <td>—</td>
+<td>8 MB</td>
 <td>4 MB</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
 </tr>
 <tr>
 <td>Logic level</td>
@@ -425,9 +394,6 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>3.3 V</td>
 <td>3.3 V</td>
 <td>3.3 V</td>
-<td>3.3 V</td>
-<td>5 V</td>
-<td>5 V</td>
 </tr>
 <tr>
 <td>Wi-Fi</td>
@@ -436,9 +402,6 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
-<td>CYW43439 Wi-Fi</td>
-<td>ESP32-S3 Wi-Fi</td>
-<td>None</td>
 </tr>
 <tr>
 <td>Bluetooth</td>
@@ -447,29 +410,20 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>BLE</td>
 <td>BLE</td>
 <td>BLE</td>
-<td>CYW43439 BLE</td>
-<td>ESP32-S3 BLE</td>
-<td>None</td>
 </tr>
 <tr>
 <td>Display</td>
-<td>—</td>
 <td>320 × 170 color display</td>
 <td>—</td>
 <td>240 × 135 color display</td>
-<td>—</td>
-<td>—</td>
-<td>12×8 LED matrix display</td>
+<td>240 × 240 color display</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Keyboard</td>
 <td>—</td>
 <td>—</td>
-<td>—</td>
 <td>Built-in keyboard</td>
-<td>—</td>
-<td>—</td>
 <td>—</td>
 <td>—</td>
 </tr>
@@ -477,21 +431,23 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>Speaker</td>
 <td>—</td>
 <td>—</td>
-<td>—</td>
+<td>Built-in speaker</td>
 <td>Built-in speaker</td>
 <td>—</td>
+</tr>
+<tr>
+<td>Microphone</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
+<td>Built-in microphone</td>
 <td>—</td>
 </tr>
 <tr>
 <td>MicroSD reader</td>
 <td>—</td>
 <td>—</td>
-<td>—</td>
 <td>Built-in microSD reader</td>
-<td>—</td>
-<td>—</td>
 <td>—</td>
 <td>—</td>
 </tr>
@@ -502,6 +458,129 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>—</td>
 <td>—</td>
 <td>OV2640 camera</td>
+</tr>
+</tbody>
+</table>
+<h3 id="arduino-boards">Arduino boards</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Portenta H7</th>
+<th>Raspberry Pi Pico 2 W</th>
+<th>UNO R4 WiFi</th>
+<th>UNO R3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microcontroller</td>
+<td>STM32H747XI</td>
+<td>RP2350A</td>
+<td>Renesas RA4M1</td>
+<td>ATmega328P</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>Cortex-M7 at 480 MHz; M4 at 240 MHz</td>
+<td>Dual-core 32-bit Cortex-M33F</td>
+<td>32-bit Cortex-M4F</td>
+<td>8-bit AVR</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>480 MHz (M7)</td>
+<td>150 MHz</td>
+<td>48 MHz</td>
+<td>16 MHz</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>2 MB internal + 16 MB NOR</td>
+<td>4 MB</td>
+<td>256 kB</td>
+<td>32 kB</td>
+</tr>
+<tr>
+<td>SRAM</td>
+<td>1 MB</td>
+<td>520 kB</td>
+<td>32 kB</td>
+<td>2 kB</td>
+</tr>
+<tr>
+<td>SDRAM</td>
+<td>8 MB</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PSRAM</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Logic level</td>
+<td>3.3 V</td>
+<td>3.3 V</td>
+<td>5 V</td>
+<td>5 V</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>Wi-Fi</td>
+<td>CYW43439 Wi-Fi</td>
+<td>ESP32-S3 Wi-Fi</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Bluetooth</td>
+<td>BLE</td>
+<td>CYW43439 BLE</td>
+<td>ESP32-S3 BLE</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>—</td>
+<td>—</td>
+<td>12×8 LED matrix display</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Speaker</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Microphone</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MicroSD reader</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Camera</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>

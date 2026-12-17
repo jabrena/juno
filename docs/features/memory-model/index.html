@@ -471,7 +471,8 @@ Those driver-owned buffers are not handles and are not visible to application co
 bytes through a normal caller-owned Java array; <code>ExternalMemory.release</code> returns the storage. A handle is not a pointer and does
 not keep a Java object alive. Allocation is zero-initialized, at least four-byte aligned, byte-addressable and never
 falls back to internal SRAM. The implementation has a fixed 16-live-handle registry, so release each handle exactly once.</p>
-<p>The API reports availability, the board's nominal capacity, current free bytes and the largest contiguous free block.
+<p><code>MCU.getBoardMemory()</code> reports the external memory alongside the arena and flash: <code>externalCapacityBytes()</code>,
+<code>externalFreeBytes()</code> and <code>externalLargestFreeBlockBytes()</code>, all zero on a board without external memory.
 Treat these as runtime observations: fragmentation can make a request fail even when total free bytes appear sufficient.
 Negative result
 constants distinguish invalid arguments, unavailable or exhausted PSRAM, invalid handles, out-of-bounds ranges and the

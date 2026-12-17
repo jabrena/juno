@@ -357,7 +357,7 @@ attention cache live in external memory, while the Java arena holds only the fix
 <p>The current web example reads <code>wifi.ssid</code> and <code>wifi.password</code> from <code>MCU.getSecretStore()</code> and does not require an SD
 card. <code>LanguageModelSdCardSecretStoreChat</code> is the separate SD-card variant for the Nano Connector Carrier.</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.ai.LanguageModelSecretStoreChat \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelSecretStoreChat \
   -Djuno.board=arduino-portenta-h7 \
   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
 </code></pre>
