@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.view;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.Found;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconCatalog;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconExtractor;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.LogoFinderModel;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.NoLogoFound;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.SearchResult;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.TimedSearch;
@@ -23,25 +25,26 @@ public final class ResultView implements ButtonView {
     private final TimedSearch search;
     private final SceneView scene;
     private final Footer footer;
-    private final IconCatalog catalog;
-    private final int[] inset;
+    private final LogoFinderModel model;
+    private final int[] inset = new int[IconExtractor.GRID * IconExtractor.GRID];
+    private IconCatalog catalog;
     private SearchResult result = new NoLogoFound();
     private int frames;
     private boolean bright;
 
-    public ResultView(Navigator navigator, TimedSearch search, SceneView scene, Footer footer, IconCatalog catalog) {
+    public ResultView(Navigator navigator, LogoFinderModel model, TimedSearch search, SceneView scene, Footer footer) {
         this.navigator = navigator;
+        this.model = model;
         this.search = search;
         this.scene = scene;
         this.footer = footer;
-        this.catalog = catalog;
-        this.inset = new int[catalog.grid() * catalog.grid()];
     }
 
     @Override
     public void enter() {
         frames = 0;
         bright = false;
+        catalog = model.catalog();
         result = search.find();
         String time = millis(search.micros());
         if (result instanceof Found(int icon)) {
