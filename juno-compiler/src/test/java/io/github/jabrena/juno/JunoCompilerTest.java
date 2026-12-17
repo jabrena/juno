@@ -6871,6 +6871,130 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Supports a record pattern in instanceof without MatchException")
+        void shouldSupportARecordPatternInInstanceof() throws Exception {
+            // Given
+            String shapeSource = """
+                    package demo;
+                    public interface Shape {
+                    }
+                    """;
+            String recordSource = """
+                    package demo;
+                    public record Point(int x, int y) implements Shape {
+                    }
+                    """;
+            String usingSource = """
+                    package demo;
+                    public final class UsesPointPattern {
+                        static Shape kept;
+                        public static void main(String[] args) {
+                            kept = new Point(3, 4);  // escapes: stays a heap object with this layout
+                            if (kept instanceof Point(int x, int y)) {
+                                io.github.jabrena.juno.util.Delay.millis(x + y);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Shape", shapeSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Point", recordSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UsesPointPattern", usingSource, "27");
+
+            // When
+            String generated = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UsesPointPattern").assembly();
+
+            // Then
+            // javac guards each generated accessor with a Throwable -> MatchException handler; the accessors cannot
+            // throw, so the handler is dropped and the components are plain field loads.
+            assertThat(generated).contains(".global juno_UsesPointPattern_asm", "ldr r1, [r0, #0]", "ldr r1, [r0, #4]")
+                    .doesNotContain("MatchException", "Throwable");
+        }
+
+        @Test
+        @DisplayName("Supports a nested record pattern")
+        void shouldSupportANestedRecordPattern() throws Exception {
+            // Given
+            String shapeSource = """
+                    package demo;
+                    public interface Shape {
+                    }
+                    """;
+            String pointSource = """
+                    package demo;
+                    public record Point(int x, int y) {
+                    }
+                    """;
+            String lineSource = """
+                    package demo;
+                    public record Line(Point from, Point to) implements Shape {
+                    }
+                    """;
+            String usingSource = """
+                    package demo;
+                    public final class UsesLinePattern {
+                        static Shape kept;
+                        public static void main(String[] args) {
+                            kept = new Line(new Point(1, 2), new Point(7, 9));
+                            if (kept instanceof Line(Point(int x1, int y1), Point(int x2, int y2))) {
+                                io.github.jabrena.juno.util.Delay.millis(x2 - x1);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Shape", shapeSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Point", pointSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Line", lineSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UsesLinePattern", usingSource, "27");
+
+            // When
+            String generated = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UsesLinePattern").assembly();
+
+            // Then
+            assertThat(generated).contains(".global juno_UsesLinePattern_asm").doesNotContain("MatchException");
+        }
+
+        @Test
+        @DisplayName("Keeps the MatchException handler of a record pattern over a custom accessor")
+        void shouldRejectARecordPatternOverACustomAccessor() throws Exception {
+            // Given
+            String shapeSource = """
+                    package demo;
+                    public interface Shape {
+                    }
+                    """;
+            String recordSource = """
+                    package demo;
+                    public record Point(int x, int y) implements Shape {
+                        @Override
+                        public int x() {
+                            return 100 / y;
+                        }
+                    }
+                    """;
+            String usingSource = """
+                    package demo;
+                    public final class UsesCustomPointPattern {
+                        static Shape kept;
+                        public static void main(String[] args) {
+                            kept = new Point(3, 0);
+                            if (kept instanceof Point(int x, int y)) {
+                                io.github.jabrena.juno.util.Delay.millis(x);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Shape", shapeSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Point", recordSource);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UsesCustomPointPattern", usingSource, "27");
+
+            // When & Then
+            // A declared accessor may throw, so javac's handler stays and still needs the classes Juno lacks.
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UsesCustomPointPattern"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("java.lang.Throwable");
+        }
+
+        @Test
         @DisplayName("Supports a record with an array component")
         void shouldSupportARecordWithAnArrayComponent() throws Exception {
             // Given
