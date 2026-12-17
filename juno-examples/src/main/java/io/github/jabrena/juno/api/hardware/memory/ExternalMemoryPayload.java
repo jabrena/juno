@@ -5,6 +5,7 @@ import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.memory.BoardMemory;
 import io.github.jabrena.juno.hardware.memory.ExternalMemory;
@@ -14,11 +15,12 @@ import io.github.jabrena.juno.util.Delay;
 
 /**
  * Stores a caller-owned UTF-8 payload in external memory while keeping the Java heap buffer small and reusable. Runs on
- * boards with Juno's explicit external-memory support: the Nano ESP32, AI Thinker ESP32-CAM, Lilygo T-Display-S3 and
- * Portenta H7. Each second it reports the payload and {@code BoardMemory}'s external-memory
+ * boards with Juno's explicit external-memory support: the Nano ESP32, AI Thinker ESP32-CAM, Lilygo T-Display-S3,
+ * M5Stack Chain Captain and Portenta H7. Each second it reports the payload and {@code BoardMemory}'s external-memory
  * figures: the free bytes while the payload was held and after it was released.
  */
-@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, LilygoTDisplayS3Board.class, ArduinoPortentaH7Board.class})
+@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, LilygoTDisplayS3Board.class, ArduinoPortentaH7Board.class,
+        M5StackChainCaptainBoard.class})
 public final class ExternalMemoryPayload {
     private static final int PAYLOAD_SIZE = 8192;
     private static final int CHUNK_SIZE = 128;

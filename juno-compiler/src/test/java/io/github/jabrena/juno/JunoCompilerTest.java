@@ -242,6 +242,32 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Places primitive arrays in the Chain Captain's 8 MB PSRAM")
+        void shouldCompileExternalArraysOnChainCaptain() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class CaptainExternalArrays {
+                        public static void main(String[] args) {
+                            int[] table = ExternalMemory.newIntArray(100000);
+                            Serial.println(table == null ? -1 : table.length);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CaptainExternalArrays", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CaptainExternalArrays");
+
+            assertThat(result.runtimeShim()).contains("heap_caps_calloc(1u, bytes, JUNO_PSRAM_CAPS)");
+            assertThat(result.assembly()).contains("juno_psram_new_array");
+            assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
+        }
+
+        @Test
         @DisplayName("Places primitive arrays in SDRAM on the Portenta H7")
         void shouldCompileExternalArraysOnPortenta() throws Exception {
             String source = """
@@ -5047,36 +5073,6 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Lowers the SD card capacity only when the program asks for it")
-        void shouldLowerSdCardCapacityOnlyWhenTheProgramAsksForIt() throws Exception {
-            // Given
-            String source = """
-                    package demo;
-                    import io.github.jabrena.juno.hardware.device.sd.DataLoggerShield;
-                    import io.github.jabrena.juno.hardware.device.sd.SdCard;
-                    import io.github.jabrena.juno.hardware.serial.Serial;
-                    public final class SdRoom {
-                        private static final SdCard SD_CARD = new DataLoggerShield().getSdCard();
-                        public static void main(String[] args) {
-                            SD_CARD.begin();
-                            Serial.println(SD_CARD.totalKiB());
-                            Serial.println(SD_CARD.freeKiB());
-                        }
-                    }
-                    """;
-            CompilerTestSupport.compileJava(temporaryDirectory, "demo.SdRoom", source);
-
-            // When
-            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.SdRoom");
-
-            // Then
-            assertThat(result.assembly()).contains("bl juno_sd_total_kib", "bl juno_sd_free_kib");
-            assertThat(result.runtimeShim()).contains(
-                    "extern \"C\" int32_t juno_sd_free_kib()", "juno_io_offload(juno_sd_free_kib_job, &result);");
-            assertThat(result.runtimeShim()).doesNotContain("juno_memory_flash_used");
-        }
-
-        @Test
         @DisplayName("Reads the external-memory figures from the PSRAM runtime on the Nano ESP32")
         void shouldReadExternalMemoryFiguresFromThePsramRuntime() throws Exception {
             // Given
@@ -5133,6 +5129,36 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim())
                     .contains("extern \"C\" int32_t juno_memory_external_capacity() {\n  return 0;\n}")
                     .doesNotContain("juno_psram_");
+        }
+
+        @Test
+        @DisplayName("Lowers the SD card capacity only when the program asks for it")
+        void shouldLowerSdCardCapacityOnlyWhenTheProgramAsksForIt() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.device.sd.DataLoggerShield;
+                    import io.github.jabrena.juno.hardware.device.sd.SdCard;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class SdRoom {
+                        private static final SdCard SD_CARD = new DataLoggerShield().getSdCard();
+                        public static void main(String[] args) {
+                            SD_CARD.begin();
+                            Serial.println(SD_CARD.totalKiB());
+                            Serial.println(SD_CARD.freeKiB());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.SdRoom", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.SdRoom");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_sd_total_kib", "bl juno_sd_free_kib");
+            assertThat(result.runtimeShim()).contains(
+                    "extern \"C\" int32_t juno_sd_free_kib()", "juno_io_offload(juno_sd_free_kib_job, &result);");
+            assertThat(result.runtimeShim()).doesNotContain("juno_memory_flash_used");
         }
 
         @Test
