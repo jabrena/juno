@@ -3,6 +3,7 @@ package io.github.jabrena.juno.api.hardware.ota;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.ota.Ota;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -15,7 +16,7 @@ import io.github.jabrena.juno.util.Delay;
  * ten seconds, and the bootloader then boots the previous image again. Flashed over USB it is not pending, so it only
  * reports and waits.
  */
-@Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class})
+@Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class})
 public final class OtaRollbackDemo {
     private static final Ota OTA = MCU.getOta();
 

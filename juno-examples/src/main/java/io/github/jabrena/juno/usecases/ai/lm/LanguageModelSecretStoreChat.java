@@ -7,6 +7,7 @@ import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.security.SecretStore;
@@ -28,8 +29,12 @@ import java.net.InetSocketAddress;
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelSecretStoreChat -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
+ *
+ * <p>On the M5Stack Chain Captain the program is slightly larger than the default 1.25 MB app partition; select the
+ * core's 1.9 MB scheme, which keeps OTA and the secret store's NVS partition where they are, with
+ * {@code -Djuno.fqbn=m5stack:esp32:m5stack_chain_captain:PartitionScheme=min_spiffs}.
  */
-@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
+@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class LanguageModelSecretStoreChat {
     private static final LanguageModel MODEL = MCU.getLanguageModel();
     private static final int HTTP_PORT = 80;
