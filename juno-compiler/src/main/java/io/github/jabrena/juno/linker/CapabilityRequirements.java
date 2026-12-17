@@ -72,8 +72,8 @@ final class CapabilityRequirements {
                 Intrinsic.M5_KEYBOARD_IS_ALT_PRESSED, Intrinsic.M5_KEYBOARD_IS_FN_PRESSED,
                 Intrinsic.M5_KEYBOARD_IS_OPTION_PRESSED);
         require(required, Capability.M5_AUDIO, Intrinsic.M5_AUDIO_SET_VOLUME, Intrinsic.M5_AUDIO_STOP,
-                Intrinsic.M5_AUDIO_TONE);
-        require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN,
+                Intrinsic.M5_AUDIO_TONE, Intrinsic.M5_AUDIO_PLAY, Intrinsic.M5_AUDIO_IS_PLAYING);
+        require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN, Intrinsic.M5_MICROPHONE_END,
                 Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD);
         require(required, Capability.M5_BATTERY, Intrinsic.M5_BATTERY_LEVEL_PERCENT,
                 Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS);

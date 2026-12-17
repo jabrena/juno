@@ -907,11 +907,17 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_KEYBOARD);
         shim(Intrinsic.M5_AUDIO_TONE, "juno_m5_audio_tone", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
+        shim(Intrinsic.M5_AUDIO_PLAY, "juno_m5_audio_play", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
+        shim(Intrinsic.M5_AUDIO_IS_PLAYING, "juno_m5_audio_is_playing", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_AUDIO_SET_VOLUME, "juno_m5_audio_set_volume", Result.NONE, List.of(arg(0)),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_AUDIO_STOP, "juno_m5_audio_stop", Result.NONE, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_MICROPHONE_BEGIN, "juno_m5_microphone_begin", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
+        shim(Intrinsic.M5_MICROPHONE_END, "juno_m5_microphone_end", Result.NONE, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
         shim(Intrinsic.M5_MICROPHONE_IS_RECORDING, "juno_m5_microphone_is_recording", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);

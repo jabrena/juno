@@ -767,6 +767,7 @@ class JunoCompilerTest {
                             buttons[3].wasPressed();
                             microphone.begin();
                             microphone.record(samples, samples.length, 16000);
+                            microphone.end();
                         }
                     }
                     """;
@@ -775,7 +776,7 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainPeripherals");
 
             assertThat(result.assembly()).contains("juno_m5_microphone_begin", "juno_m5_microphone_record",
-                    "juno_m5_power_button_was_pressed");
+                    "juno_m5_microphone_end", "juno_m5_power_button_was_pressed");
             assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Mic", "M5.BtnPWR", "M5.update()",
                             "ARDUINO_M5STACK_CHAIN_CAPTAIN", "M5.Power.getKeyState()")
                     .doesNotContain("M5Cardputer");
@@ -828,6 +829,9 @@ class JunoCompilerTest {
                             display.fillScreen(Display.BLUE);
                             audio.setVolume(96);
                             audio.tone(880, 100);
+                            short[] samples = new short[16];
+                            audio.play(samples, samples.length, 8000);
+                            audio.isPlaying();
                         }
                     }
                     """;
@@ -835,8 +839,10 @@ class JunoCompilerTest {
 
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainDisplayAudio");
 
+            assertThat(result.assembly()).contains("juno_m5_audio_play", "juno_m5_audio_is_playing");
             assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Display", "M5.Speaker",
-                            "ARDUINO_M5STACK_CHAIN_CAPTAIN", "M5.In_I2C.bitOn(0x6E, 0x4A, 0x01, 100000)")
+                            "M5.Speaker.playRaw", "M5.Mic.end()", "ARDUINO_M5STACK_CHAIN_CAPTAIN",
+                            "M5.In_I2C.bitOn(0x6E, 0x4A, 0x01, 100000)")
                     .doesNotContain("M5.Keyboard");
             assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
         }
