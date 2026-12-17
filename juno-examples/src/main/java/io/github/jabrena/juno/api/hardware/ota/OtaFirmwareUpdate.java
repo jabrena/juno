@@ -3,6 +3,7 @@ package io.github.jabrena.juno.api.hardware.ota;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.net.http.Json;
@@ -31,7 +32,7 @@ import java.net.http.HttpResponse;
  * URL ending in {@code /}, such as {@code http://192.168.1.10:8000/}. {@code juno:verify} leaves the image to serve in
  * {@code target/juno/OtaFirmwareUpdateAsm/build/OtaFirmwareUpdateAsm.ino.bin}.
  */
-@Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class})
+@Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class})
 public final class OtaFirmwareUpdate {
     /** This image's version: build the next one with a larger number. */
     private static final int VERSION = 1;

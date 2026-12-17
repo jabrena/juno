@@ -46,7 +46,7 @@ class CapabilityRequirementsTest {
             "getSpi, Lio/github/jabrena/juno/hardware/spi/Spi;",
             "getClock, Lio/github/jabrena/juno/hardware/time/Clock;",
             "getBoardModel, Lio/github/jabrena/juno/hardware/BoardModel;",
-            "getBoardMemory, Lio/github/jabrena/juno/hardware/BoardMemory;"
+            "getBoardMemory, Lio/github/jabrena/juno/hardware/memory/BoardMemory;"
     })
     void shouldNotRequireCapabilityForPortableGetters(String getter, String returnType) {
         assertThat(requirements.forMethod(new MethodRef(MCU, getter, "()" + returnType))).isEmpty();

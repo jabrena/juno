@@ -26,6 +26,7 @@ public enum ShimFeature {
     M5_BATTERY,
     /** The M5Stack Cardputer's internal I2C bus ({@code m5::In_I2C}), shared with its keyboard and caps. */
     M5_INTERNAL_I2C,
+    M5_RTC,
     MOUSE,
     SERVO,
     /** {@code NativeBluetoothLe}: the board's BLE central (scan, connect, one characteristic) over the core's BLE library. */
@@ -109,6 +110,8 @@ public enum ShimFeature {
     /** The board-side {@code java.lang.System.arraycopy} subset used by primitive collections. */
     SYSTEM_ARRAYCOPY,
     MEMORY,
+    /** {@code BoardMemory}'s external-memory figures: read from the PSRAM/SDRAM runtime, or zero without one. */
+    MEMORY_EXTERNAL,
     /** {@code BoardMemory.flashUsedBytes()}/{@code flashCapacityBytes()}, answered by each core's linker layout. */
     FLASH,
     /** {@code SdCard.totalKiB()}/{@code freeKiB()}, on top of {@link #SD}. */

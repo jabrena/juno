@@ -1,8 +1,8 @@
-package io.github.jabrena.juno.hardware;
+package io.github.jabrena.juno.hardware.memory;
 
 /**
- * Read-only introspection into Juno's arena allocator and the program's flash footprint.
- * {@link MCU#getBoardMemory()} is the board's own answer, which the compiler lowers to its runtime shim; a unit test
+ * Read-only introspection into Juno's arena allocator, the program's flash footprint and the board's external memory.
+ * {@link io.github.jabrena.juno.hardware.MCU#getBoardMemory()} is the board's own answer, which the compiler lowers to its runtime shim; a unit test
  * passes {@code mock(BoardMemory.class)} instead. The arena figures are useful for a health-check heartbeat over
  * {@link io.github.jabrena.juno.hardware.serial.Serial}: a value that keeps climbing and never comes back down across
  * many collection cycles indicates something is holding references it shouldn't (an unintended leak), whereas one
@@ -43,4 +43,17 @@ public interface BoardMemory {
 
     /** Bytes of program flash available to a program on this board, the limit {@link #flashUsedBytes()} counts toward. */
     int flashCapacityBytes();
+
+    /**
+     * Bytes of external memory (PSRAM on ESP32 boards, SDRAM on the Portenta H7) the runtime detected, independent of
+     * current free space; zero on a board without external memory, so {@code externalCapacityBytes() > 0} tells
+     * whether {@link ExternalMemory} can allocate at all.
+     */
+    int externalCapacityBytes();
+
+    /** External-memory bytes still free; fragmentation can make the largest request smaller. Zero without one. */
+    int externalFreeBytes();
+
+    /** The largest contiguous external-memory block {@link ExternalMemory} can allocate now. Zero without one. */
+    int externalLargestFreeBlockBytes();
 }

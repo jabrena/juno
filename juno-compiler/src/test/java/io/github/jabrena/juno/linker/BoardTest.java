@@ -913,13 +913,14 @@ class BoardTest {
     }
 
     @Test
-    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, its IMU, PSRAM and external arrays, the TLS server, a built-in USB host and the Bluetooth keyboard")
+    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, onboard IMU and RTC, its IMU, PSRAM and external arrays, the TLS server, a built-in USB host and the Bluetooth keyboard")
     void shouldSupportEveryGeneralCapabilityOnTheUnoR4WiFi() {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
                         && capability != Capability.M5_KEYBOARD && capability != Capability.M5_AUDIO
                         && capability != Capability.M5_BATTERY && capability != Capability.M5_MICROPHONE
                         && capability != Capability.M5_INTERNAL_I2C
+                        && capability != Capability.ONBOARD_IMU && capability != Capability.ONBOARD_RTC
                         && capability != Capability.HTTPS_SERVER
                         && capability != Capability.CAMERA
                         && capability != Capability.PSRAM

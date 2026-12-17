@@ -2,7 +2,7 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
 
 import io.github.jabrena.juno.ai.DecisionModel;
 import io.github.jabrena.juno.ai.ModelStatus;
-import io.github.jabrena.juno.hardware.ExternalMemory;
+import io.github.jabrena.juno.hardware.memory.ExternalMemory;
 import io.github.jabrena.juno.hardware.time.Clock;
 
 import java.util.concurrent.ExecutionException;

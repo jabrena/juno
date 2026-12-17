@@ -105,4 +105,10 @@ class RemotePoweredUpHubDelegationTest {
 
         assertThat(hub.getBattery().voltageMillivolts()).isEqualTo(2048 * 9615 / 4095);
     }
+
+    @Test
+    @DisplayName("The battery never reports charging: the hub cannot tell")
+    void shouldNeverReportCharging() {
+        assertThat(hub.getBattery().isCharging()).isFalse();
+    }
 }

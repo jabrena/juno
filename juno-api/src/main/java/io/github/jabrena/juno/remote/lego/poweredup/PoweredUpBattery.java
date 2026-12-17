@@ -41,6 +41,12 @@ public final class PoweredUpBattery implements Battery {
         return raw < 0 ? -1 : raw * VOLTAGE_FULL_SCALE_MILLIVOLTS / RAW_FULL_SCALE;
     }
 
+    /** Always {@code false}: the hub does not report whether its batteries are charging. */
+    @Override
+    public boolean isCharging() {
+        return false;
+    }
+
     /**
      * Subscribes to an internal sensor on {@code port} if it has not reported yet, waits briefly for the report, and
      * returns its raw value, or {@code -1} if it has not answered. Shared by the voltage and current readings.

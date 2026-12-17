@@ -4,6 +4,7 @@ import io.github.jabrena.juno.ai.DecisionModel;
 import io.github.jabrena.juno.ai.ModelStatus;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -20,7 +21,7 @@ import io.github.jabrena.juno.util.Delay;
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.baudRate=115200
  * }</pre>
  */
-@Board(ArduinoNanoEsp32Board.class)
+@Board({ArduinoNanoEsp32Board.class, M5StackChainCaptainBoard.class})
 public final class TicTacToeDecisionModel {
     /** One feature per reachable, unfinished position; the first is the empty board. */
     private static final int FEATURES = 4520;

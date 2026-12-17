@@ -13,6 +13,7 @@ import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
 import io.github.jabrena.juno.hardware.hid.Mouse;
 import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.JlmLanguageModel;
+import io.github.jabrena.juno.hardware.internal.NativeAccelerometer;
 import io.github.jabrena.juno.hardware.internal.NativeAudio;
 import io.github.jabrena.juno.hardware.internal.NativeBattery;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothKeyboard;
@@ -25,6 +26,7 @@ import io.github.jabrena.juno.hardware.internal.NativeClock;
 import io.github.jabrena.juno.hardware.internal.NativeDecisionModel;
 import io.github.jabrena.juno.hardware.internal.NativeDisplay;
 import io.github.jabrena.juno.hardware.internal.NativeGpio;
+import io.github.jabrena.juno.hardware.internal.NativeGyroscope;
 import io.github.jabrena.juno.hardware.internal.NativeI2c;
 import io.github.jabrena.juno.hardware.internal.NativeKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeLedMatrix;
@@ -32,10 +34,12 @@ import io.github.jabrena.juno.hardware.internal.NativeMicrophone;
 import io.github.jabrena.juno.hardware.internal.NativeMouse;
 import io.github.jabrena.juno.hardware.internal.NativeOnboardSdCard;
 import io.github.jabrena.juno.hardware.internal.NativeOta;
+import io.github.jabrena.juno.hardware.internal.NativeRtc;
 import io.github.jabrena.juno.hardware.internal.NativeSecretStore;
 import io.github.jabrena.juno.hardware.internal.NativeSpi;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
 import io.github.jabrena.juno.hardware.keyboard.Keyboard;
+import io.github.jabrena.juno.hardware.memory.BoardMemory;
 import io.github.jabrena.juno.hardware.net.BluetoothLe;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.ota.Ota;
@@ -43,6 +47,9 @@ import io.github.jabrena.juno.hardware.power.Battery;
 import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.spi.Spi;
 import io.github.jabrena.juno.hardware.time.Clock;
+import io.github.jabrena.juno.hardware.time.Rtc;
+import io.github.jabrena.juno.robotics.Accelerometer;
+import io.github.jabrena.juno.robotics.Gyroscope;
 
 /**
  * The selected board's onboard services. {@code @Board} or the build's board option chooses the target; reachable
@@ -170,6 +177,31 @@ public final class MCU {
     /** The selected board's onboard microphone. */
     public static Microphone getMicrophone() {
         return NativeMicrophone.microphone();
+    }
+
+    /**
+     * The selected board's onboard accelerometer: on the Chain Captain, its BMI270, in the board's frame. It is also a
+     * {@link io.github.jabrena.juno.robotics.SampleProvider} of X, Y and Z acceleration in metres per second squared.
+     * Programs for a board without one are rejected when they are built.
+     */
+    public static Accelerometer getAccelerometer() {
+        return NativeAccelerometer.accelerometer();
+    }
+
+    /**
+     * The selected board's onboard gyroscope: on the Chain Captain, its BMI270, whose heading integrates the rotation
+     * about the board's vertical axis. Programs for a board without one are rejected when they are built.
+     */
+    public static Gyroscope getGyroscope() {
+        return NativeGyroscope.gyroscope();
+    }
+
+    /**
+     * The selected board's battery-backed real-time clock: on the Chain Captain, its RX8130. Programs for a board
+     * without one are rejected when they are built.
+     */
+    public static Rtc getRtc() {
+        return NativeRtc.rtc();
     }
 
     /** The selected board's onboard battery monitor. */

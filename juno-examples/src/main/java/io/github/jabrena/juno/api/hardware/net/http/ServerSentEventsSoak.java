@@ -6,6 +6,7 @@ import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.net.http.EventStreamWriter;
@@ -38,7 +39,7 @@ import static java.net.HttpURLConnection.HTTP_UNAVAILABLE;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.ServerSentEventsSoak -Djuno.board=arduino-nano-esp32
  * }</pre>
  */
-@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackCardputerBoard.class})
+@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class})
 public final class ServerSentEventsSoak {
     private static final int HTTP_PORT = 80;
     private static final int JOIN_ATTEMPTS = 30;

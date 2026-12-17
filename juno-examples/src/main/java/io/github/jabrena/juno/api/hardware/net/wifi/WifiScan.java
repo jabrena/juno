@@ -7,6 +7,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
@@ -24,7 +25,7 @@ import io.github.jabrena.juno.util.Delay;
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, ArduinoNanoEsp32Board.class,
         AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class, LilygoTDisplayS3Board.class,
-        RaspberryPico2WifiBoard.class})
+        RaspberryPico2WifiBoard.class, M5StackChainCaptainBoard.class})
 public final class WifiScan {
     private static final Wifi WIFI = MCU.getWifi();
     private static final byte[] NAME = new byte[32];

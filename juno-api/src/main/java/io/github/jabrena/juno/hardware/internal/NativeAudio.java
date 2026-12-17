@@ -29,4 +29,10 @@ public final class NativeAudio implements Audio {
 
     @Override
     public native void tone(int frequencyHz, int durationMillis);
+
+    @Override
+    public native boolean play(short[] samples, int sampleCount, int sampleRate);
+
+    @Override
+    public native boolean isPlaying();
 }

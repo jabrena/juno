@@ -7,4 +7,7 @@ public interface Battery {
 
     /** The battery voltage in millivolts. */
     int voltageMillivolts();
+
+    /** Whether the battery is being charged now; {@code false} also when the device cannot tell. */
+    boolean isCharging();
 }

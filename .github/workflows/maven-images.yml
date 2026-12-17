@@ -1,0 +1,245 @@
+name: CI container images
+
+on:
+  workflow_call:
+    outputs:
+      arduino_cli_image:
+        description: Published image reference for arduino-cli-image
+        value: ${{ jobs.arduino-cli-image.outputs.ref }}
+      qemu_image:
+        description: Published image reference for qemu-image
+        value: ${{ jobs.qemu-image.outputs.ref }}
+      xtensa_image:
+        description: Published image reference for xtensa-image
+        value: ${{ jobs.xtensa-image.outputs.ref }}
+      llvm_image:
+        description: Published image reference for llvm-image
+        value: ${{ jobs.llvm-image.outputs.ref }}
+      llvm_avr_image:
+        description: Published image reference for llvm-avr-image
+        value: ${{ jobs.llvm-avr-image.outputs.ref }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  arduino-cli-image:
+    name: Publish Arduino CLI image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.reference.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- juno-compiler/src/test/docker/arduino-cli | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-arduino-cli:sha-$digest" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          IMAGE: ${{ steps.reference.outputs.ref }}
+        shell: bash
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-compiler/src/test/docker/arduino-cli
+          push: true
+          tags: ${{ steps.reference.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  qemu-image:
+    name: Publish QEMU image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.reference.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- \
+            juno-compiler/src/test/docker/qemu/Dockerfile \
+            juno-compiler/src/test/docker/qemu/Arduino.h \
+            juno-compiler/src/test/docker/qemu/Arduino_LED_Matrix.h \
+            juno-compiler/src/test/docker/qemu/link.ld \
+            juno-compiler/src/test/docker/qemu/run.sh \
+            juno-compiler/src/test/docker/qemu/startup.cpp \
+            | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-qemu:sha-$digest" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          IMAGE: ${{ steps.reference.outputs.ref }}
+        shell: bash
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-compiler/src/test/docker/qemu
+          push: true
+          tags: ${{ steps.reference.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=qemu-image
+          cache-to: type=gha,mode=max,scope=qemu-image
+
+  xtensa-image:
+    name: Publish Xtensa image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.reference.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- \
+            juno-compiler/src/test/docker/xtensa/Dockerfile \
+            juno-compiler/src/test/docker/xtensa/emulator_adc.cpp \
+            juno-compiler/src/test/docker/xtensa/merge_flash.sh \
+            juno-compiler/src/test/docker/xtensa/run.sh \
+            juno-compiler/src/test/docker/xtensa/variant.cpp \
+            | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-xtensa:sha-$digest" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          IMAGE: ${{ steps.reference.outputs.ref }}
+        shell: bash
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-compiler/src/test/docker/xtensa
+          push: true
+          tags: ${{ steps.reference.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  llvm-image:
+    name: Publish LLVM toolchain image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.reference.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- juno-compiler/src/test/docker/llvm | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-llvm:sha-$digest" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          IMAGE: ${{ steps.reference.outputs.ref }}
+        shell: bash
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-compiler/src/test/docker/llvm
+          push: true
+          tags: ${{ steps.reference.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  llvm-avr-image:
+    name: Publish AVR LLVM toolchain image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.reference.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- juno-compiler/src/test/docker/llvm-avr | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-llvm-avr:sha-$digest" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          IMAGE: ${{ steps.reference.outputs.ref }}
+        shell: bash
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-compiler/src/test/docker/llvm-avr
+          push: true
+          tags: ${{ steps.reference.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}

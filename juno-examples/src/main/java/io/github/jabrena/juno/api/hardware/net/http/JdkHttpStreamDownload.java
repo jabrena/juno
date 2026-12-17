@@ -5,6 +5,7 @@ import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -25,7 +26,7 @@ import java.net.http.HttpResponse;
  * each line prints the status, the bytes read and a checksum of them, every ten seconds.
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, ArduinoNanoEsp32Board.class,
-        LilygoTDisplayS3Board.class})
+        LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class JdkHttpStreamDownload {
     private static final Wifi WIFI = MCU.getWifi();
     private static final String SIZED = "https://example.com/";

@@ -96,13 +96,19 @@ public enum Intrinsic {
     M5_AUDIO_SET_VOLUME,
     M5_AUDIO_STOP,
     M5_AUDIO_TONE,
+    M5_AUDIO_PLAY,
+    M5_AUDIO_IS_PLAYING,
     M5_MICROPHONE_BEGIN,
+    M5_MICROPHONE_END,
     M5_MICROPHONE_IS_RECORDING,
     M5_MICROPHONE_RECORD,
     M5_POWER_BUTTON_IS_PRESSED,
     M5_POWER_BUTTON_WAS_PRESSED,
     M5_BATTERY_LEVEL_PERCENT,
     M5_BATTERY_VOLTAGE_MILLIVOLTS,
+    M5_BATTERY_IS_CHARGING,
+    M5_RTC_NOW,
+    M5_RTC_SET,
     M5_INTERNAL_I2C_WRITE_REGISTER,
     M5_INTERNAL_I2C_READ_REGISTER,
     M5_INTERNAL_I2C_READ_REGISTER16,
@@ -339,11 +345,12 @@ public enum Intrinsic {
     MEMORY_ARENA_LIVE,
     MEMORY_FLASH_USED,
     MEMORY_FLASH_CAPACITY,
-    PSRAM_AVAILABLE,
-    PSRAM_NOMINAL_CAPACITY,
-    PSRAM_TOTAL_BYTES,
-    PSRAM_FREE_BYTES,
-    PSRAM_LARGEST_FREE_BLOCK,
+    /** {@code BoardMemory.externalCapacityBytes}: the external memory the runtime detected, or zero without one. */
+    MEMORY_EXTERNAL_CAPACITY,
+    /** {@code BoardMemory.externalFreeBytes}: the external memory still free, or zero without one. */
+    MEMORY_EXTERNAL_FREE,
+    /** {@code BoardMemory.externalLargestFreeBlockBytes}: the largest allocatable external block, or zero. */
+    MEMORY_EXTERNAL_LARGEST_FREE_BLOCK,
     PSRAM_ALLOCATE,
     PSRAM_CAPACITY,
     PSRAM_READ_BYTE,
@@ -369,7 +376,7 @@ public enum Intrinsic {
     LANGUAGE_MODEL_RELU,
     DECISION_MODEL_EVALUATE,
     DECISION_MODEL_BEGIN_LINKED,
-    DECISION_MODEL_BEGIN_PSRAM,
+    DECISION_MODEL_BEGIN_EXTERNAL_MEMORY,
     DECISION_MODEL_ACTIONS,
     DECISION_MODEL_FEATURES,
     DECISION_MODEL_UNLOAD,
@@ -484,6 +491,7 @@ public enum Intrinsic {
     LOCAL_DATE_TIME_GET_MINUTE,
     LOCAL_DATE_TIME_GET_SECOND,
     LOCAL_DATE_TIME_EQUALS,
+    LOCAL_DATE_TIME_PLUS_HOURS,
     LOCAL_DATE_TIME_TO_STRING,
     // java.math.BigInteger / BigDecimal / MathContext: each is one shim function named juno_<lowercase name>.
     BIG_INTEGER_PARSE,
@@ -690,9 +698,8 @@ public enum Intrinsic {
             USB_HOST_CONFIGURATION_DESCRIPTOR, USB_HOST_CONTROL_IN, USB_HOST_CONTROL_OUT, USB_HOST_BULK_IN,
             USB_HOST_BULK_OUT);
 
-    /** The explicit PSRAM operations behind the static {@code Psram} API; they have no Java receiver. */
-    private static final Set<Intrinsic> PSRAM_OPERATIONS = EnumSet.of(PSRAM_AVAILABLE, PSRAM_NOMINAL_CAPACITY,
-            PSRAM_TOTAL_BYTES, PSRAM_FREE_BYTES, PSRAM_LARGEST_FREE_BLOCK, PSRAM_ALLOCATE, PSRAM_CAPACITY,
+    /** The explicit PSRAM operations behind the static {@code ExternalMemory} API; they have no Java receiver. */
+    private static final Set<Intrinsic> PSRAM_OPERATIONS = EnumSet.of(PSRAM_ALLOCATE, PSRAM_CAPACITY,
             PSRAM_READ_BYTE, PSRAM_WRITE_BYTE, PSRAM_READ, PSRAM_WRITE, PSRAM_RELEASE, PSRAM_NEW_BYTE_ARRAY,
             PSRAM_NEW_SHORT_ARRAY, PSRAM_NEW_INT_ARRAY);
 
@@ -708,7 +715,7 @@ public enum Intrinsic {
 
     /** The embedded decision-model runtime's calls, implemented by the board-side JEV1 evaluator. */
     private static final Set<Intrinsic> DECISION_MODEL_OPERATIONS = EnumSet.of(DECISION_MODEL_EVALUATE,
-            DECISION_MODEL_BEGIN_LINKED, DECISION_MODEL_BEGIN_PSRAM, DECISION_MODEL_ACTIONS, DECISION_MODEL_FEATURES,
+            DECISION_MODEL_BEGIN_LINKED, DECISION_MODEL_BEGIN_EXTERNAL_MEMORY, DECISION_MODEL_ACTIONS, DECISION_MODEL_FEATURES,
             DECISION_MODEL_UNLOAD);
 
     /**

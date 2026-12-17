@@ -1,5 +1,6 @@
-package io.github.jabrena.juno.hardware;
+package io.github.jabrena.juno.hardware.memory;
 
+import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.internal.NativeBoardMemory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

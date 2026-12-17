@@ -2111,7 +2111,7 @@ class GeneratedAsmToolchainTest {
         Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
         String source = """
                 package demo;
-                import io.github.jabrena.juno.hardware.BoardMemory;
+                import io.github.jabrena.juno.hardware.memory.BoardMemory;
                 import io.github.jabrena.juno.hardware.MCU;
                 import io.github.jabrena.juno.hardware.serial.Serial;
                 public final class ArenaCounters {

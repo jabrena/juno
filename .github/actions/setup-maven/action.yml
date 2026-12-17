@@ -8,11 +8,18 @@ description: >-
 runs:
   using: composite
   steps:
+    - name: Configure Maven resolver retries
+      shell: bash
+      run: echo 'MAVEN_ARGS=-Daether.transport.http.retryHandler.count=4 -Daether.transport.http.retryHandler.interval=5000' >> "$GITHUB_ENV"
     - uses: actions/setup-java@v6
       with:
         distribution: temurin
         java-version: 27
         cache: maven
+        cache-dependency-path: |
+          **/pom.xml
+          .github/maven-cache-version
+        cache-read-only: ${{ inputs.cache-read-only }}
     - name: Fetch the Maven wrapper distribution
       shell: bash
       run: |
@@ -24,3 +31,9 @@ runs:
           sleep $((attempt * 20))
         done
         ./mvnw --version
+
+inputs:
+  cache-read-only:
+    description: Restore Maven caches without attempting to save them after the job.
+    required: false
+    default: 'false'

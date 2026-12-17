@@ -1,0 +1,126 @@
+name: CI build and integration artifacts
+
+on:
+  workflow_call:
+    inputs:
+      arduino:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  dependency-cache:
+    name: Seed Maven dependency cache
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+      - name: Resolve Maven dependencies and plugins
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress
+          -DskipTests -DskipITs -DexcludeGroupIds=org.eclipse.m2e dependency:go-offline
+
+  build:
+    name: Build
+    needs: dependency-cache
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - name: Build
+        timeout-minutes: 45
+        run: ./mvnw --batch-mode --no-transfer-progress verify -b turbo -T1C
+
+      - name: Javadoc gate for juno-api
+        timeout-minutes: 25
+        env:
+          # Ratchet: undocumented public members and empty package descriptions may not grow past this count.
+          # Lower it as members are documented; never raise it.
+          NO_COMMENT_BASELINE: "223"
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./mvnw --batch-mode --no-transfer-progress -q -pl juno-api dependency:build-classpath \
+            -Dmdep.outputFile="$RUNNER_TEMP/juno-api.classpath"
+          mapfile -t sources < <(find juno-api/src/main/java -name '*.java')
+          log="$RUNNER_TEMP/javadoc-gate.log"
+          # doclint reports undocumented members as warnings, so javadoc's exit status is ignored and the log is counted.
+          javadoc -Xdoclint:all -Xmaxwarns 100000 -Xmaxerrs 100000 -quiet \
+            -d "$RUNNER_TEMP/javadoc-gate" \
+            --module-path "$(cat "$RUNNER_TEMP/juno-api.classpath")" \
+            -cp "$(cat "$RUNNER_TEMP/juno-api.classpath")" "${sources[@]}" > "$log" 2>&1 || true
+          errors="$(grep -c ': error: ' "$log" || true)"
+          undocumented="$(grep -c ': warning: no comment' "$log" || true)"
+          echo "doclint errors: $errors; undocumented (no comment): $undocumented; baseline: $NO_COMMENT_BASELINE"
+          if (( errors > 0 )); then
+            grep ': error: ' "$log"
+            exit 1
+          fi
+          if (( undocumented > NO_COMMENT_BASELINE )); then
+            grep ': warning: no comment' "$log"
+            echo "::error::undocumented public members rose from $NO_COMMENT_BASELINE to $undocumented"
+            exit 1
+          fi
+          if (( undocumented < NO_COMMENT_BASELINE )); then
+            echo "::notice::undocumented count dropped below the baseline; lower NO_COMMENT_BASELINE to $undocumented"
+          fi
+
+  lm-compile:
+    name: Compile JLM1 model builder
+    needs: dependency-cache
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - name: Compile juno-lm
+        timeout-minutes: 15
+        run: ./mvnw --batch-mode --no-transfer-progress -pl juno-ai/juno-lm compile
+
+  integration-build:
+    name: Prepare integration build outputs
+    needs: dependency-cache
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - name: Install reactor artifacts without integration tests
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-examples -am install
+          -DskipTests -DskipITs -b turbo -T1C
+      - name: Package compiled outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/integration-build/m2/io/github/jabrena
+          cp -a "$HOME/.m2/repository/io/github/jabrena/." .ci/integration-build/m2/io/github/jabrena/
+          for module in juno-compiler juno-examples; do
+            mkdir -p ".ci/integration-build/$module"
+            cp -a "$module/target" ".ci/integration-build/$module/"
+          done
+          tar -czf integration-build.tar.gz -C .ci integration-build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: integration-build-${{ github.sha }}
+          path: integration-build.tar.gz
+          if-no-files-found: error
+          retention-days: 1

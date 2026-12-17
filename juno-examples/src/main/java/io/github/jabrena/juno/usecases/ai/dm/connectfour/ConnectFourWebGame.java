@@ -9,6 +9,7 @@ import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.security.SecretStore;
@@ -32,7 +33,7 @@ import java.net.InetSocketAddress;
  *   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
  * }</pre>
  */
-@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
+@Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class ConnectFourWebGame {
     private static final ConnectFourGame GAME = new ConnectFourGame();
     private static final DecisionModel MODEL = MCU.getDecisionModel();

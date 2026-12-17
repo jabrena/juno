@@ -6,6 +6,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.BoardModel;
 import io.github.jabrena.juno.hardware.MCU;
@@ -42,7 +43,7 @@ import java.util.concurrent.StructuredTaskScope;
  * monitor started after the upload to attach, and for the public endpoint not to be hammered.
  */
 @Board({ArduinoNanoEsp32Board.class, ArduinoUnoR4WiFiBoard.class, M5StackCardputerBoard.class,
-        RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
+        RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class HttpLatencyBenchmark {
     static final String HTTP_URL = "http://httpbin.org/delay/1";
     // An array length must be a compile-time constant on the board: the arrays hold the most requests any board makes.

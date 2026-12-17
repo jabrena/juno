@@ -1,6 +1,6 @@
 package io.github.jabrena.juno.hardware.internal;
 
-import io.github.jabrena.juno.hardware.ExternalMemory;
+import io.github.jabrena.juno.hardware.memory.ExternalMemory;
 import io.github.jabrena.juno.util.Random;
 import org.jspecify.annotations.Nullable;
 

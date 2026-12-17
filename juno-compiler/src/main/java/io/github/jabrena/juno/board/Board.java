@@ -74,18 +74,22 @@ public enum Board {
                     Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.M5_KEYBOARD, Capability.M5_AUDIO,
                     Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID,
                     Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD, Capability.OTA), OptionalInt.of(12)),
-    /** M5Stack Chain Captain: ESP32-S3 with M5Unified display, audio, battery and Wi-Fi support. */
+    /**
+     * M5Stack Chain Captain: an ESP32-S3R8 with 8 MB of OPI PSRAM, M5Unified display, audio, microphone, battery, IMU,
+     * RTC and Wi-Fi support.
+     */
     M5_CHAIN_CAPTAIN("io/github/jabrena/juno/annotations/M5StackChainCaptainBoard", "m5stack-chain-captain",
             "M5Stack Chain Captain", "m5stack:esp32:m5stack_chain_captain", ArduinoCore.M5STACK_CHAIN_CAPTAIN,
             M5StackFamily.CHAIN_CAPTAIN,
             new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP,
-                    OptionalInt.empty()),
+                    OptionalInt.of(8 * 1024 * 1024)),
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
                     Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT,
                     Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
                     Capability.HTTPS_SERVER, Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY,
+                    Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
                     Capability.M5_AUDIO, Capability.M5_MICROPHONE, Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C,
-                    Capability.WATCHDOG,
+                    Capability.ONBOARD_IMU, Capability.ONBOARD_RTC, Capability.WATCHDOG,
                     Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE,
                     Capability.BLUETOOTH_HID, Capability.TLS_EMAIL, Capability.USB_HID, Capability.OTA)),
     /**

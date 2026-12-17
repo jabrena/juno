@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.hardware;
+package io.github.jabrena.juno.hardware.memory;
 
 import org.jspecify.annotations.Nullable;
 
@@ -45,21 +45,6 @@ public final class ExternalMemory {
 
     private ExternalMemory() {
     }
-
-    /** Whether the runtime currently exposes usable external memory. */
-    public static native boolean isAvailable();
-
-    /** The board's nominal external-memory capacity, or zero for an unsupported runtime. */
-    public static native int nominalCapacityBytes();
-
-    /** Total external memory detected by the runtime allocator, independent of current free space. */
-    public static native int totalBytes();
-
-    /** Current free external-memory bytes; fragmentation can make the largest request smaller. */
-    public static native int freeBytes();
-
-    /** Largest currently allocatable contiguous external-memory block. */
-    public static native int largestFreeBlockBytes();
 
     /**
      * Allocates a zero-initialized caller-owned external-memory buffer.

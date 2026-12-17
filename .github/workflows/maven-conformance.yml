@@ -1,0 +1,254 @@
+name: CI emulation and conformance
+
+on:
+  workflow_call:
+    inputs:
+      full:
+        required: true
+        type: string
+      qemu_image:
+        required: true
+        type: string
+      xtensa_image:
+        required: true
+        type: string
+      arduino_cli_image:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+  actions: write
+
+jobs:
+  qemu:
+    name: Run Thumb-2 programs under QEMU
+    if: inputs.full == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.qemu_image }}
+      - name: Run Thumb-2 programs under QEMU
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler -am -Pqemu
+          verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=QemuRunIT
+          -Djuno.qemuImage=${{ inputs.qemu_image }}
+          -b turbo -T1C
+      - name: Publish QEMU conformance report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: thumb2-conformance-junit
+          path: juno-compiler/target/failsafe-reports/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish QEMU conformance failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: thumb2-conformance-failure
+          path: juno-compiler/target/qemu/generated/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Check QEMU conformance report entries
+        if: always()
+        run: java .github/scripts/ConformanceReportCheck.java juno-compiler/target/failsafe-reports
+
+  xtensa:
+    name: Run Xtensa programs under QEMU (${{ matrix.board }}, ${{ matrix.carriers }} carrier)
+    if: inputs.full == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every board runs in its own parallel job. The ESP32-S3 boards (Nano ESP32, M5Stack Cardputer) and the classic
+        # ESP32 of the AI Thinker ESP32-CAM share the same Juno backend; the emulator boots each board's own core.
+        board: [arduino-nano-esp32, m5stack-cardputer, ai-thinker-esp32-cam]
+        # Two carriers: one per core, the runtime the dual-core boards run. The DualCarrier* programs exercise
+        # hand-over, stop-the-world collection and cancellation across the two cores.
+        carriers: [2]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.xtensa_image }}
+      - name: Run Xtensa programs under QEMU (${{ matrix.board }})
+        # Nano ESP32: 32 programs at ~10 s each (~6 min). Cardputer and ESP32-CAM: the 10 runtime programs at ~70 s each
+        # (~13 min). XtensaRunIT bounds each program at 600 s; this step limit is the
+        # backstop, and as a step timeout (not a job timeout) it still lets the failure-evidence upload below run.
+        timeout-minutes: 60
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler -am -Pxtensa
+          verify -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=XtensaRunIT
+          -Djuno.xtensaImage=${{ inputs.xtensa_image }} -Djuno.Xmx=24k -Djuno.carriers=${{ matrix.carriers }}
+          -Djuno.xtensaBoard=${{ matrix.board }}
+          -b turbo -T1C
+      - name: Publish Xtensa conformance report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xtensa-conformance-junit-${{ matrix.board }}-${{ matrix.carriers }}
+          path: juno-compiler/target/failsafe-reports/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish Xtensa conformance failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xtensa-conformance-failure-${{ matrix.board }}-${{ matrix.carriers }}
+          path: juno-compiler/target/xtensa/generated/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Check Xtensa conformance report entries
+        if: always()
+        run: java .github/scripts/ConformanceReportCheck.java juno-compiler/target/failsafe-reports
+
+  pico2:
+    name: Compile Raspberry Pi Pico 2 W programs (${{ matrix.carriers }} carrier)
+    if: inputs.full == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The RP2350 has no QEMU model in this pipeline, so this job compiles for the Pico 2 W rather than running it.
+        # Two carriers only, like the other dual-core boards.
+        carriers: [2]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+          modules: juno-compiler
+      - name: Compile Pico 2 W programs with arduino-cli
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler -Parduino-cli
+          failsafe:integration-test failsafe:verify -Dit.test=ArduinoCliCompileIT
+          -Dfailsafe.failIfNoSpecifiedTests=false
+          -Djuno.arduinoCliBoard=raspberry-pi-pico-2-w -Djuno.carriers=${{ matrix.carriers }}
+          -Djuno.arduinoCliImage=${{ inputs.arduino_cli_image }}
+      - name: Publish Pico 2 W compile reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pico2-compile-junit-${{ matrix.carriers }}
+          path: juno-compiler/target/failsafe-reports/**
+          if-no-files-found: warn
+          retention-days: 7
+
+  conformance-reports:
+    name: Publish conformance reports
+    needs: [qemu, xtensa]
+    if: always() && inputs.full == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Download Thumb-2 conformance report
+        if: needs.qemu.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: thumb2-conformance-junit
+          path: reports/qemu
+      - name: Download Xtensa conformance reports
+        if: needs.xtensa.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: xtensa-conformance-junit-*
+          path: reports/xtensa
+      - name: Summarize conformance reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          report_count=0
+          {
+            echo "## Conformance reports"
+            echo
+            shopt -s nullglob
+            for backend in qemu xtensa; do
+              if [[ "$backend" == qemu ]]; then
+                files=(reports/qemu/failsafe-reports/TEST-*.xml)
+              else
+                files=(reports/xtensa/*/failsafe-reports/TEST-*.xml)
+              fi
+              if (( ${#files[@]} > 0 )); then
+                for report in "${files[@]}"; do
+                  report_count=$((report_count + 1))
+                  label=$(basename "$(dirname "$(dirname "$report")")")
+                  suite=$(sed -n 's/.*<testsuite[^>]*name="\([^"]*\)".*/\1/p' "$report" | head -1)
+                  tests=$(sed -n 's/.*<testsuite[^>]*tests="\([0-9]*\)".*/\1/p' "$report" | head -1)
+                  failures=$(sed -n 's/.*<testsuite[^>]*failures="\([0-9]*\)".*/\1/p' "$report" | head -1)
+                  errors=$(sed -n 's/.*<testsuite[^>]*errors="\([0-9]*\)".*/\1/p' "$report" | head -1)
+                  echo "- **$backend** ($label): $suite — tests=$tests, failures=$failures, errors=$errors"
+                done
+              else
+                echo "- **$backend**: no JUnit XML artifact was available"
+              fi
+            done
+            echo
+            echo "JUnit XML files collected: $report_count"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if (( report_count == 0 )); then
+            echo "::warning::No QEMU or Xtensa JUnit XML report was available"
+          fi
+      - name: Publish consolidated conformance reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: conformance-junit-reports
+          path: reports/**
+          if-no-files-found: warn
+          retention-days: 7
+
+  # JLM1 model builder: compiles juno-lm only. It trains no model and publishes nothing; the
+  # model is built and released by hand with -Plm-model.

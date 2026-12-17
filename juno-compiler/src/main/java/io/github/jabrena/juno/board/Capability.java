@@ -68,6 +68,20 @@ public enum Capability {
             return board.displayName() + " has no M5Stack Cardputer battery";
         }
     },
+    /** {@code MCU.getAccelerometer()} and {@code MCU.getGyroscope()}: the Chain Captain's BMI270. */
+    ONBOARD_IMU("MCU.getAccelerometer") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no onboard IMU for MCU.getAccelerometer or MCU.getGyroscope";
+        }
+    },
+    /** {@code MCU.getRtc()}: the Chain Captain's RX8130. */
+    ONBOARD_RTC("MCU.getRtc") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no onboard real-time clock for MCU.getRtc";
+        }
+    },
     M5_INTERNAL_I2C("CapLora1262") {
         @Override
         public String unsupportedReason(Board board) {

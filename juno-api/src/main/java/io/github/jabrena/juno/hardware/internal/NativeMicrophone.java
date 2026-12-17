@@ -24,6 +24,9 @@ public final class NativeMicrophone implements Microphone {
     public native boolean begin();
 
     @Override
+    public native void end();
+
+    @Override
     public native boolean isRecording();
 
     @Override

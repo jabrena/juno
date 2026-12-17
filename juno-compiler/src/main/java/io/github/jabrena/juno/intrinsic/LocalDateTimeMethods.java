@@ -23,6 +23,8 @@ public final class LocalDateTimeMethods {
                     Intrinsic.LOCAL_DATE_TIME_GET_MINUTE),
             Map.entry(new MethodRef("java/time/LocalDateTime", "getSecond", "()I"),
                     Intrinsic.LOCAL_DATE_TIME_GET_SECOND),
+            Map.entry(new MethodRef("java/time/LocalDateTime", "plusHours", "(J)Ljava/time/LocalDateTime;"),
+                    Intrinsic.LOCAL_DATE_TIME_PLUS_HOURS),
             Map.entry(new MethodRef("java/time/LocalDateTime", "equals", "(Ljava/lang/Object;)Z"),
                     Intrinsic.LOCAL_DATE_TIME_EQUALS),
             Map.entry(new MethodRef("java/time/LocalDateTime", "toString", "()Ljava/lang/String;"),

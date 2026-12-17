@@ -1,0 +1,445 @@
+name: CI compiler and language checks
+
+on:
+  workflow_call:
+    inputs:
+      arduino:
+        required: true
+        type: string
+      other_arduino:
+        required: true
+        type: string
+      java:
+        required: true
+        type: string
+      board_scope:
+        required: true
+        type: string
+      arduino_languages:
+        required: true
+        type: string
+      arduino_cli_image:
+        required: true
+        type: string
+      llvm_image:
+        required: true
+        type: string
+      llvm_avr_image:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+  actions: write
+
+jobs:
+  llvm:
+    name: Compile Nano ESP32 examples with the LLVM backend
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.llvm_avr_image }}
+      - name: Extract the pinned LLVM toolchain
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          container="$(docker create "${{ inputs.llvm_image }}")"
+          docker cp "$container:/opt/esp-clang" "$RUNNER_TEMP/esp-clang"
+          docker rm "$container"
+          "$RUNNER_TEMP/esp-clang/bin/clang" --version
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Run the LLVM backend tests with the real toolchain
+        timeout-minutes: 20
+        env:
+          JUNO_LLVM_HOME: ${{ runner.temp }}/esp-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
+          -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+      - name: Compile every Nano ESP32 example with -Djuno.backend=llvm
+        timeout-minutes: 45
+        run: .github/scripts/llvm-compile-examples.sh "$RUNNER_TEMP/esp-clang" "$RUNNER_TEMP/llvm-reports" arduino-nano-esp32 ArduinoNanoEsp32Board.class 4
+      - name: Publish the LLVM compile summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/llvm-reports/summary.md" ]]; then
+            cat "$RUNNER_TEMP/llvm-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish LLVM compile logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-compile-logs
+          path: ${{ runner.temp }}/llvm-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
+  llvm-avr:
+    name: Compile UNO R3 examples with the LLVM backend
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.llvm_avr_image }}
+      - name: Extract the pinned AVR LLVM toolchain
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          container="$(docker create "${{ inputs.llvm_avr_image }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/avr-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/avr-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/avr-clang/bin/clang" --target=avr -mmcu=atmega328p --version
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Run the UNO R3 LLVM backend tests with the real toolchain
+        timeout-minutes: 20
+        env:
+          JUNO_AVR_LLVM_HOME: ${{ runner.temp }}/avr-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
+          -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - name: Compare UNO R3 Group 1 examples with ASM and LLVM
+        timeout-minutes: 90
+        env:
+          AVR_LLVM_HOME: ${{ runner.temp }}/avr-clang
+          ARDUINO_CLI_IMAGE: ${{ inputs.arduino_cli_image }}
+        run: |
+          bash .github/scripts/compare-llvm-avr-group1.sh \
+            "$AVR_LLVM_HOME" "$ARDUINO_CLI_IMAGE" "$RUNNER_TEMP/uno-r3-group1" 2
+      - name: Publish UNO R3 Group 1 comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: uno-r3-group1-asm-llvm
+          path: ${{ runner.temp }}/uno-r3-group1
+          if-no-files-found: ignore
+          retention-days: 14
+
+  llvm-renesas:
+    name: Compile UNO R4 WiFi examples with the LLVM backend
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.llvm_avr_image }}
+      - name: Extract the pinned ARM LLVM toolchain
+        # The upstream LLVM 22.1.4 release in the AVR image is built with every target, ARM included;
+        # the runner's Ubuntu clang is a different version and fails the backend's pinned-version check.
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          container="$(docker create "${{ inputs.llvm_avr_image }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/arm-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arm-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --version
+          printf 'int f(void) { return 0; }\n' > "$RUNNER_TEMP/arm-clang/probe.c"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --target=arm-none-eabi -mcpu=cortex-m4 \
+            -c "$RUNNER_TEMP/arm-clang/probe.c" -o "$RUNNER_TEMP/arm-clang/probe.o"
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Run the UNO R4 LLVM backend tests with the real toolchain
+        timeout-minutes: 20
+        env:
+          JUNO_RENESAS_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
+          -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+      - name: Compile every UNO R4 WiFi example with -Djuno.backend=llvm
+        timeout-minutes: 45
+        run: .github/scripts/llvm-compile-examples.sh "$RUNNER_TEMP/arm-clang" "$RUNNER_TEMP/llvm-r4-reports" arduino-uno-r4-wifi ArduinoUnoR4WiFiBoard.class 4
+      - name: Generate an UNO R4 LLVM sketch
+        timeout-minutes: 20
+        env:
+          RENESAS_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile
+          -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink
+          -Djuno.board=arduino-uno-r4-wifi -Djuno.backend=llvm -Djuno.llvm.home="$RENESAS_LLVM_HOME"
+          -Djuno.outputDirectory="$RUNNER_TEMP/uno-r4-sketch"
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - name: Compile the UNO R4 LLVM sketch in Docker
+        timeout-minutes: 30
+        env:
+          ARDUINO_CLI_IMAGE: ${{ inputs.arduino_cli_image }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$RUNNER_TEMP/uno-r4-sketch:/sketches:ro" \
+            "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi /sketches/BlinkAsm
+      - name: Publish the UNO R4 LLVM compile summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/llvm-r4-reports/summary.md" ]]; then
+            cat "$RUNNER_TEMP/llvm-r4-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish UNO R4 LLVM compile logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-r4-compile-logs
+          path: ${{ runner.temp }}/llvm-r4-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
+  llvm-portenta:
+    name: Compile Portenta H7 examples with the LLVM backend
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.llvm_avr_image }}
+      - name: Extract the pinned ARM LLVM toolchain
+        # The same upstream LLVM 22.1.4 as the UNO R4 job: built with every target, ARM included.
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          container="$(docker create "${{ inputs.llvm_avr_image }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/arm-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arm-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --version
+          printf 'int f(void) { return 0; }\n' > "$RUNNER_TEMP/arm-clang/probe.c"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --target=arm-none-eabi -mcpu=cortex-m7 -mfloat-abi=softfp \
+            -mfpu=fpv5-d16 -c "$RUNNER_TEMP/arm-clang/probe.c" -o "$RUNNER_TEMP/arm-clang/probe.o"
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Run the Portenta H7 LLVM backend tests with the real toolchain
+        timeout-minutes: 20
+        env:
+          JUNO_RENESAS_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
+          -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+      - name: Compile every Portenta H7 example with -Djuno.backend=llvm
+        timeout-minutes: 45
+        run: .github/scripts/llvm-compile-examples.sh "$RUNNER_TEMP/arm-clang" "$RUNNER_TEMP/llvm-portenta-reports" arduino-portenta-h7 ArduinoPortentaH7Board.class 4
+      - name: Generate Portenta H7 LLVM sketches on two carriers and on one
+        timeout-minutes: 20
+        env:
+          ARM_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: |
+          set -euo pipefail
+          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile \
+            -Djuno.main=io.github.jabrena.juno.language.VirtualThreads \
+            -Djuno.board=arduino-portenta-h7 -Djuno.backend=llvm -Djuno.llvm.home="$ARM_LLVM_HOME" \
+            -Djuno.outputDirectory="$RUNNER_TEMP/portenta-sketches"
+          ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
+            -Djuno.main=io.github.jabrena.juno.language.MathFunctionsDoublePrecision -Djuno.carriers=1 \
+            -Djuno.board=arduino-portenta-h7 -Djuno.backend=llvm -Djuno.llvm.home="$ARM_LLVM_HOME" \
+            -Djuno.outputDirectory="$RUNNER_TEMP/portenta-sketches"
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - name: Compile the Portenta H7 LLVM sketches in Docker
+        timeout-minutes: 45
+        env:
+          ARDUINO_CLI_IMAGE: ${{ inputs.arduino_cli_image }}
+        run: |
+          set -euo pipefail
+          # Two carriers: the Cortex-M7 image LLVM generated, and the Cortex-M4 carrier image, on the split flash.
+          docker run --rm -v "$RUNNER_TEMP/portenta-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:mbed_portenta:envie_m7:split=75_25 /sketches/VirtualThreadsAsm
+          docker run --rm -v "$RUNNER_TEMP/portenta-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:mbed_portenta:envie_m7:split=75_25,target_core=cm4 \
+            /sketches/VirtualThreadsAsmM4
+          docker run --rm -v "$RUNNER_TEMP/portenta-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+            arduino-cli compile --fqbn arduino:mbed_portenta:envie_m7 /sketches/MathFunctionsDoublePrecisionAsm
+      - name: Publish the Portenta H7 LLVM compile summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/llvm-portenta-reports/summary.md" ]]; then
+            cat "$RUNNER_TEMP/llvm-portenta-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish Portenta H7 LLVM compile logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-portenta-compile-logs
+          path: ${{ runner.temp }}/llvm-portenta-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
+  arduino:
+    name: Compile ${{ matrix.language }}
+    if: inputs.other_arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(inputs.arduino_languages) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Compile API and shield fixtures
+        timeout-minutes: 30
+        if: matrix.language == 'full'
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler -Parduino-cli
+          failsafe:integration-test failsafe:verify -Dit.test=ArduinoCliIT
+          -Dfailsafe.failIfNoSpecifiedTests=false
+          -Djuno.arduinoCliImage=${{ inputs.arduino_cli_image }}
+      - name: Compile language examples
+        timeout-minutes: 30
+        if: matrix.language != 'full'
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-examples -Parduino-cli
+          failsafe:integration-test failsafe:verify -Dit.test=LanguageExamplesArduinoCliIT
+          -Dfailsafe.failIfNoSpecifiedTests=false
+          -Djuno.language=${{ matrix.language }}
+          -Djuno.arduinoCliParallelism=6
+          -Djuno.arduinoCliBoardScope=${{ inputs.board_scope }}
+          -Djuno.arduinoCliImage=${{ inputs.arduino_cli_image }}
+
+  arduino-java:
+    name: Compile Java (${{ matrix.board }})
+    if: inputs.java == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: UNO R3
+            board_id: arduino-uno-r3
+          - board: UNO R4 WiFi
+            board_id: arduino-uno-r4-wifi
+          - board: Nano ESP32
+            board_id: arduino-nano-esp32
+          - board: AI Thinker ESP32-CAM
+            board_id: ai-thinker-esp32-cam
+          - board: M5Stack Cardputer
+            board_id: m5stack-cardputer
+          - board: M5Stack Chain Captain
+            board_id: m5stack-chain-captain
+          - board: Raspberry Pi Pico 2 W
+            board_id: raspberry-pi-pico-2-w
+          - board: Portenta H7
+            board_id: arduino-portenta-h7
+          - board: LILYGO T-Display-S3
+            board_id: lilygo-t-display-s3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Compile Java examples
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-examples -Parduino-cli
+          failsafe:integration-test failsafe:verify -Dit.test=LanguageExamplesArduinoCliIT
+          -Dfailsafe.failIfNoSpecifiedTests=false
+          -Djuno.language=java
+          -Djuno.arduinoCliBoards=${{ matrix.board_id }}
+          -Djuno.arduinoCliParallelism=4
+          -Djuno.arduinoCliBoardScope=${{ inputs.board_scope }}
+          -Djuno.arduinoCliImage=${{ inputs.arduino_cli_image }}

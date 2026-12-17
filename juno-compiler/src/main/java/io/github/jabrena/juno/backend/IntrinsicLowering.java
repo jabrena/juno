@@ -332,6 +332,8 @@ public final class IntrinsicLowering {
                 List.of(RECEIVER, arg(0)), ShimFeature.LOCAL_DATE_TIME);
         shim(Intrinsic.LOCAL_DATE_TIME_TO_STRING, "juno_local_date_time_to_string", Result.WORD,
                 List.of(RECEIVER), ShimFeature.LOCAL_DATE_TIME);
+        shim(Intrinsic.LOCAL_DATE_TIME_PLUS_HOURS, "juno_local_date_time_plus_hours", Result.WORD,
+                List.of(RECEIVER, new ArgumentLow(0), new ArgumentHigh(0)), ShimFeature.LOCAL_DATE_TIME);
     }
 
     /** GPIO, clock, delay, random, and the onboard LED matrix. */
@@ -398,11 +400,12 @@ public final class IntrinsicLowering {
         shim(Intrinsic.MEMORY_FLASH_USED, "juno_memory_flash_used", Result.WORD, List.of(), ShimFeature.FLASH);
         shim(Intrinsic.MEMORY_FLASH_CAPACITY, "juno_memory_flash_capacity", Result.WORD, List.of(),
                 ShimFeature.FLASH);
-        shim(Intrinsic.PSRAM_AVAILABLE, "juno_psram_is_available", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_NOMINAL_CAPACITY, "juno_psram_nominal_capacity", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_TOTAL_BYTES, "juno_psram_total_bytes", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_FREE_BYTES, "juno_psram_free_bytes", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_LARGEST_FREE_BLOCK, "juno_psram_largest_free_block", Result.WORD, List.of(), ShimFeature.PSRAM);
+        shim(Intrinsic.MEMORY_EXTERNAL_CAPACITY, "juno_memory_external_capacity", Result.WORD, List.of(),
+                ShimFeature.MEMORY_EXTERNAL);
+        shim(Intrinsic.MEMORY_EXTERNAL_FREE, "juno_memory_external_free", Result.WORD, List.of(),
+                ShimFeature.MEMORY_EXTERNAL);
+        shim(Intrinsic.MEMORY_EXTERNAL_LARGEST_FREE_BLOCK, "juno_memory_external_largest_free_block", Result.WORD,
+                List.of(), ShimFeature.MEMORY_EXTERNAL);
         shim(Intrinsic.PSRAM_ALLOCATE, "juno_psram_allocate", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_CAPACITY, "juno_psram_capacity", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_READ_BYTE, "juno_psram_read_byte", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.PSRAM);
@@ -447,7 +450,7 @@ public final class IntrinsicLowering {
                 List.of(arg(0), arg(1)), ShimFeature.DECISION_MODEL);
         shim(Intrinsic.DECISION_MODEL_BEGIN_LINKED, "juno_dm_begin_linked", Result.WORD, List.of(),
                 ShimFeature.DECISION_MODEL, ShimFeature.DECISION_MODEL_LINKED);
-        shim(Intrinsic.DECISION_MODEL_BEGIN_PSRAM, "juno_dm_begin_psram", Result.WORD, List.of(arg(0), arg(1)),
+        shim(Intrinsic.DECISION_MODEL_BEGIN_EXTERNAL_MEMORY, "juno_dm_begin_external_memory", Result.WORD, List.of(arg(0), arg(1)),
                 ShimFeature.DECISION_MODEL, ShimFeature.DECISION_MODEL_PSRAM, ShimFeature.PSRAM);
         shim(Intrinsic.DECISION_MODEL_ACTIONS, "juno_dm_actions", Result.WORD, List.of(), ShimFeature.DECISION_MODEL);
         shim(Intrinsic.DECISION_MODEL_FEATURES, "juno_dm_features", Result.WORD, List.of(),
@@ -907,11 +910,17 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_KEYBOARD);
         shim(Intrinsic.M5_AUDIO_TONE, "juno_m5_audio_tone", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
+        shim(Intrinsic.M5_AUDIO_PLAY, "juno_m5_audio_play", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
+        shim(Intrinsic.M5_AUDIO_IS_PLAYING, "juno_m5_audio_is_playing", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_AUDIO_SET_VOLUME, "juno_m5_audio_set_volume", Result.NONE, List.of(arg(0)),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_AUDIO_STOP, "juno_m5_audio_stop", Result.NONE, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_AUDIO);
         shim(Intrinsic.M5_MICROPHONE_BEGIN, "juno_m5_microphone_begin", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
+        shim(Intrinsic.M5_MICROPHONE_END, "juno_m5_microphone_end", Result.NONE, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
         shim(Intrinsic.M5_MICROPHONE_IS_RECORDING, "juno_m5_microphone_is_recording", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
@@ -925,6 +934,12 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
         shim(Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, "juno_m5_battery_voltage_millivolts", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
+        shim(Intrinsic.M5_BATTERY_IS_CHARGING, "juno_m5_battery_is_charging", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
+        shim(Intrinsic.M5_RTC_NOW, "juno_m5_rtc_now", Result.WORD, List.of(), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_RTC, ShimFeature.LOCAL_DATE_TIME);
+        shim(Intrinsic.M5_RTC_SET, "juno_m5_rtc_set", Result.WORD, List.of(arg(0)), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_RTC, ShimFeature.LOCAL_DATE_TIME);
         shim(Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER, "juno_m5_internal_i2c_write_register", Result.NONE,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
         shim(Intrinsic.M5_INTERNAL_I2C_READ_REGISTER, "juno_m5_internal_i2c_read_register", Result.WORD,

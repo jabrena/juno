@@ -33,7 +33,10 @@ final class CapabilityRequirements {
             Map.entry("Lio/github/jabrena/juno/hardware/keyboard/Keyboard;", Capability.M5_KEYBOARD),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Audio;", Capability.M5_AUDIO),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
-            Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY));
+            Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY),
+            Map.entry("Lio/github/jabrena/juno/robotics/Accelerometer;", Capability.ONBOARD_IMU),
+            Map.entry("Lio/github/jabrena/juno/robotics/Gyroscope;", Capability.ONBOARD_IMU),
+            Map.entry("Lio/github/jabrena/juno/hardware/time/Rtc;", Capability.ONBOARD_RTC));
 
     private final Map<Intrinsic, Capability> intrinsicCapabilities = intrinsicCapabilities();
 
@@ -72,11 +75,12 @@ final class CapabilityRequirements {
                 Intrinsic.M5_KEYBOARD_IS_ALT_PRESSED, Intrinsic.M5_KEYBOARD_IS_FN_PRESSED,
                 Intrinsic.M5_KEYBOARD_IS_OPTION_PRESSED);
         require(required, Capability.M5_AUDIO, Intrinsic.M5_AUDIO_SET_VOLUME, Intrinsic.M5_AUDIO_STOP,
-                Intrinsic.M5_AUDIO_TONE);
-        require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN,
+                Intrinsic.M5_AUDIO_TONE, Intrinsic.M5_AUDIO_PLAY, Intrinsic.M5_AUDIO_IS_PLAYING);
+        require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN, Intrinsic.M5_MICROPHONE_END,
                 Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD);
         require(required, Capability.M5_BATTERY, Intrinsic.M5_BATTERY_LEVEL_PERCENT,
-                Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS);
+                Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, Intrinsic.M5_BATTERY_IS_CHARGING);
+        require(required, Capability.ONBOARD_RTC, Intrinsic.M5_RTC_NOW, Intrinsic.M5_RTC_SET);
         require(required, Capability.M5_INTERNAL_I2C, Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER,
                 Intrinsic.M5_INTERNAL_I2C_READ_REGISTER, Intrinsic.M5_INTERNAL_I2C_READ_REGISTER16,
                 Intrinsic.M5_INTERNAL_I2C_WRITE, Intrinsic.M5_INTERNAL_I2C_READ);
@@ -132,15 +136,14 @@ final class CapabilityRequirements {
                 Intrinsic.CAMERA_SET_FRAME_SIZE);
         require(required, Capability.EXTERNAL_ARRAYS, Intrinsic.PSRAM_NEW_BYTE_ARRAY, Intrinsic.PSRAM_NEW_SHORT_ARRAY,
                 Intrinsic.PSRAM_NEW_INT_ARRAY);
-        require(required, Capability.PSRAM, Intrinsic.PSRAM_AVAILABLE, Intrinsic.PSRAM_NOMINAL_CAPACITY,
-                Intrinsic.PSRAM_TOTAL_BYTES, Intrinsic.PSRAM_FREE_BYTES, Intrinsic.PSRAM_LARGEST_FREE_BLOCK,
+        require(required, Capability.PSRAM,
                 Intrinsic.PSRAM_ALLOCATE, Intrinsic.PSRAM_CAPACITY, Intrinsic.PSRAM_READ_BYTE,
                 Intrinsic.PSRAM_WRITE_BYTE, Intrinsic.PSRAM_READ, Intrinsic.PSRAM_WRITE, Intrinsic.PSRAM_RELEASE,
                 Intrinsic.LANGUAGE_MODEL_BUNDLED, Intrinsic.LANGUAGE_MODEL_READ_FLOATS,
                 Intrinsic.LANGUAGE_MODEL_MULTIPLY_ROWS, Intrinsic.LANGUAGE_MODEL_ACCUMULATE_ROWS,
                 Intrinsic.LANGUAGE_MODEL_QUANTIZE_ROW, Intrinsic.LANGUAGE_MODEL_EXPONENTIALS,
                 Intrinsic.LANGUAGE_MODEL_ATTEND, Intrinsic.LANGUAGE_MODEL_RMS_NORM, Intrinsic.LANGUAGE_MODEL_ADD,
-                Intrinsic.LANGUAGE_MODEL_RELU, Intrinsic.DECISION_MODEL_BEGIN_PSRAM);
+                Intrinsic.LANGUAGE_MODEL_RELU, Intrinsic.DECISION_MODEL_BEGIN_EXTERNAL_MEMORY);
         require(required, Capability.BLUETOOTH_LE, Intrinsic.BLE_CONNECT, Intrinsic.BLE_IS_CONNECTED,
                 Intrinsic.BLE_WRITE, Intrinsic.BLE_READ, Intrinsic.BLE_DISCONNECT);
         require(required, Capability.BLUETOOTH_HID, Intrinsic.BLE_KEYBOARD_BEGIN, Intrinsic.BLE_KEYBOARD_IS_CONNECTED,

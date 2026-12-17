@@ -89,6 +89,58 @@ static uint32_t juno_local_date_time_digits(char* target, uint32_t value, uint32
   return count;
 }
 
+static bool juno_local_date_time_is_leap(int32_t year) {
+  return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+
+static int32_t juno_local_date_time_month_days(int32_t year, int32_t month) {
+  static const int8_t days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  return month == 2 && juno_local_date_time_is_leap(year) ? 29 : days[month - 1];
+}
+
+// LocalDateTime.plusHours: a new value moved by hours, carrying across days, months and years. The long arrives as
+// its two 32-bit words so every backend passes it the same way.
+extern "C" int32_t juno_local_date_time_plus_hours(int32_t handle, int32_t low, int32_t high) {
+  JunoLocalDateTime value = *juno_local_date_time_pointer(handle);
+  int64_t hours = (static_cast<int64_t>(high) << 32) | static_cast<uint32_t>(low);
+  int64_t total = value.hour + hours;
+  int64_t days = total / 24;
+  int32_t hour = static_cast<int32_t>(total % 24);
+  if (hour < 0) {
+    hour += 24;
+    days -= 1;
+  }
+  value.hour = hour;
+  while (days > 0) {
+    int32_t remaining = juno_local_date_time_month_days(value.year, value.month) - value.day;
+    if (days <= remaining) {
+      value.day += static_cast<int32_t>(days);
+      days = 0;
+    } else {
+      days -= remaining + 1;
+      value.day = 1;
+      if (++value.month > 12) {
+        value.month = 1;
+        value.year += 1;
+      }
+    }
+  }
+  while (days < 0) {
+    if (-days < value.day) {
+      value.day += static_cast<int32_t>(days);
+      days = 0;
+    } else {
+      days += value.day;
+      if (--value.month < 1) {
+        value.month = 12;
+        value.year -= 1;
+      }
+      value.day = juno_local_date_time_month_days(value.year, value.month);
+    }
+  }
+  return juno_local_date_time_new(value);
+}
+
 extern "C" int32_t juno_local_date_time_to_string(int32_t handle) {
   JunoLocalDateTime* value = juno_local_date_time_pointer(handle);
   char* text = static_cast<char*>(juno_alloc(32u, 1u));

@@ -120,7 +120,8 @@ bytes through a normal caller-owned Java array; `ExternalMemory.release` returns
 not keep a Java object alive. Allocation is zero-initialized, at least four-byte aligned, byte-addressable and never
 falls back to internal SRAM. The implementation has a fixed 16-live-handle registry, so release each handle exactly once.
 
-The API reports availability, the board's nominal capacity, current free bytes and the largest contiguous free block.
+`MCU.getBoardMemory()` reports the external memory alongside the arena and flash: `externalCapacityBytes()`,
+`externalFreeBytes()` and `externalLargestFreeBlockBytes()`, all zero on a board without external memory.
 Treat these as runtime observations: fragmentation can make a request fail even when total free bytes appear sufficient.
 Negative result
 constants distinguish invalid arguments, unavailable or exhausted PSRAM, invalid handles, out-of-bounds ranges and the

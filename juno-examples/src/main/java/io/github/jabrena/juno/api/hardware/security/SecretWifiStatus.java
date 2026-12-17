@@ -7,6 +7,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
@@ -29,7 +30,7 @@ import io.github.jabrena.juno.util.Delay;
  * <p>Prints the Wi-Fi status once a second, so a monitor attached late still sees it.
  */
 @Board({ArduinoNanoEsp32Board.class, RaspberryPico2WifiBoard.class, M5StackCardputerBoard.class,
-        AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, LilygoTDisplayS3Board.class})
+        AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class SecretWifiStatus {
 
     public static void main(String[] args) {
