@@ -13,7 +13,7 @@ import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
 import io.github.jabrena.juno.hardware.hid.Mouse;
 import io.github.jabrena.juno.hardware.i2c.I2c;
 import io.github.jabrena.juno.hardware.internal.JlmLanguageModel;
-import io.github.jabrena.juno.hardware.internal.M5Bmi270Imu;
+import io.github.jabrena.juno.hardware.internal.NativeAccelerometer;
 import io.github.jabrena.juno.hardware.internal.NativeAudio;
 import io.github.jabrena.juno.hardware.internal.NativeBattery;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothKeyboard;
@@ -26,6 +26,7 @@ import io.github.jabrena.juno.hardware.internal.NativeClock;
 import io.github.jabrena.juno.hardware.internal.NativeDecisionModel;
 import io.github.jabrena.juno.hardware.internal.NativeDisplay;
 import io.github.jabrena.juno.hardware.internal.NativeGpio;
+import io.github.jabrena.juno.hardware.internal.NativeGyroscope;
 import io.github.jabrena.juno.hardware.internal.NativeI2c;
 import io.github.jabrena.juno.hardware.internal.NativeKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeLedMatrix;
@@ -183,7 +184,7 @@ public final class MCU {
      * Programs for a board without one are rejected when they are built.
      */
     public static Accelerometer getAccelerometer() {
-        return M5Bmi270Imu.imu();
+        return NativeAccelerometer.accelerometer();
     }
 
     /**
@@ -191,7 +192,7 @@ public final class MCU {
      * about the board's vertical axis. Programs for a board without one are rejected when they are built.
      */
     public static Gyroscope getGyroscope() {
-        return M5Bmi270Imu.imu();
+        return NativeGyroscope.gyroscope();
     }
 
     /**
