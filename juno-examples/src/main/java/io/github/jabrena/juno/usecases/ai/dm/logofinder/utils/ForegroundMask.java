@@ -7,7 +7,7 @@ import java.util.List;
 /** The foreground pixels of an image: pink ink in the scene, dark strokes in the reference logo. */
 public record ForegroundMask(boolean[] pixels, int width, int height) {
     /** Two pixels this close belong to the same icon, which joins strokes JPEG compression broke apart. */
-    private static final int JOIN_RADIUS = 2;
+    private static final int JOIN_RADIUS = 3;
 
     public ForegroundMask {
         if (pixels.length != width * height) {
