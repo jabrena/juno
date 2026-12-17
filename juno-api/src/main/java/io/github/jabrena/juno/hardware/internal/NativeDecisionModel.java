@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.ai.DecisionModel;
-import io.github.jabrena.juno.hardware.ExternalMemory;
+import io.github.jabrena.juno.hardware.memory.ExternalMemory;
 
 /**
  * The board's {@link DecisionModelRuntime}: compiler intrinsics for the native JEV1 evaluator, which reads either the
@@ -23,7 +23,7 @@ public final class NativeDecisionModel implements DecisionModelRuntime {
     public native int beginLinked();
 
     @Override
-    public native int beginPsram(int handle, int size);
+    public native int beginExternalMemory(int handle, int size);
 
     @Override
     public native int actionCount();

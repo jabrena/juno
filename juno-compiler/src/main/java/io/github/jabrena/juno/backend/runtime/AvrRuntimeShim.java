@@ -201,6 +201,7 @@ public final class AvrRuntimeShim {
                 new ShimFeatureBlock(ShimFeature.SPI, () -> shimLibraries.spiHelpers(core)),
                 new ShimFeatureBlock(ShimFeature.EEPROM, shimLibraries::eepromHelpers),
                 new ShimFeatureBlock(ShimFeature.MEMORY, shimLibraries::memoryHelpers),
+                new ShimFeatureBlock(ShimFeature.MEMORY_EXTERNAL, shimLibraries::noExternalMemoryHelpers),
                 new ShimFeatureBlock(ShimFeature.FLASH, core::flashHelpers),
                 new ShimFeatureBlock(ShimFeature.RANDOM, shimLibraries::randomHelpers)));
         shim.append(ioRuntime.preludeFor(features));

@@ -166,6 +166,16 @@ public final class ShimLibraries {
         return runtimeSource.load("common/memory.cpp");
     }
 
+    /** {@code BoardMemory}'s external-memory figures over the core's PSRAM/SDRAM runtime, which precedes them. */
+    String externalMemoryHelpers() {
+        return runtimeSource.load("common/memory-external.cpp");
+    }
+
+    /** {@code BoardMemory}'s external-memory figures on a core without external memory: all zero. */
+    String noExternalMemoryHelpers() {
+        return runtimeSource.load("common/memory-external-none.cpp");
+    }
+
     /** {@code SdCard.totalKiB()}/{@code freeKiB()} over the mounted volume; needs the SD helpers and I/O prelude first. */
     String sdCapacityHelpers() {
         return runtimeSource.load("common/sd-capacity.cpp");

@@ -152,21 +152,21 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Compiles the static PSRAM API only on an ESP32 target and emits helpers once")
-        void shouldCompileStaticPsramApiOnNanoEsp32() throws Exception {
+        @DisplayName("Compiles the external memory API on an ESP32 PSRAM target and emits helpers once")
+        void shouldCompileExternalMemoryApiOnNanoEsp32() throws Exception {
             String source = """
                     package demo;
                     import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
                     import io.github.jabrena.juno.annotations.Board;
-                    import io.github.jabrena.juno.hardware.Psram;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     @Board(ArduinoNanoEsp32Board.class)
                     public final class NanoPsram {
                         public static void main(String[] args) {
-                            int handle = Psram.allocate(32);
+                            int handle = ExternalMemory.allocate(32);
                             byte[] bytes = new byte[4];
-                            Psram.write(handle, 0, bytes, 0, bytes.length);
-                            Psram.read(handle, 0, bytes, 0, bytes.length);
-                            Psram.release(handle);
+                            ExternalMemory.write(handle, 0, bytes, 0, bytes.length);
+                            ExternalMemory.read(handle, 0, bytes, 0, bytes.length);
+                            ExternalMemory.release(handle);
                         }
                     }
                     """;
@@ -186,7 +186,7 @@ class JunoCompilerTest {
                     package demo;
                     import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
                     import io.github.jabrena.juno.annotations.Board;
-                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     @Board(ArduinoPortentaH7Board.class)
                     public final class PortentaExternalMemory {
                         public static void main(String[] args) {
@@ -213,7 +213,7 @@ class JunoCompilerTest {
                     package demo;
                     import io.github.jabrena.juno.annotations.Board;
                     import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
-                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     import io.github.jabrena.juno.hardware.serial.Serial;
                     @Board(LilygoTDisplayS3Board.class)
                     public final class TDisplayExternalArrays {
@@ -248,7 +248,7 @@ class JunoCompilerTest {
                     package demo;
                     import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
                     import io.github.jabrena.juno.annotations.Board;
-                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     import io.github.jabrena.juno.hardware.serial.Serial;
                     @Board(ArduinoPortentaH7Board.class)
                     public final class PortentaExternalArrays {
@@ -273,7 +273,7 @@ class JunoCompilerTest {
                     package demo;
                     import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
                     import io.github.jabrena.juno.annotations.Board;
-                    import io.github.jabrena.juno.hardware.ExternalMemory;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     import io.github.jabrena.juno.hardware.serial.Serial;
                     @Board(AiThinkerEsp32CamBoard.class)
                     public final class CamExternalArrays {
@@ -290,24 +290,24 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Rejects the static PSRAM API on a board without PSRAM")
-        void shouldRejectStaticPsramApiOnCardputer() throws Exception {
+        @DisplayName("Rejects the external memory API on a board without PSRAM")
+        void shouldRejectExternalMemoryApiOnCardputer() throws Exception {
             String source = """
                     package demo;
                     import io.github.jabrena.juno.annotations.Board;
                     import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
-                    import io.github.jabrena.juno.hardware.Psram;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     @Board(M5StackCardputerBoard.class)
                     public final class CardputerPsram {
                         public static void main(String[] args) {
-                            Psram.allocate(32);
+                            ExternalMemory.allocate(32);
                         }
                     }
                     """;
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.CardputerPsram", source);
 
             assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CardputerPsram"))
-                    .hasMessageContaining("Psram");
+                    .hasMessageContaining("explicit PSRAM buffers requires");
         }
 
         @Test
@@ -472,7 +472,7 @@ class JunoCompilerTest {
                     "juno_dm_linked_model[31]", "TINY.JEV, 31 bytes, 2 actions, 3 features",
                     "extern \"C\" int32_t juno_dm_begin_linked()", "static int32_t juno_dm_use(",
                     "extern \"C\" int32_t juno_dm_evaluate(", "extern \"C\" void juno_dm_unload()")
-                    .doesNotContain("juno_dm_begin_psram", "juno_dm_tic_tac_toe");
+                    .doesNotContain("juno_dm_begin_external_memory", "juno_dm_tic_tac_toe");
             assertThat(result.assembly()).contains("juno_dm_begin_linked", "juno_dm_evaluate", "juno_dm_actions");
         }
 
@@ -511,7 +511,7 @@ class JunoCompilerTest {
 
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoSdDecisionModel");
 
-            assertThat(result.runtimeShim()).contains("extern \"C\" int32_t juno_dm_begin_psram(", "juno_psram_find",
+            assertThat(result.runtimeShim()).contains("extern \"C\" int32_t juno_dm_begin_external_memory(", "juno_psram_find",
                     "juno_psram_write").doesNotContain("juno_dm_linked_model", "juno_dm_begin_linked");
         }
 
@@ -625,11 +625,11 @@ class JunoCompilerTest {
                     package demo;
                     import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
                     import io.github.jabrena.juno.annotations.Board;
-                    import io.github.jabrena.juno.hardware.Psram;
+                    import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                     @Board(ArduinoNanoEsp32Board.class)
                     public final class NanoPsramOnly {
                         public static void main(String[] args) {
-                            Psram.release(Psram.allocate(32));
+                            ExternalMemory.release(ExternalMemory.allocate(32));
                         }
                     }
                     """;
@@ -4997,7 +4997,7 @@ class JunoCompilerTest {
             // Given
             String source = """
                     package demo;
-                    import io.github.jabrena.juno.hardware.BoardMemory;
+                    import io.github.jabrena.juno.hardware.memory.BoardMemory;
                     import io.github.jabrena.juno.hardware.MCU;
                     import io.github.jabrena.juno.hardware.serial.Serial;
                     public final class ArenaLeak {
@@ -5074,6 +5074,65 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).contains(
                     "extern \"C\" int32_t juno_sd_free_kib()", "juno_io_offload(juno_sd_free_kib_job, &result);");
             assertThat(result.runtimeShim()).doesNotContain("juno_memory_flash_used");
+        }
+
+        @Test
+        @DisplayName("Reads the external-memory figures from the PSRAM runtime on the Nano ESP32")
+        void shouldReadExternalMemoryFiguresFromThePsramRuntime() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.memory.BoardMemory;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(ArduinoNanoEsp32Board.class)
+                    public final class NanoExternalFigures {
+                        public static void main(String[] args) {
+                            BoardMemory memory = MCU.getBoardMemory();
+                            Serial.println(memory.externalCapacityBytes());
+                            Serial.println(memory.externalFreeBytes());
+                            Serial.println(memory.externalLargestFreeBlockBytes());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoExternalFigures", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoExternalFigures");
+
+            // Then
+            assertThat(result.runtimeShim())
+                    .contains("return juno_psram_total_bytes();", "return juno_psram_free_bytes();",
+                            "return juno_psram_largest_free_block();", "heap_caps_get_total_size(JUNO_PSRAM_CAPS)");
+            assertThat(result.runtimeShim().split("extern \"C\" int32_t juno_psram_total_bytes\\(", -1)).hasSize(2);
+        }
+
+        @Test
+        @DisplayName("Reports zero external memory on a board without one instead of rejecting the program")
+        void shouldReportZeroExternalMemoryOnUnoR4() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    public final class UnoExternalFigures {
+                        public static void main(String[] args) {
+                            Serial.println(MCU.getBoardMemory().externalCapacityBytes());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoExternalFigures", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoExternalFigures");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_memory_external_capacity");
+            assertThat(result.runtimeShim())
+                    .contains("extern \"C\" int32_t juno_memory_external_capacity() {\n  return 0;\n}")
+                    .doesNotContain("juno_psram_");
         }
 
         @Test

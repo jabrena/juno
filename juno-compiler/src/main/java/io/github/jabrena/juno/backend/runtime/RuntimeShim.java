@@ -4,6 +4,7 @@ import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.ShimFeature;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
+import io.github.jabrena.juno.board.Capability;
 import io.github.jabrena.juno.intrinsic.Intrinsic;
 
 import java.util.EnumSet;
@@ -164,6 +165,20 @@ public final class RuntimeShim {
         return shim.toString();
     }
 
+    /**
+     * Whether the core's PSRAM/SDRAM runtime goes in: for explicit buffers and the language model, and for
+     * {@code BoardMemory}'s external figures on a board that has external memory.
+     */
+    private boolean usesExternalMemoryRuntime() {
+        return usesAny(ShimFeature.PSRAM, ShimFeature.LANGUAGE_MODEL)
+                || (uses(ShimFeature.MEMORY_EXTERNAL) && hasExternalMemory());
+    }
+
+    /** Whether the board has PSRAM or SDRAM, so its core's external-memory runtime can serve {@code BoardMemory}. */
+    private boolean hasExternalMemory() {
+        return config.board().supports(Capability.PSRAM);
+    }
+
     private boolean uses(ShimFeature feature) {
         return features.contains(feature);
     }
@@ -195,7 +210,7 @@ public final class RuntimeShim {
         if (uses(ShimFeature.CAMERA)) {
             shim.append(core.cameraIncludes());
         }
-        if (usesAny(ShimFeature.PSRAM, ShimFeature.LANGUAGE_MODEL)) {
+        if (usesExternalMemoryRuntime()) {
             shim.append(core.psramIncludes());
         }
         // ArduinoBLE is another optional library (arduino-cli lib install ArduinoBLE), like Mouse above.
@@ -388,8 +403,12 @@ public final class RuntimeShim {
         if (uses(ShimFeature.CAMERA)) {
             shim.append(core.cameraHelpers());
         }
-        if (usesAny(ShimFeature.PSRAM, ShimFeature.LANGUAGE_MODEL)) {
+        if (usesExternalMemoryRuntime()) {
             shim.append(core.psramHelpers());
+        }
+        if (uses(ShimFeature.MEMORY_EXTERNAL)) {
+            shim.append(hasExternalMemory() ? shimLibraries.externalMemoryHelpers()
+                    : shimLibraries.noExternalMemoryHelpers());
         }
         if (uses(ShimFeature.LANGUAGE_MODEL)) {
             shim.append(core.languageModelHelpers());
@@ -409,7 +428,7 @@ public final class RuntimeShim {
                       juno_dm_psram_handle = 0;
                     }
 
-                    extern "C" int32_t juno_dm_begin_psram(int32_t handle, int32_t size) {
+                    extern "C" int32_t juno_dm_begin_external_memory(int32_t handle, int32_t size) {
                       juno_dm_unload();
                       JunoPsramSlot* slot = juno_psram_find(handle);
                       if (slot == nullptr) return JUNO_DM_INVALID_HANDLE;

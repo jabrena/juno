@@ -1,4 +1,4 @@
-package io.github.jabrena.juno.hardware;
+package io.github.jabrena.juno.hardware.memory;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

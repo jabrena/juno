@@ -1,6 +1,6 @@
 package io.github.jabrena.juno.hardware.internal;
 
-import io.github.jabrena.juno.hardware.BoardMemory;
+import io.github.jabrena.juno.hardware.memory.BoardMemory;
 
 /**
  * The board's {@link BoardMemory}: each method is an intrinsic the compiler lowers to its runtime shim, so it has no
@@ -54,4 +54,13 @@ public final class NativeBoardMemory implements BoardMemory {
 
     @Override
     public native int flashCapacityBytes();
+
+    @Override
+    public native int externalCapacityBytes();
+
+    @Override
+    public native int externalFreeBytes();
+
+    @Override
+    public native int externalLargestFreeBlockBytes();
 }

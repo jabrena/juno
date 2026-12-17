@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.hardware;
 
 import io.github.jabrena.juno.hardware.internal.NativeBoardMemory;
+import io.github.jabrena.juno.hardware.memory.BoardMemory;
 
 /**
  * Juno's arena and the program's flash for whole-program tests: a {@link BoardMemory} that
@@ -49,5 +50,21 @@ public final class EmulatedMemory implements BoardMemory {
     @Override
     public int flashCapacityBytes() {
         return UNO_R4_WIFI_FLASH_BYTES;
+    }
+
+    /** The UNO R4 WiFi has no external memory. */
+    @Override
+    public int externalCapacityBytes() {
+        return 0;
+    }
+
+    @Override
+    public int externalFreeBytes() {
+        return 0;
+    }
+
+    @Override
+    public int externalLargestFreeBlockBytes() {
+        return 0;
     }
 }

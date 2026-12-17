@@ -13,7 +13,7 @@ public interface DecisionModelRuntime {
      * Points the evaluator at the {@code size} JEV1 bytes in PSRAM buffer {@code handle}, which the runtime then owns
      * and frees on {@link #unload()}. A refused buffer stays the caller's.
      */
-    int beginPsram(int handle, int size);
+    int beginExternalMemory(int handle, int size);
 
     /** The loaded model's action count, or 0. */
     int actionCount();

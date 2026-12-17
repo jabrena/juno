@@ -31,14 +31,6 @@ static bool juno_psram_range_fits(int32_t offset, int32_t length, uint32_t capac
   return start <= capacity && count <= capacity - start;
 }
 
-extern "C" int32_t juno_psram_is_available() {
-  return heap_caps_get_total_size(JUNO_PSRAM_CAPS) > 0 ? 1 : 0;
-}
-
-extern "C" int32_t juno_psram_nominal_capacity() {
-  return static_cast<int32_t>(ESP.getPsramSize());
-}
-
 extern "C" int32_t juno_psram_total_bytes() {
   return static_cast<int32_t>(heap_caps_get_total_size(JUNO_PSRAM_CAPS));
 }

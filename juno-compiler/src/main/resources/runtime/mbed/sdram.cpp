@@ -39,14 +39,6 @@ static bool juno_psram_range_fits(int32_t offset, int32_t length, uint32_t capac
   return start <= capacity && count <= capacity - start;
 }
 
-extern "C" int32_t juno_psram_is_available() {
-  return juno_sdram_init() ? 1 : 0;
-}
-
-extern "C" int32_t juno_psram_nominal_capacity() {
-  return juno_sdram_init() ? static_cast<int32_t>(JUNO_PSRAM_TOTAL) : 0;
-}
-
 extern "C" int32_t juno_psram_total_bytes() {
   return juno_sdram_init() ? static_cast<int32_t>(JUNO_PSRAM_TOTAL) : 0;
 }

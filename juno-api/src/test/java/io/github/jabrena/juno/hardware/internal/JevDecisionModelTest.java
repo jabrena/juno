@@ -51,7 +51,7 @@ class JevDecisionModelTest {
 
         assertThat(runtime.buffer).isEqualTo(file);
         assertThat(runtime.calls).containsExactly("unload", "allocate 2500", "write 0+1024", "write 1024+1024",
-                "write 2048+452", "beginPsram 2500");
+                "write 2048+452", "beginExternalMemory 2500");
         assertThat(runtime.freed).isEmpty();
     }
 
@@ -139,8 +139,8 @@ class JevDecisionModelTest {
         }
 
         @Override
-        public int beginPsram(int handle, int size) {
-            calls.add("beginPsram " + size);
+        public int beginExternalMemory(int handle, int size) {
+            calls.add("beginExternalMemory " + size);
             loaded = beginStatus == 0;
             return beginStatus;
         }

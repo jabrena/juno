@@ -51,7 +51,7 @@ public final class JevDecisionModel implements DecisionModel {
             runtime.free(file);
             return ModelStatus.UNREADABLE;
         }
-        ModelStatus status = status(runtime.beginPsram(file, size));
+        ModelStatus status = status(runtime.beginExternalMemory(file, size));
         if (status != ModelStatus.OK) {
             runtime.free(file);
         }

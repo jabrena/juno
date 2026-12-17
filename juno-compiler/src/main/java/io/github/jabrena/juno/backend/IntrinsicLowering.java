@@ -400,11 +400,12 @@ public final class IntrinsicLowering {
         shim(Intrinsic.MEMORY_FLASH_USED, "juno_memory_flash_used", Result.WORD, List.of(), ShimFeature.FLASH);
         shim(Intrinsic.MEMORY_FLASH_CAPACITY, "juno_memory_flash_capacity", Result.WORD, List.of(),
                 ShimFeature.FLASH);
-        shim(Intrinsic.PSRAM_AVAILABLE, "juno_psram_is_available", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_NOMINAL_CAPACITY, "juno_psram_nominal_capacity", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_TOTAL_BYTES, "juno_psram_total_bytes", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_FREE_BYTES, "juno_psram_free_bytes", Result.WORD, List.of(), ShimFeature.PSRAM);
-        shim(Intrinsic.PSRAM_LARGEST_FREE_BLOCK, "juno_psram_largest_free_block", Result.WORD, List.of(), ShimFeature.PSRAM);
+        shim(Intrinsic.MEMORY_EXTERNAL_CAPACITY, "juno_memory_external_capacity", Result.WORD, List.of(),
+                ShimFeature.MEMORY_EXTERNAL);
+        shim(Intrinsic.MEMORY_EXTERNAL_FREE, "juno_memory_external_free", Result.WORD, List.of(),
+                ShimFeature.MEMORY_EXTERNAL);
+        shim(Intrinsic.MEMORY_EXTERNAL_LARGEST_FREE_BLOCK, "juno_memory_external_largest_free_block", Result.WORD,
+                List.of(), ShimFeature.MEMORY_EXTERNAL);
         shim(Intrinsic.PSRAM_ALLOCATE, "juno_psram_allocate", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_CAPACITY, "juno_psram_capacity", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_READ_BYTE, "juno_psram_read_byte", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.PSRAM);
@@ -449,7 +450,7 @@ public final class IntrinsicLowering {
                 List.of(arg(0), arg(1)), ShimFeature.DECISION_MODEL);
         shim(Intrinsic.DECISION_MODEL_BEGIN_LINKED, "juno_dm_begin_linked", Result.WORD, List.of(),
                 ShimFeature.DECISION_MODEL, ShimFeature.DECISION_MODEL_LINKED);
-        shim(Intrinsic.DECISION_MODEL_BEGIN_PSRAM, "juno_dm_begin_psram", Result.WORD, List.of(arg(0), arg(1)),
+        shim(Intrinsic.DECISION_MODEL_BEGIN_EXTERNAL_MEMORY, "juno_dm_begin_external_memory", Result.WORD, List.of(arg(0), arg(1)),
                 ShimFeature.DECISION_MODEL, ShimFeature.DECISION_MODEL_PSRAM, ShimFeature.PSRAM);
         shim(Intrinsic.DECISION_MODEL_ACTIONS, "juno_dm_actions", Result.WORD, List.of(), ShimFeature.DECISION_MODEL);
         shim(Intrinsic.DECISION_MODEL_FEATURES, "juno_dm_features", Result.WORD, List.of(),

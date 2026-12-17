@@ -110,6 +110,8 @@ public enum ShimFeature {
     /** The board-side {@code java.lang.System.arraycopy} subset used by primitive collections. */
     SYSTEM_ARRAYCOPY,
     MEMORY,
+    /** {@code BoardMemory}'s external-memory figures: read from the PSRAM/SDRAM runtime, or zero without one. */
+    MEMORY_EXTERNAL,
     /** {@code BoardMemory.flashUsedBytes()}/{@code flashCapacityBytes()}, answered by each core's linker layout. */
     FLASH,
     /** {@code SdCard.totalKiB()}/{@code freeKiB()}, on top of {@link #SD}. */

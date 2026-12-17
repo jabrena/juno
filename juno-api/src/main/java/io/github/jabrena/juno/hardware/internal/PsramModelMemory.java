@@ -1,6 +1,6 @@
 package io.github.jabrena.juno.hardware.internal;
 
-import io.github.jabrena.juno.hardware.ExternalMemory;
+import io.github.jabrena.juno.hardware.memory.ExternalMemory;
 
 /**
  * A {@link ModelMemory} in a PSRAM buffer. The row loops are native: on the board they are the language model's only

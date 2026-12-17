@@ -2,7 +2,7 @@
  * The board's own hardware and program-wide introspection: {@link io.github.jabrena.juno.hardware.MCU} and
  * {@link io.github.jabrena.juno.hardware.MCU} hand out
  * the board's pins, I2C bus, USB mouse, LED matrix, clock, {@link io.github.jabrena.juno.hardware.BoardModel} (which
- * board the program was compiled for) and {@link io.github.jabrena.juno.hardware.BoardMemory} (Juno's arena and
+ * board the program was compiled for) and {@link io.github.jabrena.juno.hardware.memory.BoardMemory} (Juno's arena and
  * the program's flash usage). Board I/O has one subpackage per interface: {@code gpio} holds the pin-level
  * digital/analog operations, {@code i2c} the I2C register access, {@code serial} Serial, and {@code net} the Wi-Fi
  * networking stack and {@code time} the {@link io.github.jabrena.juno.hardware.time.Clock} interface.
@@ -26,7 +26,7 @@
  *       ({@code hardware.hid}),
  *       the UNO R4 WiFi's built-in LED matrix with its frame/canvas helpers and
  *       bitmap fonts ({@code hardware.led}), and program-wide introspection: arena and flash usage
- *       ({@link io.github.jabrena.juno.hardware.BoardMemory}) and the board the program was compiled for
+ *       ({@link io.github.jabrena.juno.hardware.memory.BoardMemory}) and the board the program was compiled for
  *       ({@link io.github.jabrena.juno.hardware.BoardModel}), the Wi-Fi/UDP/HTTP/JSON/email networking stack
  *       ({@code hardware.net}, {@code hardware.net.http}, {@code hardware.net.email}) with the
  *       {@link io.github.jabrena.juno.hardware.net.udp.SntpClock} configuration for the internet-backed
