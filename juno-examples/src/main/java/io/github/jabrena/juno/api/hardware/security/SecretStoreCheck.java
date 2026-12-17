@@ -8,6 +8,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.security.SecretStore;
@@ -61,7 +62,7 @@ import io.github.jabrena.juno.util.Delay;
  */
 @Board({ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class, AiThinkerEsp32CamBoard.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class,
-        ArduinoUnoR4WiFiBoard.class, ArduinoUnoR3Board.class, LilygoTDisplayS3Board.class})
+        ArduinoUnoR4WiFiBoard.class, ArduinoUnoR3Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class SecretStoreCheck {
     /** The bytes one stored secret takes: a length byte, its name and its value. */
     private static final int MAX_VALUE_BYTES = SecretStore.RECORD_BYTES;

@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -26,7 +27,7 @@ import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 
 /** LilyGO HTTPS server benchmark; credentials are embedded by the Maven TLS options. */
-@Board(LilygoTDisplayS3Board.class)
+@Board({LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class HttpServerTlsBenchmark {
     private static final Wifi WIFI = MCU.getWifi();
     private static final Clock CLOCK = MCU.getClock();

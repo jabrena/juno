@@ -7,6 +7,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -23,7 +24,7 @@ import java.util.concurrent.ExecutionException;
  * the board has room for several TLS sessions at once.
  */
 @Board({ArduinoNanoEsp32Board.class, ArduinoUnoR4WiFiBoard.class, AiThinkerEsp32CamBoard.class,
-        M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
+        M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class HttpsLatencyBenchmark {
     static final String HTTPS_URL = "https://httpbin.org/delay/1";
 

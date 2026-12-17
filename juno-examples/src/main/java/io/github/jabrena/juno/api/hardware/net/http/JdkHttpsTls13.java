@@ -7,6 +7,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
@@ -29,7 +30,7 @@ import java.time.LocalDateTime;
  * that Wi-Fi, DNS, the certificate clock or the trusted roots are unavailable.
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class,
-        AiThinkerEsp32CamBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class})
+        AiThinkerEsp32CamBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class JdkHttpsTls13 {
     private static final Wifi WIFI = MCU.getWifi();
     private static final int MAX_CONNECTION_ATTEMPTS = 30;
@@ -102,9 +103,11 @@ public final class JdkHttpsTls13 {
             case UNO_R4_WIFI -> Serial.println("BOARD: Arduino UNO R4 WiFi");
             case NANO_ESP32 -> Serial.println("BOARD: Arduino Nano ESP32");
             case M5_CARDPUTER -> Serial.println("BOARD: M5Stack Cardputer");
+            case M5_CHAIN_CAPTAIN -> Serial.println("BOARD: M5Stack Chain Captain");
             case AI_THINKER_ESP32_CAM -> Serial.println("BOARD: AI Thinker ESP32-CAM");
             case PICO_2_W -> Serial.println("BOARD: Raspberry Pi Pico 2 W");
             case PORTENTA_H7 -> Serial.println("BOARD: Arduino Portenta H7");
+            case LILYGO_T_DISPLAY_S3 -> Serial.println("BOARD: LILYGO T-Display-S3");
             default -> Serial.println("BOARD: unsupported test target");
         }
     }
