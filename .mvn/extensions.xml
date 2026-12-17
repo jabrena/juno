@@ -6,11 +6,11 @@
   <extension>
     <groupId>com.github.seregamorph</groupId>
     <artifactId>maven-turbo-builder</artifactId>
-    <version>1.6</version>
+    <version>1.7</version>
   </extension>
   <extension>
     <groupId>com.github.seregamorph</groupId>
     <artifactId>maven-timeline-extension</artifactId>
-    <version>1.1</version>
+    <version>1.2</version>
   </extension>
 </extensions>

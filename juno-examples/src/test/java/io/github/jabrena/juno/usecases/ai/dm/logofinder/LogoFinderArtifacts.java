@@ -4,6 +4,8 @@ import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevModel;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.PaletteImageSource;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneImageSource;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneThumbnail;
 
 import java.awt.image.BufferedImage;
@@ -38,6 +40,62 @@ public final class LogoFinderArtifacts {
     /** The T-Display-S3 panel in landscape. */
     static final int PANEL_WIDTH = 320;
     static final int PANEL_HEIGHT = 170;
+    /** The board-side run-length scene, written next to the model classes that draw it and find its icons. */
+    static final String SCENE_IMAGE_PACKAGE = "io.github.jabrena.juno.usecases.ai.dm.logofinder.model";
+    static final String SCENE_IMAGE_SOURCE = "io/github/jabrena/juno/usecases/ai/dm/logofinder/model/SceneImage.java";
+    /** The Typesafe logo the opening view shows, fitting above the footer. */
+    static final String LOGO_IMAGE_SOURCE = "io/github/jabrena/juno/usecases/ai/dm/logofinder/view/TypesafeLogoImage.java";
+    static final int LOGO_SIDE = 150;
+
+    /** The Java logo the second view shows, from juno-api's {@code JavaLogoImage}, whose source PNG is not tracked. */
+    static final String JAVA_IMAGE_SOURCE = "io/github/jabrena/juno/usecases/ai/dm/logofinder/view/JavaLogoImage.java";
+
+    static String javaImageSource() {
+        return new PaletteImageSource("io.github.jabrena.juno.usecases.ai.dm.logofinder.view", "JavaLogoImage",
+                "juno-api's JavaLogoImage").write(javaLogo(), LOGO_SIDE, LOGO_SIDE);
+    }
+
+    /** Draws juno-api's {@code JavaLogoImage} (a palette and (index, length) run pairs) back into an image. */
+    static BufferedImage javaLogo() {
+        try {
+            Class<?> type = io.github.jabrena.juno.util.image.JavaLogoImage.class;
+            int[] palette = (int[]) field(type, "PALETTE");
+            byte[] data = (byte[]) field(type, "DATA");
+            int width = io.github.jabrena.juno.util.image.JavaLogoImage.WIDTH;
+            int height = io.github.jabrena.juno.util.image.JavaLogoImage.HEIGHT;
+            BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+            int x = 0;
+            int y = 0;
+            for (int i = 0; i + 1 < data.length && y < height; i += 2) {
+                int color = palette[data[i] & 0xFF];
+                int rgb = (((color >> 11) & 0x1F) * 255 / 31) << 16 | (((color >> 5) & 0x3F) * 255 / 63) << 8
+                        | (color & 0x1F) * 255 / 31;
+                int length = data[i + 1] & 0xFF;
+                for (int k = 0; k < length && x + k < width; k++) {
+                    image.setRGB(x + k, y, rgb);
+                }
+                x += length;
+                if (x >= width) {
+                    x = 0;
+                    y++;
+                }
+            }
+            return image;
+        } catch (ReflectiveOperationException unreadable) {
+            throw new IllegalStateException("JavaLogoImage changed its layout", unreadable);
+        }
+    }
+
+    private static Object field(Class<?> type, String name) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(null);
+    }
+
+    static String logoImageSource(BufferedImage logo) {
+        return new PaletteImageSource("io.github.jabrena.juno.usecases.ai.dm.logofinder.view", "TypesafeLogoImage", "logo.png")
+                .write(logo, LOGO_SIDE, LOGO_SIDE);
+    }
 
     private LogoFinderArtifacts() {
     }
@@ -67,6 +125,11 @@ public final class LogoFinderArtifacts {
         Files.write(jevFile, jev);
         Files.write(catalogFile, catalog);
         Files.write(sceneFile, new SceneThumbnail(PANEL_WIDTH, PANEL_HEIGHT).write(scene.image()));
+        Path sceneImageFile = resources.resolveSibling("java").resolve(SCENE_IMAGE_SOURCE);
+        Files.writeString(sceneImageFile, new SceneImageSource(SCENE_IMAGE_PACKAGE).write(scene.image()));
+        Path logoImageFile = resources.resolveSibling("java").resolve(LOGO_IMAGE_SOURCE);
+        Files.writeString(logoImageFile, logoImageSource(readImage(Path.of(args[1]))));
+        Files.writeString(resources.resolveSibling("java").resolve(JAVA_IMAGE_SOURCE), javaImageSource());
         System.out.println(jevFile + ": " + jev.length + " bytes; " + catalogFile + ": " + catalog.length + " bytes");
     }
 

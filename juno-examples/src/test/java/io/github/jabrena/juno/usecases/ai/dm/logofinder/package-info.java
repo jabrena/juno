@@ -62,7 +62,7 @@
  *
  * <ol>
  *   <li><b>Icons.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask} marks the pink pixels
- *       of the scene and groups them into connected icons, joining pixels up to 2 px apart so a stroke JPEG
+ *       of the scene and groups them into connected icons, joining pixels up to 3 px apart so a stroke JPEG
  *       compression broke stays one icon. Each icon is an
  *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconBox}.</li>
  *   <li><b>Grid.</b> {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid} lays a 24x24 grid over the

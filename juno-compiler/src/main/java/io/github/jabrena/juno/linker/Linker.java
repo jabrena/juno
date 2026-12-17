@@ -173,16 +173,19 @@ public final class Linker {
         }
         validateMethod(method, entryPoint, classes.keySet(), owner);
         BoardQueryFolding boardQueryFolding = new BoardQueryFolding(classes, decoder);
+        List<Instruction> decoded = decoder.decode(method);
+        JavaMethod linkedMethod = new RecordPatternHandlers(classes).strip(method, decoded, owner);
+        boolean handlersDropped = linkedMethod.exceptionHandlers().size() != method.exceptionHandlers().size();
         BoardQueryFolding.Folded folded = httpQueryFolding.foldAfter(
-                boardQueryFolding.fold(decoder.decode(method), owner, board), owner, httpFacts);
+                boardQueryFolding.fold(decoded, owner, board), owner, httpFacts);
         List<Instruction> instructions = folded.instructions();
         ControlFlowGraph cfg = cfgBuilder.build(method.reference().displayName(), instructions,
-                method.exceptionHandlers());
-        if (folded.changed()) {
-            cfg = boardQueryFolding.prune(cfg, method.exceptionHandlers());
+                linkedMethod.exceptionHandlers());
+        if (folded.changed() || handlersDropped) {
+            cfg = boardQueryFolding.prune(cfg, linkedMethod.exceptionHandlers());
             instructions = boardQueryFolding.instructions(cfg);
         }
-        return new LinkedMethod(owner, method, instructions, cfg);
+        return new LinkedMethod(owner, linkedMethod, instructions, cfg);
     }
 
     /** Queues every method and static initializer {@code linked}'s invoke/static-field instructions reach. */

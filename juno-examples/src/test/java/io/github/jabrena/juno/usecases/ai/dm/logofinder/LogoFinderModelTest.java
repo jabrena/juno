@@ -2,6 +2,7 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
 import io.github.jabrena.juno.dm.JevModelCodec;
 import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconExtractor;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconBox;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
@@ -10,6 +11,7 @@ import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogText;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconRecord;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts;
+import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneImageSource;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneThumbnail;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +59,49 @@ class LogoFinderModelTest {
         byte[] expected = new SceneThumbnail(LogoFinderArtifacts.PANEL_WIDTH, LogoFinderArtifacts.PANEL_HEIGHT).write(scene);
 
         assertThat(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/SCENE.565"))).isEqualTo(expected);
+    }
+
+    @Test
+    void trackedSceneImageIsTheSceneAsRunLengthSource() throws IOException {
+        BufferedImage scene = ImageIO.read(MAIN_SOURCES.resolve("scene.jpg").toFile());
+        String expected = new SceneImageSource(LogoFinderArtifacts.SCENE_IMAGE_PACKAGE).write(scene);
+
+        assertThat(Files.readString(Path.of("src/main/java").resolve(LogoFinderArtifacts.SCENE_IMAGE_SOURCE)))
+                .isEqualTo(expected);
+    }
+
+    @Test
+    void trackedTypesafeLogoIsTheLogoAsPaletteSource() throws IOException {
+        String expected = LogoFinderArtifacts.logoImageSource(ImageIO.read(SOURCES.resolve("logo.png").toFile()));
+
+        assertThat(Files.readString(Path.of("src/main/java").resolve(LogoFinderArtifacts.LOGO_IMAGE_SOURCE)))
+                .isEqualTo(expected);
+    }
+
+    @Test
+    void trackedJavaLogoIsJunoApisJavaLogoAsPaletteSource() throws IOException {
+        assertThat(Files.readString(Path.of("src/main/java").resolve(LogoFinderArtifacts.JAVA_IMAGE_SOURCE)))
+                .isEqualTo(LogoFinderArtifacts.javaImageSource());
+    }
+
+    @Test
+    void boardExtractionBuildsTheTrackedCatalog() throws IOException {
+        byte[] extracted = new IconExtractor().extract();
+
+        assertThat(extracted).isEqualTo(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/ICONS.BIN")));
+    }
+
+    /** The board samples the icons in slices on parallel subtasks: any order of the slices gives the same catalog. */
+    @Test
+    void slicedExtractionBuildsTheTrackedCatalog() throws IOException {
+        var extractor = new IconExtractor();
+        assertThat(extractor.label()).isTrue();
+        for (int slice : new int[] {2, 0, 3, 1}) {
+            extractor.sample(slice, 4);
+        }
+
+        assertThat(extractor.catalog()).isEqualTo(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/ICONS.BIN")));
+        assertThat(extractor.progress()).isEqualTo(100);
     }
 
     @Test

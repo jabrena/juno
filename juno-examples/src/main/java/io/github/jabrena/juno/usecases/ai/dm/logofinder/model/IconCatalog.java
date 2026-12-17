@@ -1,10 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
 
-import java.io.IOException;
-import java.io.InputStream;
-
 /**
- * The scene's icons, read once from the linked {@code ICONS.BIN}: per icon its center in scene pixels and its grid
+ * The scene's icons, extracted on the board by {@link IconExtractor}: per icon its center in scene pixels and its grid
  * cells packed one bit each. A search unpacks one icon at a time into a feature buffer the caller owns.
  */
 public final class IconCatalog {
@@ -27,18 +24,10 @@ public final class IconCatalog {
         this.recordBytes = CENTER_BYTES + (grid * grid + 7) / 8;
     }
 
-    /** Reads the whole catalog, or returns {@code null} when it is missing, truncated or not {@code ICN1}. */
-    public static IconCatalog load(InputStream input, int size) throws IOException {
-        byte[] bytes = new byte[size];
-        int offset = 0;
-        while (offset < size) {
-            int read = input.read(bytes, offset, size - offset);
-            if (read <= 0) {
-                return null;
-            }
-            offset += read;
-        }
-        if (size < HEADER_BYTES || bytes[0] != 'I' || bytes[1] != 'C' || bytes[2] != 'N' || bytes[3] != '1') {
+    /** The catalog in {@code bytes}, as {@link IconExtractor} builds it, or {@code null} when they are not {@code ICN1}. */
+    public static IconCatalog of(byte[] bytes) {
+        if (bytes == null || bytes.length < HEADER_BYTES || bytes[0] != 'I' || bytes[1] != 'C' || bytes[2] != 'N'
+                || bytes[3] != '1') {
             return null;
         }
         return new IconCatalog(bytes);

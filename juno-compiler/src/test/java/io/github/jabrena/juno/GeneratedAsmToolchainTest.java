@@ -528,6 +528,42 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("A record pattern in instanceof assembles with the ARM toolchain")
+    void shouldAssembleARecordPattern() throws Exception {
+        // Given
+        String armGcc = availableArmGcc();
+        Assumptions.assumeTrue(armGcc != null, "No arm-none-eabi-gcc toolchain available");
+        String shapeSource = """
+                package demo;
+                public interface AsmPatternShape {
+                }
+                """;
+        String recordSource = """
+                package demo;
+                public record AsmPatternPoint(int x, int y) implements AsmPatternShape {
+                }
+                """;
+        String source = """
+                package demo;
+                public final class AsmRecordPattern {
+                    static AsmPatternShape kept;
+                    public static void main(String[] args) {
+                        kept = new AsmPatternPoint(3, 4);
+                        if (kept instanceof AsmPatternPoint(int x, int y)) {
+                            io.github.jabrena.juno.util.Delay.millis(x + y);
+                        }
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmPatternShape", shapeSource);
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmPatternPoint", recordSource);
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmRecordPattern", source, "27");
+
+        // When & Then
+        assembleAndCompile(armGcc, "demo.AsmRecordPattern");
+    }
+
+    @Test
     @DisplayName("A flash-resident constant table of every element type assembles with the ARM toolchain")
     void shouldAssembleFlashResidentConstantTablesOfEveryElementType() throws Exception {
         // Given
