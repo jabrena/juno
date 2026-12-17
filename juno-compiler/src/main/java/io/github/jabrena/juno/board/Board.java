@@ -85,7 +85,7 @@ public enum Board {
                     Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
                     Capability.HTTPS_SERVER, Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY,
                     Capability.M5_AUDIO, Capability.M5_MICROPHONE, Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C,
-                    Capability.WATCHDOG,
+                    Capability.ONBOARD_IMU, Capability.ONBOARD_RTC, Capability.WATCHDOG,
                     Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE,
                     Capability.BLUETOOTH_HID, Capability.TLS_EMAIL, Capability.USB_HID, Capability.OTA)),
     /**

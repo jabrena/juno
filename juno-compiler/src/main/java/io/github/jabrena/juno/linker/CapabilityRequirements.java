@@ -33,7 +33,10 @@ final class CapabilityRequirements {
             Map.entry("Lio/github/jabrena/juno/hardware/keyboard/Keyboard;", Capability.M5_KEYBOARD),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Audio;", Capability.M5_AUDIO),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
-            Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY));
+            Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY),
+            Map.entry("Lio/github/jabrena/juno/robotics/Accelerometer;", Capability.ONBOARD_IMU),
+            Map.entry("Lio/github/jabrena/juno/robotics/Gyroscope;", Capability.ONBOARD_IMU),
+            Map.entry("Lio/github/jabrena/juno/hardware/time/Rtc;", Capability.ONBOARD_RTC));
 
     private final Map<Intrinsic, Capability> intrinsicCapabilities = intrinsicCapabilities();
 
@@ -76,7 +79,8 @@ final class CapabilityRequirements {
         require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN, Intrinsic.M5_MICROPHONE_END,
                 Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD);
         require(required, Capability.M5_BATTERY, Intrinsic.M5_BATTERY_LEVEL_PERCENT,
-                Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS);
+                Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, Intrinsic.M5_BATTERY_IS_CHARGING);
+        require(required, Capability.ONBOARD_RTC, Intrinsic.M5_RTC_NOW, Intrinsic.M5_RTC_SET);
         require(required, Capability.M5_INTERNAL_I2C, Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER,
                 Intrinsic.M5_INTERNAL_I2C_READ_REGISTER, Intrinsic.M5_INTERNAL_I2C_READ_REGISTER16,
                 Intrinsic.M5_INTERNAL_I2C_WRITE, Intrinsic.M5_INTERNAL_I2C_READ);

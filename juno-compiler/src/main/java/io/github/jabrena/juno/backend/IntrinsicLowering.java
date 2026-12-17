@@ -332,6 +332,8 @@ public final class IntrinsicLowering {
                 List.of(RECEIVER, arg(0)), ShimFeature.LOCAL_DATE_TIME);
         shim(Intrinsic.LOCAL_DATE_TIME_TO_STRING, "juno_local_date_time_to_string", Result.WORD,
                 List.of(RECEIVER), ShimFeature.LOCAL_DATE_TIME);
+        shim(Intrinsic.LOCAL_DATE_TIME_PLUS_HOURS, "juno_local_date_time_plus_hours", Result.WORD,
+                List.of(RECEIVER, new ArgumentLow(0), new ArgumentHigh(0)), ShimFeature.LOCAL_DATE_TIME);
     }
 
     /** GPIO, clock, delay, random, and the onboard LED matrix. */
@@ -931,6 +933,12 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
         shim(Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, "juno_m5_battery_voltage_millivolts", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
+        shim(Intrinsic.M5_BATTERY_IS_CHARGING, "juno_m5_battery_is_charging", Result.WORD, List.of(),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
+        shim(Intrinsic.M5_RTC_NOW, "juno_m5_rtc_now", Result.WORD, List.of(), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_RTC, ShimFeature.LOCAL_DATE_TIME);
+        shim(Intrinsic.M5_RTC_SET, "juno_m5_rtc_set", Result.WORD, List.of(arg(0)), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_RTC, ShimFeature.LOCAL_DATE_TIME);
         shim(Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER, "juno_m5_internal_i2c_write_register", Result.NONE,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_INTERNAL_I2C);
         shim(Intrinsic.M5_INTERNAL_I2C_READ_REGISTER, "juno_m5_internal_i2c_read_register", Result.WORD,

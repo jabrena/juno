@@ -548,6 +548,10 @@ public final class RuntimeShim {
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"),
                         uses(ShimFeature.UUID_RANDOM)))));
         appendLocalDateTimeHelpers(shim);
+        if (uses(ShimFeature.M5_RTC)) {
+            // After the LocalDateTime helpers: the clock returns one of their handles.
+            shim.append(m5Helper("common/m5-rtc.cpp"));
+        }
         appendConcurrencyHelpers(shim);
     }
 

@@ -106,6 +106,9 @@ public enum Intrinsic {
     M5_POWER_BUTTON_WAS_PRESSED,
     M5_BATTERY_LEVEL_PERCENT,
     M5_BATTERY_VOLTAGE_MILLIVOLTS,
+    M5_BATTERY_IS_CHARGING,
+    M5_RTC_NOW,
+    M5_RTC_SET,
     M5_INTERNAL_I2C_WRITE_REGISTER,
     M5_INTERNAL_I2C_READ_REGISTER,
     M5_INTERNAL_I2C_READ_REGISTER16,
@@ -487,6 +490,7 @@ public enum Intrinsic {
     LOCAL_DATE_TIME_GET_MINUTE,
     LOCAL_DATE_TIME_GET_SECOND,
     LOCAL_DATE_TIME_EQUALS,
+    LOCAL_DATE_TIME_PLUS_HOURS,
     LOCAL_DATE_TIME_TO_STRING,
     // java.math.BigInteger / BigDecimal / MathContext: each is one shim function named juno_<lowercase name>.
     BIG_INTEGER_PARSE,

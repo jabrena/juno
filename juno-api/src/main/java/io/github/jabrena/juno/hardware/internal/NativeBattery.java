@@ -2,7 +2,7 @@ package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.hardware.power.Battery;
 
-/** The M5Stack Cardputer's battery, implemented by compiler intrinsics over M5Cardputer.Power. */
+/** The M5Stack Cardputer's or Chain Captain's battery, implemented by compiler intrinsics over M5Unified's Power. */
 public final class NativeBattery implements Battery {
     public static final NativeBattery INSTANCE = new NativeBattery();
 
@@ -26,4 +26,7 @@ public final class NativeBattery implements Battery {
 
     @Override
     public native int voltageMillivolts();
+
+    @Override
+    public native boolean isCharging();
 }

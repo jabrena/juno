@@ -848,6 +848,117 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Compiles the Chain Captain accelerometer and gyroscope over the M5 internal I2C bus")
+        void shouldCompileChainCaptainImu() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import io.github.jabrena.juno.robotics.Accelerometer;
+                    import io.github.jabrena.juno.robotics.Gyroscope;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ChainCaptainImu {
+                        public static void main(String[] args) {
+                            Accelerometer accelerometer = MCU.getAccelerometer();
+                            Gyroscope gyroscope = MCU.getGyroscope();
+                            gyroscope.recalibrateOffset();
+                            Serial.println(accelerometer.getZAccel());
+                            Serial.println(gyroscope.getAngle());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ChainCaptainImu", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainImu");
+
+            assertThat(result.assembly()).contains("juno_m5_internal_i2c_read_register",
+                    "juno_m5_internal_i2c_read_register16");
+            assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
+        }
+
+        @Test
+        @DisplayName("Compiles the Chain Captain real-time clock as a LocalDateTime through M5Unified")
+        void shouldCompileChainCaptainRtc() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import io.github.jabrena.juno.hardware.time.Rtc;
+                    import java.time.LocalDateTime;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ChainCaptainRtc {
+                        public static void main(String[] args) {
+                            Rtc rtc = MCU.getRtc();
+                            LocalDateTime now = rtc.now();
+                            Serial.println(now.getYear());
+                            Serial.println(now.getSecond());
+                            Serial.println(rtc.set(now.plusHours(1)));
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ChainCaptainRtc", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainRtc");
+
+            assertThat(result.assembly()).contains("juno_m5_rtc_now", "juno_m5_rtc_set",
+                    "juno_local_date_time_get_year", "juno_local_date_time_plus_hours");
+            String shim = result.runtimeShim();
+            assertThat(shim).contains("M5.Rtc.getDateTime(&now)", "juno_local_date_time_new(value)",
+                    "M5.Rtc.setDateTime(dateTime)");
+            assertThat(shim.indexOf("extern \"C\" int32_t juno_m5_rtc_now"))
+                    .isGreaterThan(shim.indexOf("static int32_t juno_local_date_time_new"));
+            assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
+        }
+
+        @Test
+        @DisplayName("Rejects MCU.getRtc on a board without an onboard real-time clock")
+        void shouldRejectRtcWithoutOne() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CardputerRtc", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(M5StackCardputerBoard.class)
+                    public final class CardputerRtc {
+                        public static void main(String[] args) {
+                            Serial.println(MCU.getRtc().now().getYear());
+                        }
+                    }
+                    """);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CardputerRtc"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("has no onboard real-time clock");
+        }
+
+        @Test
+        @DisplayName("Rejects MCU.getAccelerometer on a board without an onboard IMU")
+        void shouldRejectAccelerometerWithoutAnImu() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CardputerImu", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(M5StackCardputerBoard.class)
+                    public final class CardputerImu {
+                        public static void main(String[] args) {
+                            Serial.println(MCU.getAccelerometer().getZAccel());
+                        }
+                    }
+                    """);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CardputerImu"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("has no onboard IMU");
+        }
+
+        @Test
         @DisplayName("Compiles programs against the board-independent motor contracts")
         void shouldCompileBoardIndependentMotorContracts() throws Exception {
             // Given
@@ -1115,6 +1226,7 @@ class JunoCompilerTest {
                             Battery battery = MCU.getBattery();
                             battery.levelPercent();
                             battery.voltageMillivolts();
+                            battery.isCharging();
                         }
                     }
                     """;
@@ -1124,9 +1236,10 @@ class JunoCompilerTest {
 
             assertThat(result.report().board()).isEqualTo(Board.M5_CARDPUTER);
             assertThat(result.assembly()).contains("call8 juno_m5_battery_level_percent",
-                    "call8 juno_m5_battery_voltage_millivolts");
+                    "call8 juno_m5_battery_voltage_millivolts", "call8 juno_m5_battery_is_charging");
             assertThat(result.runtimeShim()).contains("#include <M5Cardputer.h>",
-                    "M5Cardputer.Power.getBatteryLevel()", "M5Cardputer.Power.getBatteryVoltage()");
+                    "M5Cardputer.Power.getBatteryLevel()", "M5Cardputer.Power.getBatteryVoltage()",
+                    "M5Cardputer.Power.isCharging()");
         }
 
         @Test
