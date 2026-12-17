@@ -418,7 +418,7 @@ public final class TemperatureEmailAlert {
           <div class="juno-try">
             <div class="juno-code-window">
               <div class="juno-code-bar"><span></span><span></span><span></span><em>ConnectFourWebGame.java</em></div>
-<pre><code>package io.github.jabrena.juno.api.ai;
+<pre><code>package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 import module io.github.jabrena.juno.api;
 import module java.base;
@@ -606,15 +606,15 @@ public final class ConnectFourWebGame {
             </div>
             <ol class="juno-steps">
               <li><h3>Generate</h3><p>Link the Connect Four JEV1 model into the Java program.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:compile \
-  -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV</code></pre></li>
               <li><h3>Verify</h3><p>Compile the web game and its embedded decision model.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV</code></pre></li>
               <li><h3>Deploy</h3><p>Open the board-hosted game and play against the model.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.ai.ConnectFourWebGame \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
 ./mvnw -f juno-examples/pom.xml juno:monitor \
@@ -646,6 +646,7 @@ public final class ConnectFourWebGame {
           <a class="juno-board" href="boards/lilygo-t-display-s3"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/arduino-nano-esp32"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/m5stack-cardputer"><img src="/juno/images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/m5stack-chain-captain"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/ai-thinker-esp32-cam"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/raspberry-pi-pico-2-w"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
           <a class="juno-board" href="boards/arduino-uno-r4-wifi"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
@@ -656,6 +657,7 @@ public final class ConnectFourWebGame {
           <a class="juno-board" href="boards/lilygo-t-display-s3" tabindex="-1"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/arduino-nano-esp32" tabindex="-1"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/m5stack-cardputer" tabindex="-1"><img src="/juno/images/boards/m5stack-cardputer.png" alt="" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/m5stack-chain-captain" tabindex="-1"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/ai-thinker-esp32-cam" tabindex="-1"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
           <a class="juno-board" href="boards/raspberry-pi-pico-2-w" tabindex="-1"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
           <a class="juno-board" href="boards/arduino-uno-r4-wifi" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>

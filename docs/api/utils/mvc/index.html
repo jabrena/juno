@@ -487,7 +487,7 @@ router.register(RunnerViews.GAME_OVER, new GameOverView(router, display, model))
 router.start(RunnerViews.TITLE);
 router.run();
 </code></pre>
-<p>The <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java"><code>Runner</code></a>
+<p>The <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java"><code>Runner</code></a>
 game follows this pattern. Its <code>model</code> package holds the robot, the obstacles, the scrolling backdrop and the score with
 no drawing code, so a unit test can check the jump physics and the scoring without a board. The <code>view</code> package holds
 the three screens and the renderers they share; because the panel has no frame buffer, each renderer remembers what it

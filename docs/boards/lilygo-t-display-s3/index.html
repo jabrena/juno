@@ -397,13 +397,13 @@ as the Nano ESP32 and the ESP32-CAM but have not yet been run on a T-Display-S3.
 <td>Display</td>
 <td align="center">✓</td>
 <td>320 × 170 RGB565 in landscape through <code>MCU.getDisplay()</code>; it starts on first use.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java"><code>Runner</code></a></td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java"><code>Runner</code></a></td>
 </tr>
 <tr>
 <td>Buttons</td>
 <td align="center">✓</td>
 <td><code>MCU.getButtons()</code>: BOOT, then KEY, polled without allocation.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java"><code>Runner</code></a></td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java"><code>Runner</code></a></td>
 </tr>
 <tr>
 <td><code>Gpio</code>, <code>DigitalOutput</code>, <code>Delay</code>, <code>Serial</code></td>
@@ -513,7 +513,7 @@ while (true) {
 interface through <code>getButton1()</code> and <code>getButton2()</code>, so code written against <code>Button</code> runs with either. Holding BOOT
 while the board resets enters the ESP32-S3's download mode, so press it only once the program is running.</p>
 <h3 id="juno-run">Juno Run</h3>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/runner/Runner.java"><code>Runner</code></a>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java"><code>Runner</code></a>
 is an endless runner written for this board: a small robot runs across the desert and jumps over rows of one, two or
 three crates, a stone pillar and a taller one, and low-flying drones while near and far clouds drift past slower than
 the ground, in parallax. Either button jumps: a tap gives a short hop over a crate, and holding the button longer jumps
@@ -527,7 +527,7 @@ the 40-frames-per-second loop allocates nothing.</p>
 <p>Run <code>juno:install-deps</code> once to install the Espressif ESP32 board package and the M5GFX library along with the other
 supported board cores and libraries. Then compile and upload the game:</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.usecases.runner.Runner \
+  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.runner.Runner \
   -Djuno.board=lilygo-t-display-s3 \
   -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV
 </code></pre>
