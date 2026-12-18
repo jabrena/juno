@@ -41,21 +41,42 @@ static `ExternalMemory` byte-buffer API; the camera board also keeps its driver-
 
 ### Arduino boards
 
-|  | Portenta H7 | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
-| --- | --- | --- | --- | --- |
-| Microcontroller | STM32H747XI | RP2350A | Renesas RA4M1 | ATmega328P |
-| CPU | Cortex-M7 at 480 MHz; M4 at 240 MHz | Dual-core 32-bit Cortex-M33F | 32-bit Cortex-M4F | 8-bit AVR |
-| Clock | 480 MHz (M7) | 150 MHz | 48 MHz | 16 MHz |
-| Flash | 2 MB internal + 16 MB NOR | 4 MB | 256 kB | 32 kB |
-| SRAM | 1 MB | 520 kB | 32 kB | 2 kB |
-| SDRAM | 8 MB | — | — | — |
-| PSRAM | — | — | — | — |
-| Logic level | 3.3 V | 3.3 V | 5 V | 5 V |
-| Wi-Fi | Wi-Fi | CYW43439 Wi-Fi | ESP32-S3 Wi-Fi | None |
-| Bluetooth | BLE | CYW43439 BLE | ESP32-S3 BLE | None |
-| Display | — | — | 12×8 LED matrix display | — |
-| Keyboard | — | — | — | — |
-| Speaker | — | — | — | — |
-| Microphone | — | — | — | — |
-| MicroSD reader | — | — | — | — |
-| Camera | — | — | — | — |
+|  | Portenta H7 | UNO R4 WiFi | UNO R3 |
+| --- | --- | --- | --- |
+| Microcontroller | STM32H747XI | Renesas RA4M1 | ATmega328P |
+| CPU | Cortex-M7 at 480 MHz; M4 at 240 MHz | 32-bit Cortex-M4F | 8-bit AVR |
+| Clock | 480 MHz (M7) | 48 MHz | 16 MHz |
+| Flash | 2 MB internal + 16 MB NOR | 256 kB | 32 kB |
+| SRAM | 1 MB | 32 kB | 2 kB |
+| SDRAM | 8 MB | — | — |
+| PSRAM | — | — | — |
+| Logic level | 3.3 V | 5 V | 5 V |
+| Wi-Fi | Wi-Fi | ESP32-S3 Wi-Fi | None |
+| Bluetooth | BLE | ESP32-S3 BLE | None |
+| Display | — | 12×8 LED matrix display | — |
+| Keyboard | — | — | — |
+| Speaker | — | — | — |
+| Microphone | — | — | — |
+| MicroSD reader | — | — | — |
+| Camera | — | — | — |
+
+### Other boards
+
+|  | Raspberry Pi Pico 2 W |
+| --- | --- |
+| Microcontroller | RP2350A |
+| CPU | Dual-core 32-bit Cortex-M33F |
+| Clock | 150 MHz |
+| Flash | 4 MB |
+| SRAM | 520 kB |
+| SDRAM | — |
+| PSRAM | — |
+| Logic level | 3.3 V |
+| Wi-Fi | CYW43439 Wi-Fi |
+| Bluetooth | CYW43439 BLE |
+| Display | — |
+| Keyboard | — |
+| Speaker | — |
+| Microphone | — |
+| MicroSD reader | — |
+| Camera | — |
