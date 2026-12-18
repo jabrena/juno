@@ -14,7 +14,7 @@ layout: page
   <li class="blog-simple-item">
     <div class="blog-simple-meta">
       {#if post.date}<time class="blog-simple-date">{post.date.format('MMM d, yyyy')}</time>{/if}
-      {#if post.data.tags}
+      {#if post.data.tags??}
       <span class="blog-simple-tags">{#for tag in post.data.tags}<span class="blog-simple-tag">{tag}</span>{/for}</span>
       {/if}
     </div>

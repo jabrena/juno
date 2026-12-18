@@ -95,14 +95,15 @@
       <a class="active active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="active" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
         <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
@@ -296,14 +297,15 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="active" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
+    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
     <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -467,7 +469,6 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <th></th>
 <th>Portenta H7</th>
-<th>Raspberry Pi Pico 2 W</th>
 <th>UNO R4 WiFi</th>
 <th>UNO R3</th>
 </tr>
@@ -476,35 +477,30 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <td>Microcontroller</td>
 <td>STM32H747XI</td>
-<td>RP2350A</td>
 <td>Renesas RA4M1</td>
 <td>ATmega328P</td>
 </tr>
 <tr>
 <td>CPU</td>
 <td>Cortex-M7 at 480 MHz; M4 at 240 MHz</td>
-<td>Dual-core 32-bit Cortex-M33F</td>
 <td>32-bit Cortex-M4F</td>
 <td>8-bit AVR</td>
 </tr>
 <tr>
 <td>Clock</td>
 <td>480 MHz (M7)</td>
-<td>150 MHz</td>
 <td>48 MHz</td>
 <td>16 MHz</td>
 </tr>
 <tr>
 <td>Flash</td>
 <td>2 MB internal + 16 MB NOR</td>
-<td>4 MB</td>
 <td>256 kB</td>
 <td>32 kB</td>
 </tr>
 <tr>
 <td>SRAM</td>
 <td>1 MB</td>
-<td>520 kB</td>
 <td>32 kB</td>
 <td>2 kB</td>
 </tr>
@@ -513,11 +509,9 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>8 MB</td>
 <td>—</td>
 <td>—</td>
-<td>—</td>
 </tr>
 <tr>
 <td>PSRAM</td>
-<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -525,27 +519,23 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <td>Logic level</td>
 <td>3.3 V</td>
-<td>3.3 V</td>
 <td>5 V</td>
 <td>5 V</td>
 </tr>
 <tr>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
-<td>CYW43439 Wi-Fi</td>
 <td>ESP32-S3 Wi-Fi</td>
 <td>None</td>
 </tr>
 <tr>
 <td>Bluetooth</td>
 <td>BLE</td>
-<td>CYW43439 BLE</td>
 <td>ESP32-S3 BLE</td>
 <td>None</td>
 </tr>
 <tr>
 <td>Display</td>
-<td>—</td>
 <td>—</td>
 <td>12×8 LED matrix display</td>
 <td>—</td>
@@ -555,11 +545,9 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>—</td>
 </tr>
 <tr>
 <td>Speaker</td>
-<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -569,11 +557,9 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td>—</td>
 </tr>
 <tr>
 <td>MicroSD reader</td>
-<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -583,6 +569,80 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>—</td>
 <td>—</td>
 <td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="other-boards">Other boards</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Raspberry Pi Pico 2 W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microcontroller</td>
+<td>RP2350A</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>Dual-core 32-bit Cortex-M33F</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>150 MHz</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>4 MB</td>
+</tr>
+<tr>
+<td>SRAM</td>
+<td>520 kB</td>
+</tr>
+<tr>
+<td>SDRAM</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PSRAM</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Logic level</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>CYW43439 Wi-Fi</td>
+</tr>
+<tr>
+<td>Bluetooth</td>
+<td>CYW43439 BLE</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Speaker</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Microphone</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MicroSD reader</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Camera</td>
 <td>—</td>
 </tr>
 </tbody>
