@@ -5874,6 +5874,160 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Lowers the BLE scan intrinsics and emits the scan list only for a program that scans")
+        void shouldLowerBleScanIntrinsicsAndGateTheScanList() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class Scanner {
+                        private static final byte[] ADDRESS = new byte[BluetoothLe.ADDRESS_LENGTH];
+                        private static final byte[] NAME = new byte[32];
+                        public static void main(String[] args) {
+                            BluetoothLe radio = MCU.getBluetoothLe();
+                            int count = radio.scan(3000);
+                            for (int i = 0; i < count; i++) {
+                                radio.scannedAddress(i, ADDRESS);
+                                radio.scannedName(i, NAME);
+                                radio.scannedRssi(i);
+                                radio.scannedManufacturerData(i, NAME);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Scanner", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.Scanner");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_ble_scan", "juno_ble_scanned_address",
+                    "juno_ble_scanned_name", "juno_ble_scanned_rssi", "juno_ble_scanned_manufacturer_data");
+            assertThat(result.runtimeShim()).contains("#include <BLEScan.h>",
+                    "extern \"C\" int32_t juno_ble_scan(int32_t durationMillis)", "juno_ble.scan(true)",
+                    "JunoBLEDevice candidate = juno_ble.available()");
+
+            String connectOnly = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ConnectOnly {
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().disconnect();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ConnectOnly", connectOnly);
+            CompilationResult connectResult = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ConnectOnly");
+            assertThat(connectResult.runtimeShim()).contains("juno_ble_disconnect")
+                    .doesNotContain("juno_ble_scan(", "juno_ble_scanned");
+        }
+
+        @Test
+        @DisplayName("Lowers the BLE advertiser intrinsics on an ESP32 board and emits the advertiser only when used")
+        void shouldLowerBleAdvertiserIntrinsicsOnAnEsp32Board() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class Beacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF, 1, 2};
+                        public static void main(String[] args) {
+                            BluetoothLe radio = MCU.getBluetoothLe();
+                            if (radio.advertise(DATA, DATA.length)) {
+                                radio.stopAdvertising();
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Beacon", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.Beacon");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_ble_advertise", "juno_ble_stop_advertising");
+            assertThat(result.runtimeShim()).contains("#include <BLEAdvertising.h>",
+                    "extern \"C\" int32_t juno_ble_advertise(uint8_t* data, int32_t length)",
+                    "advertisement.setFlags(0x06);", "advertising->setScanResponse(false);");
+
+            String scanOnly = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ScanOnly {
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ScanOnly", scanOnly);
+            CompilationResult scanResult = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ScanOnly");
+            assertThat(scanResult.runtimeShim()).doesNotContain("juno_ble_advertise(", "BLEAdvertising.h");
+        }
+
+        @Test
+        @DisplayName("Rejects the BLE advertiser on a board whose BLE library cannot send raw advertising data")
+        void shouldRejectBleAdvertiserOutsideTheEsp32Boards() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(ArduinoUnoR4WiFiBoard.class)
+                    public final class R4Beacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF};
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().advertise(DATA, DATA.length);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.R4Beacon", source);
+
+            // When / Then
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.R4Beacon"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("cannot broadcast its own BLE advertisement");
+        }
+
+        @Test
+        @DisplayName("Rejects the BLE scan on a board without Bluetooth LE")
+        void shouldRejectBleScanOnABoardWithoutBluetoothLe() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(ArduinoUnoR3Board.class)
+                    public final class R3Scanner {
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.R3Scanner", source);
+
+            // When / Then
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.R3Scanner"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("Bluetooth LE");
+        }
+
+        @Test
         @DisplayName("Lowers the Mouse intrinsics and omits the header when unused")
         void shouldLowerMouseIntrinsicsAndOmitUnusedHeader() throws Exception {
             // Given

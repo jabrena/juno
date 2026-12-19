@@ -11,6 +11,14 @@ static void portENTER_CRITICAL(portMUX_TYPE*) { assert(!inCritical); inCritical 
 static void portEXIT_CRITICAL(portMUX_TYPE*) { assert(inCritical); inCritical = false; }
 static void delay(int ms) { assert(!inCritical && ms > 0); waits++; }
 
+// Arduino's String, as far as the adapter uses it.
+class String {
+  std::string text;
+ public:
+  String(const char* value) : text(value) {}
+  const char* c_str() const { return text.c_str(); }
+};
+
 enum esp_ble_addr_type_t { BLE_ADDR_TYPE_PUBLIC, BLE_ADDR_TYPE_RANDOM };
 class BLEAddress {
   uint8_t bytes[6] = {1, 2, 3, 4, 5, 6};
@@ -62,11 +70,19 @@ class BLEClient {
 class BLEAdvertisedDevice {
  public:
   std::string service;
+  std::string name;
+  int rssi = 0;
+  uint8_t address[6] = {1, 2, 3, 4, 5, 6};
   explicit BLEAdvertisedDevice(std::string uuid) : service(uuid) {}
+  BLEAdvertisedDevice(uint8_t last, std::string name, int rssi) : name(name), rssi(rssi) { address[5] = last; }
+  bool haveName() { return !name.empty(); }
+  std::string getName() { return name; }
+  bool haveRSSI() { return true; }
+  int getRSSI() { return rssi; }
   bool isAdvertisingService(BLEUUID uuid) { return service == uuid.value; }
   bool haveManufacturerData() { return true; }
   std::string getManufacturerData() { return std::string("\x97\x03\x00\x40", 4); }
-  BLEAddress getAddress() { return BLEAddress(); }
+  BLEAddress getAddress() { return BLEAddress(address); }
   esp_ble_addr_type_t getAddressType() { return BLE_ADDR_TYPE_RANDOM; }
 };
 class BLEAdvertisedDeviceCallbacks {
@@ -80,8 +96,14 @@ class BLEScan {
   bool active = false;
   uint32_t duration = 0;
   uint32_t elapsed = 0;
+  bool duplicates = false;
+  int clears = 0;
   void setActiveScan(bool) {}
-  void setAdvertisedDeviceCallbacks(BLEAdvertisedDeviceCallbacks* cb, bool) { callbacks = cb; }
+  void clearResults() { clears++; }
+  void setAdvertisedDeviceCallbacks(BLEAdvertisedDeviceCallbacks* cb, bool wantDuplicates) {
+    callbacks = cb;
+    duplicates = wantDuplicates;
+  }
   bool start(uint32_t seconds, void (*)(BLEScanResults), bool) {
     duration = seconds;
     elapsed = 0;
@@ -94,6 +116,9 @@ class BLEScan {
   }
   void advertise(const char* uuid) {
     if (active) callbacks->onResult(BLEAdvertisedDevice(uuid));
+  }
+  void advertiseDevice(uint8_t last, const char* name, int rssi) {
+    if (active) callbacks->onResult(BLEAdvertisedDevice(last, name, rssi));
   }
   void stop() { active = false; }
 };
@@ -138,5 +163,28 @@ int main() {
   assert(characteristic.remote->response);
   hub.disconnect();
   assert(!hub.connected());
+
+  // BluetoothLe.scan: every advertiser is reported, whatever its services, with its address, name and RSSI.
+  assert(juno_ble.scan(true) == 1);
+  assert(scan->active && scan->duplicates);
+  scan->advertiseDevice(0x10, "Juno", -42);
+  scan->advertiseDevice(0x11, "", -70);
+  JunoBLEDevice first = juno_ble.available();
+  assert(first);
+  assert(strcmp(first.address().c_str(), "01:02:03:04:05:10") == 0);
+  assert(strcmp(first.localName().c_str(), "Juno") == 0);
+  assert(first.rssi() == -42);
+  uint8_t data[8];
+  assert(first.manufacturerData(data, 8) == 4 && data[0] == 0x97 && data[1] == 0x03);
+  JunoBLEDevice second = juno_ble.available();
+  assert(second && second.localName().c_str()[0] == '\0' && second.rssi() == -70);
+  assert(!juno_ble.available());
+  juno_ble.stopScan();
+  assert(!scan->active);
+  // A later service scan filters again: an unrelated advertiser is no longer reported.
+  juno_ble.scanForUuid("lego-service");
+  scan->advertiseDevice(0x12, "Other", -50);
+  assert(!juno_ble.available());
+  juno_ble.stopScan();
   return 0;
 }

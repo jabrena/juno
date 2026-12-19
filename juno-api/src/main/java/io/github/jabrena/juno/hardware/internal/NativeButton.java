@@ -27,7 +27,7 @@ public final class NativeButton implements Button {
 
     /**
      * The board's buttons, in the board's order: on the T-Display-S3, BOOT (GPIO0) then KEY (GPIO14), or on the Chain
-     * Captain, A (GPIO1), B (GPIO4), C (GPIO5), then the PMIC-managed power button. The switch is on
+     * Captain, PREV (GPIO1), OK (GPIO4), NEXT (GPIO5), then the PMIC-managed power button. The switch is on
      * {@code MCU.getBoardModel()} itself so the compiler folds it and links only the target's arm.
      */
     private static Button[] forBoard() {
