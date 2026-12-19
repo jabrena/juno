@@ -71,25 +71,34 @@ public final class ChainCaptainBleScan {
         boolean detail = false;
         showList(display, radio, count, selected, top, rows);
         while (true) {
-            boolean previous = buttons[BUTTON_PREVIOUS].wasPressed();
-            boolean ok = buttons[BUTTON_OK].wasPressed();
-            boolean next = buttons[BUTTON_NEXT].wasPressed();
             boolean rescan = buttons[POWER_BUTTON].wasPressed();
+            int pressed = pressedButton(buttons);
             if (rescan) {
                 count = scan(display, radio);
                 selected = 0;
                 top = 0;
                 detail = false;
                 showList(display, radio, count, selected, top, rows);
-            } else if (ok && count > 0) {
+            } else if (pressed == BUTTON_OK && count > 0) {
                 detail = !detail;
+                Serial.println(detail ? "button OK: detail" : "button OK: list");
                 if (detail) {
                     showDetail(display, radio, count, selected);
                 } else {
                     showList(display, radio, count, selected, top, rows);
                 }
-            } else if ((previous || next) && count > 0) {
-                selected = previous ? (selected + count - 1) % count : (selected + 1) % count;
+            } else if (pressed == BUTTON_PREVIOUS && count > 0) {
+                selected = (selected + count - 1) % count;
+                Serial.println("button PREV: previous");
+                if (detail) {
+                    showDetail(display, radio, count, selected);
+                } else {
+                    top = Math.min(Math.max(top, selected - rows + 1), selected);
+                    showList(display, radio, count, selected, top, rows);
+                }
+            } else if (pressed == BUTTON_NEXT && count > 0) {
+                selected = (selected + 1) % count;
+                Serial.println("button NEXT: next");
                 if (detail) {
                     showDetail(display, radio, count, selected);
                 } else {
@@ -99,6 +108,20 @@ public final class ChainCaptainBleScan {
             }
             Delay.millis(10);
         }
+    }
+
+    /** Returns exactly one user-button index, preserving the board mapping 0=PREV, 1=OK, 2=NEXT. */
+    private static int pressedButton(Button[] buttons) {
+        if (buttons[BUTTON_PREVIOUS].wasPressed()) {
+            return BUTTON_PREVIOUS;
+        }
+        if (buttons[BUTTON_OK].wasPressed()) {
+            return BUTTON_OK;
+        }
+        if (buttons[BUTTON_NEXT].wasPressed()) {
+            return BUTTON_NEXT;
+        }
+        return -1;
     }
 
     private static int scan(Display display, BluetoothLe radio) {
