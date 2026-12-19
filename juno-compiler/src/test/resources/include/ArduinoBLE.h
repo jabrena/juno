@@ -11,6 +11,15 @@
 class BLEDevice;
 class BLECharacteristic;
 
+class String {
+public:
+    String(const char* text) : text(text == nullptr ? "" : text) {}
+    const char* c_str() const { return text; }
+
+private:
+    const char* text;
+};
+
 enum BLECharacteristicEvent {
     BLESubscribed = 0,
     BLEUnsubscribed = 1,
@@ -42,6 +51,23 @@ inline int writes = 0;
 inline Message pending[kMaxMessages];
 inline int pendingCount = 0;
 inline Message value = {};
+
+// Advertisements BLE.scan() reports, in order, through BLE.available(); tests script them with advertise().
+constexpr int kMaxAdvertisements = 64;
+struct Advertisement {
+    const char* address;
+    const char* name;
+    int rssi;
+};
+inline Advertisement advertisements[kMaxAdvertisements];
+inline int advertisementCount = 0;
+inline int advertisementNext = 0;
+inline bool scanningAll = false;
+inline bool scanStopped = false;
+
+inline void advertise(const char* address, const char* name, int rssi) {
+    advertisements[advertisementCount++] = {address, name, rssi};
+}
 
 inline void notify(const uint8_t* bytes, int length) {
     memcpy(pending[pendingCount].bytes, bytes, length);
@@ -90,7 +116,16 @@ class BLEDevice {
 public:
     BLEDevice() {}
     explicit BLEDevice(bool valid) : valid(valid) {}
+    BLEDevice(bool valid, int advertisement) : valid(valid), advertisement(advertisement) {}
     virtual ~BLEDevice() {}
+
+    virtual String address() const {
+        return String(advertisement < 0 ? "" : junofake::advertisements[advertisement].address);
+    }
+    String localName() const {
+        return String(advertisement < 0 ? "" : junofake::advertisements[advertisement].name);
+    }
+    virtual int rssi() { return advertisement < 0 ? 0 : junofake::advertisements[advertisement].rssi; }
 
     virtual bool connected() const { return valid && junofake::connected; }
 
@@ -120,11 +155,7 @@ public:
 
 private:
     bool valid = false;
-};
-
-class String {
-public:
-    String(const char*) {}
+    int advertisement = -1;
 };
 
 class BLELocalDevice {
@@ -141,9 +172,26 @@ public:
         junofake::pendingCount = 0;
     }
 
-    virtual int scanForUuid(String, bool = false) { return 1; }
-    virtual void stopScan() {}
-    virtual BLEDevice available() { return BLEDevice(true); }
+    virtual int scan(bool = false) {
+        junofake::scanningAll = true;
+        junofake::scanStopped = false;
+        junofake::advertisementNext = 0;
+        return 1;
+    }
+    virtual int scanForUuid(String, bool = false) {
+        junofake::scanningAll = false;
+        return 1;
+    }
+    virtual void stopScan() { junofake::scanStopped = true; }
+    virtual BLEDevice available() {
+        if (!junofake::scanningAll) {
+            return BLEDevice(true);
+        }
+        if (junofake::advertisementNext == junofake::advertisementCount) {
+            return BLEDevice();
+        }
+        return BLEDevice(true, junofake::advertisementNext++);
+    }
 };
 
 inline BLELocalDevice BLE;

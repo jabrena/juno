@@ -6,14 +6,55 @@ package io.github.jabrena.juno.hardware.net;
  * {@link io.github.jabrena.juno.remote.lego.poweredup.RemotePoweredUpHub}, frames its own messages.
  *
  * <p>It exists only on the boards with a BLE adapter: UNO R4 WiFi
- * ({@link io.github.jabrena.juno.hardware.MCU#getBluetoothLe()}), Nano ESP32, AI Thinker ESP32-CAM, M5Stack
- * Cardputer and Raspberry Pi Pico 2 W. The UNO R3 has none, so the compiler rejects those accessor
- * calls. Get it once, at startup, and pass it to the protocols built on it.
+ * ({@link io.github.jabrena.juno.hardware.MCU#getBluetoothLe()}), Portenta H7, Nano ESP32, AI Thinker ESP32-CAM,
+ * M5Stack Cardputer, M5Stack Chain Captain, LILYGO T-Display-S3 and Raspberry Pi Pico 2 W. The UNO R3 has none, so
+ * the compiler rejects those accessor calls. Get it once, at startup, and pass it to the protocols built on it.
  *
  * <p>The radio holds one connection at a time. Its messages are copied through caller-owned byte arrays, so the calls
  * allocate nothing.
+ *
+ * <p>It can also list the devices around it: {@link #scan} listens to every advertisement for a while, and the
+ * {@code scanned*} methods then read each device it heard, strongest signal first.
  */
 public interface BluetoothLe {
+    /** The most devices one {@link #scan} keeps; a device first heard after the list is full is left out. */
+    int SCAN_CAPACITY = 24;
+
+    /** The length of a {@link #scannedAddress} in bytes: six hex pairs separated by colons. */
+    int ADDRESS_LENGTH = 17;
+
+    /**
+     * Listens for {@code durationMillis} to every device that advertises, without connecting to any, and keeps up to
+     * {@link #SCAN_CAPACITY} of them, sorted by signal strength, strongest first. Each call starts a new list.
+     *
+     * @return how many devices were heard, or {@code -1} when the radio could not start
+     */
+    int scan(int durationMillis);
+
+    /**
+     * Copies the address of the scanned device {@code index} into {@code address}, as ASCII text such as
+     * {@code 90:84:2b:4e:5f:12} ({@link #ADDRESS_LENGTH} bytes), truncated to the array's length.
+     *
+     * @return how many bytes were copied, or 0 when {@code index} is not a scanned device
+     */
+    int scannedAddress(int index, byte[] address);
+
+    /**
+     * Copies the name the scanned device {@code index} advertises into {@code name}, as UTF-8 bytes, truncated to the
+     * array's length.
+     *
+     * @return how many bytes were copied: 0 when the device advertises no name or {@code index} is not a scanned device
+     */
+    int scannedName(int index, byte[] name);
+
+    /**
+     * The signal strength of the scanned device {@code index}, from its latest advertisement.
+     *
+     * @return the RSSI in dBm (closer to 0 is stronger), or 0 when {@code index} is not a scanned device or the radio
+     *     does not report it (Raspberry Pi Pico 2 W)
+     */
+    int scannedRssi(int index);
+
     /**
      * Scans for the first device advertising {@code serviceUuid}, connects to it, and subscribes to notifications on
      * {@code characteristicUuid}. Waits at most {@code timeoutMillis}, or indefinitely when it is zero or negative.

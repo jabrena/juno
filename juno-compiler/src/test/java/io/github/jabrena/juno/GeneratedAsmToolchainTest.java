@@ -2338,6 +2338,94 @@ class GeneratedAsmToolchainTest {
         assertThat(run.exitValue()).as("runtime exit code (the failing check); output: " + output).isEqualTo(0);
     }
 
+    /**
+     * Runs the generated BLE scan shim on the host against the fake {@code ArduinoBLE.h}: a device heard twice is
+     * listed once with its newest signal strength and the name its later scan response brought, the list comes back
+     * strongest first, the copies honor the caller's capacity, and an index past the list reads as nothing.
+     */
+    @Test
+    @DisplayName("The generated BLE scan shim lists each device once, strongest first, through the fake ArduinoBLE")
+    void shouldListScannedDevicesThroughTheFakeArduinoBle() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                public final class BleScanRuntime {
+                    private static final byte[] TEXT = new byte[32];
+                    public static void main(String[] args) {
+                        BluetoothLe radio = MCU.getBluetoothLe();
+                        int count = radio.scan(1);
+                        radio.scannedAddress(count, TEXT);
+                        radio.scannedName(count, TEXT);
+                        radio.scannedRssi(count);
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.BleScanRuntime", source);
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.BleScanRuntime");
+        Path sketch = temporaryDirectory.resolve("BleScanRuntime.cpp");
+        String harness = """
+
+                #include <stdio.h>
+                #include <string.h>
+
+                // Provided by the generated entry-point assembly on a board; see the JSON runtime test.
+                extern "C" {
+                  uintptr_t juno_gc_stack_top;
+                  uint8_t juno_gc_static_start;
+                  uint8_t juno_gc_static_end;
+                }
+
+                int main() {
+                  uint8_t stackTopMarker;
+                  juno_gc_stack_top = reinterpret_cast<uintptr_t>(&stackTopMarker);
+                  uint8_t text[32];
+
+                  junofake::advertise("aa:aa:aa:aa:aa:01", "", -80);
+                  junofake::advertise("aa:aa:aa:aa:aa:02", "Juno", -40);
+                  junofake::advertise("aa:aa:aa:aa:aa:01", "Sensor", -60);  // same device, closer, now named
+                  if (juno_ble_scan(0) != 2) return 1;
+                  if (!junofake::scanStopped) return 2;
+
+                  if (juno_ble_scanned_rssi(0) != -40 || juno_ble_scanned_rssi(1) != -60) return 3;
+                  if (juno_ble_scanned_address(0, text, 32) != 17 || memcmp(text, "aa:aa:aa:aa:aa:02", 17) != 0) return 4;
+                  if (juno_ble_scanned_name(0, text, 32) != 4 || memcmp(text, "Juno", 4) != 0) return 5;
+                  if (juno_ble_scanned_name(1, text, 32) != 6 || memcmp(text, "Sensor", 6) != 0) return 6;
+                  if (juno_ble_scanned_name(1, text, 3) != 3 || memcmp(text, "Sen", 3) != 0) return 7;
+                  if (juno_ble_scanned_address(2, text, 32) != 0 || juno_ble_scanned_rssi(2) != 0) return 8;
+                  if (juno_ble_scanned_name(-1, text, 32) != 0) return 9;
+
+                  // A new scan starts a new list.
+                  junofake::advertisementCount = 0;
+                  if (juno_ble_scan(0) != 0 || juno_ble_scanned_rssi(0) != 0) return 10;
+                  return 0;
+                }
+                """;
+        Files.writeString(sketch, result.runtimeShim() + harness, StandardCharsets.UTF_8);
+        Path executable = temporaryDirectory.resolve("ble-scan-runtime");
+
+        // When
+        Process compile = new ProcessBuilder(compiler, "-std=c++17", "-x", "c++",
+                "-Isrc/test/resources/include", sketch.toString(), "-o", executable.toString())
+                .redirectErrorStream(true)
+                .start();
+        boolean compiled = compile.waitFor(20, TimeUnit.SECONDS);
+        Assumptions.assumeTrue(compiled, "C++ compiler timed out");
+        String diagnostics = new String(compile.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(compile.exitValue()).as(diagnostics).isEqualTo(0);
+
+        Process run = new ProcessBuilder(executable.toString()).redirectErrorStream(true).start();
+        boolean finished = run.waitFor(20, TimeUnit.SECONDS);
+        Assumptions.assumeTrue(finished, "Generated BLE scan runtime test timed out");
+        String output = new String(run.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+
+        // Then
+        assertThat(run.exitValue()).as("runtime exit code (the failing check); output: " + output).isEqualTo(0);
+    }
+
     /** Reaches every supported {@code java.lang.Math} overload, so the shim carries all of their helpers. */
     private static final String MATH_EVERYTHING = """
             package demo;

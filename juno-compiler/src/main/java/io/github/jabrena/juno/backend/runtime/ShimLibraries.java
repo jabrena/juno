@@ -136,9 +136,20 @@ public final class ShimLibraries {
                   static void juno_ble_wait() {
                   }""";
         // Continuation lines line up with the ${JUNO_BLE_WAIT} placeholder's column in the template.
-        return runtimeSource.load("common/ble-central.cpp")
-                .replace("${JUNO_BLE_WAIT}", wait.replace("\n", "\n                "))
-                .replace("BLEDevice", names.device())
+        return withBleNames(runtimeSource.load("common/ble-central.cpp")
+                .replace("${JUNO_BLE_WAIT}", wait.replace("\n", "\n                ")), names);
+    }
+
+    /**
+     * {@code BluetoothLe.scan} and its {@code scanned*} reads over the BLE central {@code names} of the core; needs
+     * {@link #bleCentralHelpers(boolean, CoreRuntime.BleNames)} first.
+     */
+    String bleScanHelpers(CoreRuntime.BleNames names) {
+        return withBleNames(runtimeSource.load("common/ble-scan.cpp"), names);
+    }
+
+    private String withBleNames(String source, CoreRuntime.BleNames names) {
+        return source.replace("BLEDevice", names.device())
                 .replace("BLECharacteristic", names.characteristic())
                 .replace("BLE.", names.central() + ".");
     }
