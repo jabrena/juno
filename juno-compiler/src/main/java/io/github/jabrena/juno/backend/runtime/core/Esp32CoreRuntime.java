@@ -588,6 +588,11 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return new BleNames("JunoBLEDevice", "JunoBLECharacteristic", "juno_ble");
     }
 
+    @Override
+    public String bleAdvertiserHelpers() {
+        return runtimeSource.load("esp32/ble-advertiser.cpp");
+    }
+
     /**
      * The core's BLE server and HID device. Not its {@code HIDKeyboardTypes.h}: the adapter carries its own US layout,
      * since that header's enumerators clash with M5Cardputer's keyboard macros.

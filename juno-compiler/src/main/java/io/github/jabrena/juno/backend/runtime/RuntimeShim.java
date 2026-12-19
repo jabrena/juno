@@ -393,6 +393,12 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleHelpers());
             shim.append(shimLibraries.bleCentralHelpers(uses(ShimFeature.THREADS), core.bleNames()));
+            if (uses(ShimFeature.BLUETOOTH_LE_SCAN)) {
+                shim.append(shimLibraries.bleScanHelpers(core.bleNames()));
+            }
+            if (uses(ShimFeature.BLUETOOTH_LE_ADVERTISING)) {
+                shim.append(core.bleAdvertiserHelpers());
+            }
         }
         if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
             shim.append(core.bleKeyboardHelpers());

@@ -926,10 +926,6 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
         shim(Intrinsic.M5_MICROPHONE_RECORD, "juno_m5_microphone_record", Result.WORD,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
-        shim(Intrinsic.M5_POWER_BUTTON_IS_PRESSED, "juno_m5_power_button_is_pressed", Result.WORD, List.of(),
-                ShimFeature.M5_DEVICE, ShimFeature.M5_BUTTON);
-        shim(Intrinsic.M5_POWER_BUTTON_WAS_PRESSED, "juno_m5_power_button_was_pressed", Result.WORD, List.of(),
-                ShimFeature.M5_DEVICE, ShimFeature.M5_BUTTON);
         shim(Intrinsic.M5_BATTERY_LEVEL_PERCENT, "juno_m5_battery_level_percent", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
         shim(Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, "juno_m5_battery_voltage_millivolts", Result.WORD, List.of(),
@@ -960,6 +956,20 @@ public final class IntrinsicLowering {
         shim(Intrinsic.BLE_WRITE, "juno_ble_write", Result.NONE, List.of(arg(0), arg(1)), ShimFeature.BLUETOOTH_LE);
         shim(Intrinsic.BLE_READ, "juno_ble_read", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.BLUETOOTH_LE);
         shim(Intrinsic.BLE_DISCONNECT, "juno_ble_disconnect", Result.NONE, List.of(), ShimFeature.BLUETOOTH_LE);
+        shim(Intrinsic.BLE_SCAN, "juno_ble_scan", Result.WORD, List.of(arg(0)), ShimFeature.BLUETOOTH_LE,
+                ShimFeature.BLUETOOTH_LE_SCAN);
+        shim(Intrinsic.BLE_SCANNED_ADDRESS, "juno_ble_scanned_address", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN);
+        shim(Intrinsic.BLE_SCANNED_NAME, "juno_ble_scanned_name", Result.WORD, List.of(arg(0), arg(1), arg(2)),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN);
+        shim(Intrinsic.BLE_SCANNED_RSSI, "juno_ble_scanned_rssi", Result.WORD, List.of(arg(0)),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN);
+        shim(Intrinsic.BLE_SCANNED_MANUFACTURER_DATA, "juno_ble_scanned_manufacturer_data", Result.WORD,
+                List.of(arg(0), arg(1), arg(2)), ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN);
+        shim(Intrinsic.BLE_ADVERTISE, "juno_ble_advertise", Result.WORD, List.of(arg(0), arg(1)),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_ADVERTISING);
+        shim(Intrinsic.BLE_STOP_ADVERTISING, "juno_ble_stop_advertising", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_ADVERTISING);
         shim(Intrinsic.BLE_KEYBOARD_BEGIN, "juno_ble_keyboard_begin", Result.NONE, parameters(List.of(0), 0),
                 ShimFeature.BLUETOOTH_KEYBOARD);
         shim(Intrinsic.BLE_KEYBOARD_IS_CONNECTED, "juno_ble_keyboard_is_connected", Result.WORD, List.of(),

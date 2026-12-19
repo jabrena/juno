@@ -63,15 +63,31 @@ class JunoPicoBleCharacteristic {
   }
 };
 
+static constexpr int JUNO_PICO_BLE_NAME_BYTES = 32;
+
 class JunoPicoBleDevice {
  public:
-  BLEAddress address;
+  BLEAddress remoteAddress;
   bool valid = false;
   uint8_t manufacturer[JUNO_PICO_BLE_BYTES] = {};
   int32_t manufacturerLength = 0;
+  char name[JUNO_PICO_BLE_NAME_BYTES] = {};
 
   explicit operator bool() const {
     return valid;
+  }
+
+  String address() {
+    return remoteAddress.toString();
+  }
+
+  String localName() const {
+    return String(name);
+  }
+
+  // BTstack's scan report keeps each advertisement's RSSI private, so the Pico reports none.
+  int rssi() const {
+    return 0;
   }
 
   int manufacturerDataLength() const {
@@ -87,7 +103,7 @@ class JunoPicoBleDevice {
   bool connect() {
     if (!valid) return false;
     juno_pico_ble_client = BLE.client();
-    return juno_pico_ble_client != nullptr && juno_pico_ble_client->connect(address);
+    return juno_pico_ble_client != nullptr && juno_pico_ble_client->connect(remoteAddress);
   }
 
   bool discoverService(const char* uuid) {
@@ -117,6 +133,8 @@ class JunoPicoBleDevice {
 
 static BLEScanReport* juno_pico_ble_scan_results = nullptr;
 static BLEScanReport::iterator juno_pico_ble_scan_next;
+// BluetoothLe.scan's mode: every advertiser, whatever its services, scanned again second by second until stopScan().
+static bool juno_pico_ble_scan_all = false;
 
 class JunoPicoBle {
  public:
@@ -144,17 +162,32 @@ class JunoPicoBle {
   }
 
   void scanForUuid(const char* uuid) {
+    juno_pico_ble_scan_all = false;
     BLE.clearScan();
     juno_pico_ble_scan_results = BLE.scan(BLEUUID(String(uuid)), 1);
     juno_pico_ble_scan_next = juno_pico_ble_scan_results->begin();
   }
 
+  int scan(bool) {
+    juno_pico_ble_scan_all = true;
+    scanAll();
+    return 1;
+  }
+
   JunoPicoBleDevice available() {
     JunoPicoBleDevice device;
+    if (juno_pico_ble_scan_all && juno_pico_ble_scan_results != nullptr
+        && juno_pico_ble_scan_next == juno_pico_ble_scan_results->end()) {
+      scanAll();
+    }
     if (juno_pico_ble_scan_results == nullptr || juno_pico_ble_scan_next == juno_pico_ble_scan_results->end()) return device;
     BLEAdvertising& advertisement = *juno_pico_ble_scan_next++;
     device.valid = true;
-    device.address = advertisement.getAddress();
+    device.remoteAddress = advertisement.getAddress();
+    const char* name = advertisement.getName();
+    if (name != nullptr) {
+      strncpy(device.name, name, JUNO_PICO_BLE_NAME_BYTES - 1);
+    }
     const uint8_t* manufacturer = nullptr;
     int length = advertisement.getManufacturerData(&manufacturer);
     device.manufacturerLength = length < JUNO_PICO_BLE_BYTES ? length : JUNO_PICO_BLE_BYTES;
@@ -165,6 +198,15 @@ class JunoPicoBle {
   }
 
   void stopScan() {
+    juno_pico_ble_scan_all = false;
+  }
+
+ private:
+  // One blocking second of active scanning; the caller's loop gives up once its own duration has passed.
+  void scanAll() {
+    BLE.clearScan();
+    juno_pico_ble_scan_results = BLE.scan(1, true);
+    juno_pico_ble_scan_next = juno_pico_ble_scan_results->begin();
   }
 };
 

@@ -37,6 +37,23 @@ static JunoBleAddressType juno_ble_found_type = JUNO_BLE_ADDRESS_PUBLIC;
 static uint8_t juno_ble_found_manufacturer[JUNO_BLE_BYTES];
 static int32_t juno_ble_found_manufacturer_length = 0;
 
+// BluetoothLe.scan's mode, started by scan(): every advertisement, whatever its services, waits in a small queue for
+// available(), with its name and signal strength; a full queue drops the newest one, which a later report brings back.
+static const int JUNO_BLE_ADVERTISED_NAME_BYTES = 32;
+static const int JUNO_BLE_ADVERTISED_QUEUE = 16;
+struct JunoBleAdvertised {
+  uint8_t address[6];
+  JunoBleAddressType type;
+  char name[JUNO_BLE_ADVERTISED_NAME_BYTES];
+  int32_t rssi;
+  uint8_t manufacturer[JUNO_BLE_BYTES];
+  int32_t manufacturerLength;
+};
+static bool juno_ble_scan_all = false;
+static JunoBleAdvertised juno_ble_advertised_queue[JUNO_BLE_ADVERTISED_QUEUE];
+static int32_t juno_ble_advertised_head = 0;
+static int32_t juno_ble_advertised_count = 0;
+
 // One hub at a time: its client, the service the program discovered on it, and the characteristic that notifies.
 static BLEClient* juno_ble_client = nullptr;
 static BLERemoteService* juno_ble_service = nullptr;
@@ -102,13 +119,31 @@ class JunoBLECharacteristic {
 class JunoBLEDevice {
  public:
   bool valid = false;
-  uint8_t address[6] = {0, 0, 0, 0, 0, 0};
+  uint8_t addressBytes[6] = {0, 0, 0, 0, 0, 0};
   JunoBleAddressType addressType = JUNO_BLE_ADDRESS_PUBLIC;
   uint8_t manufacturer[JUNO_BLE_BYTES] = {};
   int32_t manufacturerLength = 0;
+  char name[JUNO_BLE_ADVERTISED_NAME_BYTES] = {};
+  int32_t signal = 0;
 
   explicit operator bool() const {
     return valid;
+  }
+
+  // The address as ArduinoBLE writes it: lower-case hex pairs, colon-separated, in display order.
+  String address() const {
+    char text[18];
+    snprintf(text, sizeof(text), "%02x:%02x:%02x:%02x:%02x:%02x", addressBytes[0], addressBytes[1], addressBytes[2],
+             addressBytes[3], addressBytes[4], addressBytes[5]);
+    return String(text);
+  }
+
+  String localName() const {
+    return String(name);
+  }
+
+  int rssi() const {
+    return signal;
   }
 
   int manufacturerDataLength() const {
@@ -126,7 +161,7 @@ class JunoBLEDevice {
   bool connect() {
     if (!valid) return false;
     if (juno_ble_client == nullptr) juno_ble_client = BLEDevice::createClient();
-    return juno_ble_client->connect(BLEAddress(address), addressType);
+    return juno_ble_client->connect(BLEAddress(addressBytes), addressType);
   }
 
   bool discoverService(const char* uuid) {
@@ -157,6 +192,10 @@ class JunoBLEDevice {
 class JunoBleScanCallbacks : public BLEAdvertisedDeviceCallbacks {
  public:
   void onResult(BLEAdvertisedDevice advertised) override {
+    if (juno_ble_scan_all) {
+      queueAdvertised(advertised);
+      return;
+    }
     if (!advertised.isAdvertisingService(BLEUUID(juno_ble_scan_uuid.c_str()))) return;
     std::string manufacturer;
     if (advertised.haveManufacturerData()) {
@@ -170,6 +209,34 @@ class JunoBleScanCallbacks : public BLEAdvertisedDeviceCallbacks {
     memcpy(juno_ble_found_manufacturer, manufacturer.data(), stored);
     juno_ble_found_manufacturer_length = stored;
     juno_ble_found = true;
+    portEXIT_CRITICAL(&juno_ble_mux);
+  }
+
+ private:
+  static void queueAdvertised(BLEAdvertisedDevice& advertised) {
+    JunoBleAdvertised heard = {};
+    juno_ble_address_from_text(advertised.getAddress().toString(), heard.address);
+    heard.type = advertised.getAddressType();
+    heard.rssi = advertised.haveRSSI() ? advertised.getRSSI() : 0;
+    if (advertised.haveName()) {
+      auto name = advertised.getName();
+      size_t length = name.length() < JUNO_BLE_ADVERTISED_NAME_BYTES - 1 ? name.length()
+                                                                         : JUNO_BLE_ADVERTISED_NAME_BYTES - 1;
+      memcpy(heard.name, name.c_str(), length);
+      heard.name[length] = '\0';
+    }
+    if (advertised.haveManufacturerData()) {
+      auto data = advertised.getManufacturerData();
+      int32_t stored = data.length() < JUNO_BLE_BYTES ? static_cast<int32_t>(data.length()) : JUNO_BLE_BYTES;
+      memcpy(heard.manufacturer, data.c_str(), stored);
+      heard.manufacturerLength = stored;
+    }
+    portENTER_CRITICAL(&juno_ble_mux);
+    if (juno_ble_advertised_count < JUNO_BLE_ADVERTISED_QUEUE) {
+      int32_t slot = (juno_ble_advertised_head + juno_ble_advertised_count) % JUNO_BLE_ADVERTISED_QUEUE;
+      juno_ble_advertised_queue[slot] = heard;
+      juno_ble_advertised_count++;
+    }
     portEXIT_CRITICAL(&juno_ble_mux);
   }
 };
@@ -214,6 +281,7 @@ class JunoBLEBle {
   void scanForUuid(const char* uuid) {
     juno_ble_scan_uuid = uuid;
     portENTER_CRITICAL(&juno_ble_mux);
+    juno_ble_scan_all = false;
     juno_ble_found = false;
     portEXIT_CRITICAL(&juno_ble_mux);
     BLEScan* scan = BLEDevice::getScan();
@@ -223,13 +291,43 @@ class JunoBLEBle {
     scan->start(0, nullptr, false);
   }
 
+  // Every advertisement from now until stopScan(), whatever its services, for BluetoothLe.scan. A report per
+  // advertisement when withDuplicates, so signal strengths stay current.
+  int scan(bool withDuplicates) {
+    portENTER_CRITICAL(&juno_ble_mux);
+    juno_ble_scan_all = true;
+    juno_ble_advertised_head = 0;
+    juno_ble_advertised_count = 0;
+    juno_ble_found = false;
+    portEXIT_CRITICAL(&juno_ble_mux);
+    BLEScan* scan = BLEDevice::getScan();
+    scan->clearResults();
+    scan->setActiveScan(true);
+    scan->setAdvertisedDeviceCallbacks(&juno_ble_scan_callbacks, withDuplicates);
+    scan->start(0, nullptr, false);
+    return 1;
+  }
+
   // The advertisement found since the last call, or an invalid device when there is none.
   JunoBLEDevice available() {
     JunoBLEDevice device;
     portENTER_CRITICAL(&juno_ble_mux);
-    if (juno_ble_found) {
+    if (juno_ble_scan_all) {
+      if (juno_ble_advertised_count > 0) {
+        const JunoBleAdvertised& heard = juno_ble_advertised_queue[juno_ble_advertised_head];
+        device.valid = true;
+        memcpy(device.addressBytes, heard.address, 6);
+        device.addressType = heard.type;
+        memcpy(device.name, heard.name, JUNO_BLE_ADVERTISED_NAME_BYTES);
+        device.signal = heard.rssi;
+        memcpy(device.manufacturer, heard.manufacturer, heard.manufacturerLength);
+        device.manufacturerLength = heard.manufacturerLength;
+        juno_ble_advertised_head = (juno_ble_advertised_head + 1) % JUNO_BLE_ADVERTISED_QUEUE;
+        juno_ble_advertised_count--;
+      }
+    } else if (juno_ble_found) {
       device.valid = true;
-      memcpy(device.address, juno_ble_found_address, 6);
+      memcpy(device.addressBytes, juno_ble_found_address, 6);
       device.addressType = juno_ble_found_type;
       memcpy(device.manufacturer, juno_ble_found_manufacturer, juno_ble_found_manufacturer_length);
       device.manufacturerLength = juno_ble_found_manufacturer_length;
@@ -243,7 +341,16 @@ class JunoBLEBle {
   }
 
   void stopScan() {
-    BLEDevice::getScan()->stop();
+    BLEScan* scan = BLEDevice::getScan();
+    scan->stop();
+    if (juno_ble_scan_all) {
+      // The scan-all mode keeps no results of the library's own; the next scanForUuid starts from an empty list.
+      scan->clearResults();
+      portENTER_CRITICAL(&juno_ble_mux);
+      juno_ble_scan_all = false;
+      juno_ble_advertised_count = 0;
+      portEXIT_CRITICAL(&juno_ble_mux);
+    }
   }
 };
 

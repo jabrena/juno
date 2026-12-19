@@ -544,6 +544,14 @@ public interface CoreRuntime {
         return "";
     }
 
+    /**
+     * Core-specific {@code juno_ble_advertise}/{@code juno_ble_stop_advertising} over the core's BLE adapter, emitted
+     * after the BLE central; only the ESP32-family cores provide them.
+     */
+    default String bleAdvertiserHelpers() {
+        throw new IllegalStateException("This core cannot broadcast a BLE advertisement; the linker should have rejected it");
+    }
+
     /** Core-specific headers of the BLE HID keyboard; only the ESP32-family cores provide one. */
     default String bleKeyboardIncludes() {
         throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");

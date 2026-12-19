@@ -34,4 +34,40 @@ public final class NativeBluetoothLe implements BluetoothLe {
 
     @Override
     public native void disconnect();
+
+    @Override
+    public native int scan(int durationMillis);
+
+    @Override
+    public int scannedAddress(int index, byte[] address) {
+        return scannedAddress(index, address, address.length);
+    }
+
+    /** Copies at most {@code capacity} bytes of the scanned device's address: the native side cannot see the length. */
+    private static native int scannedAddress(int index, byte[] address, int capacity);
+
+    @Override
+    public int scannedName(int index, byte[] name) {
+        return scannedName(index, name, name.length);
+    }
+
+    /** Copies at most {@code capacity} bytes of the scanned device's name: the native side cannot see the length. */
+    private static native int scannedName(int index, byte[] name, int capacity);
+
+    @Override
+    public native int scannedRssi(int index);
+
+    @Override
+    public int scannedManufacturerData(int index, byte[] data) {
+        return scannedManufacturerData(index, data, data.length);
+    }
+
+    /** Copies at most {@code capacity} bytes of the scanned device's manufacturer data: the native side cannot see it. */
+    private static native int scannedManufacturerData(int index, byte[] data, int capacity);
+
+    @Override
+    public native boolean advertise(byte[] manufacturerData, int length);
+
+    @Override
+    public native void stopAdvertising();
 }

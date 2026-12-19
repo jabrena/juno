@@ -928,6 +928,7 @@ class BoardTest {
                         && capability != Capability.ONBOARD_SD_CARD
                         && capability != Capability.USB_HOST
                         && capability != Capability.BLUETOOTH_HID
+                        && capability != Capability.BLUETOOTH_ADVERTISING
                         && capability != Capability.OTA)
                 .allMatch(Board.UNO_R4_WIFI::supports);
     }

@@ -54,7 +54,8 @@ public final class AvrRuntimeShim {
 
     /** Shim features this board's runtime does not have; the linker's capability checks normally stop them first. */
     private static final Set<ShimFeature> UNSUPPORTED = EnumSet.of(ShimFeature.LED_MATRIX, ShimFeature.MOUSE,
-            ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_KEYBOARD, ShimFeature.OTA,
+            ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN,
+            ShimFeature.BLUETOOTH_LE_ADVERTISING, ShimFeature.BLUETOOTH_KEYBOARD, ShimFeature.OTA,
             ShimFeature.SMTP, ShimFeature.SYSTEM_ARRAYCOPY);
 
     private final CoreRuntime core;

@@ -4,7 +4,6 @@ static void juno_m5_microphone_release_speaker() {
     M5.Speaker.end();
   }
 }
-
 extern "C" int32_t juno_m5_microphone_begin() {
   juno_m5_begin(false);
   juno_m5_microphone_release_speaker();
@@ -27,21 +26,5 @@ extern "C" int32_t juno_m5_microphone_record(int16_t* samples, int32_t sample_co
   juno_m5_microphone_release_speaker();
   return M5.Mic.record(samples, static_cast<size_t>(sample_count), static_cast<uint32_t>(sample_rate), false) ? 1 : 0;
 }
+// End of microphone runtime.
 
-extern "C" int32_t juno_m5_power_button_is_pressed() {
-  juno_m5_begin(false);
-  M5.update();
-  return M5.BtnPWR.isPressed() ? 1 : 0;
-}
-
-extern "C" int32_t juno_m5_power_button_was_pressed() {
-  juno_m5_begin(false);
-#if defined(ARDUINO_M5STACK_CHAIN_CAPTAIN)
-  // Read and clear the PMIC click event directly.  BtnPWR's wrapper state is
-  // not reliable for the Captain's PMIC-managed power button.
-  return M5.Power.getKeyState() == 2 ? 1 : 0;
-#else
-  M5.update();
-  return M5.BtnPWR.wasPressed() ? 1 : 0;
-#endif
-}
