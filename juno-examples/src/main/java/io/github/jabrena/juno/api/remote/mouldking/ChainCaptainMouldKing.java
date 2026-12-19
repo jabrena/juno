@@ -103,7 +103,7 @@ public final class ChainCaptainMouldKing {
         for (int port = 0; port < motors.length; port++) {
             showRow(display, motors[port], port, selected);
         }
-        footer(display, "PREV select  OK down  NEXT up");
+        footer(display, "PREV motor  OK slower  NEXT faster");
     }
 
     private static void showRow(Display display, MKMotor motor, int port, int selected) {
