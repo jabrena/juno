@@ -4,7 +4,7 @@ description: "Connecting Grove sensors through the Grove Base Shield, Grove Base
 layout: page
 ---
 
-Seeed Studio's [Grove](https://wiki.seeedstudio.com/Grove_System/) system connects sensors with one four-wire cable: `GND`, `VCC`, and two signal wires, the first of which (yellow) carries the module's main signal. Juno reaches a Grove module through the shield or carrier for your board. Pick one below to see its sockets, its API and an example.
+Seeed Studio's [Grove](https://wiki.seeedstudio.com/Grove_System/) system connects sensors with one four-wire cable: `GND`, `VCC`, and two signal wires, the first of which (yellow) carries the module's main signal. Juno reaches a Grove module through the shield or carrier for your board. Pick one below to see its sockets, its API and an example. Grove also supports UART-connected LoRa radios for long-range links.
 
 ## Connect a Grove module
 
@@ -41,3 +41,18 @@ Each sensor has its own page, with its wiring and examples.
 |---|---|---|
 | [OLED 0.96-inch (SSD1315)](oled-ssd1315) | I2C | [`GroveOledSsd1315`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/display/GroveOledSsd1315.java) |
 | [I2C Motor Driver (TB6612FNG)](i2c-motor-driver-tb6612fng) | I2C | [`GroveMotorDriverTb6612fng`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/motor/GroveMotorDriverTb6612fng.java) |
+
+## LoRa radio
+
+The [Grove LoRa Radio](https://wiki.seeedstudio.com/Grove_LoRa_Radio/) is an RFM95/RFM96 transceiver connected through
+a Grove UART socket. [`GroveLoraRadio`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/radio/GroveLoraRadio.java)
+supports 433/868 MHz radio links, allocation-free send and receive buffers, RSSI/SNR readings and raw packets. The
+default modem settings are 125 kHz bandwidth, spreading factor 7 and coding rate 4/5.
+
+The repository includes a producer for a Grove Base Hat on a Portenta H7 and a consumer for a Grove Base Shield on an
+UNO R4 WiFi:
+
+- [`PortentaGroveHatLoraProducer`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/radio/PortentaGroveHatLoraProducer.java)
+- [`UnoR4GroveShieldLoraConsumer`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/radio/UnoR4GroveShieldLoraConsumer.java)
+
+At 868 MHz in Europe, respect the local duty-cycle limit when transmitting.

@@ -117,6 +117,8 @@ items:
         path: "/third-parties/grove-system"
       - title: "LEGO ecosystem"
         path: "/third-parties/lego-ecosystem"
+      - title: "Mould King"
+        path: "/third-parties/mould-king"
       - title: "LEGO Powered Up"
         path: "/third-parties/lego-ecosystem/lego-powered-up"
         hidden: true
@@ -134,6 +136,9 @@ items:
         hidden: true
       - title: "Grove Base Shield"
         path: "/third-parties/grove-system/grove-base-shield"
+        hidden: true
+      - title: "Grove Base Hat"
+        path: "/third-parties/grove-system/grove-base-hat"
         hidden: true
       - title: "Arduino 9 Axis Motion Shield"
         path: "/third-parties/arduino-shields/arduino-9-axis-motion-shield"
@@ -185,6 +190,12 @@ items:
         hidden: true
       - title: "PIR Motion Sensor"
         path: "/third-parties/grove-system/pir-motion-sensor"
+        hidden: true
+      - title: "Dual Button"
+        path: "/third-parties/grove-system/dual-button"
+        hidden: true
+      - title: "Magnetic Rotary Position Sensor (AS5600)"
+        path: "/third-parties/grove-system/magnetic-rotary-position-sensor-as5600"
         hidden: true
       - title: "BMI088 accelerometer and gyroscope"
         path: "/third-parties/grove-system/bmi088-accelerometer-and-gyroscope"
