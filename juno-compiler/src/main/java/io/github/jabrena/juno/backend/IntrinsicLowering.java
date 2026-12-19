@@ -970,6 +970,10 @@ public final class IntrinsicLowering {
                 ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN);
         shim(Intrinsic.BLE_SCANNED_MANUFACTURER_DATA, "juno_ble_scanned_manufacturer_data", Result.WORD,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN);
+        shim(Intrinsic.BLE_ADVERTISE, "juno_ble_advertise", Result.WORD, List.of(arg(0), arg(1)),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_ADVERTISING);
+        shim(Intrinsic.BLE_STOP_ADVERTISING, "juno_ble_stop_advertising", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_ADVERTISING);
         shim(Intrinsic.BLE_KEYBOARD_BEGIN, "juno_ble_keyboard_begin", Result.NONE, parameters(List.of(0), 0),
                 ShimFeature.BLUETOOTH_KEYBOARD);
         shim(Intrinsic.BLE_KEYBOARD_IS_CONNECTED, "juno_ble_keyboard_is_connected", Result.WORD, List.of(),

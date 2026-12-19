@@ -168,6 +168,14 @@ public enum Capability {
             return board.displayName() + " has no Bluetooth LE adapter reachable through ArduinoBLE";
         }
     },
+    /** {@code BluetoothLe.advertise}: the board broadcasts its own manufacturer data as a legacy advertisement. */
+    BLUETOOTH_ADVERTISING("BluetoothLe.advertise") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " cannot broadcast its own BLE advertisement; only the ESP32 boards' BLE "
+                    + "library sends raw advertising data";
+        }
+    },
     /** {@code MCU.getBluetoothKeyboard()}: a HID-over-GATT keyboard on the core's BLE library. */
     BLUETOOTH_HID("BluetoothKeyboard") {
         @Override

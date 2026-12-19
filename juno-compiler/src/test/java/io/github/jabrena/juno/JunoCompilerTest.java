@@ -5930,6 +5930,80 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Lowers the BLE advertiser intrinsics on an ESP32 board and emits the advertiser only when used")
+        void shouldLowerBleAdvertiserIntrinsicsOnAnEsp32Board() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class Beacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF, 1, 2};
+                        public static void main(String[] args) {
+                            BluetoothLe radio = MCU.getBluetoothLe();
+                            if (radio.advertise(DATA, DATA.length)) {
+                                radio.stopAdvertising();
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Beacon", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.Beacon");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_ble_advertise", "juno_ble_stop_advertising");
+            assertThat(result.runtimeShim()).contains("#include <BLEAdvertising.h>",
+                    "extern \"C\" int32_t juno_ble_advertise(uint8_t* data, int32_t length)",
+                    "advertisement.setFlags(0x06);", "advertising->setScanResponse(false);");
+
+            String scanOnly = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class ScanOnly {
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.ScanOnly", scanOnly);
+            CompilationResult scanResult = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ScanOnly");
+            assertThat(scanResult.runtimeShim()).doesNotContain("juno_ble_advertise(", "BLEAdvertising.h");
+        }
+
+        @Test
+        @DisplayName("Rejects the BLE advertiser on a board whose BLE library cannot send raw advertising data")
+        void shouldRejectBleAdvertiserOutsideTheEsp32Boards() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(ArduinoUnoR4WiFiBoard.class)
+                    public final class R4Beacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF};
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().advertise(DATA, DATA.length);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.R4Beacon", source);
+
+            // When / Then
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.R4Beacon"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("cannot broadcast its own BLE advertisement");
+        }
+
+        @Test
         @DisplayName("Rejects the BLE scan on a board without Bluetooth LE")
         void shouldRejectBleScanOnABoardWithoutBluetoothLe() throws Exception {
             // Given
