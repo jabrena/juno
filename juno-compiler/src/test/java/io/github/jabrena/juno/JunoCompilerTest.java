@@ -775,7 +775,7 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Compiles Chain Captain microphone and four-button support through M5Unified")
+        @DisplayName("Compiles Chain Captain microphone and three-button support through M5Unified")
         void shouldCompileChainCaptainMicrophoneAndButtons() throws Exception {
             String source = """
                     package demo;
@@ -790,7 +790,7 @@ class JunoCompilerTest {
                             Button[] buttons = MCU.getButtons();
                             Microphone microphone = MCU.getMicrophone();
                             short[] samples = new short[16];
-                            buttons[3].wasPressed();
+                            buttons[2].wasPressed();
                             microphone.begin();
                             microphone.record(samples, samples.length, 16000);
                             microphone.end();
@@ -802,10 +802,11 @@ class JunoCompilerTest {
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ChainCaptainPeripherals");
 
             assertThat(result.assembly()).contains("juno_m5_microphone_begin", "juno_m5_microphone_record",
-                    "juno_m5_microphone_end", "juno_m5_power_button_was_pressed");
-            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Mic", "M5.BtnPWR", "M5.update()",
-                            "ARDUINO_M5STACK_CHAIN_CAPTAIN", "M5.Power.getKeyState()")
-                    .doesNotContain("M5Cardputer");
+                    "juno_m5_microphone_end").doesNotContain("juno_m5_power_button_was_pressed");
+            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>", "M5.Mic",
+                            "ARDUINO_M5STACK_CHAIN_CAPTAIN")
+                    .doesNotContain("M5Cardputer", "M5.BtnPWR", "M5.Power.getKeyState()",
+                            "juno_m5_power_button_is_pressed", "juno_m5_power_button_was_pressed");
             assertThat(result.report().board()).isEqualTo(Board.M5_CHAIN_CAPTAIN);
         }
 

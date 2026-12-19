@@ -14,8 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * Lists the Bluetooth LE devices the Chain Captain hears, through {@link BluetoothLe#scan}, and shows any one of them
  * in detail. The list view shows every device, strongest signal first, one per line with its advertised name (or, for
  * a device that advertises none, its company and the end of its address) and its RSSI colored by strength; it scrolls,
- * so every device can be reached. PREV and NEXT move the selection, OK opens the detail view, and the power key scans
- * again. The detail view shows the device's name, full address, RSSI, company and every byte of its manufacturer data;
+ * so every device can be reached. PREV and NEXT move the selection and OK opens the detail view. The detail view shows
+ * the device's name, full address, RSSI, company and every byte of its manufacturer data;
  * PREV and NEXT step to the previous and next device, and OK goes back to the list. Each scan, and each device opened, is
  * also reported on USB serial.
  */
@@ -40,7 +40,6 @@ public final class ChainCaptainBleScan {
     private static final int BUTTON_PREVIOUS = 0;
     private static final int BUTTON_OK = 1;
     private static final int BUTTON_NEXT = 2;
-    private static final int POWER_BUTTON = 3;
 
     /** Bluetooth SIG company identifiers often heard around, and a short label for each. */
     private static final int[] COMPANY_IDS = {0x004C, 0x0006, 0x0075, 0x00E0, 0x012D, 0x009E, 0x038F, 0x0397};
@@ -71,15 +70,8 @@ public final class ChainCaptainBleScan {
         boolean detail = false;
         showList(display, radio, count, selected, top, rows);
         while (true) {
-            boolean rescan = buttons[POWER_BUTTON].wasPressed();
             int pressed = pressedButton(buttons);
-            if (rescan) {
-                count = scan(display, radio);
-                selected = 0;
-                top = 0;
-                detail = false;
-                showList(display, radio, count, selected, top, rows);
-            } else if (pressed == BUTTON_OK && count > 0) {
+            if (pressed == BUTTON_OK && count > 0) {
                 detail = !detail;
                 Serial.println(detail ? "button OK: detail" : "button OK: list");
                 if (detail) {
@@ -175,7 +167,7 @@ public final class ChainCaptainBleScan {
             display.setTextColor(Display.WHITE, Display.BLACK);
             display.print("no devices heard");
         }
-        footer(display, "PREV up  OK open  NEXT down  PWR scan again");
+        footer(display, "PREV up  OK open  NEXT down");
     }
 
     private static void showDetail(Display display, BluetoothLe radio, int count, int index) {
@@ -234,7 +226,7 @@ public final class ChainCaptainBleScan {
                 display.print(' ');
             }
         }
-        footer(display, "A prev  B back  C next  PWR scan");
+        footer(display, "PREV prev  OK back  NEXT next");
         reportDevice(radio, index);
     }
 
