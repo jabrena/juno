@@ -121,6 +121,7 @@
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
         <a class="active" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -300,6 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
     <a class="active" href="/juno/third-parties/grove-system">Grove system</a>
     <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="" href="/juno/third-parties/mould-king">Mould King</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -312,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Grove system</h1>
 </header>
     <div class="content-prose">
-<p>Seeed Studio's <a href="https://wiki.seeedstudio.com/Grove_System/">Grove</a> system connects sensors with one four-wire cable: <code>GND</code>, <code>VCC</code>, and two signal wires, the first of which (yellow) carries the module's main signal. Juno reaches a Grove module through the shield or carrier for your board. Pick one below to see its sockets, its API and an example.</p>
+<p>Seeed Studio's <a href="https://wiki.seeedstudio.com/Grove_System/">Grove</a> system connects sensors with one four-wire cable: <code>GND</code>, <code>VCC</code>, and two signal wires, the first of which (yellow) carries the module's main signal. Juno reaches a Grove module through the shield or carrier for your board. Pick one below to see its sockets, its API and an example. Grove also supports UART-connected LoRa radios for long-range links.</p>
 <h2 id="connect-a-grove-module">Connect a Grove module</h2>
 <table>
 <thead>
@@ -479,6 +481,18 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 </tbody>
 </table>
+<h2 id="lora-radio">LoRa radio</h2>
+<p>The <a href="https://wiki.seeedstudio.com/Grove_LoRa_Radio/">Grove LoRa Radio</a> is an RFM95/RFM96 transceiver connected through
+a Grove UART socket. <a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/radio/GroveLoraRadio.java"><code>GroveLoraRadio</code></a>
+supports 433/868 MHz radio links, allocation-free send and receive buffers, RSSI/SNR readings and raw packets. The
+default modem settings are 125 kHz bandwidth, spreading factor 7 and coding rate 4/5.</p>
+<p>The repository includes a producer for a Grove Base Hat on a Portenta H7 and a consumer for a Grove Base Shield on an
+UNO R4 WiFi:</p>
+<ul>
+<li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/radio/PortentaGroveHatLoraProducer.java"><code>PortentaGroveHatLoraProducer</code></a></li>
+<li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/radio/UnoR4GroveShieldLoraConsumer.java"><code>UnoR4GroveShieldLoraConsumer</code></a></li>
+</ul>
+<p>At 868 MHz in Europe, respect the local duty-cycle limit when transmitting.</p>
     </div>
   </section>
 </article>

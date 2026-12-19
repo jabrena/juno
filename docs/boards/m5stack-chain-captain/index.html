@@ -121,6 +121,7 @@
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -319,8 +320,8 @@ document.addEventListener('DOMContentLoaded', function () {
 </header>
     <div class="content-prose">
 <p>The M5Stack Chain Captain is an ESP32-S3R8 controller in the M5Stack Chain family. Juno supports its GPIO, USB serial,
-Wi-Fi, 240 × 240 display, four buttons (A/B/C and PMIC-managed power), speaker, microphone, battery and M5Unified
-internal I²C bus through the usual <code>MCU</code> facade.</p>
+Wi-Fi, Bluetooth LE, 240 × 240 display, four buttons (A/B/C and PMIC-managed power), speaker, microphone, battery and
+M5Unified internal I²C bus through the usual <code>MCU</code> facade.</p>
 <img src="../../images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
 <h2 id="core-specification">Core specification</h2>
 <table>
@@ -381,6 +382,19 @@ internal I²C bus through the usual <code>MCU</code> facade.</p>
 </code></pre>
 <p>The board uses native USB serial. Pass <code>-Djuno.port=&lt;PORT&gt;</code> when flashing a specific connected device, and follow a
 flash with <code>juno:monitor</code> to inspect serial output.</p>
+<h2 id="bluetooth-le-scan">Bluetooth LE scan</h2>
+<p><code>MCU.getBluetoothLe().scan(durationMillis)</code> listens to every advertising device for a while, without connecting, and
+keeps up to <code>BluetoothLe.SCAN_CAPACITY</code> (24) of them, strongest signal first. <code>scannedAddress</code>, <code>scannedName</code> and
+<code>scannedRssi</code> then read each one into caller-owned arrays, so a scan loop allocates nothing.
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainBleScan.java"><code>ChainCaptainBleScan</code></a>
+scans every four seconds and lists the devices on the display, one per line with their name (or the end of their
+address) and RSSI colored by strength, and on USB serial with full addresses:</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.m5stack.ChainCaptainBleScan \
+  -Djuno.board=m5stack-chain-captain -Djuno.port=&lt;PORT&gt;
+</code></pre>
+<p>The scan works on every board with <code>getBluetoothLe()</code>; the Raspberry Pi Pico 2 W reports no RSSI (0), since its BLE
+library keeps it private.</p>
 <p>The board details and pin map are maintained in <a href="https://docs.m5stack.com/en/chain/Chain_Captain">M5Stack's Chain Captain documentation</a>.</p>
     </div>
   </section>
