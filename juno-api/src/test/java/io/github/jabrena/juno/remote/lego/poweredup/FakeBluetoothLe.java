@@ -127,4 +127,13 @@ final class FakeBluetoothLe implements BluetoothLe {
     public int scannedManufacturerData(int index, byte[] data) {
         return 0;
     }
+
+    @Override
+    public boolean advertise(byte[] manufacturerData, int length) {
+        return false;
+    }
+
+    @Override
+    public void stopAdvertising() {
+    }
 }

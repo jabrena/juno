@@ -64,4 +64,10 @@ public final class NativeBluetoothLe implements BluetoothLe {
 
     /** Copies at most {@code capacity} bytes of the scanned device's manufacturer data: the native side cannot see it. */
     private static native int scannedManufacturerData(int index, byte[] data, int capacity);
+
+    @Override
+    public native boolean advertise(byte[] manufacturerData, int length);
+
+    @Override
+    public native void stopAdvertising();
 }
