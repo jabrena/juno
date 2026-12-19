@@ -27,14 +27,13 @@ public final class NativeButton implements Button {
 
     /**
      * The board's buttons, in the board's order: on the T-Display-S3, BOOT (GPIO0) then KEY (GPIO14), or on the Chain
-     * Captain, PREV (GPIO1), OK (GPIO4), NEXT (GPIO5), then the PMIC-managed power button. The switch is on
+     * Captain, PREV (GPIO4), OK (GPIO1) and NEXT (GPIO5). The switch is on
      * {@code MCU.getBoardModel()} itself so the compiler folds it and links only the target's arm.
      */
     private static Button[] forBoard() {
         return switch (MCU.getBoardModel()) {
             case LILYGO_T_DISPLAY_S3 -> new Button[] {new NativeButton(0), new NativeButton(14)};
-            case M5_CHAIN_CAPTAIN -> new Button[] {new NativeButton(1), new NativeButton(4), new NativeButton(5),
-                    new NativePowerButton()};
+            case M5_CHAIN_CAPTAIN -> new Button[] {new NativeButton(4), new NativeButton(1), new NativeButton(5)};
             default -> new Button[0];
         };
     }
