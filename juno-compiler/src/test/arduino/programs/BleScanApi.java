@@ -26,6 +26,7 @@ public final class BleScanApi {
             bluetooth.scannedAddress(i, address);
             bluetooth.scannedName(i, name);
             bluetooth.scannedRssi(i);
+            bluetooth.scannedManufacturerData(i, name);
         }
         bluetooth.disconnect();
     }

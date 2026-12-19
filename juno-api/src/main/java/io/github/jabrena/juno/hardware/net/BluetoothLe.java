@@ -23,6 +23,9 @@ public interface BluetoothLe {
     /** The length of a {@link #scannedAddress} in bytes: six hex pairs separated by colons. */
     int ADDRESS_LENGTH = 17;
 
+    /** The most manufacturer-data bytes a {@link #scan} keeps for each device: a whole advertisement's worth. */
+    int MANUFACTURER_DATA_CAPACITY = 31;
+
     /**
      * Listens for {@code durationMillis} to every device that advertises, without connecting to any, and keeps up to
      * {@link #SCAN_CAPACITY} of them, sorted by signal strength, strongest first. Each call starts a new list.
@@ -54,6 +57,16 @@ public interface BluetoothLe {
      *     does not report it (Raspberry Pi Pico 2 W)
      */
     int scannedRssi(int index);
+
+    /**
+     * Copies the manufacturer-specific data of the scanned device {@code index} into {@code data}, truncated to the
+     * array's length, from its latest advertisement that carried some. It starts with the Bluetooth SIG company
+     * identifier, little-endian ({@code (data[0] & 0xFF) | (data[1] & 0xFF) << 8}: {@code 0x004C} for Apple,
+     * {@code 0x0397} for LEGO), followed by the company's own bytes. It tells apart devices that advertise no name.
+     *
+     * @return how many bytes were copied: 0 when the device advertises none or {@code index} is not a scanned device
+     */
+    int scannedManufacturerData(int index, byte[] data);
 
     /**
      * Scans for the first device advertising {@code serviceUuid}, connects to it, and subscribes to notifications on

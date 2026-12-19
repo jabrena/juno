@@ -370,6 +370,8 @@ public final class IntrinsicRegistry {
                     "(I[BI)I"), Intrinsic.BLE_SCANNED_NAME),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeBluetoothLe", "scannedRssi", "(I)I"),
                     Intrinsic.BLE_SCANNED_RSSI),
+            Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeBluetoothLe",
+                    "scannedManufacturerData", "(I[BI)I"), Intrinsic.BLE_SCANNED_MANUFACTURER_DATA),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeBluetoothKeyboard", "begin", "(Ljava/lang/String;)V"),
                     Intrinsic.BLE_KEYBOARD_BEGIN),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeBluetoothKeyboard", "isConnected", "()Z"),

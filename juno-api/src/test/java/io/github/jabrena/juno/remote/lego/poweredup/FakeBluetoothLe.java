@@ -122,4 +122,9 @@ final class FakeBluetoothLe implements BluetoothLe {
     public int scannedRssi(int index) {
         return 0;
     }
+
+    @Override
+    public int scannedManufacturerData(int index, byte[] data) {
+        return 0;
+    }
 }

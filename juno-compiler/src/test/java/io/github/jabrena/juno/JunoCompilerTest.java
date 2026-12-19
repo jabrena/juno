@@ -5894,6 +5894,7 @@ class JunoCompilerTest {
                                 radio.scannedAddress(i, ADDRESS);
                                 radio.scannedName(i, NAME);
                                 radio.scannedRssi(i);
+                                radio.scannedManufacturerData(i, NAME);
                             }
                         }
                     }
@@ -5905,7 +5906,7 @@ class JunoCompilerTest {
 
             // Then
             assertThat(result.assembly()).contains("juno_ble_scan", "juno_ble_scanned_address",
-                    "juno_ble_scanned_name", "juno_ble_scanned_rssi");
+                    "juno_ble_scanned_name", "juno_ble_scanned_rssi", "juno_ble_scanned_manufacturer_data");
             assertThat(result.runtimeShim()).contains("#include <BLEScan.h>",
                     "extern \"C\" int32_t juno_ble_scan(int32_t durationMillis)", "juno_ble.scan(true)",
                     "JunoBLEDevice candidate = juno_ble.available()");

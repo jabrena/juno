@@ -174,6 +174,8 @@ int main() {
   assert(strcmp(first.address().c_str(), "01:02:03:04:05:10") == 0);
   assert(strcmp(first.localName().c_str(), "Juno") == 0);
   assert(first.rssi() == -42);
+  uint8_t data[8];
+  assert(first.manufacturerData(data, 8) == 4 && data[0] == 0x97 && data[1] == 0x03);
   JunoBLEDevice second = juno_ble.available();
   assert(second && second.localName().c_str()[0] == '\0' && second.rssi() == -70);
   assert(!juno_ble.available());

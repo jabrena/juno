@@ -1,16 +1,20 @@
 
 // BluetoothLe.scan: listen to every advertising device for a while, without connecting, and keep a bounded list of
-// the devices heard (address, advertised name, latest signal strength), strongest first. It runs over the same
+// the devices heard (address, advertised name, latest signal strength, manufacturer data), strongest first. It runs over the same
 // central, guard and wait as the BLE central above, through the core's BLEDevice and BLE names (BleNames).
 
 static const int JUNO_BLE_SCAN_SLOTS = 24;
 static const int JUNO_BLE_SCAN_ADDRESS_BYTES = 18;
 static const int JUNO_BLE_SCAN_NAME_BYTES = 32;
+// A whole legacy advertisement's payload: no manufacturer data can be longer.
+static const int JUNO_BLE_SCAN_MANUFACTURER_BYTES = 31;
 
 struct JunoBleScanned {
   char address[JUNO_BLE_SCAN_ADDRESS_BYTES];
   char name[JUNO_BLE_SCAN_NAME_BYTES];
   int32_t rssi;
+  uint8_t manufacturer[JUNO_BLE_SCAN_MANUFACTURER_BYTES];
+  int32_t manufacturerLength;
 };
 
 static JunoBleScanned juno_ble_scanned[JUNO_BLE_SCAN_SLOTS];
@@ -25,9 +29,20 @@ static void juno_ble_scan_copy(char* destination, const char* source, int32_t ca
   destination[i] = '\0';
 }
 
+// The report's manufacturer data, when it carries some: an advertisement and its scan response usually differ, and only
+// one of them carries the data, so a report without any keeps what an earlier one brought.
+static void juno_ble_scan_keep_manufacturer(JunoBleScanned& slot, BLEDevice& candidate) {
+  int32_t length = candidate.manufacturerDataLength();
+  if (length <= 0) {
+    return;
+  }
+  int32_t wanted = length < JUNO_BLE_SCAN_MANUFACTURER_BYTES ? length : JUNO_BLE_SCAN_MANUFACTURER_BYTES;
+  slot.manufacturerLength = candidate.manufacturerData(slot.manufacturer, wanted);
+}
+
 // A device already listed takes the newest signal strength, and its name once one is heard (a name often arrives only
 // in the scan response, after the first advertisement); a new device takes a free slot, if any is left.
-static void juno_ble_scan_record(const char* address, const char* name, int32_t rssi) {
+static void juno_ble_scan_record(BLEDevice& candidate, const char* address, const char* name, int32_t rssi) {
   if (address == nullptr || address[0] == '\0') {
     return;
   }
@@ -37,6 +52,7 @@ static void juno_ble_scan_record(const char* address, const char* name, int32_t 
       if (juno_ble_scanned[i].name[0] == '\0') {
         juno_ble_scan_copy(juno_ble_scanned[i].name, name, JUNO_BLE_SCAN_NAME_BYTES);
       }
+      juno_ble_scan_keep_manufacturer(juno_ble_scanned[i], candidate);
       return;
     }
   }
@@ -47,6 +63,8 @@ static void juno_ble_scan_record(const char* address, const char* name, int32_t 
   juno_ble_scan_copy(slot.address, address, JUNO_BLE_SCAN_ADDRESS_BYTES);
   juno_ble_scan_copy(slot.name, name, JUNO_BLE_SCAN_NAME_BYTES);
   slot.rssi = rssi;
+  slot.manufacturerLength = 0;
+  juno_ble_scan_keep_manufacturer(slot, candidate);
 }
 
 // Strongest first; an insertion sort keeps devices of equal strength in the order they were heard.
@@ -107,7 +125,7 @@ extern "C" int32_t juno_ble_scan(int32_t durationMillis) {
     }
     String address = candidate.address();
     String name = candidate.localName();
-    juno_ble_scan_record(address.c_str(), name.c_str(), candidate.rssi());
+    juno_ble_scan_record(candidate, address.c_str(), name.c_str(), candidate.rssi());
   }
   BLE.stopScan();
   juno_ble_scan_sort();
@@ -136,4 +154,17 @@ extern "C" int32_t juno_ble_scanned_rssi(int32_t index) {
     return 0;
   }
   return juno_ble_scanned[index].rssi;
+}
+
+extern "C" int32_t juno_ble_scanned_manufacturer_data(int32_t index, uint8_t* buffer, int32_t capacity) {
+  JunoBleGuard juno_ble_guard;
+  if (index < 0 || index >= juno_ble_scanned_count || buffer == nullptr) {
+    return 0;
+  }
+  const JunoBleScanned& slot = juno_ble_scanned[index];
+  int32_t count = slot.manufacturerLength < capacity ? slot.manufacturerLength : capacity;
+  for (int32_t i = 0; i < count; i++) {
+    buffer[i] = slot.manufacturer[i];
+  }
+  return count;
 }
