@@ -46,6 +46,8 @@ struct JunoBleAdvertised {
   JunoBleAddressType type;
   char name[JUNO_BLE_ADVERTISED_NAME_BYTES];
   int32_t rssi;
+  uint8_t manufacturer[JUNO_BLE_BYTES];
+  int32_t manufacturerLength;
 };
 static bool juno_ble_scan_all = false;
 static JunoBleAdvertised juno_ble_advertised_queue[JUNO_BLE_ADVERTISED_QUEUE];
@@ -223,6 +225,12 @@ class JunoBleScanCallbacks : public BLEAdvertisedDeviceCallbacks {
       memcpy(heard.name, name.c_str(), length);
       heard.name[length] = '\0';
     }
+    if (advertised.haveManufacturerData()) {
+      auto data = advertised.getManufacturerData();
+      int32_t stored = data.length() < JUNO_BLE_BYTES ? static_cast<int32_t>(data.length()) : JUNO_BLE_BYTES;
+      memcpy(heard.manufacturer, data.c_str(), stored);
+      heard.manufacturerLength = stored;
+    }
     portENTER_CRITICAL(&juno_ble_mux);
     if (juno_ble_advertised_count < JUNO_BLE_ADVERTISED_QUEUE) {
       int32_t slot = (juno_ble_advertised_head + juno_ble_advertised_count) % JUNO_BLE_ADVERTISED_QUEUE;
@@ -312,6 +320,8 @@ class JunoBLEBle {
         device.addressType = heard.type;
         memcpy(device.name, heard.name, JUNO_BLE_ADVERTISED_NAME_BYTES);
         device.signal = heard.rssi;
+        memcpy(device.manufacturer, heard.manufacturer, heard.manufacturerLength);
+        device.manufacturerLength = heard.manufacturerLength;
         juno_ble_advertised_head = (juno_ble_advertised_head + 1) % JUNO_BLE_ADVERTISED_QUEUE;
         juno_ble_advertised_count--;
       }

@@ -23,6 +23,15 @@ public interface BluetoothLe {
     /** The length of a {@link #scannedAddress} in bytes: six hex pairs separated by colons. */
     int ADDRESS_LENGTH = 17;
 
+    /** The most manufacturer-data bytes a {@link #scan} keeps for each device: a whole advertisement's worth. */
+    int MANUFACTURER_DATA_CAPACITY = 31;
+
+    /**
+     * The most manufacturer-data bytes {@link #advertise} sends, company identifier included: what is left of a legacy
+     * advertisement's 31 bytes after the flags and the manufacturer structure's own header.
+     */
+    int ADVERTISEMENT_CAPACITY = 26;
+
     /**
      * Listens for {@code durationMillis} to every device that advertises, without connecting to any, and keeps up to
      * {@link #SCAN_CAPACITY} of them, sorted by signal strength, strongest first. Each call starts a new list.
@@ -56,6 +65,16 @@ public interface BluetoothLe {
     int scannedRssi(int index);
 
     /**
+     * Copies the manufacturer-specific data of the scanned device {@code index} into {@code data}, truncated to the
+     * array's length, from its latest advertisement that carried some. It starts with the Bluetooth SIG company
+     * identifier, little-endian ({@code (data[0] & 0xFF) | (data[1] & 0xFF) << 8}: {@code 0x004C} for Apple,
+     * {@code 0x0397} for LEGO), followed by the company's own bytes. It tells apart devices that advertise no name.
+     *
+     * @return how many bytes were copied: 0 when the device advertises none or {@code index} is not a scanned device
+     */
+    int scannedManufacturerData(int index, byte[] data);
+
+    /**
      * Scans for the first device advertising {@code serviceUuid}, connects to it, and subscribes to notifications on
      * {@code characteristicUuid}. Waits at most {@code timeoutMillis}, or indefinitely when it is zero or negative.
      * Copies up to {@code capacity} bytes of the device's manufacturer data into {@code advertisement}.
@@ -78,4 +97,22 @@ public interface BluetoothLe {
 
     /** Disconnects from the connected device. */
     void disconnect();
+
+    /**
+     * Broadcasts {@code manufacturerData[0..length)} as this board's BLE advertisement, without waiting for any device
+     * to connect: a legacy advertisement holding the flags structure ({@code 02 01 06}) and then one
+     * manufacturer-specific structure with these bytes, the company identifier first, little-endian. Nothing else is
+     * added, so the data always starts at byte 15 of the advertising PDU, which a receiver that decodes the raw radio
+     * frame (a Mould King module) relies on. A further call replaces the data; the board keeps advertising it, about
+     * every 20 ms, until {@link #stopAdvertising}.
+     *
+     * <p>Only the ESP32 boards can broadcast their own data; the compiler rejects this call on the others.
+     *
+     * @return true once the board advertises the data; false when the radio did not start or {@code length} is not
+     *     between 2 and {@link #ADVERTISEMENT_CAPACITY}
+     */
+    boolean advertise(byte[] manufacturerData, int length);
+
+    /** Stops the advertisement {@link #advertise} started; does nothing when the board is not advertising. */
+    void stopAdvertising();
 }

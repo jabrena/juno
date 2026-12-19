@@ -58,6 +58,8 @@ struct Advertisement {
     const char* address;
     const char* name;
     int rssi;
+    const uint8_t* data;
+    int dataLength;
 };
 inline Advertisement advertisements[kMaxAdvertisements];
 inline int advertisementCount = 0;
@@ -65,8 +67,9 @@ inline int advertisementNext = 0;
 inline bool scanningAll = false;
 inline bool scanStopped = false;
 
-inline void advertise(const char* address, const char* name, int rssi) {
-    advertisements[advertisementCount++] = {address, name, rssi};
+inline void advertise(const char* address, const char* name, int rssi, const uint8_t* data = nullptr,
+                      int dataLength = 0) {
+    advertisements[advertisementCount++] = {address, name, rssi, data, dataLength};
 }
 
 inline void notify(const uint8_t* bytes, int length) {
@@ -134,13 +137,19 @@ public:
         return true;
     }
 
-    int manufacturerDataLength() const { return junofake::manufacturerDataLength; }
+    // A scanned advertisement's own data; otherwise the LEGO hub's that connect() reads.
+    int manufacturerDataLength() const {
+        return advertisement < 0 ? junofake::manufacturerDataLength
+                                 : junofake::advertisements[advertisement].dataLength;
+    }
 
     int manufacturerData(uint8_t value[], int length) const {
-        if (length > junofake::manufacturerDataLength) {
-            length = junofake::manufacturerDataLength;
+        const uint8_t* data = advertisement < 0 ? junofake::manufacturerData
+                                                : junofake::advertisements[advertisement].data;
+        if (length > manufacturerDataLength()) {
+            length = manufacturerDataLength();
         }
-        memcpy(value, junofake::manufacturerData, length);
+        memcpy(value, data, length);
         return length;
     }
 

@@ -2361,6 +2361,7 @@ class GeneratedAsmToolchainTest {
                         radio.scannedAddress(count, TEXT);
                         radio.scannedName(count, TEXT);
                         radio.scannedRssi(count);
+                        radio.scannedManufacturerData(count, TEXT);
                     }
                 }
                 """;
@@ -2384,9 +2385,12 @@ class GeneratedAsmToolchainTest {
                   juno_gc_stack_top = reinterpret_cast<uintptr_t>(&stackTopMarker);
                   uint8_t text[32];
 
-                  junofake::advertise("aa:aa:aa:aa:aa:01", "", -80);
+                  // Apple's company id 0x004C, little-endian, then its own bytes.
+                  static const uint8_t apple[] = {0x4c, 0x00, 0x10, 0x05, 0x01};
+                  junofake::advertise("aa:aa:aa:aa:aa:01", "", -80, apple, sizeof(apple));
                   junofake::advertise("aa:aa:aa:aa:aa:02", "Juno", -40);
-                  junofake::advertise("aa:aa:aa:aa:aa:01", "Sensor", -60);  // same device, closer, now named
+                  // Same device, closer, now named; its scan response carries no data, so the earlier data is kept.
+                  junofake::advertise("aa:aa:aa:aa:aa:01", "Sensor", -60);
                   if (juno_ble_scan(0) != 2) return 1;
                   if (!junofake::scanStopped) return 2;
 
@@ -2397,6 +2401,12 @@ class GeneratedAsmToolchainTest {
                   if (juno_ble_scanned_name(1, text, 3) != 3 || memcmp(text, "Sen", 3) != 0) return 7;
                   if (juno_ble_scanned_address(2, text, 32) != 0 || juno_ble_scanned_rssi(2) != 0) return 8;
                   if (juno_ble_scanned_name(-1, text, 32) != 0) return 9;
+                  if (juno_ble_scanned_manufacturer_data(0, text, 32) != 0) return 11;
+                  if (juno_ble_scanned_manufacturer_data(1, text, 32) != 5 || text[0] != 0x4c || text[4] != 0x01) {
+                    return 12;
+                  }
+                  if (juno_ble_scanned_manufacturer_data(1, text, 2) != 2) return 13;
+                  if (juno_ble_scanned_manufacturer_data(2, text, 32) != 0) return 14;
 
                   // A new scan starts a new list.
                   junofake::advertisementCount = 0;
