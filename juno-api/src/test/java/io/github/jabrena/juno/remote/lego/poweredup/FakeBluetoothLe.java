@@ -102,4 +102,24 @@ final class FakeBluetoothLe implements BluetoothLe {
     public void disconnect() {
         connected = false;
     }
+
+    @Override
+    public int scan(int durationMillis) {
+        return 0;
+    }
+
+    @Override
+    public int scannedAddress(int index, byte[] address) {
+        return 0;
+    }
+
+    @Override
+    public int scannedName(int index, byte[] name) {
+        return 0;
+    }
+
+    @Override
+    public int scannedRssi(int index) {
+        return 0;
+    }
 }

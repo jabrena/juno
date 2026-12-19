@@ -31,6 +31,8 @@ public enum ShimFeature {
     SERVO,
     /** {@code NativeBluetoothLe}: the board's BLE central (scan, connect, one characteristic) over the core's BLE library. */
     BLUETOOTH_LE,
+    /** {@code BluetoothLe.scan}: the list of every advertising device, over {@link #BLUETOOTH_LE}'s central. */
+    BLUETOOTH_LE_SCAN,
     /** {@code NativeBluetoothKeyboard}: a BLE HID keyboard (HID over GATT) over the core's BLE library. */
     BLUETOOTH_KEYBOARD,
     /** {@code NativeOta}: over-the-air firmware updates through the core's {@code Update} library and ESP-IDF OTA. */

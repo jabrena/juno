@@ -145,7 +145,8 @@ final class CapabilityRequirements {
                 Intrinsic.LANGUAGE_MODEL_ATTEND, Intrinsic.LANGUAGE_MODEL_RMS_NORM, Intrinsic.LANGUAGE_MODEL_ADD,
                 Intrinsic.LANGUAGE_MODEL_RELU, Intrinsic.DECISION_MODEL_BEGIN_EXTERNAL_MEMORY);
         require(required, Capability.BLUETOOTH_LE, Intrinsic.BLE_CONNECT, Intrinsic.BLE_IS_CONNECTED,
-                Intrinsic.BLE_WRITE, Intrinsic.BLE_READ, Intrinsic.BLE_DISCONNECT);
+                Intrinsic.BLE_WRITE, Intrinsic.BLE_READ, Intrinsic.BLE_DISCONNECT, Intrinsic.BLE_SCAN,
+                Intrinsic.BLE_SCANNED_ADDRESS, Intrinsic.BLE_SCANNED_NAME, Intrinsic.BLE_SCANNED_RSSI);
         require(required, Capability.BLUETOOTH_HID, Intrinsic.BLE_KEYBOARD_BEGIN, Intrinsic.BLE_KEYBOARD_IS_CONNECTED,
                 Intrinsic.BLE_KEYBOARD_PRESS, Intrinsic.BLE_KEYBOARD_RELEASE, Intrinsic.BLE_KEYBOARD_RELEASE_ALL,
                 Intrinsic.BLE_KEYBOARD_WRITE, Intrinsic.BLE_KEYBOARD_UNPAIR);
