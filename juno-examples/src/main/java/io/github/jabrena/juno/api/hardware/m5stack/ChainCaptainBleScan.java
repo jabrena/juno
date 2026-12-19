@@ -20,6 +20,7 @@ import io.github.jabrena.juno.util.Delay;
  * also reported on USB serial.
  */
 @Board(M5StackChainCaptainBoard.class)
+@SuppressWarnings("PMD.CyclomaticComplexity")
 public final class ChainCaptainBleScan {
     private static final int SCAN_MILLIS = 4000;
     private static final int TEXT_SIZE = 2;
