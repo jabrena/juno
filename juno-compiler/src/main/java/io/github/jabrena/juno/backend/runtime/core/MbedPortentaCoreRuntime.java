@@ -23,6 +23,7 @@ import java.util.Optional;
  * <p>The basic Arduino runtime pieces shared with the UNO R4 are inherited. Thread execution uses Mbed OS's RTOS
  * threads rather than the UNO R4's bare-metal stack switcher.
  */
+@SuppressWarnings("PMD.CyclomaticComplexity")
 final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
     private final ShimLibraries shimLibraries = new ShimLibraries();
@@ -118,6 +119,26 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String usbHostHelpers() {
         return runtimeSource.load("mbed/usb-host.cpp");
+    }
+
+    /**
+     * The Arduino bootloader's QSPI update path (bootloader 22 or later): the image goes into {@code UPDATE.BIN} on
+     * the QSPI flash's second MBR partition, hashed with Mbed TLS's SHA-256, and the RTC backup registers hand it to
+     * the bootloader on the next reset.
+     */
+    @Override
+    public String otaIncludes() {
+        return """
+                #include "BlockDevice.h"
+                #include "MBRBlockDevice.h"
+                #include "FATFileSystem.h"
+                #include "mbedtls/sha256.h"
+                """;
+    }
+
+    @Override
+    public String otaHelpers() {
+        return runtimeSource.load("mbed/ota.cpp");
     }
 
     /** The Portenta H7's 8 MiB external SDRAM backs the model-memory ABI used by the JLM1 engine. */

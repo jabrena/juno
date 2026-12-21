@@ -436,6 +436,47 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Lowers Ota on the Portenta to the bootloader's QSPI update file and RTC backup registers")
+        void shouldCompileOtaOnPortenta() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaOta", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.ota.Ota;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaOta {
+                        public static void main(String[] args) {
+                            Ota ota = MCU.getOta();
+                            byte[] buffer = new byte[16];
+                            if (ota.isPendingVerify()) {
+                                ota.confirm();
+                            }
+                            if (ota.runningSlot() < 0) {
+                                ota.rollback();
+                            }
+                            if (ota.begin(16) == Ota.OK && ota.write(buffer, 16) == 16
+                                    && ota.end("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff")
+                                    == Ota.OK) {
+                                ota.restart();
+                            }
+                            ota.abort();
+                        }
+                    }
+                    """);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaOta");
+
+            assertThat(result.runtimeShim()).contains("#include \"MBRBlockDevice.h\"", "#include \"FATFileSystem.h\"",
+                    "#include \"mbedtls/sha256.h\"", "\"/ota/UPDATE.BIN\"", "RTC->BKP0R = JUNO_OTA_MAGIC;",
+                    "return JUNO_OTA_ERROR_CHECKSUM;", "NVIC_SystemReset();");
+            assertThat(result.runtimeShim()).doesNotContain("esp_ota_ops.h", "#include <Update.h>");
+            assertThat(result.assembly()).contains("juno_ota_begin", "juno_ota_write", "juno_ota_end",
+                    "juno_ota_abort", "juno_ota_is_pending_verify", "juno_ota_confirm", "juno_ota_rollback",
+                    "juno_ota_restart", "juno_ota_running_slot");
+        }
+
+        @Test
         @DisplayName("Rejects the Portenta's USB host port on a board without one")
         void shouldRejectUsbHostWithoutTheController() throws Exception {
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoUsbHost", """

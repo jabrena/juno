@@ -567,7 +567,7 @@ public interface CoreRuntime {
         throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
     }
 
-    /** Core-specific OTA firmware updater behind the {@code juno_ota_*} bindings; only the ESP32-family cores. */
+    /** Core-specific OTA firmware updater behind the {@code juno_ota_*} bindings; the ESP32-family and Mbed cores. */
     default String otaHelpers() {
         throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
     }

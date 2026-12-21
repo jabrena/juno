@@ -165,7 +165,7 @@ class BoardTest {
                 arguments(Board.NANO_ESP32, Capability.OTA, false),
                 arguments(Board.AI_THINKER_ESP32_CAM, Capability.OTA, false),
                 arguments(Board.UNO_R4_WIFI, Capability.OTA, false),
-                arguments(Board.PORTENTA_H7, Capability.OTA, false),
+                arguments(Board.PORTENTA_H7, Capability.OTA, true),
                 arguments(Board.LILYGO_T_DISPLAY_S3, Capability.EXTERNAL_ARRAYS, true),
                 arguments(Board.NANO_ESP32, Capability.EXTERNAL_ARRAYS, true),
                 arguments(Board.PORTENTA_H7, Capability.EXTERNAL_ARRAYS, true),

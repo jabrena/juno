@@ -2,12 +2,16 @@ package io.github.jabrena.juno.hardware.ota;
 
 /**
  * Over-the-air firmware updates: the running program writes a new application image into the board's inactive flash
- * slot, the board boots it on the next restart, and the new image must {@link #confirm()} itself or the bootloader
- * returns to the previous one. Get it from {@link io.github.jabrena.juno.hardware.MCU#getOta()} once, at startup; a
+ * slot, the board boots it on the next restart, and on the boards that can roll back the new image must
+ * {@link #confirm()} itself or the bootloader returns to the previous one. Get it from {@link io.github.jabrena.juno.hardware.MCU#getOta()} once, at startup; a
  * unit test passes {@code mock(Ota.class)} instead.
  *
- * <p>It exists on the LILYGO T-Display-S3 and the M5Stack Cardputer, whose default partition tables have two
- * application slots and whose bootloaders can roll back; the compiler rejects it on every other board.
+ * <p>It exists on the LILYGO T-Display-S3, the M5Stack Cardputer and the M5Stack Chain Captain, whose default
+ * partition tables have two application slots and whose bootloaders can roll back, and on the Portenta H7, where the
+ * image goes into {@code UPDATE.BIN} on the QSPI flash's second partition and the Arduino bootloader (version 22 or
+ * later) copies it over the application on the next restart. The Portenta's bootloader keeps one application slot, so
+ * there it never reports {@link #isPendingVerify()}, {@link #confirm()} does nothing, {@link #rollback()} returns at
+ * once and {@link #runningSlot()} is -1. The compiler rejects it on every other board.
  *
  * <p>The program brings the image to the board itself, usually by streaming an HTTP or HTTPS body
  * ({@code BodyHandlers.ofInputStream()}) through a caller-owned buffer:
@@ -94,7 +98,7 @@ public interface Ota {
     /**
      * The application slot the running image was booted from.
      *
-     * @return 0 or 1, or -1 when the board booted a factory image
+     * @return 0 or 1, or -1 when the board booted a factory image or keeps one application slot (Portenta H7)
      */
     int runningSlot();
 }
