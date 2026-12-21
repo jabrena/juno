@@ -121,6 +121,12 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
         return runtimeSource.load("mbed/usb-host.cpp");
     }
 
+    /** {@code BluetoothLe.advertise} over ArduinoBLE's raw advertising data: flags, then the manufacturer data. */
+    @Override
+    public String bleAdvertiserHelpers() {
+        return runtimeSource.load("mbed/ble-advertiser.cpp");
+    }
+
     /**
      * The Arduino bootloader's QSPI update path (bootloader 22 or later): the image goes into {@code UPDATE.BIN} on
      * the QSPI flash's second MBR partition, hashed with Mbed TLS's SHA-256, and the RTC backup registers hand it to

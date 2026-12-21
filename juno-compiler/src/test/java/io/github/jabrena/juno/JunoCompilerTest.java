@@ -4432,6 +4432,8 @@ class JunoCompilerTest {
                     "bl juno_datagram_socket_close");
             assertThat(r4.runtimeShim()).contains("#include <WiFiS3.h>", "static WiFiUDP juno_udp;",
                     "IPAddress(255, 255, 255, 255)", "juno_udp.beginMulticast(");
+            // The Mbed core leaves the socket bound when the broadcast join fails: the fallback closes it first.
+            assertThat(r4.runtimeShim()).contains("    juno_udp.stop();\n    juno_udp_listening = juno_udp.begin(");
         }
 
         @Test
@@ -5485,6 +5487,11 @@ class JunoCompilerTest {
                     "const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);",
                     "if (stream != nullptr && stream->close != nullptr) stream->close(handle);")
                     .doesNotContain("juno_registered_output_stream_handle");
+            // The UNO R4 transport has one client slot: the second worker must not share it with the first.
+            assertThat(result.runtimeShim()).contains(
+                    "static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 1u;",
+                    "if (device < JUNO_IO_HTTP_FIRST || device >= JUNO_IO_HTTP_FIRST + JUNO_HTTP_SERVER_MAX_WORKERS) {\n"
+                            + "    if (device != 0u) juno_http_release(device);");
         }
 
         @Test
@@ -5969,6 +5976,41 @@ class JunoCompilerTest {
             CompilationResult connectResult = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ConnectOnly");
             assertThat(connectResult.runtimeShim()).contains("juno_ble_disconnect")
                     .doesNotContain("juno_ble_scan(", "juno_ble_scanned");
+        }
+
+        @Test
+        @DisplayName("Lowers the BLE advertiser on the Portenta to ArduinoBLE raw data: flags, then manufacturer data")
+        void shouldLowerBleAdvertiserOnThePortenta() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaBeacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF, 1, 2};
+                        public static void main(String[] args) {
+                            BluetoothLe radio = MCU.getBluetoothLe();
+                            if (radio.advertise(DATA, DATA.length)) {
+                                radio.stopAdvertising();
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaBeacon", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaBeacon");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_ble_advertise", "juno_ble_stop_advertising");
+            assertThat(result.runtimeShim()).contains(
+                    "extern \"C\" int32_t juno_ble_advertise(uint8_t* data, int32_t length)",
+                    "juno_ble_advertising_bytes[4] = 0xFF;", "advertisement.setRawData(juno_ble_advertising_bytes, 5 + length);",
+                    "BLE.stopAdvertise();")
+                    .doesNotContain("#include <BLEAdvertising.h>");
         }
 
         @Test

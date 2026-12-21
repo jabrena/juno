@@ -173,7 +173,7 @@ public enum Capability {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + " cannot broadcast its own BLE advertisement; only the ESP32 boards' BLE "
-                    + "library sends raw advertising data";
+                    + "library and the Portenta H7's ArduinoBLE send raw advertising data";
         }
     },
     /** {@code MCU.getBluetoothKeyboard()}: a HID-over-GATT keyboard on the core's BLE library. */

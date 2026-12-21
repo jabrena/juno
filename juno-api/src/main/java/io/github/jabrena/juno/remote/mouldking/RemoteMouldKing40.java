@@ -111,7 +111,10 @@ public final class RemoteMouldKing40 {
         return advertise(commandTelegram, commandTelegram.length);
     }
 
-    /** A speed step as the module's nibble: 8 stops, 9 to 15 run forward, 1 to 7 backward, faster further from 8. */
+    /**
+     * A speed step as the module's nibble: 8 stops, 9 to 15 run forward faster towards 15, and 1 to 7 run backward
+     * faster towards 7, so full speed backward is 7. On a Mould King 4.0 module, nibble 1 only hums a loaded motor.
+     */
     private static int nibble(int speed) {
         return speed > 0 ? STOP + speed : speed < 0 ? -speed : STOP;
     }

@@ -33,8 +33,10 @@ extern "C" int32_t juno_udp_listen(int32_t localPort) {
   juno_udp_listening = juno_udp.beginMulticast(
       juno_udp_discovery_group(), static_cast<uint16_t>(localPort)) == 1;
   // Not every WiFi stack accepts the multicast call (the UNO R4 WiFi's does not). A plain socket
-  // receives the same broadcast and unicast packets, so fall back to it.
+  // receives the same broadcast and unicast packets, so fall back to it. The Mbed core binds the socket before
+  // the join fails and leaves it bound, so close it first or the fallback's bind finds the port in use.
   if (!juno_udp_listening) {
+    juno_udp.stop();
     juno_udp_listening = juno_udp.begin(static_cast<uint16_t>(localPort)) == 1;
   }
   return juno_udp_listening ? 1 : 0;
