@@ -5931,6 +5931,41 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Lowers the BLE advertiser on the Portenta to ArduinoBLE raw data: flags, then manufacturer data")
+        void shouldLowerBleAdvertiserOnThePortenta() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaBeacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF, 1, 2};
+                        public static void main(String[] args) {
+                            BluetoothLe radio = MCU.getBluetoothLe();
+                            if (radio.advertise(DATA, DATA.length)) {
+                                radio.stopAdvertising();
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaBeacon", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaBeacon");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_ble_advertise", "juno_ble_stop_advertising");
+            assertThat(result.runtimeShim()).contains(
+                    "extern \"C\" int32_t juno_ble_advertise(uint8_t* data, int32_t length)",
+                    "juno_ble_advertising_bytes[4] = 0xFF;", "advertisement.setRawData(juno_ble_advertising_bytes, 5 + length);",
+                    "BLE.stopAdvertise();")
+                    .doesNotContain("#include <BLEAdvertising.h>");
+        }
+
+        @Test
         @DisplayName("Lowers the BLE advertiser intrinsics on an ESP32 board and emits the advertiser only when used")
         void shouldLowerBleAdvertiserIntrinsicsOnAnEsp32Board() throws Exception {
             // Given
