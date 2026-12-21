@@ -111,6 +111,17 @@ public final class PoweredUpMotor implements EncoderMotor {
         moving = false;
     }
 
+    /**
+     * Turns the motor to {@code degrees} as {@link #getTachoCount} counts them, under the hub's own position control,
+     * at up to {@code speedPercent} and {@code maxPowerPercent} ({@code 0..100}), and holds it there: one Bluetooth
+     * write, with no further calls needed. A tacho motor only. Any later power command releases the hold.
+     */
+    public void rotateTo(int degrees, int speedPercent, int maxPowerPercent) {
+        hubPort.rotateMotorTo(port.value(), degrees + zeroOffset, speedPercent, maxPowerPercent);
+        direction = 0;
+        moving = false;
+    }
+
     @Override
     public boolean isMoving() {
         return moving;

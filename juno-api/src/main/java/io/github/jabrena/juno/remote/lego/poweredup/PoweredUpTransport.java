@@ -12,8 +12,10 @@ interface PoweredUpTransport {
     void setMotorPower(int port, int powerPercent);
     void brakeMotor(int port);
     void holdMotor(int port);
+    void rotateMotorTo(int port, int degrees, int speedPercent, int maxPowerPercent);
     void setLedColor(int color);
     void enableSensor(int port, int mode);
+    void disableSensor(int port, int mode);
     int readSensor(int port);
     int batteryPercent();
     boolean buttonPressed();

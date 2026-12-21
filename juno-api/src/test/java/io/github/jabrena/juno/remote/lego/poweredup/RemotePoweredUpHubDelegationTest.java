@@ -51,6 +51,14 @@ class RemotePoweredUpHubDelegationTest {
     }
 
     @Test
+    @DisplayName("Disabling a built-in sensor stops its IMU-values reports")
+    void shouldDisableABuiltInSensor() {
+        hub.disableSensor(BuiltInSensor.TECHNIC_GYRO);
+
+        verify(port).disableSensor(BuiltInSensor.TECHNIC_GYRO.value(), RemotePoweredUpHub.MODE_IMU_VALUES);
+    }
+
+    @Test
     @DisplayName("Motor, LED and linked-motor commands reach the port")
     void shouldDelegateMotorLedAndLinkCommands() {
         when(port.linkMotors(0, 1)).thenReturn(7);
