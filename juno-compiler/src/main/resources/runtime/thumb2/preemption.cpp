@@ -71,10 +71,20 @@ extern "C" uint32_t juno_thread_preempted() {
   return resume;
 }
 
+// The core's yield() (an RTOS thread switch on Mbed, TinyUSB on the UNO R4) at most once a millisecond: paying it on
+// every loop iteration dominated tight loops, as it did on the ESP32 (issues #444 and #531).
+static uint32_t juno_backedge_mark = 0u;
+static inline void juno_backedge_service() {
+  uint32_t now = millis();
+  if (now == juno_backedge_mark) return;
+  juno_backedge_mark = now;
+  yield();
+}
+
 // Every loop backedge: keep the core serviced, and take a switch the tick could not make itself
 // because it struck outside generated code.
 extern "C" void juno_thread_backedge() {
-  yield();
+  juno_backedge_service();
   if (juno_preempt_due == 0u || juno_live_threads == 0u) return;
   juno_preempt_due = 0u;
   juno_sched_block();
