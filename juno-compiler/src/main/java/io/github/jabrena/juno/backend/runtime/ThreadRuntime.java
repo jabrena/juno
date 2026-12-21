@@ -360,7 +360,7 @@ public final class ThreadRuntime {
                     .replace("${JUNO_CARRIER_COUNT}", Integer.toString(carrierCount)));
             source = source.replace("""
                     extern "C" void juno_thread_backedge() {
-                      yield();
+                      juno_backedge_service();
                       if (juno_preempt_due == 0u || juno_live_threads == 0u) return;
                       juno_preempt_due = 0u;
                       juno_sched_block();
@@ -370,7 +370,7 @@ public final class ThreadRuntime {
                       juno_gc_safepoint();
                       juno_port_check_killed();
                       juno_runtime_enter();
-                      yield();
+                      juno_backedge_service();
                       if (juno_preempt_due == 0u || juno_live_threads == 0u) {
                         juno_runtime_exit();
                         return;

@@ -262,7 +262,7 @@ class ThreadsTest {
     }
 
     @Test
-    @DisplayName("A backedge takes a deferred switch with no millisecond polling")
+    @DisplayName("A backedge takes a deferred switch with no millisecond polling, and services the core once a millisecond")
     void shouldTakeADeferredSwitchAtABackedgeWithNoMillisecondPolling() throws Exception {
         // Given
         String shim = compile("ArduinoUnoR4WiFiBoard", START_AND_JOIN).runtimeShim();
@@ -270,8 +270,15 @@ class ThreadsTest {
 
         // When & Then
         assertThat(backedge.substring(0, backedge.indexOf("\n}\n")))
-                .contains("yield();", "juno_preempt_due", "juno_sched_block();")
+                .contains("juno_backedge_service();", "juno_preempt_due", "juno_sched_block();")
                 .as("no millisecond polling: the tick decides when a slice is over").doesNotContain("millis()");
+        assertThat(shim).contains("""
+                static inline void juno_backedge_service() {
+                  uint32_t now = millis();
+                  if (now == juno_backedge_mark) return;
+                  juno_backedge_mark = now;
+                  yield();
+                }""");
     }
 
     @Test
