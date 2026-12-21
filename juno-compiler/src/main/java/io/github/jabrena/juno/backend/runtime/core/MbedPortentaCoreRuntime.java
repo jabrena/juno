@@ -805,6 +805,29 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                 """;
     }
 
+    /**
+     * The Mbed core's {@code yield()} is a strong definition, so a {@code @Watchdog} sketch cannot override it as the
+     * other cores' glue does, and nothing would feed the watchdog: every program reset after its timeout. The
+     * watchdog sketch feeds it in {@code juno_watchdog_yield()} instead, which the generated backedges call and the
+     * runtime's own {@code yield()} calls (thread backedges, monitor waits) are renamed to.
+     */
+    @Override
+    public String watchdogYieldFunction() {
+        return yieldFunction() + """
+                extern "C" void juno_watchdog_refresh();
+                extern "C" void juno_watchdog_yield() {
+                  juno_watchdog_refresh();
+                  yield();
+                }
+                #define yield() juno_watchdog_yield()
+                """;
+    }
+
+    @Override
+    public String backedgeYieldSymbol(boolean watchdog) {
+        return watchdog ? "juno_watchdog_yield" : "yield";
+    }
+
     private CompileException unsupported(String feature) {
         return Architecture.THUMB2.unsupported(feature + " on the Portenta H7");
     }

@@ -345,6 +345,15 @@ public interface CoreRuntime {
         return yieldFunction();
     }
 
+    /**
+     * The function a single-threaded program's generated loop backedges call: the core's {@code yield()}, unless the
+     * core cannot let a {@code @Watchdog} sketch override that and so feeds the watchdog through a function of its own
+     * from {@link #watchdogYieldFunction()}.
+     */
+    default String backedgeYieldSymbol(boolean watchdog) {
+        return "yield";
+    }
+
     /** Core-specific hardware-watchdog setup for the requested timeout. */
     WatchdogRuntime watchdog(int timeoutMillis);
 
