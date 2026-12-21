@@ -67,8 +67,10 @@ static constexpr uint32_t JUNO_IO_HTTP_FIRST = 1;
 static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 1;
 
 static JunoHttpClient& juno_http_server_client(uint32_t) { return juno_http_server_clients[0]; }
-static uint32_t juno_http_server_current_device() { return 0; }
-static void juno_http_server_set_current_device(uint32_t) {}
+// The worker's HTTP lease, kept as the runtime keeps it per thread: accept() takes lease 1, release() drops it.
+static uint32_t juno_test_current_device = 0;
+static uint32_t juno_http_server_current_device() { return juno_test_current_device; }
+static void juno_http_server_set_current_device(uint32_t device) { juno_test_current_device = device; }
 static uint32_t juno_http_acquire(void*, void (*)(void*)) { return 1; }
 static void juno_http_release(uint32_t) {}
 static void juno_http_server_transport_release(uint32_t) { releases++; }
