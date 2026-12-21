@@ -4391,6 +4391,8 @@ class JunoCompilerTest {
                     "bl juno_datagram_socket_close");
             assertThat(r4.runtimeShim()).contains("#include <WiFiS3.h>", "static WiFiUDP juno_udp;",
                     "IPAddress(255, 255, 255, 255)", "juno_udp.beginMulticast(");
+            // The Mbed core leaves the socket bound when the broadcast join fails: the fallback closes it first.
+            assertThat(r4.runtimeShim()).contains("    juno_udp.stop();\n    juno_udp_listening = juno_udp.begin(");
         }
 
         @Test
