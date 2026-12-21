@@ -201,7 +201,8 @@ public final class Thumb2AsmBackend implements AsmBackend {
         ints = new IntArithmeticLowering(asm);
         wides = new WideArithmeticLowering(asm, features);
         arrays = new ArrayLowering(asm);
-        terminators = new TerminatorLowering(asm, ints, usesThreads ? "juno_thread_backedge" : "yield");
+        terminators = new TerminatorLowering(asm, ints,
+                usesThreads ? "juno_thread_backedge" : coreRuntime.backedgeYieldSymbol(usesWatchdog));
         convention = new CallConvention(asm);
         fields = new FieldAccessLowering(asm, layout, usesThreads, dualCarrier,
                 coreRuntime.memoryBarrierInstruction(), coreRuntime.volatileLoadFence(imageCarriers));

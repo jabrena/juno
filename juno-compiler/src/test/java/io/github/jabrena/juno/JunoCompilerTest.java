@@ -2016,6 +2016,44 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("The Portenta H7 feeds the Mbed watchdog from every loop backedge, since its core's yield is strong")
+        void shouldFeedTheMbedWatchdogFromEveryBackedgeOnThePortentaH7() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.Watchdog;
+                    import io.github.jabrena.juno.util.Delay;
+                    @Board(ArduinoPortentaH7Board.class)
+                    @Watchdog(timeoutMillis = 3000)
+                    public final class WatchdogPortenta {
+                        public static void main(String[] args) {
+                            while (true) {
+                                Delay.millis(10);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.WatchdogPortenta", source);
+            Path assembly = temporaryDirectory.resolve("WatchdogPortenta.S");
+            Path shim = temporaryDirectory.resolve("WatchdogPortentaShim.cpp");
+
+            // When
+            CompilationResult result = new JunoCompiler().compileTo(
+                    CompilerTestSupport.classpath(temporaryDirectory), "demo.WatchdogPortenta", assembly, shim);
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_watchdog_begin", "bl juno_watchdog_yield")
+                    .doesNotContain("bl yield\n");
+            assertThat(result.runtimeShim()).contains(
+                    "mbed::Watchdog::get_instance().start(3000u);",
+                    "mbed::Watchdog::get_instance().kick();",
+                    "extern \"C\" void juno_watchdog_yield() {\n  juno_watchdog_refresh();\n  yield();\n}\n"
+                            + "#define yield() juno_watchdog_yield()");
+        }
+
+        @Test
         @DisplayName("The Nano ESP32's Arduino-ESP32 2.x core keeps the task watchdog timeout in seconds")
         void shouldKeepTheSecondsTaskWatchdogOnTheNanoEsp32() throws Exception {
             // Given

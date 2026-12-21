@@ -23,6 +23,7 @@ import java.util.Optional;
  * <p>The basic Arduino runtime pieces shared with the UNO R4 are inherited. Thread execution uses Mbed OS's RTOS
  * threads rather than the UNO R4's bare-metal stack switcher.
  */
+@SuppressWarnings("PMD.CyclomaticComplexity")
 final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
     private final ShimLibraries shimLibraries = new ShimLibraries();
@@ -796,6 +797,29 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
                   pinMode(static_cast<pin_size_t>(pin), static_cast<PinMode>(mode));
                 }
                 """;
+    }
+
+    /**
+     * The Mbed core's {@code yield()} is a strong definition, so a {@code @Watchdog} sketch cannot override it as the
+     * other cores' glue does, and nothing would feed the watchdog: every program reset after its timeout. The
+     * watchdog sketch feeds it in {@code juno_watchdog_yield()} instead, which the generated backedges call and the
+     * runtime's own {@code yield()} calls (thread backedges, monitor waits) are renamed to.
+     */
+    @Override
+    public String watchdogYieldFunction() {
+        return yieldFunction() + """
+                extern "C" void juno_watchdog_refresh();
+                extern "C" void juno_watchdog_yield() {
+                  juno_watchdog_refresh();
+                  yield();
+                }
+                #define yield() juno_watchdog_yield()
+                """;
+    }
+
+    @Override
+    public String backedgeYieldSymbol(boolean watchdog) {
+        return watchdog ? "juno_watchdog_yield" : "yield";
     }
 
     private CompileException unsupported(String feature) {
