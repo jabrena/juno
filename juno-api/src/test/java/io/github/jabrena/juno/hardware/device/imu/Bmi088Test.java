@@ -7,7 +7,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,6 +36,26 @@ class Bmi088Test {
         verify(i2c).begin();
         verify(i2c).writeRegister(0x19, 0x40, 0xA8);
         verify(i2c).writeRegister(0x69, 0x0F, 0x00);
+    }
+
+    @Test
+    @DisplayName("A second module with its address jumper moved talks only to 0x18 and 0x68")
+    void shouldUseTheAlternateAddresses() {
+        // Given
+        I2c bus = mock(I2c.class);
+        when(bus.readRegister(Bmi088.ACCEL_ADDRESS_ALTERNATE, 0)).thenReturn(0x1E);
+        when(bus.readRegister(Bmi088.GYRO_ADDRESS_ALTERNATE, 0)).thenReturn(0x0F);
+        when(bus.readRegister16(Bmi088.GYRO_ADDRESS_ALTERNATE, 0x06)).thenReturn(0x10000 - 100);
+
+        // When
+        Bmi088 rear = new Bmi088(bus, clock, Bmi088.ACCEL_ADDRESS_ALTERNATE, Bmi088.GYRO_ADDRESS_ALTERNATE);
+
+        // Then
+        verify(bus).writeRegister(0x18, 0x7D, 0x04);
+        verify(bus).writeRegister(0x68, 0x0F, 0x00);
+        assertThat(rear.getAngularVelocity()).isPositive();
+        verify(bus, never()).writeRegister(eq(0x19), anyInt(), anyInt());
+        verify(bus, never()).readRegister16(eq(0x69), anyInt());
     }
 
     @Test
