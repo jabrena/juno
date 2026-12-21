@@ -5444,6 +5444,11 @@ class JunoCompilerTest {
                     "const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);",
                     "if (stream != nullptr && stream->close != nullptr) stream->close(handle);")
                     .doesNotContain("juno_registered_output_stream_handle");
+            // The UNO R4 transport has one client slot: the second worker must not share it with the first.
+            assertThat(result.runtimeShim()).contains(
+                    "static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 1u;",
+                    "if (device < JUNO_IO_HTTP_FIRST || device >= JUNO_IO_HTTP_FIRST + JUNO_HTTP_SERVER_MAX_WORKERS) {\n"
+                            + "    if (device != 0u) juno_http_release(device);");
         }
 
         @Test
