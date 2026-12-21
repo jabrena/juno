@@ -23,6 +23,7 @@ import java.util.Optional;
  * <p>The basic Arduino runtime pieces shared with the UNO R4 are inherited. Thread execution uses Mbed OS's RTOS
  * threads rather than the UNO R4's bare-metal stack switcher.
  */
+@SuppressWarnings("PMD.CyclomaticComplexity")
 final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
     private final ShimLibraries shimLibraries = new ShimLibraries();
@@ -118,6 +119,12 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String usbHostHelpers() {
         return runtimeSource.load("mbed/usb-host.cpp");
+    }
+
+    /** {@code BluetoothLe.advertise} over ArduinoBLE's raw advertising data: flags, then the manufacturer data. */
+    @Override
+    public String bleAdvertiserHelpers() {
+        return runtimeSource.load("mbed/ble-advertiser.cpp");
     }
 
     /** The Portenta H7's 8 MiB external SDRAM backs the model-memory ABI used by the JLM1 engine. */
