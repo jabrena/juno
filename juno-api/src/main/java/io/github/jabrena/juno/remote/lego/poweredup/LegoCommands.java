@@ -21,6 +21,8 @@ final class LegoCommands {
     private static final int FEEDBACK = 0x11;
     private static final int SUBCOMMAND_START_SPEED = 0x07;
     private static final int SUBCOMMAND_START_POWER = 0x02;
+    private static final int SUBCOMMAND_GOTO_ABSOLUTE_POSITION = 0x0D;
+    private static final int END_STATE_HOLD = 126;
     private static final int SUBCOMMAND_WRITE_DIRECT = 0x51;
     private static final int HOLD_SPEED = 100;
     private static final int BRAKE = 127;
@@ -64,6 +66,26 @@ final class LegoCommands {
         send();
     }
 
+    /**
+     * GotoAbsolutePosition: the hub's own position control turns the motor to {@code degrees} in its position-report
+     * frame at up to {@code speedPercent} and {@code maxPowerPercent} (both clamped to 0..100), then holds it there.
+     */
+    void gotoPosition(int port, int degrees, int speedPercent, int maxPowerPercent) {
+        begin(MESSAGE_PORT_OUTPUT);
+        put(port);
+        put(FEEDBACK);
+        put(SUBCOMMAND_GOTO_ABSOLUTE_POSITION);
+        put(degrees);
+        put(degrees >> 8);
+        put(degrees >> 16);
+        put(degrees >> 24);
+        put(clampPercent(speedPercent));
+        put(clampPercent(maxPowerPercent));
+        put(END_STATE_HOLD);
+        put(0x00);
+        send();
+    }
+
     void ledColor(int ledPort, int color) {
         useLedMode(ledPort, 0);
         writeMode0(ledPort, color);
@@ -92,6 +114,22 @@ final class LegoCommands {
         put(0x00);
         put(0x00);
         put(0x01);
+        send();
+    }
+
+    /**
+     * Stops {@code port}'s reports: the same input format with notifications off. Its last value stays readable; a later
+     * {@link #enableSensor} starts the reports again.
+     */
+    void disableSensor(int port, int mode) {
+        begin(MESSAGE_PORT_INPUT_FORMAT);
+        put(port);
+        put(mode);
+        put(0x01);
+        put(0x00);
+        put(0x00);
+        put(0x00);
+        put(0x00);
         send();
     }
 
@@ -190,6 +228,10 @@ final class LegoCommands {
         }
         outbox[0] = (byte) outgoingLength;
         radio.write(outbox, outgoingLength);
+    }
+
+    private static int clampPercent(int percent) {
+        return percent > MAX_POWER ? MAX_POWER : (percent < 0 ? 0 : percent);
     }
 
     private static int clampPower(int power) {

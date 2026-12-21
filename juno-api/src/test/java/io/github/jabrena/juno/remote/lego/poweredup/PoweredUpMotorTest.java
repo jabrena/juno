@@ -125,6 +125,19 @@ class PoweredUpMotorTest {
     }
 
     @Test
+    @DisplayName("Rotates to a tacho count in the hub's own position frame")
+    void shouldRotateToATachoCountOffsetByTheReset() {
+        when(port.readSensor(HubPort.A.value())).thenReturn(90);
+        PoweredUpMotor motor = hub.getMotor(HubPort.A);
+        motor.resetTachoCount();
+
+        motor.rotateTo(-20, 50, 70);
+
+        assertThat(motor.isMoving()).isFalse();
+        verify(port).rotateMotorTo(HubPort.A.value(), 70, 50, 70);
+    }
+
+    @Test
     @DisplayName("Tacho count reads the hub position and resets to zero")
     void shouldCountFromZeroAfterReset() {
         when(port.readSensor(HubPort.A.value())).thenReturn(90);

@@ -97,6 +97,11 @@ final class LegoWirelessPort implements PoweredUpTransport {
     }
 
     @Override
+    public void rotateMotorTo(int port, int degrees, int speedPercent, int maxPowerPercent) {
+        commands.gotoPosition(port, degrees, speedPercent, maxPowerPercent);
+    }
+
+    @Override
     public void setLedColor(int color) {
         commands.ledColor(ledPort(), color);
     }
@@ -115,6 +120,11 @@ final class LegoWirelessPort implements PoweredUpTransport {
         }
         sensors.enable(slot, portId);
         commands.enableSensor(portId, mode);
+    }
+
+    @Override
+    public void disableSensor(int port, int mode) {
+        commands.disableSensor(port & 0xFF, mode);
     }
 
     @Override
