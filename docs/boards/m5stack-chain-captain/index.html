@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="active" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="active" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -298,10 +303,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
+    <a class="active" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="active" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -374,27 +379,164 @@ M5Unified internal I²C bus through the usual <code>MCU</code> facade.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="build-and-flash">Build and flash</h2>
-<p>Install the M5Stack ESP32 core and the M5Unified/M5GFX libraries, then generate a sketch:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:compile \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
-  -Djuno.board=m5stack-chain-captain
-</code></pre>
-<p>The board uses native USB serial. Pass <code>-Djuno.port=&lt;PORT&gt;</code> when flashing a specific connected device, and follow a
-flash with <code>juno:monitor</code> to inspect serial output.</p>
-<h2 id="bluetooth-le-scan">Bluetooth LE scan</h2>
-<p><code>MCU.getBluetoothLe().scan(durationMillis)</code> listens to every advertising device for a while, without connecting, and
-keeps up to <code>BluetoothLe.SCAN_CAPACITY</code> (24) of them, strongest signal first. <code>scannedAddress</code>, <code>scannedName</code> and
-<code>scannedRssi</code> then read each one into caller-owned arrays, so a scan loop allocates nothing.
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainBleScan.java"><code>ChainCaptainBleScan</code></a>
-scans every four seconds and lists the devices on the display, one per line with their name (or the end of their
-address) and RSSI colored by strength, and on USB serial with full addresses:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.m5stack.ChainCaptainBleScan \
-  -Djuno.board=m5stack-chain-captain -Djuno.port=&lt;PORT&gt;
-</code></pre>
-<p>The scan works on every board with <code>getBluetoothLe()</code>; the Raspberry Pi Pico 2 W reports no RSSI (0), since its BLE
-library keeps it private.</p>
+<h2 id="what-juno-supports">What Juno supports</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Notes</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Gpio</code>, <code>DigitalOutput</code></td>
+<td>✓</td>
+<td><code>MCU.getGpio()</code> resolves the board pin names.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Delay</code>, <code>Serial</code></td>
+<td>✓</td>
+<td><code>Serial</code> over the native USB port.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/serial/SerialCounter.java"><code>SerialCounter</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/serial/SerialBlink.java"><code>SerialBlink</code></a></td>
+</tr>
+<tr>
+<td>Classes, interfaces and inheritance</td>
+<td>✓</td>
+<td></td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Inheritance.java"><code>Inheritance</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Interfaces.java"><code>Interfaces</code></a></td>
+</tr>
+<tr>
+<td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
+<td>✓</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Wi-Fi station and access point</td>
+<td>✓</td>
+<td><code>MCU.getWifi()</code>; credentials can come from the secret store.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainWifiScan.java"><code>ChainCaptainWifiScan</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java"><code>SecretWifiStatus</code></a></td>
+</tr>
+<tr>
+<td>Secret store</td>
+<td>✓</td>
+<td><code>wifi.ssid</code>, <code>wifi.password</code> and other secrets, provisioned with <code>juno:secret</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a></td>
+</tr>
+<tr>
+<td>SNTP clock (<code>LocalDateTime.now()</code>) and RTC</td>
+<td>✓</td>
+<td>UTC over SNTP once Wi-Fi is up; <code>MCU.getRtc()</code> keeps the time while the board is off.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainRtc.java"><code>ChainCaptainRtc</code></a></td>
+</tr>
+<tr>
+<td><code>java.net.http</code> (HTTP and HTTPS)</td>
+<td>✓</td>
+<td>HTTPS with Mozilla's roots, or a CA the program trusts through an <code>SSLContext</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpRequests.java"><code>JdkHttpRequests</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsRequests.java"><code>JdkHttpsRequests</code></a></td>
+</tr>
+<tr>
+<td><code>HttpServer</code> / <code>HttpsServer</code> (HTTP and HTTPS)</td>
+<td>✓</td>
+<td>The JDK <code>com.sun.net.httpserver</code> API on the station address.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/tictactoe/TicTacToeWebGame.java"><code>TicTacToeWebGame</code></a></td>
+</tr>
+<tr>
+<td>TCP and UDP sockets</td>
+<td>✓</td>
+<td>Network sockets use the built-in Wi-Fi radio.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/ChainCaptainSocketEcho.java"><code>ChainCaptainSocketEcho</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/ChainCaptainSocketDatagramEcho.java"><code>ChainCaptainSocketDatagramEcho</code></a></td>
+</tr>
+<tr>
+<td>Email over TLS</td>
+<td>✓</td>
+<td>POP3 and SMTP over implicit TLS.</td>
+<td></td>
+</tr>
+<tr>
+<td>Bluetooth LE</td>
+<td>✓</td>
+<td>Scanning and advertising through NimBLE; drives Mould King 4.0 modules.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainBleScan.java"><code>ChainCaptainBleScan</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/mouldking/ChainCaptainMouldKing.java"><code>ChainCaptainMouldKing</code></a></td>
+</tr>
+<tr>
+<td>Display</td>
+<td>✓</td>
+<td>240 × 240 RGB565 through <code>MCU.getDisplay()</code>.</td>
+<td></td>
+</tr>
+<tr>
+<td>Buttons and speaker</td>
+<td>✓</td>
+<td>PREV, OK and NEXT buttons; <code>MCU.getAudio()</code>: <code>tone</code>, <code>setVolume</code>, <code>stop</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainButtonsSpeaker.java"><code>ChainCaptainButtonsSpeaker</code></a></td>
+</tr>
+<tr>
+<td>Microphone</td>
+<td>✓</td>
+<td><code>MCU.getMicrophone()</code> records into caller-owned buffers; it shares one codec with the speaker.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainVoiceRecorder.java"><code>ChainCaptainVoiceRecorder</code></a></td>
+</tr>
+<tr>
+<td>IMU</td>
+<td>✓</td>
+<td>BMI270 through <code>MCU.getAccelerometer()</code> and <code>MCU.getGyroscope()</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainImu.java"><code>ChainCaptainImu</code></a></td>
+</tr>
+<tr>
+<td>Battery</td>
+<td>✓</td>
+<td><code>MCU.getBattery()</code>: level, voltage and charging state.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainBattery.java"><code>ChainCaptainBattery</code></a></td>
+</tr>
+<tr>
+<td>PSRAM (<code>ExternalMemory</code>)</td>
+<td>✓</td>
+<td>8 MB of PSRAM for byte buffers and external arrays.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/memory/ExternalMemoryPayload.java"><code>ExternalMemoryPayload</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/memory/ExternalMemoryArrays.java"><code>ExternalMemoryArrays</code></a></td>
+</tr>
+<tr>
+<td>Over-the-air updates</td>
+<td>✓</td>
+<td><code>MCU.getOta()</code> writes a new image into the inactive slot; the bootloader rolls back unless it calls <code>confirm()</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaFirmwareUpdate.java"><code>OtaFirmwareUpdate</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaRollbackDemo.java"><code>OtaRollbackDemo</code></a></td>
+</tr>
+<tr>
+<td><code>@Watchdog</code></td>
+<td>✓</td>
+<td>ESP32-S3 task watchdog; the timeout is rounded up to whole seconds.</td>
+<td></td>
+</tr>
+<tr>
+<td>USB HID and Bluetooth LE HID</td>
+<td>✓</td>
+<td><code>MCU.getMouse()</code> over TinyUSB and <code>MCU.getBluetoothKeyboard()</code> over NimBLE.</td>
+<td></td>
+</tr>
+<tr>
+<td>UUIDs and double-precision math</td>
+<td>✓</td>
+<td>Hardware random UUIDs and the Xtensa double-precision math implementation.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java"><code>MathFunctionsDoublePrecision</code></a></td>
+</tr>
+<tr>
+<td>Virtual threads and structured concurrency</td>
+<td>✓</td>
+<td>Virtual threads, structured task scopes and scoped values run on the dual-carrier scheduler.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/VirtualThreads.java"><code>VirtualThreads</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/StructuredConcurrency.java"><code>StructuredConcurrency</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/ScopedValuesPrecision.java"><code>ScopedValuesPrecision</code></a></td>
+</tr>
+<tr>
+<td>On-board AI models</td>
+<td>✓</td>
+<td>JLM1 language model and JEV decision models.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/lm/LanguageModelSerialChat.java"><code>LanguageModelSerialChat</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/connectfour/ConnectFourWebGame.java"><code>ConnectFourWebGame</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="product-documentation">Product documentation</h2>
 <p>The board details and pin map are maintained in <a href="https://docs.m5stack.com/en/chain/Chain_Captain">M5Stack's Chain Captain documentation</a>.</p>
     </div>
   </section>

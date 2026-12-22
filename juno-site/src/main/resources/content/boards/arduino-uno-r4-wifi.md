@@ -55,70 +55,6 @@ peripherals. The UNO R4 Minima is not a Juno target.
 | Bluetooth LE (LEGO Powered Up) | ✓ | Through `ArduinoBLE`; see [LEGO](../../third-parties/lego-ecosystem). | |
 | `SdCard` | ✓ | On a shield's microSD slot; see [Shields](#shields). | [`SdFileOperations`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/sd/SdFileOperations.java) |
 
-## Features
-
-These need only the UNO R4 WiFi and its USB-C cable.
-
-### Blink the built-in LED
-
-```java
-DigitalOutput led = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
-
-while (true) {
-    led.high();
-    Delay.millis(500);
-    led.low();
-    Delay.millis(500);
-}
-```
-
-[`Blink`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java) is the complete program; it builds for any board, so pass
-`-Djuno.board=arduino-uno-r4-wifi`.
-
-### Scroll text on the LED matrix
-
-The matrix is 12 columns by 8 rows. `MCU.getDisplay()` returns it as a `Display`: `print` draws text and `flush` sends the frame to the matrix:
-
-```java
-Display display = MCU.getDisplay();
-display.setTextColor(Display.WHITE, Display.BLACK);
-
-for (int offset = 12; offset >= -60; offset--) {
-    display.fillScreen(Display.BLACK);
-    display.setCursor(offset, 0);
-    display.print("Hello, Juno");
-    display.flush();
-    Delay.millis(80);
-}
-```
-
-`print` takes any `String`, and the matrix clips the text at its edges. [`LedMatrixScrollingText`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/led/LedMatrixScrollingText.java) scrolls a longer
-message forever.
-
-### USB HID mouse
-
-`MCU.getMouse()` makes the board a USB mouse for the computer it is plugged into. Call `begin()` once, then
-`move(x, y)` moves the pointer by that many pixels:
-
-```java
-Mouse mouse = MCU.getMouse();
-mouse.begin();
-
-while (true) {
-    mouse.move(50, 0);   // right
-    Delay.millis(1000);
-    mouse.move(0, 50);   // down
-    Delay.millis(1000);
-    mouse.move(-50, 0);  // left
-    Delay.millis(1000);
-    mouse.move(0, -50);  // up
-    Delay.millis(1000);
-}
-```
-
-Once uploaded, the program keeps moving the pointer; disconnect the board or upload another program to stop it.
-[`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) is the complete program.
-
 ## Shields
 
 Seat each shield directly on the UNO R4 WiFi. Check which pins a shield uses before stacking two: the LCD Keypad
@@ -306,24 +242,6 @@ shield.write(0, 90);
 sweeps servos on several channels. See the [PCA9685 PWM and Servo Shield](../../third-parties/arduino-shields/pca9685-pwm-and-servo-shield)
 page for the complete API.
 
-## Build and run
+## Product documentation
 
-Run `juno:install-deps` once to install the Renesas UNO core and the optional libraries the examples need (`Mouse`,
-`ArduinoBLE`, `ESP_SSLClient`, `Servo`, `SdFat`). Then compile and upload an example, for instance the virtual-threads
-demo:
-
-```bash
-./mvnw -f juno-examples/pom.xml juno:install-deps
-./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.language.VirtualThreads \
-  -Djuno.board=arduino-uno-r4-wifi
-```
-
-Open the serial monitor in another terminal:
-
-```bash
-./mvnw -f juno-examples/pom.xml juno:monitor \
-  -Djuno.board=arduino-uno-r4-wifi
-```
-
-The monitor uses 115200 baud by default, matching `Serial.begin(BaudRate.BAUD_115200)`.
+The board details and pin map are maintained in [Arduino's UNO R4 WiFi documentation](https://docs.arduino.cc/hardware/uno-r4-wifi/).

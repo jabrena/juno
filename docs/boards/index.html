@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class="active active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="active" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -298,10 +303,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="active" href="/juno/boards">Overview</a>
+    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -321,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="content-prose">
 <p>Juno compiles the same Java program for nine boards through four backends: <strong>AVR</strong> for the 8-bit
 UNO R3, <strong>Thumb-2</strong> for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and Portenta H7,
-and <strong>Xtensa</strong> for the LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer, M5Stack Chain Captain and AI Thinker ESP32-CAM. Pick the target with the entry point's
+and <strong>Xtensa</strong> for the M5Stack Chain Captain, LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
 <code>@Board</code> annotation or with <code>-Djuno.board=&lt;id&gt;</code>.</p>
 <img src="../images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
 <h2 id="hardware-at-a-glance">Hardware at a glance</h2>
@@ -334,10 +339,10 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <thead>
 <tr>
 <th></th>
+<th>M5Stack Chain Captain</th>
 <th>LILYGO T-Display-S3</th>
 <th>Nano ESP32</th>
 <th>M5Stack Cardputer</th>
-<th>M5Stack Chain Captain</th>
 <th>AI Thinker ESP32-CAM</th>
 </tr>
 </thead>
@@ -345,10 +350,18 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tr>
 <td>Microcontroller</td>
 <td>ESP32-S3</td>
-<td>ESP32-S3 (NORA-W106)</td>
 <td>ESP32-S3</td>
+<td>ESP32-S3</td>
+<td>ESP32-S3</td>
+<td>ESP32</td>
+</tr>
+<tr>
+<td>SoC</td>
 <td>ESP32-S3R8</td>
-<td>ESP32 Q</td>
+<td>ESP32-S3R8</td>
+<td>ESP32-S3R8 (u-blox NORA-W106 module)</td>
+<td>ESP32-S3FN8 (M5StampS3 module)</td>
+<td>ESP32-D0WDQ6 (AI Thinker ESP32-S module)</td>
 </tr>
 <tr>
 <td>CPU</td>
@@ -370,8 +383,8 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>Flash</td>
 <td>16 MB</td>
 <td>16 MB</td>
-<td>8 MB</td>
 <td>16 MB</td>
+<td>8 MB</td>
 <td>4 MB</td>
 </tr>
 <tr>
@@ -386,8 +399,8 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>PSRAM</td>
 <td>8 MB</td>
 <td>8 MB</td>
-<td>—</td>
 <td>8 MB</td>
+<td>—</td>
 <td>4 MB</td>
 </tr>
 <tr>
@@ -416,42 +429,50 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 </tr>
 <tr>
 <td>Display</td>
+<td>240 × 240 color display</td>
 <td>320 × 170 color display</td>
 <td>—</td>
 <td>240 × 135 color display</td>
-<td>240 × 240 color display</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Keyboard</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 <td>Built-in keyboard</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td>PREV, OK and NEXT buttons</td>
+<td>BOOT and KEY buttons</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Speaker</td>
-<td>—</td>
-<td>—</td>
 <td>Built-in speaker</td>
+<td>—</td>
+<td>—</td>
 <td>Built-in speaker</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Microphone</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
 <td>Built-in microphone</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
 <td>—</td>
 </tr>
 <tr>
 <td>MicroSD reader</td>
 <td>—</td>
 <td>—</td>
-<td>Built-in microSD reader</td>
 <td>—</td>
+<td>Built-in microSD reader</td>
 <td>—</td>
 </tr>
 <tr>
@@ -477,9 +498,15 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tbody>
 <tr>
 <td>Microcontroller</td>
-<td>STM32H747XI</td>
+<td>STM32H7</td>
 <td>Renesas RA4M1</td>
 <td>ATmega328P</td>
+</tr>
+<tr>
+<td>SoC</td>
+<td>STM32H747XIH6</td>
+<td>R7FA4M1AB3CFM</td>
+<td>ATmega328P-PU</td>
 </tr>
 <tr>
 <td>CPU</td>
@@ -548,6 +575,12 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <td>—</td>
 </tr>
 <tr>
+<td>Buttons</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
 <td>Speaker</td>
 <td>—</td>
 <td>—</td>
@@ -584,6 +617,10 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 <tbody>
 <tr>
 <td>Microcontroller</td>
+<td>RP2350</td>
+</tr>
+<tr>
+<td>SoC</td>
 <td>RP2350A</td>
 </tr>
 <tr>
@@ -628,6 +665,10 @@ static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps 
 </tr>
 <tr>
 <td>Keyboard</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Buttons</td>
 <td>—</td>
 </tr>
 <tr>

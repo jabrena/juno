@@ -54,54 +54,6 @@ The Nano ESP32 includes 8 MB of PSRAM. It is separate from the Java arena and ga
 | `Smtp.send` (STARTTLS) | ✓ | Needs `arduino-cli lib install ESP_SSLClient`. After the upgrade the server's chain, and its dates, are checked against the bundled Mozilla roots; the first send sets the board's clock over SNTP (`pool.ntp.org`). | [`NanoSmtpStarttlsCredentialsSD`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/email/NanoSmtpStarttlsCredentialsSD.java) |
 | USB HID mouse | ✓ | `MCU.getMouse()` through TinyUSB; shares the USB port with `Serial`. | [`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) |
 
-## Features
-
-These need only the Nano ESP32 and its USB cable.
-
-### Blink the built-in LED
-
-`getBuiltinLed()` is D13, the pin printed on the board (GPIO48 on the chip).
-
-```java
-Serial.begin(BaudRate.BAUD_115200);
-DigitalOutput led = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
-
-while (true) {
-    led.high();
-    Serial.println("on");
-    Delay.millis(500);
-    led.low();
-    Serial.println("off");
-    Delay.millis(500);
-}
-```
-
-[`SerialBlink`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/serial/SerialBlink.java) also prints a cycle counter with each change.
-
-### USB HID mouse
-
-`MCU.getMouse()` makes the board a USB mouse for the computer it is plugged into; `Serial` keeps working on the
-same USB port. Call `begin()` once, then `move(x, y)` moves the pointer by that many pixels:
-
-```java
-Mouse mouse = MCU.getMouse();
-mouse.begin();
-
-while (true) {
-    mouse.move(50, 0);   // right
-    Delay.millis(1000);
-    mouse.move(0, 50);   // down
-    Delay.millis(1000);
-    mouse.move(-50, 0);  // left
-    Delay.millis(1000);
-    mouse.move(0, -50);  // up
-    Delay.millis(1000);
-}
-```
-
-Once uploaded, the program keeps moving the pointer; disconnect the board or upload another program to stop it.
-[`RatonLoco`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java) is the complete example; it runs on every board with a USB HID mouse.
-
 ## Shields
 
 ### Nano Connector Carrier
@@ -247,27 +199,6 @@ One example per part of the brick: [`NanoCarrierRcxMotorA`](https://github.com/j
 [`NanoCarrierRcxRotation`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxRotation.java), [`NanoCarrierRcxTemperature`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxTemperature.java), [`NanoCarrierRcxLcd`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxLcd.java),
 [`NanoCarrierRcxLamps`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxLamps.java), [`NanoCarrierRcxSound`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxSound.java) and [`NanoCarrierRcxBattery`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxBattery.java).
 
-## Build and run
+## Product documentation
 
-Install the core once with `arduino-cli core install arduino:esp32`. `Blink` builds for any board,
-and [`SerialBlink`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/serial/SerialBlink.java)
-targets the Nano ESP32 and reports every LED change at 115200 baud:
-
-```bash
-./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
-  -Djuno.board=arduino-nano-esp32
-```
-
-The board can list two ports at once, its USB DFU port (for example `1-1`) and its serial port, so
-the plugin cannot pick one alone. Upload through the DFU port and monitor the serial one:
-
-```bash
-./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.serial.SerialBlink -Djuno.port=1-1
-./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 \
-  -Djuno.port=/dev/cu.usbmodem<ID> -Djuno.baudRate=115200
-```
-
-The USB port re-enumerates when the program starts, so a program should wait a moment after
-`Serial.begin` before its first line, as `SerialBlink` does.
+The board details and pin map are maintained in [Arduino's Nano ESP32 documentation](https://docs.arduino.cc/hardware/nano-esp32/).

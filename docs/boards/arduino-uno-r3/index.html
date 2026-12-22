@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -298,10 +303,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
+    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -482,19 +487,6 @@ startup and stay small.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="features">Features</h2>
-<p>These need only the UNO R3 and its USB cable.</p>
-<h3 id="blink-the-built-in-led">Blink the built-in LED</h3>
-<pre><code class="language-java">DigitalOutput led = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
-
-while (true) {
-    led.high();
-    Delay.millis(500);
-    led.low();
-    Delay.millis(500);
-}
-</code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java"><code>Blink</code></a> is the complete program; it builds for any board, so pass <code>-Djuno.board=arduino-uno-r3</code>.</p>
 <h2 id="shields">Shields</h2>
 <p>Seat each shield directly on the UNO R3. Check which pins a shield uses before stacking two: the compiler rejects a
 program whose shields share a pin, and the 9 Axis Motion Shield's sensor reset uses D7.</p>
@@ -558,18 +550,8 @@ if (sd.begin()) {
 }
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/storage/StorageOccupancy.java"><code>StorageOccupancy</code></a> reports the card's used and total space.</p>
-<h2 id="build-and-run">Build and run</h2>
-<p>Install the AVR core once. Then compile and upload an example, for instance the UUID demo, which prints over serial:</p>
-<pre><code class="language-bash">arduino-cli core install arduino:avr
-./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.language.WeakUuid \
-  -Djuno.board=arduino-uno-r3
-</code></pre>
-<p>Open the serial monitor in another terminal:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml juno:monitor \
-  -Djuno.board=arduino-uno-r3
-</code></pre>
-<p>The monitor uses 115200 baud by default, matching <code>Serial.begin(BaudRate.BAUD_115200)</code>.</p>
+<h2 id="product-documentation">Product documentation</h2>
+<p>The board details and pin map are maintained in <a href="https://docs.arduino.cc/hardware/uno-rev3/">Arduino's UNO R3 documentation</a>.</p>
     </div>
   </section>
 </article>

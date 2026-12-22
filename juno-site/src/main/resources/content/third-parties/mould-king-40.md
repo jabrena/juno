@@ -8,6 +8,8 @@ Juno can control the Mould King 4.0 hub (`M0006`) from a board with Bluetooth LE
 the board broadcasts control telegrams and the hub does not establish a BLE connection or send telemetry back. It
 therefore does not appear as a connectable device in a normal BLE scan.
 
+<img src="../../images/bt/mould-king-hub-40.png" alt="Mould King 4.0 Bluetooth hub" width="280">
+
 ## Protocol model
 
 The hub has three channels, selected on the hub itself, and four output ports (`A` to `D`) per channel. A connection

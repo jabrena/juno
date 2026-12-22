@@ -32,14 +32,14 @@ items:
     children:
       - title: "Overview"
         path: "/boards"
+      - title: "M5Stack Chain Captain"
+        path: "/boards/m5stack-chain-captain"
       - title: "T-Display-S3"
         path: "/boards/lilygo-t-display-s3"
       - title: "Nano ESP32"
         path: "/boards/arduino-nano-esp32"
       - title: "M5Stack Cardputer"
         path: "/boards/m5stack-cardputer"
-      - title: "M5Stack Chain Captain"
-        path: "/boards/m5stack-chain-captain"
       - title: "ESP32-CAM"
         path: "/boards/ai-thinker-esp32-cam"
       - title: "Portenta H7"
@@ -67,6 +67,14 @@ items:
         path: "/api/utils"
       - title: "Hardware"
         path: "/api/hardware"
+      - title: "Display"
+        path: "/api/display"
+      - title: "Input"
+        path: "/api/input"
+      - title: "Audio"
+        path: "/api/audio"
+      - title: "OTA"
+        path: "/api/ota"
       - title: "Delay"
         path: "/api/hardware/delay"
         hidden: true
@@ -106,6 +114,30 @@ items:
       - title: "MVC"
         path: "/api/utils/mvc"
         hidden: true
+      - title: "QR codes"
+        path: "/api/utils/qr-codes"
+        hidden: true
+      - title: "Images"
+        path: "/api/utils/images"
+        hidden: true
+      - title: "Display"
+        path: "/api/display/display"
+        hidden: true
+      - title: "Buttons"
+        path: "/api/input/buttons"
+        hidden: true
+      - title: "Keyboard"
+        path: "/api/input/keyboard"
+        hidden: true
+      - title: "Touch"
+        path: "/api/input/touch"
+        hidden: true
+      - title: "Speaker"
+        path: "/api/audio/speaker"
+        hidden: true
+      - title: "Microphone"
+        path: "/api/audio/microphone"
+        hidden: true
   - title: "Third parties"
     path: "/third-parties"
     children:
@@ -113,6 +145,8 @@ items:
         path: "/third-parties"
       - title: "Arduino Shields"
         path: "/third-parties/arduino-shields"
+      - title: "Raspberry Pi Hats"
+        path: "/third-parties/raspberry-pi-hats"
       - title: "Grove system"
         path: "/third-parties/grove-system"
       - title: "LEGO ecosystem"
@@ -165,7 +199,10 @@ items:
         path: "/third-parties/grove-system/grove-shield-for-pi-pico"
         hidden: true
       - title: "Portenta Hat Carrier"
-        path: "/third-parties/arduino-shields/portenta-hat-carrier"
+        path: "/third-parties/raspberry-pi-hats/portenta-hat-carrier"
+        hidden: true
+      - title: "MHS-3.5 TFT display"
+        path: "/third-parties/raspberry-pi-hats/mhs-35-tft-display"
         hidden: true
       - title: "GPS Air530"
         path: "/third-parties/grove-system/gps-air530"

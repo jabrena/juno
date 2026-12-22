@@ -144,3 +144,6 @@ public final class GrovePicoExample {
 }
 ```
 
+## Product documentation
+
+The board details and pin map are maintained in [Raspberry Pi's Pico-series documentation](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html).

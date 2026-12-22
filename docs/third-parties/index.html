@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Third parties">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="The third-party hardware Juno programs interact with: Arduino shields, Grove modules, LEGO bricks and Mould King hubs.">
-  <meta property="og:description" content="The third-party hardware Juno programs interact with: Arduino shields, Grove modules, LEGO bricks and Mould King hubs." />
-  <meta name="twitter:description" content="The third-party hardware Juno programs interact with: Arduino shields, Grove modules, LEGO bricks and Mould King hubs.">
+  <meta name="description" content="The third-party hardware Juno programs interact with: Arduino shields, Raspberry Pi hats, Grove modules, LEGO bricks and Mould King hubs.">
+  <meta property="og:description" content="The third-party hardware Juno programs interact with: Arduino shields, Raspberry Pi hats, Grove modules, LEGO bricks and Mould King hubs." />
+  <meta name="twitter:description" content="The third-party hardware Juno programs interact with: Arduino shields, Raspberry Pi hats, Grove modules, LEGO bricks and Mould King hubs.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/third-parties/" />
@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="active active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="active" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -299,6 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="active" href="/juno/third-parties">Overview</a>
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+    <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
     <a class="" href="/juno/third-parties/grove-system">Grove system</a>
     <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
     <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -331,6 +337,11 @@ compiler intrinsic over the board's own library, so the same program style works
 <td><a href="arduino-shields">Arduino Shields</a></td>
 <td>Drives displays, touch panels, buttons, SD cards, motion sensors and Wi-Fi on boards that plug onto the UNO or Nano headers.</td>
 <td>The board's headers: GPIO, SPI, I2C and analog pins.</td>
+</tr>
+<tr>
+<td><a href="raspberry-pi-hats">Raspberry Pi Hats</a></td>
+<td>Drives the MHS-3.5 touch display and the Portenta Hat Carrier's microSD slot and USB-A host socket.</td>
+<td>The 40-pin Raspberry Pi header on the Portenta Hat Carrier.</td>
 </tr>
 <tr>
 <td><a href="grove-system">Grove</a></td>

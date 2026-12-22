@@ -107,3 +107,7 @@ server answers one connection at a time, so a second viewer waits until the firs
 - The stream example retries a camera start that fails and carries `@Watchdog`, so a start that hangs inside the
   driver reboots the board instead of leaving it silent.
 - If uploads still fail with the card out, hold IO0 low through the whole upload.
+
+## Product documentation
+
+The board details and pin map are maintained in [AI Thinker's ESP32-CAM documentation](https://docs.ai-thinker.com/en/esp32-cam).

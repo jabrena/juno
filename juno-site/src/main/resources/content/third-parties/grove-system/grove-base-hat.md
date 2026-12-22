@@ -6,7 +6,7 @@ layout: page
 
 {|
 Seeed's Grove adapter for the Raspberry Pi 40-pin header, used on the Portenta H7 through the
-[Portenta Hat Carrier](../../arduino-shields/portenta-hat-carrier). `GroveBaseHat` names its digital and PWM sockets and hands on the I2C bus and serial port behind its I2C and UART sockets.
+[Portenta Hat Carrier](../../raspberry-pi-hats/portenta-hat-carrier). `GroveBaseHat` names its digital and PWM sockets and hands on the I2C bus and serial port behind its I2C and UART sockets.
 
 <img src="../../../images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" width="320">
 
@@ -75,7 +75,7 @@ How the boards stack, side view. The MHS-3.5 display uses the same header, so th
 | UART | `getUart()` | 10 (RX), 8 (TX) | `Serial3` (PJ9/PJ8) |
 
 Both buses belong to the carrier's header, so the hat takes them from the
-[Portenta Hat Carrier](../../arduino-shields/portenta-hat-carrier)'s `getI2c()` and `getUart()`.
+[Portenta Hat Carrier](../../raspberry-pi-hats/portenta-hat-carrier)'s `getI2c()` and `getUart()`.
 
 Not mapped yet:
 

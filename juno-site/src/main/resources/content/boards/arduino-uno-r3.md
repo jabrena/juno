@@ -48,25 +48,6 @@ startup and stay small.
 | LCD Keypad Shield | ✓ | Uses D4-D10 for the LCD and backlight. | [`LcdKeypadDemo`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java) |
 | `Json`, `JsonValue`, `JsonWriter` | ✗ | Not supported: JSON support starts at the UNO R4 WiFi. | |
 
-## Features
-
-These need only the UNO R3 and its USB cable.
-
-### Blink the built-in LED
-
-```java
-DigitalOutput led = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
-
-while (true) {
-    led.high();
-    Delay.millis(500);
-    led.low();
-    Delay.millis(500);
-}
-```
-
-[`Blink`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java) is the complete program; it builds for any board, so pass `-Djuno.board=arduino-uno-r3`.
-
 ## Shields
 
 Seat each shield directly on the UNO R3. Check which pins a shield uses before stacking two: the compiler rejects a
@@ -156,22 +137,6 @@ if (sd.begin()) {
 
 [`StorageOccupancy`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/storage/StorageOccupancy.java) reports the card's used and total space.
 
-## Build and run
+## Product documentation
 
-Install the AVR core once. Then compile and upload an example, for instance the UUID demo, which prints over serial:
-
-```bash
-arduino-cli core install arduino:avr
-./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.language.WeakUuid \
-  -Djuno.board=arduino-uno-r3
-```
-
-Open the serial monitor in another terminal:
-
-```bash
-./mvnw -f juno-examples/pom.xml juno:monitor \
-  -Djuno.board=arduino-uno-r3
-```
-
-The monitor uses 115200 baud by default, matching `Serial.begin(BaudRate.BAUD_115200)`.
+The board details and pin map are maintained in [Arduino's UNO R3 documentation](https://docs.arduino.cc/hardware/uno-rev3/).

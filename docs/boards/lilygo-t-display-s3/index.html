@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="active" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -298,10 +303,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
+    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="active" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -482,75 +487,8 @@ as the Nano ESP32 and the ESP32-CAM but have not yet been run on a T-Display-S3.
 </tr>
 </tbody>
 </table>
-<h2 id="features">Features</h2>
-<h3 id="display">Display</h3>
-<p><code>MCU.getDisplay()</code> returns the board's 320 by 170 pixel color display, in landscape with the USB port on the left.
-Colors use RGB565 values, with common colors available as constants and <code>Display.color(red, green, blue)</code> for custom
-colors. The panel powers up and its backlight turns on the first time the program draws, so <code>begin()</code> is optional.</p>
-<pre><code class="language-java">Display display = MCU.getDisplay();
-display.fillScreen(Display.BLACK);
-display.fillRect(8, 8, display.width() - 16, 4, Display.BLUE);
-display.setCursor(12, 24);
-display.setTextColor(Display.GREEN, Display.BLACK);
-display.setTextSize(2);
-display.println(&quot;Hello, Juno!&quot;);
-</code></pre>
-<p>Juno drives the ST7789 over the ESP32-S3's 8-bit parallel bus with the LovyanGFX classes the M5GFX library ships, the
-library the Cardputer already uses, so no extra display library or <code>User_Setup.h</code> is needed. Applications can receive
-a mock <code>Display</code> in desktop unit tests.</p>
-<h3 id="buttons">Buttons</h3>
-<p><code>MCU.getButtons()</code> returns the board's two buttons as an array of <code>Button</code>, created once: BOOT (GPIO0) first, then
-KEY (GPIO14). <code>isPressed()</code> answers whether a button is held down now; <code>wasPressed()</code> answers whether it went down
-since that method last asked, so a program reacts once per press however long the button is held.</p>
-<pre><code class="language-java">Button[] buttons = MCU.getButtons();
-while (true) {
-    for (Button button : buttons) {
-        if (button.wasPressed()) {
-            Serial.println(&quot;Pressed&quot;);
-        }
-    }
-    Delay.millis(10);
-}
-</code></pre>
-<p>Every call returns the same array, and polling allocates nothing. A Grove Dual Button hands out the same <code>Button</code>
-interface through <code>getButton1()</code> and <code>getButton2()</code>, so code written against <code>Button</code> runs with either. Holding BOOT
-while the board resets enters the ESP32-S3's download mode, so press it only once the program is running.</p>
-<h3 id="juno-run">Juno Run</h3>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java"><code>Runner</code></a>
-is an endless runner written for this board: a small robot runs across the desert and jumps over rows of one, two or
-three crates, a stone pillar and a taller one, and low-flying drones while near and far clouds drift past slower than
-the ground, in parallax. Either button jumps: a tap gives a short hop over a crate, and holding the button longer jumps
-higher, up to a full jump over the tall pillar. The speed rises with the score, and the frame rate shows at the top right. It is
-organized as
-<a href="../../api/utils/mvc">model, views and a router</a>: a <code>ButtonViewRouter</code> hands each press to the splash, title, mode,
-play, pause or game-over screen, and the screens draw through one shared set of renderers. The machine player lives
-apart in the <code>ai</code> package, which reads the game's model; the game never depends on it. Every object is created at startup, so
-the 40-frames-per-second loop allocates nothing.</p>
-<h2 id="build-and-run">Build and run</h2>
-<p>Run <code>juno:install-deps</code> once to install the Espressif ESP32 board package and the M5GFX library along with the other
-supported board cores and libraries. Then compile and upload the game:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.runner.Runner \
-  -Djuno.board=lilygo-t-display-s3 \
-  -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV
-</code></pre>
-<p><code>-Djuno.dm.model</code> links the machine player into the firmware: before each run, KEY switches between HUMAN and
-MACHINE and BOOT starts it. In a machine run BOOT pauses: KEY then chooses CONTINUE or TITLE and BOOT confirms.
-Left alone for 15 seconds, the title replays the splash's four parts of the day; a press skips it.
-MACHINE is a <a href="../../api/ai/jev">JEV1 decision model</a> that sees the robot's phase
-(on the ground, how high it has climbed, or falling), the next obstacle's kind, and how many frames until it arrives
-or, while climbing, until it has passed; it answers each frame whether the button is down, so it hops over crates and
-holds on for the pillars. It was trained against an oracle that plays copies of the real game ahead and keeps the
-least effort that still survives. The training (<code>RunnerJevTraining</code>, <code>RunnerOracle</code>) sits in the <code>ai</code> package of the
-example's test sources; <code>RunnerMachinePlayerTest</code> checks that the tracked <code>RUNNER.JEV</code> is reproducible and
-survives long runs at every speed.</p>
-<p>The board's native USB reports only Espressif's vendor ID, which Arduino CLI lists as a generic
-<code>esp32:esp32:esp32_family</code> device; the plugin recognizes it by that ID, so it is found without <code>-Djuno.port</code>.</p>
-<p>Open the serial monitor in another terminal:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml juno:monitor \
-  -Djuno.board=lilygo-t-display-s3
-</code></pre>
-<p>The monitor uses 115200 baud by default, matching <code>Serial.begin(BaudRate.BAUD_115200)</code>.</p>
+<h2 id="product-documentation">Product documentation</h2>
+<p>The board details and pin map are maintained in <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3">LILYGO's T-Display-S3 repository</a>.</p>
     </div>
   </section>
 </article>

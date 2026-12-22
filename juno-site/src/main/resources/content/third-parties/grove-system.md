@@ -11,7 +11,7 @@ Seeed Studio's [Grove](https://wiki.seeedstudio.com/Grove_System/) system connec
 | Shield or carrier | UNO R3 | UNO R4 WiFi | Nano ESP32 | Portenta H7 | Pico 2 W | Grove sockets |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Grove Base Shield](grove-base-shield) | ✓ | ✓ |  |  |  | Digital D2 to D8, analog A0 to A3, I2C, UART |
-| [Grove Base Hat for Raspberry Pi](grove-base-hat) on the [Portenta Hat Carrier](../arduino-shields/portenta-hat-carrier) |  |  |  | ✓ |  | Digital D5, D16, D22, D24, D26; PWM; I2C; UART |
+| [Grove Base Hat for Raspberry Pi](grove-base-hat) on the [Portenta Hat Carrier](../raspberry-pi-hats/portenta-hat-carrier) |  |  |  | ✓ |  | Digital D5, D16, D22, D24, D26; PWM; I2C; UART |
 | [Grove Shield for Pi Pico](grove-shield-for-pi-pico) |  |  |  |  | ✓ | Digital D16, D18, D20; analog A0 to A2; I2C0, I2C1, UART0, UART1, SPI0 |
 | [Nano Connector Carrier](nano-connector-carrier) |  |  | ✓ |  |  | Analog A0/A1 and A2/A3, UART, I2C and Qwiic |
 

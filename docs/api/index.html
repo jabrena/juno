@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -304,6 +309,10 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/api/internet">Internet</a>
     <a class="" href="/juno/api/utils">Utils</a>
     <a class="" href="/juno/api/hardware">Hardware</a>
+    <a class="" href="/juno/api/display">Display</a>
+    <a class="" href="/juno/api/input">Input</a>
+    <a class="" href="/juno/api/audio">Audio</a>
+    <a class="" href="/juno/api/ota">OTA</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -316,7 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>APIs</h1>
 </header>
     <div class="content-prose">
-<p>Juno's APIs fall into six categories. Each category page lists its APIs with what they provide and a complete example.</p>
+<p>Juno's APIs fall into ten categories. Each category page lists its APIs with what they provide and a complete example.</p>
 <table>
 <thead>
 <tr>
@@ -348,13 +357,33 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td><a href="utils">Utils</a></td>
-<td><a href="utils/mvc">MVC</a></td>
-<td>MVC structures a multi-screen app with a model, views, a navigator and a router, so each screen stays separate from the logic that drives it.</td>
+<td><a href="utils/mvc">MVC</a>, <a href="utils/qr-codes">QR codes</a>, <a href="utils/images">Images</a></td>
+<td>MVC structures a multi-screen app with a model, views, a navigator and a router, so each screen stays separate from the logic that drives it. QR codes are encoded and drawn on the board. Images are pictures pre-rendered for the TFT Touch Shield.</td>
 </tr>
 <tr>
 <td><a href="hardware">Hardware</a></td>
 <td><a href="hardware/gpio">Gpio</a>, <a href="hardware/delay">Delay</a>, <a href="hardware/clock">Clock</a></td>
 <td>Gpio drives and reads the board's pins. Delay pauses a program for a fixed time. Clock reads the board's timer for measuring intervals.</td>
+</tr>
+<tr>
+<td><a href="display">Display</a></td>
+<td><a href="display/display">Display</a></td>
+<td><code>Display</code> is the one interface every screen implements: the board panels, the UNO R4 WiFi's 12 × 8 LED matrix, the TFT shield, the MHS-3.5 hat and the Grove OLED.</td>
+</tr>
+<tr>
+<td><a href="input">Input</a></td>
+<td><a href="input/buttons">Buttons</a>, <a href="input/keyboard">Keyboard</a>, <a href="input/touch">Touch</a></td>
+<td>Buttons are the board's own push buttons. Keyboard reads the Cardputer's built-in keyboard. Touch reads a touch display's panel in the display's own coordinates.</td>
+</tr>
+<tr>
+<td><a href="audio">Audio</a></td>
+<td><a href="audio/speaker">Speaker</a>, <a href="audio/microphone">Microphone</a></td>
+<td>Speaker plays tones and 16-bit samples on the M5Stack boards. Microphone records the Chain Captain's microphone into a caller-owned buffer.</td>
+</tr>
+<tr>
+<td><a href="ota">OTA</a></td>
+<td><a href="ota">OTA</a></td>
+<td>OTA writes a new firmware image received over the network, checks its SHA-256, restarts into it and rolls back unless the new image confirms itself.</td>
 </tr>
 </tbody>
 </table>

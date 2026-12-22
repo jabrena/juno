@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="active" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -298,10 +303,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
+    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
     <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
     <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
     <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
     <a class="active" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
     <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -522,45 +527,6 @@ Element</a>), then compile the example for Portenta:</p>
 </code></pre>
 <p>The example reads both values from the secure element and prints only status, never the SSID or password. Flash it over
 USB with <code>-Djuno.port=&lt;serial-port&gt;</code> and follow with <code>juno:monitor -Djuno.baudRate=115200</code>.</p>
-<h2 id="features">Features</h2>
-<p>These examples need only a Portenta H7 and its USB-C cable.</p>
-<h3 id="blink-the-built-in-rgb-led">Blink the built-in RGB LED</h3>
-<p><code>Blink</code> uses <code>MCU.getGpio().getBuiltinLed()</code>, so the same Java program can run on the Portenta H7 and the other
-supported Juno boards:</p>
-<pre><code class="language-java">DigitalOutput led = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
-
-while (true) {
-    led.high();
-    Delay.millis(500);
-    led.low();
-    Delay.millis(500);
-}
-</code></pre>
-<p>Build the generated sketch with the Portenta M7 target:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
-  -Djuno.board=arduino-portenta-h7
-</code></pre>
-<p>Install the Mbed Portenta core once if needed:</p>
-<pre><code class="language-bash">arduino-cli core install arduino:mbed_portenta
-</code></pre>
-<p>Flash over USB serial by passing the Portenta's <code>/dev/cu.*</code> device to <code>juno:flash</code>:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
-  -Djuno.board=arduino-portenta-h7 \
-  -Djuno.port=/dev/cu.usbmodem11201
-</code></pre>
-<p>The Portenta uploads with <code>dfu-util</code>, which stops with &quot;More than one DFU capable USB device found&quot; when another DFU
-board is connected, a Nano ESP32 among them, since it offers DFU whenever it is plugged in. Name the Portenta by its USB
-serial number to upload with both connected:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
-  -Djuno.board=arduino-portenta-h7 \
-  -Djuno.port=/dev/cu.usbmodem11201 \
-  -Djuno.dfuSerial=&lt;Portenta USB serial&gt;
-</code></pre>
-<p>The Portenta H7 Blink path has been uploaded successfully to the M7 core. <code>Blink</code> does not print serial output; use
-<code>juno:monitor</code> after upload when testing an example that calls <code>Serial.begin(...)</code>.</p>
 <h2 id="shields">Shields</h2>
 <h3 id="portenta-hat-carrier">Portenta Hat Carrier</h3>
 <img src="../../images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="280">
@@ -619,63 +585,8 @@ The <a href="https://docs.arduino.cc/resources/datasheets/ASX00049-datasheet.pdf
 gives the H7 Grove sockets: <code>GroveBaseHat</code> names D5, D16, D22, D24, D26 and PWM. The
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/PortentaGroveHatDht11.java"><code>PortentaGroveHatDht11</code></a>
 example reads a Grove DHT11 on its D5 socket.</p>
-<h4 id="features-1">Features</h4>
-<h5 id="read-an-rplidar-through-the-usb-a-socket">Read an RPLIDAR through the USB-A socket</h5>
-<p>The carrier's USB-A socket is the H7's full-speed USB port in host mode, so a USB device plugs straight in while the
-USB-C port stays the serial monitor. <code>getUsbHost()</code> returns it as a <code>UsbHost</code>, the same interface the UNO R4's
-<a href="../../third-parties/arduino-shields/arduino-usb-host-shield">USB Host Shield</a> implements, so the <code>Cp210xSerial</code>, <code>RplidarA2</code>
-and <code>RplidarA1</code> drivers run unchanged, and <code>RplidarS2</code> adds the RPLIDAR S2. Install the host library once:</p>
-<pre><code class="language-bash">arduino-cli lib install Arduino_USBHostMbed5
-</code></pre>
-<pre><code class="language-java">UsbHost usb = new PortentaHatCarrier().getUsbHost();
-RplidarA2 lidar = new RplidarA2(new Cp210xSerial(usb));
-int[] scan = new int[RplidarA2.DEGREES];   // mm per whole degree, 0 = no return
-
-if (usb.begin() &amp;&amp; lidar.begin() &amp;&amp; lidar.startMotor() &amp;&amp; lidar.startScan()) {
-    while (true) {
-        if (lidar.poll(scan)) {
-            // a full revolution is in scan
-        }
-    }
-}
-</code></pre>
-<p>The library enumerates the device on its own thread; one device, no hubs. Bulk IN data is read continuously into a
-4 KiB buffer, so a program that spends a few milliseconds drawing between polls loses nothing.
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java"><code>PortentaHatCarrierRplidarA2Scan</code></a> prints each revolution to Serial and
-reconnects when the lidar is unplugged. <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Radar.java"><code>PortentaHatCarrierRplidarA2Radar</code></a>
-draws the revolutions as a live radar on the MHS-3.5 display, with range rings and a tap to zoom between 1, 2, 4 and 8
-metres; both are confirmed on hardware with an A2M8 at about 11 revolutions a second.
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA1Radar.java"><code>PortentaHatCarrierRplidarA1Radar</code></a> is the same radar for an RPLIDAR A1 (the
-development kit's A1M1-R1, later labelled A1M8-R1). The A1 has no PWM motor command: <code>RplidarA1</code> switches the motor with
-the adapter's DTR line where the adapter wires it there, and an adapter that ties the motor on keeps it turning. It is
-not yet confirmed on hardware: the A1M1-R1 tested so far powers up and spins but never answers on its serial line.</p>
-<img src="../../images/usb/rplidar-s2.png" alt="RPLIDAR S2 360-degree laser scanner" width="240">
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarS2Radar.java"><code>PortentaHatCarrierRplidarS2Radar</code></a>
-is the same radar for an RPLIDAR S2 (S2M1), with ranges up to 30 metres. The S2 talks at 1,000,000 baud and has no
-motor command: its motor spins up when a scan starts and stops with <code>stop()</code>. <code>RplidarS2.startScan()</code> asks the lidar
-for its typical scan mode with <code>GET_LIDAR_CONF</code> and starts it; on the S2 that is DenseBoost, 32,000 samples a second
-in 84-byte capsules of 40 distances, about 67 KB a second, which the driver decodes into the same 360-entry array,
-keeping the nearest return of each degree. Confirmed on hardware with an S2M1 (model 0x71, firmware 1.2) at 10
-revolutions a second and about 3,200 samples per revolution. An S2 that reports a protection stop
-(<code>HEALTH_ERROR</code>) on power-up scans after a <code>reset()</code>, which the example does.</p>
-<h5 id="draw-on-the-mhs-35-display">Draw on the MHS-3.5 display</h5>
-<p>The MHS-3.5-inch display is a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. It is a HAT,
-so it plugs onto the carrier's header. <code>Mhs35TftDisplay</code> takes the carrier and draws in RGB565 colors:</p>
-<pre><code class="language-java">Mhs35TftDisplay tft = new Mhs35TftDisplay(new PortentaHatCarrier());
-tft.setRotation(Mhs35TftDisplay.LANDSCAPE);
-tft.fillScreen(Display.BLACK);
-tft.setCursor(10, 10);
-tft.setTextColor(Display.WHITE, Display.BLACK);
-tft.print(&quot;Hello, Juno&quot;);
-
-while (true) {
-    if (tft.readTouch()) {
-        tft.fillCircle(tft.touchX(), tft.touchY(), 3, Display.WHITE);
-    }
-}
-</code></pre>
-<p>The display is write-only: it cannot be read back, and its backlight stays on whenever the board has power. Create one
-instance at startup and reuse it.</p>
+<h2 id="product-documentation">Product documentation</h2>
+<p>The board details and pin map are maintained in <a href="https://docs.arduino.cc/hardware/portenta-h7/">Arduino's Portenta H7 documentation</a>.</p>
     </div>
   </section>
 </article>

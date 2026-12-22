@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>Portenta Hat Carrier - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="Portenta Hat Carrier" />
-  <meta name="twitter:title" content="Portenta Hat Carrier">
+  <title>OTA - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="OTA" />
+  <meta name="twitter:title" content="OTA">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot, a USB-A host socket and the MHS-3.5 touch display.">
-  <meta property="og:description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot, a USB-A host socket and the MHS-3.5 touch display." />
-  <meta name="twitter:description" content="Arduino Portenta Hat Carrier: a carrier for the Portenta H7 with a Raspberry Pi header for HATs, a microSD slot, a USB-A host socket and the MHS-3.5 touch display.">
+  <meta name="description" content="OTA: over-the-air firmware updates through MCU.getOta(), with SHA-256 checks and rollback.">
+  <meta property="og:description" content="OTA: over-the-air firmware updates through MCU.getOta(), with SHA-256 checks and rollback." />
+  <meta name="twitter:description" content="OTA: over-the-air firmware updates through MCU.getOta(), with SHA-256 checks and rollback.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/third-parties/arduino-shields/portenta-hat-carrier/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/third-parties/arduino-shields/portenta-hat-carrier/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/third-parties/arduino-shields/portenta-hat-carrier/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/api/ota/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/api/ota/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/api/ota/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/third-parties/arduino-shields/portenta-hat-carrier/">
+<base href="/juno/api/ota/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,17 +95,17 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
         <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
         <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
       </div>
-      <a class="" href="/juno/api" >APIs</a>
+      <a class=" active" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="active" href="/juno/api/ota">OTA</a>
       </div>
-      <a class=" active" href="/juno/third-parties" >Third parties</a>
+      <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -295,13 +300,19 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.juno-search').forEach(attach);
 })();
 </script>
-<nav class="juno-subnav" aria-label="Third parties">
+<nav class="juno-subnav" aria-label="APIs">
   <div class="juno-subnav-inner">
-    <a class="" href="/juno/third-parties">Overview</a>
-    <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
-    <a class="" href="/juno/third-parties/grove-system">Grove system</a>
-    <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
-    <a class="" href="/juno/third-parties/mould-king">Mould King</a>
+    <a class="" href="/juno/api">Overview</a>
+    <a class="" href="/juno/api/ai">AI</a>
+    <a class="" href="/juno/api/observability">Observability</a>
+    <a class="" href="/juno/api/storage">Storage</a>
+    <a class="" href="/juno/api/internet">Internet</a>
+    <a class="" href="/juno/api/utils">Utils</a>
+    <a class="" href="/juno/api/hardware">Hardware</a>
+    <a class="" href="/juno/api/display">Display</a>
+    <a class="" href="/juno/api/input">Input</a>
+    <a class="" href="/juno/api/audio">Audio</a>
+    <a class="active" href="/juno/api/ota">OTA</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -311,87 +322,58 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>Portenta Hat Carrier</h1>
+  <h1>OTA</h1>
 </header>
     <div class="content-prose">
-<p>Arduino's carrier for the Portenta H7 (ASX00049). It adds a 40-pin Raspberry Pi header for HATs and a microSD slot of its own. <code>PortentaHatCarrier</code> names the header pins and the slot. The MHS-3.5 touch display, a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel, plugs onto that header as a HAT, and <code>Mhs35TftDisplay</code> drives it. The <a href="../../../boards/arduino-portenta-h7#portenta-hat-carrier">Portenta H7</a> page has the pin map and the examples. The <a href="../../grove-system/grove-base-hat">Grove Base Hat for Raspberry Pi</a> also plugs onto the header, and <code>GroveBaseHat</code> names its Grove sockets.</p>
-<img src="../../../images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="280">
-<h2 id="api">API</h2>
+<p><code>MCU.getOta()</code> updates the firmware over the air: the running program writes a new image into the board's inactive
+flash slot, checks its SHA-256 and restarts into it. On the boards that can roll back, the new image starts pending and
+must <code>confirm()</code> itself, or the bootloader boots the previous one again at the next restart.</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>What it does</th>
+<th>Board</th>
+<th>Where the image goes</th>
+<th>Rollback</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>getSdCard()</code></td>
-<td>The carrier's own microSD slot, on the H7's SDMMC2 bus. Its <code>begin()</code> mounts the card.</td>
+<td>LILYGO T-Display-S3, M5Stack Cardputer, M5Stack Chain Captain</td>
+<td>The second application slot of the default partition table</td>
+<td>✓</td>
 </tr>
 <tr>
-<td><code>getUsbHost()</code></td>
-<td>The USB-A socket: the H7's full-speed USB port in host mode, a <code>UsbHost</code> for <code>Cp210xSerial</code> and the RPLIDAR drivers (A1, A2 and S2). Needs <code>arduino-cli lib install Arduino_USBHostMbed5</code>.</td>
-</tr>
-<tr>
-<td><code>getLcdChipSelect()</code>, <code>getLcdDataCommand()</code>, <code>getLcdReset()</code></td>
-<td>The header pins for a HAT display: chip select (D7), data/command (PI7) and reset (D5).</td>
-</tr>
-<tr>
-<td><code>getTouchChipSelect()</code></td>
-<td>The header pin for the touch controller's chip select (D4).</td>
-</tr>
-<tr>
-<td><code>getI2c()</code></td>
-<td>The I2C bus on header pins 3 and 5: the H7's I2C2, the core's <code>Wire2</code>.</td>
-</tr>
-<tr>
-<td><code>getUart()</code></td>
-<td>The serial port on header pins 8 and 10: the H7's <code>Serial3</code>.</td>
-</tr>
-<tr>
-<td><code>Mhs35TftDisplay(carrier)</code></td>
-<td>Creates the MHS-3.5 display on the carrier's header, with the SPI bus from <code>MCU.getSpi()</code>.</td>
-</tr>
-<tr>
-<td><code>setRotation(value)</code>, <code>fillScreen(color)</code>, <code>fillRect(...)</code>, <code>fillCircle(...)</code></td>
-<td>Drawing, as on the TFT Touch Shield. <code>LANDSCAPE</code> is 480 × 320.</td>
-</tr>
-<tr>
-<td><code>setCursor(x, y)</code>, <code>setTextColor(foreground, background)</code>, <code>print(...)</code>, <code>println(...)</code></td>
-<td>Text on the display.</td>
-</tr>
-<tr>
-<td><code>readTouch()</code>, <code>touchX()</code>, <code>touchY()</code></td>
-<td>Touch input on the resistive panel.</td>
+<td>Portenta H7</td>
+<td><code>UPDATE.BIN</code> on the QSPI flash; the bootloader (version 22 or later) copies it at the next restart</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
-<h2 id="example">Example</h2>
-<pre><code class="language-java">import io.github.jabrena.juno.hardware.device.carrier.PortentaHatCarrier;
-import io.github.jabrena.juno.hardware.device.tft.Mhs35TftDisplay;
-import io.github.jabrena.juno.hardware.display.Display;
-import io.github.jabrena.juno.util.Delay;
-
-public final class Mhs35Hello {
-    public static void main(String[] args) {
-        Mhs35TftDisplay tft = new Mhs35TftDisplay(new PortentaHatCarrier());
-        tft.setRotation(Mhs35TftDisplay.LANDSCAPE);
-        tft.fillScreen(Display.BLACK);
-        tft.setCursor(10, 10);
-        tft.setTextColor(Display.WHITE, Display.BLACK);
-        tft.print(&quot;Hello, Juno&quot;);
-
-        while (true) {
-            if (tft.readTouch()) {
-                tft.fillCircle(tft.touchX(), tft.touchY(), 3, Display.WHITE);
-            }
-            Delay.millis(20);
-        }
-    }
+<p>The compiler rejects <code>getOta()</code> on every other board. The program brings the image itself, usually by streaming an
+<a href="../internet/httpclient">HTTP or HTTPS</a> body (<code>BodyHandlers.ofInputStream()</code>) through a caller-owned buffer:</p>
+<pre><code class="language-java">Ota ota = MCU.getOta();
+int status = ota.begin(contentLength);
+for (int read = body.read(buffer, 0, buffer.length); read &gt; 0 &amp;&amp; status == Ota.OK;
+        read = body.read(buffer, 0, buffer.length)) {
+    status = ota.write(buffer, read) == read ? Ota.OK : Ota.ERROR_WRITE;
+}
+status = status == Ota.OK ? ota.end(expectedSha256) : status;
+if (status == Ota.OK) {
+    ota.restart();
 }
 </code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/tft/BouncingTrianglesTFT.java"><code>BouncingTrianglesTFT</code></a> is the typical first demo for the display. <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Radar.java"><code>PortentaHatCarrierRplidarA2Radar</code></a> uses both the display and the USB-A socket: it draws an RPLIDAR's revolutions as a live radar.</p>
+<p><code>end(sha256)</code> returns <code>Ota.ERROR_CHECKSUM</code> and abandons the update if the image does not match. After the restart,
+<code>isPendingVerify()</code> is <code>true</code> until the new image calls <code>confirm()</code>, for example once Wi-Fi connects; <code>rollback()</code>
+returns to the previous image at once. An image flashed over USB is never pending. On the Portenta H7, which keeps one
+application slot, <code>isPendingVerify()</code> is always <code>false</code>, <code>confirm()</code> does nothing and <code>runningSlot()</code> is -1.</p>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaFirmwareUpdate.java"><code>OtaFirmwareUpdate</code></a>
+polls <code>firmware.json</code> on an update server and installs a newer <code>firmware.bin</code>, reading the server's URL and the Wi-Fi
+credentials from the <a href="../storage/secure-element">SecretStore</a>.
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaRollbackDemo.java"><code>OtaRollbackDemo</code></a>
+never confirms itself, so the board returns to the previous image.</p>
+<p>A program that accepts uploads can also be flashed from the build machine:
+<code>juno:flash -Djuno.ota.host=&lt;address&gt;</code> sends the image over Wi-Fi to a board waiting in its update mode, instead of
+over USB. Unit tests pass a <code>mock(Ota.class)</code>.</p>
     </div>
   </section>
 </article>

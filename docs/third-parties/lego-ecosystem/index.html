@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,10 +95,10 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
+        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
         <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
         <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
         <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
         <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
         <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
@@ -114,11 +114,16 @@
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class=" active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="active" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
         <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -299,6 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="" href="/juno/third-parties">Overview</a>
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+    <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
     <a class="" href="/juno/third-parties/grove-system">Grove system</a>
     <a class="active" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
     <a class="" href="/juno/third-parties/mould-king">Mould King</a>
@@ -322,7 +328,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <th>Since</th>
 <th>What it is</th>
 <th>Protocol used</th>
-<th>Board with support</th>
 <th>Juno class</th>
 </tr>
 </thead>
@@ -330,9 +335,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr>
 <td><a href="lego-powered-up">LEGO Powered Up</a></td>
 <td>2017</td>
-<td>Hubs (City, Technic, BOOST, DUPLO Train) with motors and sensors, driven by LEGO's apps</td>
+<td>LEGO Powered Up hub 88012</td>
 <td>Bluetooth LE</td>
-<td>UNO R4 WiFi, AI Thinker ESP32-CAM, Nano ESP32, M5Stack Cardputer</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/poweredup/RemotePoweredUpHub.java"><code>RemotePoweredUpHub</code></a></td>
 </tr>
 <tr>
@@ -340,7 +344,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>2013</td>
 <td>The third Mindstorms brick: four motor outputs, four sensor inputs, a screen and a speaker, running Linux</td>
 <td>Bluetooth Classic (serial port profile), LEGO's EV3 direct commands</td>
-<td>—</td>
 <td>Pending</td>
 </tr>
 <tr>
@@ -348,7 +351,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>2007</td>
 <td>Motors, lights and servos plugged into an IR Receiver (8884), normally driven by the IR remote (8885)</td>
 <td>Infrared, through an IR LED on the board</td>
-<td>UNO R4 WiFi, Nano ESP32</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/pf/RemotePF.java"><code>RemotePF</code></a></td>
 </tr>
 <tr>
@@ -356,7 +358,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>2006</td>
 <td>The second Mindstorms brick: three motor outputs, four sensor inputs, a screen and a speaker</td>
 <td>Bluetooth Classic (serial port profile), LEGO's NXT direct commands</td>
-<td>—</td>
 <td>Pending</td>
 </tr>
 <tr>
@@ -364,7 +365,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>1998</td>
 <td>The yellow programmable brick: three motor outputs, three sensor inputs, an LCD and a speaker</td>
 <td>Infrared, through an IR LED and receiver on the board</td>
-<td>UNO R4 WiFi, Nano ESP32</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RemoteRcx.java"><code>RemoteRcx</code></a></td>
 </tr>
 <tr>
@@ -372,8 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>1998</td>
 <td>The 9738 infrared handset that sends button commands to an RCX brick</td>
 <td>Infrared, using RCX remote-control frames</td>
-<td>UNO R4 WiFi, Nano ESP32</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RcxRemoteControl.java"><code>RcxRemoteControl</code></a></td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RemoteRcxControl.java"><code>RemoteRcxControl</code></a></td>
 </tr>
 </tbody>
 </table>
