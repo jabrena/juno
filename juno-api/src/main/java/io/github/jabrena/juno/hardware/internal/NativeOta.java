@@ -4,7 +4,7 @@ import io.github.jabrena.juno.hardware.ota.Ota;
 
 /**
  * The board's {@link Ota}: each method is an intrinsic the compiler lowers to the ESP32 core's {@code Update} library
- * and ESP-IDF's OTA calls, so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Ota}
+ * and ESP-IDF's OTA calls, or to the Portenta bootloader's QSPI update file, so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Ota}
  * instead.
  */
 public final class NativeOta implements Ota {

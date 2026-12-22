@@ -184,12 +184,15 @@ public enum Capability {
                     + "library provides the HID service";
         }
     },
-    /** {@code MCU.getOta()}: over-the-air firmware updates into a second application slot, with rollback. */
+    /**
+     * {@code MCU.getOta()}: over-the-air firmware updates, into a second application slot with rollback on the ESP32
+     * boards, or through the bootloader's QSPI update file on the Portenta H7.
+     */
     OTA("Ota") {
         @Override
         public String unsupportedReason(Board board) {
-            return board.displayName() + " has no over-the-air firmware updates; only the LILYGO T-Display-S3 and the "
-                    + "M5Stack Cardputer, whose partition tables have two application slots, have them";
+            return board.displayName() + " has no over-the-air firmware updates; only the LILYGO T-Display-S3, the "
+                    + "M5Stack Cardputer, the M5Stack Chain Captain and the Portenta H7 have them";
         }
     },
     CAMERA("MCU.getCamera") {

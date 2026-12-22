@@ -37,7 +37,7 @@ public enum ShimFeature {
     BLUETOOTH_LE_ADVERTISING,
     /** {@code NativeBluetoothKeyboard}: a BLE HID keyboard (HID over GATT) over the core's BLE library. */
     BLUETOOTH_KEYBOARD,
-    /** {@code NativeOta}: over-the-air firmware updates through the core's {@code Update} library and ESP-IDF OTA. */
+    /** {@code NativeOta}: over-the-air firmware updates (ESP-IDF OTA on the ESP32 cores, the bootloader on Mbed). */
     OTA,
     /** {@code MCU.getCamera()}: the AI Thinker ESP32-CAM's OV2640 through the core's {@code esp_camera} driver. */
     CAMERA,

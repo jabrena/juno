@@ -115,7 +115,7 @@ public enum Board {
                     Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
                     Capability.BLUETOOTH_LE, Capability.USB_HID, Capability.WATCHDOG, Capability.BIG_NUMBERS,
                     Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
-                    Capability.USB_HOST, Capability.BLUETOOTH_ADVERTISING)),
+                    Capability.USB_HOST, Capability.OTA, Capability.BLUETOOTH_ADVERTISING)),
     /**
      * LILYGO T-Display-S3: an ESP32-S3 with 8 MB of PSRAM, a 1.9" 320x170 ST7789 panel on an 8-bit parallel bus, drawn
      * through {@code MCU.getDisplay()} in landscape, and two buttons (BOOT on GPIO0, KEY on GPIO14) read through
