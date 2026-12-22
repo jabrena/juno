@@ -294,7 +294,7 @@ How does Juno talk to LEGO Powered Up? | How do I control Powered Up? | LEGO Pow
 How does Juno control Power Functions? | How do I control Power Functions? | LEGO Power Functions? => With an infrared emitter and RemotePF.
 How does Juno control the RCX? | How do I control the RCX? | LEGO RCX? | Can Juno drive a Mindstorms RCX? => Over infrared, with RemoteRcx and Juno's own RCX firmware.
 Does Juno have its own RCX firmware? | Which firmware runs on the RCX? | RCX firmware? => Yes, assembled in pure Java by juno-rcx-firmware.
-Can Juno read the RCX remote control? | RCX remote control? | Can I use the RCX remote? => Yes, with the RcxRemoteControl receiver.
+Can Juno read the RCX remote control? | RCX remote control? | Can I use the RCX remote? => Yes, with the RemoteRcxControl receiver.
 Can Juno control a Kasa smart plug? | Kasa smart plug? | Can Juno switch a smart plug? => Yes. KasaSmartPlugDiscovery finds plugs on the network.
 
 # ===== Examples =====

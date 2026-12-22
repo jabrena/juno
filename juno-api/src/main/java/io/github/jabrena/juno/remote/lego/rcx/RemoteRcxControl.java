@@ -21,7 +21,7 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * {@link #buttons()} block briefly while a frame is decoded; {@link #start()} moves those calls to a virtual receiver
  * thread, which waits inside the native byte reader so it sees the start bit of each frame's first byte.
  */
-public final class RcxRemoteControl {
+public final class RemoteRcxControl {
     private static final int BAUD = 2400;
     private static final int OPCODE_REMOTE = 0xD2;
     private static final int OPCODE_TOGGLE = 0x08;
@@ -67,12 +67,12 @@ public final class RcxRemoteControl {
     private volatile boolean listening;
 
     /** A receive-only remote control whose timer is the board's own clock ({@link MCU#getClock()}). */
-    public RcxRemoteControl(InfraredReceiver receiver) {
+    public RemoteRcxControl(InfraredReceiver receiver) {
         this(receiver, MCU.getClock());
     }
 
     /** Configures a receive-only RCX infrared link from {@code receiver}. */
-    public RcxRemoteControl(InfraredReceiver receiver, Clock clock) {
+    public RemoteRcxControl(InfraredReceiver receiver, Clock clock) {
         if (receiver.signalPin() < 0) {
             throw new IllegalArgumentException("RCX remote control needs an infrared receiver signal pin");
         }

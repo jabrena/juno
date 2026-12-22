@@ -15,14 +15,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("RCX remote control handset")
-class RcxRemoteControlTest {
-    private RcxRemoteControl remote;
+class RemoteRcxControlTest {
+    private RemoteRcxControl remote;
 
     @BeforeEach
     void startWithAnIdleReceiver() {
         Wire.resetBoard();
         Infrared.reset();
-        remote = new RcxRemoteControl(new HXM121InfraredReceiver(2), SimulatedTime.clock());
+        remote = new RemoteRcxControl(new HXM121InfraredReceiver(2), SimulatedTime.clock());
     }
 
     @Test
@@ -37,7 +37,7 @@ class RcxRemoteControlTest {
     @Test
     @DisplayName("Accepts typed Grove receivers without creating a transmitter")
     void shouldKeepTheGroveReceiverDriver() {
-        remote = new RcxRemoteControl(new GroveInfraredReceiver(16), SimulatedTime.clock());
+        remote = new RemoteRcxControl(new GroveInfraredReceiver(16), SimulatedTime.clock());
 
         assertThat(Infrared.receivePin).isEqualTo(16);
         assertThat(Infrared.transmitPin).isEqualTo(-1);
@@ -188,7 +188,7 @@ class RcxRemoteControlTest {
     @Test
     @DisplayName("Rejects a receiver without a signal pin")
     void shouldRejectAReceiverWithoutASignalPin() {
-        assertThatThrownBy(() -> new RcxRemoteControl(new HXM121InfraredReceiver(-1), SimulatedTime.clock()))
+        assertThatThrownBy(() -> new RemoteRcxControl(new HXM121InfraredReceiver(-1), SimulatedTime.clock()))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("receiver signal pin");
     }
