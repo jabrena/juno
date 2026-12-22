@@ -161,6 +161,15 @@ extern "C" int32_t juno_http_server_accept(uint8_t* bodyBuffer, int32_t bodyBuff
 }
 
 static int32_t juno_http_server_accept_request(uint8_t* bodyBuffer, int32_t bodyBufferLength) {
+  // There are more HTTP leases than a transport may have client slots (the UNO R4 and Portenta transports keep one). A
+  // worker whose lease has no slot of its own would share slot 0's client and request state with the worker answering
+  // it, and read, clear or close that connection (a browser's 404 for "/"): it gives the lease back and waits instead.
+  uint32_t device = juno_http_server_current_device();
+  if (device < JUNO_IO_HTTP_FIRST || device >= JUNO_IO_HTTP_FIRST + JUNO_HTTP_SERVER_MAX_WORKERS) {
+    if (device != 0u) juno_http_release(device);
+    juno_http_server_set_current_device(0u);
+    return -1;
+  }
   uint32_t slot = juno_http_server_current_slot();
   if (!juno_http_server_next_client(slot)) return -1;
   JunoHttpClient& client = juno_http_server_client(slot);

@@ -77,6 +77,32 @@ class LegoWirelessPortTest {
     }
 
     @Test
+    @DisplayName("Turns a sensor's notifications off with the same input format and the notify flag cleared")
+    void shouldWriteADisableSensorFrame() {
+        // Given
+        port.connect(0);
+
+        // When
+        port.disableSensor(0x62, 0);
+
+        // Then
+        assertThat(radio.frames()).containsExactly("0A 00 41 62 00 01 00 00 00 00");
+    }
+
+    @Test
+    @DisplayName("Writes a GotoAbsolutePosition frame that holds at the end, with a little-endian position")
+    void shouldWriteAGotoAbsolutePositionFrame() {
+        // Given
+        port.connect(0);
+
+        // When
+        port.rotateMotorTo(0, -300, 60, 150);
+
+        // Then
+        assertThat(radio.frames()).containsExactly("0E 00 81 00 11 0D D4 FE FF FF 3C 64 7E 00");
+    }
+
+    @Test
     @DisplayName("Sets the City Hub LED in color mode, then RGB mode, sending each mode's setup once")
     void shouldSetupTheLedModeBeforeTheColorAndRgbWrites() {
         // Given

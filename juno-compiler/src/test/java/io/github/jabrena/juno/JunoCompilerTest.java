@@ -436,6 +436,47 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Lowers Ota on the Portenta to the bootloader's QSPI update file and RTC backup registers")
+        void shouldCompileOtaOnPortenta() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaOta", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.ota.Ota;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaOta {
+                        public static void main(String[] args) {
+                            Ota ota = MCU.getOta();
+                            byte[] buffer = new byte[16];
+                            if (ota.isPendingVerify()) {
+                                ota.confirm();
+                            }
+                            if (ota.runningSlot() < 0) {
+                                ota.rollback();
+                            }
+                            if (ota.begin(16) == Ota.OK && ota.write(buffer, 16) == 16
+                                    && ota.end("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff")
+                                    == Ota.OK) {
+                                ota.restart();
+                            }
+                            ota.abort();
+                        }
+                    }
+                    """);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaOta");
+
+            assertThat(result.runtimeShim()).contains("#include \"MBRBlockDevice.h\"", "#include \"FATFileSystem.h\"",
+                    "#include \"mbedtls/sha256.h\"", "\"/ota/UPDATE.BIN\"", "RTC->BKP0R = JUNO_OTA_MAGIC;",
+                    "return JUNO_OTA_ERROR_CHECKSUM;", "NVIC_SystemReset();");
+            assertThat(result.runtimeShim()).doesNotContain("esp_ota_ops.h", "#include <Update.h>");
+            assertThat(result.assembly()).contains("juno_ota_begin", "juno_ota_write", "juno_ota_end",
+                    "juno_ota_abort", "juno_ota_is_pending_verify", "juno_ota_confirm", "juno_ota_rollback",
+                    "juno_ota_restart", "juno_ota_running_slot");
+        }
+
+        @Test
         @DisplayName("Rejects the Portenta's USB host port on a board without one")
         void shouldRejectUsbHostWithoutTheController() throws Exception {
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoUsbHost", """
@@ -2013,6 +2054,44 @@ class JunoCompilerTest {
                     "esp_task_wdt_add(nullptr);",
                     "esp_task_wdt_reset();")
                     .doesNotContain("esp_task_wdt_init(3u, true);");
+        }
+
+        @Test
+        @DisplayName("The Portenta H7 feeds the Mbed watchdog from every loop backedge, since its core's yield is strong")
+        void shouldFeedTheMbedWatchdogFromEveryBackedgeOnThePortentaH7() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.Watchdog;
+                    import io.github.jabrena.juno.util.Delay;
+                    @Board(ArduinoPortentaH7Board.class)
+                    @Watchdog(timeoutMillis = 3000)
+                    public final class WatchdogPortenta {
+                        public static void main(String[] args) {
+                            while (true) {
+                                Delay.millis(10);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.WatchdogPortenta", source);
+            Path assembly = temporaryDirectory.resolve("WatchdogPortenta.S");
+            Path shim = temporaryDirectory.resolve("WatchdogPortentaShim.cpp");
+
+            // When
+            CompilationResult result = new JunoCompiler().compileTo(
+                    CompilerTestSupport.classpath(temporaryDirectory), "demo.WatchdogPortenta", assembly, shim);
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_watchdog_begin", "bl juno_watchdog_yield")
+                    .doesNotContain("bl yield\n");
+            assertThat(result.runtimeShim()).contains(
+                    "mbed::Watchdog::get_instance().start(3000u);",
+                    "mbed::Watchdog::get_instance().kick();",
+                    "extern \"C\" void juno_watchdog_yield() {\n  juno_watchdog_refresh();\n  yield();\n}\n"
+                            + "#define yield() juno_watchdog_yield()");
         }
 
         @Test
@@ -4391,6 +4470,8 @@ class JunoCompilerTest {
                     "bl juno_datagram_socket_close");
             assertThat(r4.runtimeShim()).contains("#include <WiFiS3.h>", "static WiFiUDP juno_udp;",
                     "IPAddress(255, 255, 255, 255)", "juno_udp.beginMulticast(");
+            // The Mbed core leaves the socket bound when the broadcast join fails: the fallback closes it first.
+            assertThat(r4.runtimeShim()).contains("    juno_udp.stop();\n    juno_udp_listening = juno_udp.begin(");
         }
 
         @Test
@@ -5444,6 +5525,11 @@ class JunoCompilerTest {
                     "const JunoRegisteredOutputStream* stream = juno_registered_output_stream(handle);",
                     "if (stream != nullptr && stream->close != nullptr) stream->close(handle);")
                     .doesNotContain("juno_registered_output_stream_handle");
+            // The UNO R4 transport has one client slot: the second worker must not share it with the first.
+            assertThat(result.runtimeShim()).contains(
+                    "static constexpr uint32_t JUNO_HTTP_SERVER_MAX_WORKERS = 1u;",
+                    "if (device < JUNO_IO_HTTP_FIRST || device >= JUNO_IO_HTTP_FIRST + JUNO_HTTP_SERVER_MAX_WORKERS) {\n"
+                            + "    if (device != 0u) juno_http_release(device);");
         }
 
         @Test
@@ -5928,6 +6014,41 @@ class JunoCompilerTest {
             CompilationResult connectResult = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.ConnectOnly");
             assertThat(connectResult.runtimeShim()).contains("juno_ble_disconnect")
                     .doesNotContain("juno_ble_scan(", "juno_ble_scanned");
+        }
+
+        @Test
+        @DisplayName("Lowers the BLE advertiser on the Portenta to ArduinoBLE raw data: flags, then manufacturer data")
+        void shouldLowerBleAdvertiserOnThePortenta() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.net.BluetoothLe;
+                    @Board(ArduinoPortentaH7Board.class)
+                    public final class PortentaBeacon {
+                        private static final byte[] DATA = {(byte) 0xF0, (byte) 0xFF, 1, 2};
+                        public static void main(String[] args) {
+                            BluetoothLe radio = MCU.getBluetoothLe();
+                            if (radio.advertise(DATA, DATA.length)) {
+                                radio.stopAdvertising();
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PortentaBeacon", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PortentaBeacon");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_ble_advertise", "juno_ble_stop_advertising");
+            assertThat(result.runtimeShim()).contains(
+                    "extern \"C\" int32_t juno_ble_advertise(uint8_t* data, int32_t length)",
+                    "juno_ble_advertising_bytes[4] = 0xFF;", "advertisement.setRawData(juno_ble_advertising_bytes, 5 + length);",
+                    "BLE.stopAdvertise();")
+                    .doesNotContain("#include <BLEAdvertising.h>");
         }
 
         @Test

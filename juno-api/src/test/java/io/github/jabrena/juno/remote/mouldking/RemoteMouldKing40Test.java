@@ -73,6 +73,17 @@ class RemoteMouldKing40Test {
     }
 
     @Test
+    @DisplayName("Sends full speed backward as 0x7 and the slowest as 0x1: on the module 0x1 only hums a loaded motor")
+    void shouldSendFullBackwardAsSeven() {
+        // When
+        remote.setSpeed(MKChannel.CHANNEL_1, MKPort.A, -7);
+        remote.setSpeed(MKChannel.CHANNEL_1, MKPort.D, -1);
+
+        // Then: A=-7 0x7, D=-1 0x1
+        assertThat(lastAdvertisement()).isEqualTo(advertisementOf("7d7ba778818888888882"));
+    }
+
+    @Test
     @DisplayName("Clamps the speed to seven steps each way")
     void shouldClampTheSpeed() {
         // When
@@ -97,7 +108,8 @@ class RemoteMouldKing40Test {
         // Then
         assertThat(remote.getSpeed(MKChannel.CHANNEL_1, MKPort.A)).isZero();
         assertThat(remote.getSpeed(MKChannel.CHANNEL_2, MKPort.B)).isEqualTo(-2);
-        assertThat(lastAdvertisement()).isEqualTo("f0ff6db643cf7e8f471198665930d978a23c6f56b96a15161718");
+        // Channel 1 all stopped (0x88 0x88), channel 2 B=-2 backward 0x2 (low nibble of byte 5)
+        assertThat(lastAdvertisement()).isEqualTo(advertisementOf("7d7ba788888288888882"));
     }
 
     @Test

@@ -345,6 +345,15 @@ public interface CoreRuntime {
         return yieldFunction();
     }
 
+    /**
+     * The function a single-threaded program's generated loop backedges call: the core's {@code yield()}, unless the
+     * core cannot let a {@code @Watchdog} sketch override that and so feeds the watchdog through a function of its own
+     * from {@link #watchdogYieldFunction()}.
+     */
+    default String backedgeYieldSymbol(boolean watchdog) {
+        return "yield";
+    }
+
     /** Core-specific hardware-watchdog setup for the requested timeout. */
     WatchdogRuntime watchdog(int timeoutMillis);
 
@@ -546,7 +555,7 @@ public interface CoreRuntime {
 
     /**
      * Core-specific {@code juno_ble_advertise}/{@code juno_ble_stop_advertising} over the core's BLE adapter, emitted
-     * after the BLE central; only the ESP32-family cores provide them.
+     * after the BLE central; the ESP32-family cores and the Portenta's Mbed core provide them.
      */
     default String bleAdvertiserHelpers() {
         throw new IllegalStateException("This core cannot broadcast a BLE advertisement; the linker should have rejected it");
@@ -567,7 +576,7 @@ public interface CoreRuntime {
         throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
     }
 
-    /** Core-specific OTA firmware updater behind the {@code juno_ota_*} bindings; only the ESP32-family cores. */
+    /** Core-specific OTA firmware updater behind the {@code juno_ota_*} bindings; the ESP32-family and Mbed cores. */
     default String otaHelpers() {
         throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");
     }

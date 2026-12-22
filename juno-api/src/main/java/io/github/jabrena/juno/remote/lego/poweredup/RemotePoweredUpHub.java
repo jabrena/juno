@@ -192,6 +192,16 @@ public final class RemotePoweredUpHub {
     }
 
     /**
+     * Stops the reports of one of the Technic Hub's built-in sensors, which {@link #connect} subscribes: each report is a
+     * Bluetooth notification, and the accelerometer and gyroscope report on every change, which can flood a board whose
+     * radio sits behind a serial link, such as the UNO R4 WiFi. The sensor keeps its last value until
+     * {@link #enableSensor(BuiltInSensor, int)} starts it again.
+     */
+    public void disableSensor(BuiltInSensor sensor) {
+        hubPort.disableSensor(sensor.value(), MODE_IMU_VALUES);
+    }
+
+    /**
      * As {@link #enableSensor(PoweredUpPort, int)}, for a port given as a {@link HubPort}.
      *
      * @deprecated use the {@link PoweredUpPort} or {@link BuiltInSensor} overload

@@ -16,8 +16,14 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  * while {@link #recalibrateOffset()} runs.
  */
 public final class Bmi088 implements Accelerometer, BufferedGyroscope, SampleProvider {
-    private static final int ACCEL_ADDRESS_DEFAULT = 0x19;
-    private static final int GYRO_ADDRESS_DEFAULT = 0x69;
+    /** The accelerometer's address with the Grove module's address jumper in its default position. */
+    public static final int ACCEL_ADDRESS_DEFAULT = 0x19;
+    /** The gyroscope's address with the Grove module's address jumper in its default position. */
+    public static final int GYRO_ADDRESS_DEFAULT = 0x69;
+    /** The accelerometer's address with the address jumper moved: a second module on the same bus. */
+    public static final int ACCEL_ADDRESS_ALTERNATE = 0x18;
+    /** The gyroscope's address with the address jumper moved: a second module on the same bus. */
+    public static final int GYRO_ADDRESS_ALTERNATE = 0x68;
     private static final int ACCEL_CHIP_ID = 0x00;
     private static final int GYRO_CHIP_ID = 0x00;
     private static final int ACCEL_CHIP_ID_VALUE = 0x1E;
@@ -60,6 +66,8 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
 
     private final I2c i2c;
     private final Clock clock;
+    private final int accelAddress;
+    private final int gyroAddress;
     private int gyroBiasZ;
     private int headingMillidegrees;
     private int gyroRateZ;
@@ -74,8 +82,18 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
 
     /** The Grove module on {@code i2c}; collaborators may be mocks in a unit test. */
     public Bmi088(I2c i2c, Clock clock) {
+        this(i2c, clock, ACCEL_ADDRESS_DEFAULT, GYRO_ADDRESS_DEFAULT);
+    }
+
+    /**
+     * The Grove module on {@code i2c} at the given addresses: {@link #ACCEL_ADDRESS_ALTERNATE} and
+     * {@link #GYRO_ADDRESS_ALTERNATE} for a second module whose address jumper was moved, so two share one bus.
+     */
+    public Bmi088(I2c i2c, Clock clock, int accelAddress, int gyroAddress) {
         this.i2c = i2c;
         this.clock = clock;
+        this.accelAddress = accelAddress;
+        this.gyroAddress = gyroAddress;
         if (!begin()) {
             throw new IllegalStateException("BMI088 did not acknowledge initialization");
         }
@@ -84,17 +102,17 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
     /** Starts both BMI088 devices and returns {@code false} if either chip ID cannot be read. */
     private boolean begin() {
         i2c.begin();
-        if (i2c.readRegister(ACCEL_ADDRESS_DEFAULT, ACCEL_CHIP_ID) != ACCEL_CHIP_ID_VALUE
-                || i2c.readRegister(GYRO_ADDRESS_DEFAULT, GYRO_CHIP_ID) != GYRO_CHIP_ID_VALUE) {
+        if (i2c.readRegister(accelAddress, ACCEL_CHIP_ID) != ACCEL_CHIP_ID_VALUE
+                || i2c.readRegister(gyroAddress, GYRO_CHIP_ID) != GYRO_CHIP_ID_VALUE) {
             started = false;
             return false;
         }
-        i2c.writeRegister(ACCEL_ADDRESS_DEFAULT, ACCEL_POWER_CONTROL, ACCEL_ENABLED);
-        i2c.writeRegister(ACCEL_ADDRESS_DEFAULT, ACCEL_POWER_CONFIGURATION, ACCEL_ACTIVE);
-        i2c.writeRegister(ACCEL_ADDRESS_DEFAULT, ACCEL_CONFIGURATION, ACCEL_100_HZ);
-        i2c.writeRegister(ACCEL_ADDRESS_DEFAULT, ACCEL_RANGE, ACCEL_3_G);
-        i2c.writeRegister(GYRO_ADDRESS_DEFAULT, GYRO_RANGE, GYRO_2000_DPS);
-        i2c.writeRegister(GYRO_ADDRESS_DEFAULT, GYRO_POWER_MODE, GYRO_NORMAL_MODE);
+        i2c.writeRegister(accelAddress, ACCEL_POWER_CONTROL, ACCEL_ENABLED);
+        i2c.writeRegister(accelAddress, ACCEL_POWER_CONFIGURATION, ACCEL_ACTIVE);
+        i2c.writeRegister(accelAddress, ACCEL_CONFIGURATION, ACCEL_100_HZ);
+        i2c.writeRegister(accelAddress, ACCEL_RANGE, ACCEL_3_G);
+        i2c.writeRegister(gyroAddress, GYRO_RANGE, GYRO_2000_DPS);
+        i2c.writeRegister(gyroAddress, GYRO_POWER_MODE, GYRO_NORMAL_MODE);
         headingMillidegrees = 0;
         gyroBiasZ = 0;
         lastMillis = clock.millis();
@@ -148,7 +166,7 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
         }
         int sum = 0;
         for (int sample = 0; sample < CALIBRATION_SAMPLES; sample++) {
-            sum += signed(i2c.readRegister16(GYRO_ADDRESS_DEFAULT, GYRO_X_LSB + 4));
+            sum += signed(i2c.readRegister16(gyroAddress, GYRO_X_LSB + 4));
         }
         gyroBiasZ = sum / CALIBRATION_SAMPLES;
         lastMillis = clock.millis();
@@ -181,9 +199,9 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
         if (!started) {
             return;
         }
-        i2c.writeRegister(GYRO_ADDRESS_DEFAULT, GYRO_BANDWIDTH, GYRO_100_HZ);
+        i2c.writeRegister(gyroAddress, GYRO_BANDWIDTH, GYRO_100_HZ);
         // Writing the FIFO configuration also empties the FIFO.
-        i2c.writeRegister(GYRO_ADDRESS_DEFAULT, GYRO_FIFO_CONFIG_1, FIFO_STREAM_Z_ONLY);
+        i2c.writeRegister(gyroAddress, GYRO_FIFO_CONFIG_1, FIFO_STREAM_Z_ONLY);
         bufferedSamples = 0;
     }
 
@@ -204,14 +222,14 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
         if (!started) {
             return 0;
         }
-        int status = i2c.readRegister(GYRO_ADDRESS_DEFAULT, GYRO_FIFO_STATUS);
+        int status = i2c.readRegister(gyroAddress, GYRO_FIFO_STATUS);
         if (status < 0) {
             return 0;
         }
         int frames = status & FIFO_FRAME_COUNT;
         int sum = 0;
         for (int frame = 0; frame < frames; frame++) {
-            sum += signed(i2c.readRegister16(GYRO_ADDRESS_DEFAULT, GYRO_FIFO_DATA)) - gyroBiasZ;
+            sum += signed(i2c.readRegister16(gyroAddress, GYRO_FIFO_DATA)) - gyroBiasZ;
         }
         bufferedSamples = frames;
         // Each frame's rate in degrees per second times its 10 ms is thousandths of a degree; the sensor's Z axis counts
@@ -229,14 +247,14 @@ public final class Bmi088 implements Accelerometer, BufferedGyroscope, SamplePro
         if (!started) {
             return 0f;
         }
-        return signed(i2c.readRegister16(ACCEL_ADDRESS_DEFAULT, register)) * ACCEL_METRES_PER_SECOND_SQUARED_PER_LSB;
+        return signed(i2c.readRegister16(accelAddress, register)) * ACCEL_METRES_PER_SECOND_SQUARED_PER_LSB;
     }
 
     private void integrate() {
         int now = clock.millis();
         int elapsed = now - lastMillis;
         lastMillis = now;
-        gyroRateZ = signed(i2c.readRegister16(GYRO_ADDRESS_DEFAULT, GYRO_X_LSB + 4)) - gyroBiasZ;
+        gyroRateZ = signed(i2c.readRegister16(gyroAddress, GYRO_X_LSB + 4)) - gyroBiasZ;
         int rateMillidegreesPerSecond = (int) (-gyroRateZ * GYRO_DEGREES_PER_SECOND_PER_LSB * 1000f);
         int heading = (headingMillidegrees + rateMillidegreesPerSecond * elapsed / 1000) % FULL_TURN_MILLIDEGREES;
         headingMillidegrees = heading < 0 ? heading + FULL_TURN_MILLIDEGREES : heading;
