@@ -79,10 +79,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   allocation.** The board has one fixed
   arena (8 KiB on the UNO R4, 1 KiB on AVR, 64 KiB on the ESP32, Pico 2 W and Portenta boards) and no `OutOfMemoryError`, so the API stays `final` classes of static intrinsics over
   primitives and caller-owned buffers (`Gpio`, `I2c`, `Mouse`, `LedMatrix`, `Wifi`, `Clock`, `BoardModel` and `BoardMemory` are the exception: interfaces whose
-  board instances come from `Arduino.getGpio()`/`Arduino.getI2c()`/`Arduino.getMouse()`/`Arduino.getLedMatrix()`/`Arduino.getWifi()`/`Arduino.getClock()`/`Arduino.getBoardModel()`/`Arduino.getBoardMemory()`
-  (on the UNO R3, which has no radio, `Wifi` comes from `new ArduinoWifiShield().getWifi()`), and `SdCard`, whose
+  board instances come from `Arduino.getGpio()`/`Arduino.getI2c()`/`Arduino.getMouse()`/`Arduino.getLedMatrix()`/`Arduino.getWifi()`/`Arduino.getClock()`/`Arduino.getBoardModel()`/`Arduino.getBoardMemory()`, and `SdCard`, whose
   instances come from the `getSdCard()` of the shield holding the socket (`DataLoggerShield`, `TftTouchShield`,
-  `LcdKeypadShield`, `ArduinoWifiShield`, `NanoConnectorCarrier`), so code using them can be unit-tested with a mock), and an example allocates its buffers and objects once at startup and never
+  `LcdKeypadShield`, `NanoConnectorCarrier`), so code using them can be unit-tested with a mock), and an example allocates its buffers and objects once at startup and never
   inside its main loop. Follow `skills/juno-zero-allocation` when adding an API entry or an example,
   `skills/juno-debugging` when a program misbehaves between the source and the board, and
   `skills/juno-performance` when it is correct but too slow on the board.
