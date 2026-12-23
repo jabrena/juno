@@ -197,9 +197,12 @@ public final class ShimLibraries {
         return runtimeSource.load("common/random.cpp");
     }
 
-    /** {@code WiFiS3} station-mode bindings. */
-    public String wifiHelpers() {
-        return runtimeSource.load("common/wifi.cpp");
+    /**
+     * {@code WiFiS3} station-mode bindings, shared by the cores whose {@code WiFi} has its {@code begin}/{@code beginAP}.
+     * {@code endAccessPoint} is the C++ that stops the access point, which each core's library does differently.
+     */
+    public String wifiHelpers(String endAccessPoint) {
+        return runtimeSource.load("common/wifi.cpp").replace("${JUNO_WIFI_END_AP}", endAccessPoint);
     }
 
     /** Arduino SD read/append bindings plus a bounded, arena-backed {@code key=value} parser. */

@@ -909,6 +909,20 @@ class XtensaAsmBackendTest {
     }
 
     @Test
+    @DisplayName("Lowers Wifi.endAP to the softAP shutdown, keeping the station")
+    void shouldLowerEndAccessPointOnTheSoftAp() throws Exception {
+        // When
+        CompilationResult result = compile("demo.NanoEndAp", """
+                        MCU.getWifi().beginAP("juno-ap", "secret123");
+                        MCU.getWifi().endAP();
+                """, "import io.github.jabrena.juno.hardware.MCU;");
+
+        // Then
+        assertThat(result.assembly()).contains("call8 juno_wifi_end_ap");
+        assertThat(result.runtimeShim()).contains("WiFi.softAPdisconnect(true);");
+    }
+
+    @Test
     @DisplayName("Enables the ESP32-CAM networking, entropy, watchdog and double-math capabilities")
     void shouldLowerAiThinkerEsp32CamSoftwareCapabilities() throws Exception {
         String source = """

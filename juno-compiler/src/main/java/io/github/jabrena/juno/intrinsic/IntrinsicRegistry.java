@@ -511,6 +511,8 @@ public final class IntrinsicRegistry {
                     "(Ljava/lang/String;Ljava/lang/String;)V"), Intrinsic.WIFI_BEGIN),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeWifi", "beginAP",
                     "(Ljava/lang/String;Ljava/lang/String;)V"), Intrinsic.WIFI_BEGIN_AP),
+            Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeWifi", "endAP", "()V"),
+                    Intrinsic.WIFI_END_AP),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeWifi", "status", "()I"),
                     Intrinsic.WIFI_STATUS),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeWifi", "localIP", "([I)V"),

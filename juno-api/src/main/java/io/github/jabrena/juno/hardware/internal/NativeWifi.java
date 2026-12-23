@@ -45,6 +45,9 @@ public final class NativeWifi implements Wifi {
     public native void beginAP(String ssid, String password);
 
     @Override
+    public native void endAP();
+
+    @Override
     public native int status();
 
     @Override

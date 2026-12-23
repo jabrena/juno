@@ -100,6 +100,11 @@ extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {
   }
 }
 
+// Stops the access point started by juno_wifi_begin_ap, in the core's own way.
+extern "C" void juno_wifi_end_ap() {
+  ${JUNO_WIFI_END_AP}
+}
+
 extern "C" int32_t juno_wifi_status() {
   int32_t status = static_cast<int32_t>(WiFi.status());
   if (status != WL_CONNECTED && juno_wifi_ssid_missing) {

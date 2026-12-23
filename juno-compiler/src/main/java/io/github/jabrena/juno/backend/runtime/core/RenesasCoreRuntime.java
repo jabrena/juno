@@ -85,7 +85,10 @@ class RenesasCoreRuntime implements CoreRuntime {
 
     @Override
     public String wifiHelpers() {
-        return shimLibraries.wifiHelpers();
+        // WiFiS3 serves one mode at a time and begin() already left access-point mode, so only an access point still
+        // up is ended; WiFi.end() would also drop a station connection.
+        return shimLibraries.wifiHelpers(
+                "if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) WiFi.end();");
     }
 
     /** The UNO R4 WiFi's ESP32-S3 keeps the NVS, reached by the core's Preferences library over the modem link. */
