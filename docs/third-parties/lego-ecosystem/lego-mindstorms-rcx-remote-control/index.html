@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="LEGO Mindstorms RCX remote control">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="The 9738 infrared handset that sends button commands to an RCX brick, read with RcxRemoteControl.">
-  <meta property="og:description" content="The 9738 infrared handset that sends button commands to an RCX brick, read with RcxRemoteControl." />
-  <meta name="twitter:description" content="The 9738 infrared handset that sends button commands to an RCX brick, read with RcxRemoteControl.">
+  <meta name="description" content="The 9738 infrared handset that sends button commands to an RCX brick, read with RemoteRcxControl.">
+  <meta property="og:description" content="The 9738 infrared handset that sends button commands to an RCX brick, read with RemoteRcxControl." />
+  <meta name="twitter:description" content="The 9738 infrared handset that sends button commands to an RCX brick, read with RemoteRcxControl.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/third-parties/lego-ecosystem/lego-mindstorms-rcx-remote-control/" />
@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class=" active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -297,8 +299,10 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="" href="/juno/third-parties">Overview</a>
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+    <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
     <a class="" href="/juno/third-parties/grove-system">Grove system</a>
-    <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="active" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="" href="/juno/third-parties/mould-king">Mould King</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -313,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="content-prose">
 <h3 id="receive-the-rcx-remote-control">Receive the RCX remote control</h3>
 <p>The LEGO Mindstorms 9738 remote control sends its buttons over the same infrared link the RCX brick listens to. With
-only an IR receiver on the board, <a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RcxRemoteControl.java"><code>RcxRemoteControl</code></a>
+only an IR receiver on the board, <a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RemoteRcxControl.java"><code>RemoteRcxControl</code></a>
 turns the board into the brick's place: point the remote at the receiver and each click arrives as an
 <code>RcxRemoteControlButton</code>, from the three message buttons and the six motor arrows to the five programs, Stop and Sound.</p>
 <img src="../../../images/lego/lego-rcx-remote-control.png" alt="LEGO Mindstorms 9738 remote control" width="280">
@@ -323,14 +327,14 @@ when nothing is waiting. Clicking the same button again queues it again; holding
 <pre><code class="language-java">import io.github.jabrena.juno.hardware.device.ir.hx.HXM121InfraredReceiver;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
-import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControl;
+import io.github.jabrena.juno.remote.lego.rcx.RemoteRcxControl;
 import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControlButton;
 import io.github.jabrena.juno.util.Delay;
 
 public final class RcxRemoteControlExample {
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
-        RcxRemoteControl remote = new RcxRemoteControl(new HXM121InfraredReceiver(2));
+        RemoteRcxControl remote = new RemoteRcxControl(new HXM121InfraredReceiver(2));
         Delay.millis(2000);
         Serial.println(&quot;Listening for the LEGO RCX remote&quot;);
         remote.start();

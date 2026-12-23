@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class=" active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -297,8 +299,10 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="" href="/juno/third-parties">Overview</a>
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
-    <a class="" href="/juno/third-parties/grove-system">Grove system</a>
+    <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
+    <a class="active" href="/juno/third-parties/grove-system">Grove system</a>
     <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="" href="/juno/third-parties/mould-king">Mould King</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -311,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Grove Shield for Pi Pico</h1>
 </header>
     <div class="content-prose">
-<p>Seeed's passive Grove adapter for the Raspberry Pi Pico 2 W. <code>GrovePicoShield</code> names every socket. The <a href="../../../boards/raspberry-pi-pico-2-w#grove-shield-for-pi-pico">Pico 2 W</a> page has the board notes.</p>
+<p>Seeed's passive Grove adapter for the Raspberry Pi Pico 2 W. <code>GrovePicoShield</code> names every socket. The <a href="../../../boards/others/raspberry-pi-pico-2-w#grove-shield-for-pi-pico">Pico 2 W</a> page has the board notes.</p>
 <img src="../../../images/shields/shield-grove-pico.png" alt="Grove Shield for Pi Pico" width="280">
 <h2 id="sockets">Sockets</h2>
 <p>The <a href="https://www.seeedstudio.com/Grove-Shield-for-Pi-Pico-v1-0-p-4846.html">Grove Shield for Pi Pico v1.0</a> is a
@@ -339,7 +343,7 @@ analog sockets always receive 3.3 V; set the power switch to 3.3 V for Grove mod
 +-------------------[ DEBUG: SWCLK GND SWDIO ]-------------------+
 </code></pre>
 <p>Use the digital or analog getters with the same pin-based drivers shown below. For an I2C module such as the Grove
-SSD1315 OLED, pass <code>shield.getI2c0()</code> to the driver. The <a href="../../../boards/raspberry-pi-pico-2-w#grove-shield-for-pi-pico">Pico board page</a>
+SSD1315 OLED, pass <code>shield.getI2c0()</code> to the driver. The <a href="../../../boards/others/raspberry-pi-pico-2-w#grove-shield-for-pi-pico">Pico board page</a>
 has the complete socket diagram and pin table.</p>
 <h2 id="api">API</h2>
 <table>

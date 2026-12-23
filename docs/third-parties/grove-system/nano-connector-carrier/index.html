@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class=" active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -297,8 +299,10 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="" href="/juno/third-parties">Overview</a>
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
-    <a class="" href="/juno/third-parties/grove-system">Grove system</a>
+    <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
+    <a class="active" href="/juno/third-parties/grove-system">Grove system</a>
     <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="" href="/juno/third-parties/mould-king">Mould King</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -311,12 +315,12 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Nano Connector Carrier</h1>
 </header>
     <div class="content-prose">
-<p>Arduino's passive carrier for the Nano ESP32: a microSD slot, four Grove sockets and a Qwiic connector, all named by <code>NanoConnectorCarrier</code>. The carrier is a pin adapter, so a program can use a Grove socket directly. The <a href="../../../boards/arduino-nano-esp32#nano-connector-carrier">Nano ESP32</a> page has the pin map.</p>
+<p>Arduino's passive carrier for the Nano ESP32: a microSD slot, four Grove sockets and a Qwiic connector, all named by <code>NanoConnectorCarrier</code>. The carrier is a pin adapter, so a program can use a Grove socket directly. The <a href="../../../boards/arduino/arduino-nano-esp32#nano-connector-carrier">Nano ESP32</a> page has the pin map.</p>
 <img src="../../../images/shields/shield-nano-connector-carrier.png" alt="Arduino Nano Connector Carrier" width="280">
 <h2 id="sockets">Sockets</h2>
 <p>The Arduino Nano Connector Carrier holds the Nano ESP32 and adds four Grove sockets (two analog, UART and I2C) plus a
 Qwiic connector; <code>NanoConnectorCarrier</code> names them. Set its input selector switch to 3.3 V for the Nano ESP32. See the
-<a href="../../../boards/arduino-nano-esp32#nano-connector-carrier">Nano ESP32</a> page for its full pin map.</p>
+<a href="../../../boards/arduino/arduino-nano-esp32#nano-connector-carrier">Nano ESP32</a> page for its full pin map.</p>
 <p>The carrier seen from its connector side, USB cable at the bottom; <code>*</code> marks each Grove socket's yellow signal wire:</p>
 <pre><code class="language-text">+---------------------------------------------+
 |  Grove I2C                      Grove UART  |

@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="active active" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="active" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -298,10 +300,15 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="active" href="/juno/api">Overview</a>
     <a class="" href="/juno/api/ai">AI</a>
     <a class="" href="/juno/api/observability">Observability</a>
-    <a class="" href="/juno/api/storage">Storage</a>
+    <a class="" href="/juno/api/sdcard">SD Card</a>
+    <a class="" href="/juno/api/secrets">Secrets</a>
     <a class="" href="/juno/api/internet">Internet</a>
     <a class="" href="/juno/api/utils">Utils</a>
     <a class="" href="/juno/api/hardware">Hardware</a>
+    <a class="" href="/juno/api/display">Display</a>
+    <a class="" href="/juno/api/input">Input</a>
+    <a class="" href="/juno/api/audio">Audio</a>
+    <a class="" href="/juno/api/ota">OTA</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -314,45 +321,70 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>APIs</h1>
 </header>
     <div class="content-prose">
-<p>Juno's APIs fall into six categories. Each category page lists its APIs with what they provide and a complete example.</p>
+<p>Juno's APIs fall into eleven categories. Each category page lists its APIs with what they provide and a complete example.</p>
 <table>
 <thead>
 <tr>
 <th>Category</th>
 <th>APIs</th>
-<th>What it covers</th>
+<th>Capability</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="ai">AI</a></td>
 <td><a href="ai/jev">JEV decision models</a>, <a href="ai/lm">JLM language models</a></td>
-<td>JEV selects a legal action from a caller-owned state and action list. JLM1 generates text one character at a time from a model linked into the firmware.</td>
+<td>Let the board make decisions on its own, such as the next move in a game, and answer questions in plain text, with no cloud service.</td>
 </tr>
 <tr>
 <td><a href="observability">Observability</a></td>
 <td><a href="observability/serial">Serial</a>, <a href="observability/syslog">Syslog</a></td>
-<td>Serial is for USB output and input, the first thing to try. Syslog is for remote logging over Wi-Fi, so <code>juno:monitor</code> can follow a board without a cable.</td>
+<td>See what your program is doing: print messages over the USB cable, or send them over Wi-Fi when the board is out of reach.</td>
 </tr>
 <tr>
-<td><a href="storage">Storage</a></td>
-<td><a href="storage/sdcard">SD Card</a>, <a href="storage/secure-element">SecretStore</a></td>
-<td>SD Card is for files on a microSD card, such as configuration and Wi-Fi credentials read at boot. SecretStore is for named secrets kept in the secure element or the ESP32's NVS, out of the SD card and the firmware image.</td>
+<td><a href="sdcard">SD Card</a></td>
+<td><a href="sdcard">SD Card</a></td>
+<td>Read and write files on a microSD card, such as settings, logs or data collected by the board.</td>
+</tr>
+<tr>
+<td><a href="secrets">Secrets</a></td>
+<td><a href="secrets">SecretStore</a></td>
+<td>Keep passwords and API keys safe on the board, out of your code and off the SD card.</td>
 </tr>
 <tr>
 <td><a href="internet">Internet</a></td>
 <td><a href="internet/wifi">Wifi</a>, <a href="internet/time">Time</a>, <a href="internet/httpclient">HTTP client</a>, <a href="internet/httpserver">HTTP server</a>, <a href="internet/email">Email</a></td>
-<td>Wifi joins a network. Time reads UTC over SNTP and measures intervals. The HTTP client sends requests and reads JSON responses, and the HTTP server answers requests on the board. Email sends mail over SMTP and reads a mailbox over POP3.</td>
+<td>Connect the board to Wi-Fi to know the time, call web APIs, serve its own web pages and send or read email.</td>
 </tr>
 <tr>
 <td><a href="utils">Utils</a></td>
-<td><a href="utils/mvc">MVC</a></td>
-<td>MVC structures a multi-screen app with a model, views, a navigator and a router, so each screen stays separate from the logic that drives it.</td>
+<td><a href="utils/mvc">MVC</a>, <a href="utils/qr-codes">QR codes</a>, <a href="utils/images">Images</a></td>
+<td>Build apps with several screens, show QR codes a phone can scan, and draw ready-made pictures.</td>
 </tr>
 <tr>
 <td><a href="hardware">Hardware</a></td>
-<td><a href="hardware/gpio">Gpio</a>, <a href="hardware/delay">Delay</a>, <a href="hardware/clock">Clock</a></td>
-<td>Gpio drives and reads the board's pins. Delay pauses a program for a fixed time. Clock reads the board's timer for measuring intervals.</td>
+<td><a href="hardware/gpio">Gpio</a>, <a href="hardware/i2c">I2C</a>, <a href="hardware/uart">UART</a>, <a href="hardware/delay">Delay</a>, <a href="hardware/clock">Clock</a></td>
+<td>Turn LEDs and motors on and off, read buttons and sensors, talk to add-on modules, wait and measure time.</td>
+</tr>
+<tr>
+<td><a href="display">Display</a></td>
+<td><a href="display/display">Display</a></td>
+<td>Draw text, shapes and colors on the board's screen or an add-on display, with the same code for all of them.</td>
+</tr>
+<tr>
+<td><a href="input">Input</a></td>
+<td><a href="input/buttons">Buttons</a>, <a href="input/keyboard">Keyboard</a>, <a href="input/touch">Touch</a></td>
+<td>React to the user: the board's buttons, the Cardputer's keyboard and a touch screen.</td>
+</tr>
+<tr>
+<td><a href="audio">Audio</a></td>
+<td><a href="audio/speaker">Speaker</a>, <a href="audio/microphone">Microphone</a></td>
+<td>Play sounds and melodies through a speaker, and record sound with a microphone.</td>
+</tr>
+<tr>
+<td><a href="ota">OTA</a></td>
+<td><a href="ota">OTA</a></td>
+<td>Update the program over Wi-Fi without a cable; on ESP32 boards, the board goes back to the previous version if the new one fails.</td>
 </tr>
 </tbody>
 </table>

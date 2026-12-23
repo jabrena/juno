@@ -187,7 +187,8 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     {#for child in item.children}
     {#if child.hidden??}{#else}
-    <a class="{#if child.fragment??}{#else}{page.url.isActive(site.url(child.path).path) ? 'active' : ''}{/if}" href="{site.url(child.path)}{#if child.fragment??}#{child.fragment}{/if}">{child.title}</a>
+    {! A child is also active on the pages below it, such as a board under its family, except the section's overview. !}
+    <a class="{#if child.fragment??}{#else}{#if page.url.isActive(site.url(child.path).path) || (child.path != item.path && page.url.path.startsWith(site.url(child.path).path))}active{/if}{/if}" href="{site.url(child.path)}{#if child.fragment??}#{child.fragment}{/if}">{child.title}</a>
     {/if}
     {/for}
   </div>

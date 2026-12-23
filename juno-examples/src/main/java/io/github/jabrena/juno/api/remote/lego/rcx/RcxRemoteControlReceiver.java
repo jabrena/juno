@@ -6,8 +6,8 @@ import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.device.ir.hx.HXM121InfraredReceiver;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
-import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControl;
 import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControlButton;
+import io.github.jabrena.juno.remote.lego.rcx.RemoteRcxControl;
 import io.github.jabrena.juno.util.Delay;
 
 /** Prints a message when the UNO R4 receives a button signal from a LEGO Mindstorms 9738 RCX remote. */
@@ -22,7 +22,7 @@ public final class RcxRemoteControlReceiver {
 
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
-        RcxRemoteControl remote = new RcxRemoteControl(new HXM121InfraredReceiver(RECEIVE_PIN), MCU.getClock());
+        RemoteRcxControl remote = new RemoteRcxControl(new HXM121InfraredReceiver(RECEIVE_PIN), MCU.getClock());
         Delay.millis(START_MILLIS);
         Serial.println("Listening for the LEGO RCX remote");
         remote.start();

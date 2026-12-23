@@ -100,7 +100,7 @@ post-quantum protection. Follow [Issue #566](https://github.com/jabrena/juno/iss
 
 ## Secret storage
 
-Applications read credentials through [`SecretStore`](../../api/storage/secure-element), for example:
+Applications read credentials through [`SecretStore`](../../api/secrets), for example:
 
 ```java
 SecretStore secrets = MCU.getSecretStore();
@@ -118,7 +118,7 @@ The backing store depends on the board:
 | UNO R3 | EEPROM | Plain-text device storage; suitable only for low-risk credentials |
 
 Provision values over USB with `juno:secret`; do not put credentials in Java source, command-line arguments, SD cards or
-the generated firmware. See the [secure-element guide](../../api/storage/secure-element) for provisioning, clearing and
+the generated firmware. See the [secure-element guide](../../api/secrets) for provisioning, clearing and
 the limitations of each store.
 
 ## Security test workflow

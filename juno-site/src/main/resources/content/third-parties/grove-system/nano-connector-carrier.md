@@ -5,7 +5,7 @@ layout: page
 ---
 
 {|
-Arduino's passive carrier for the Nano ESP32: a microSD slot, four Grove sockets and a Qwiic connector, all named by `NanoConnectorCarrier`. The carrier is a pin adapter, so a program can use a Grove socket directly. The [Nano ESP32](../../../boards/arduino-nano-esp32#nano-connector-carrier) page has the pin map.
+Arduino's passive carrier for the Nano ESP32: a microSD slot, four Grove sockets and a Qwiic connector, all named by `NanoConnectorCarrier`. The carrier is a pin adapter, so a program can use a Grove socket directly. The [Nano ESP32](../../../boards/arduino/arduino-nano-esp32#nano-connector-carrier) page has the pin map.
 
 <img src="../../../images/shields/shield-nano-connector-carrier.png" alt="Arduino Nano Connector Carrier" width="280">
 
@@ -13,7 +13,7 @@ Arduino's passive carrier for the Nano ESP32: a microSD slot, four Grove sockets
 
 The Arduino Nano Connector Carrier holds the Nano ESP32 and adds four Grove sockets (two analog, UART and I2C) plus a
 Qwiic connector; `NanoConnectorCarrier` names them. Set its input selector switch to 3.3 V for the Nano ESP32. See the
-[Nano ESP32](../../../boards/arduino-nano-esp32#nano-connector-carrier) page for its full pin map.
+[Nano ESP32](../../../boards/arduino/arduino-nano-esp32#nano-connector-carrier) page for its full pin map.
 
 The carrier seen from its connector side, USB cable at the bottom; `*` marks each Grove socket's yellow signal wire:
 

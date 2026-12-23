@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class=" active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="active" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -297,8 +299,10 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="juno-subnav-inner">
     <a class="" href="/juno/third-parties">Overview</a>
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+    <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
     <a class="active" href="/juno/third-parties/grove-system">Grove system</a>
     <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="" href="/juno/third-parties/mould-king">Mould King</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -311,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Grove system</h1>
 </header>
     <div class="content-prose">
-<p>Seeed Studio's <a href="https://wiki.seeedstudio.com/Grove_System/">Grove</a> system connects sensors with one four-wire cable: <code>GND</code>, <code>VCC</code>, and two signal wires, the first of which (yellow) carries the module's main signal. Juno reaches a Grove module through the shield or carrier for your board. Pick one below to see its sockets, its API and an example.</p>
+<p>Seeed Studio's <a href="https://wiki.seeedstudio.com/Grove_System/">Grove</a> system connects sensors with one four-wire cable: <code>GND</code>, <code>VCC</code>, and two signal wires, the first of which (yellow) carries the module's main signal. Juno reaches a Grove module through the shield or carrier for your board. Pick one below to see its sockets, its API and an example. Grove also supports UART-connected LoRa radios for long-range links.</p>
 <h2 id="connect-a-grove-module">Connect a Grove module</h2>
 <table>
 <thead>
@@ -336,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Digital D2 to D8, analog A0 to A3, I2C, UART</td>
 </tr>
 <tr>
-<td><a href="grove-base-hat">Grove Base Hat for Raspberry Pi</a> on the <a href="../arduino-shields/portenta-hat-carrier">Portenta Hat Carrier</a></td>
+<td><a href="grove-base-hat">Grove Base Hat for Raspberry Pi</a> on the <a href="../raspberry-pi-hats/portenta-hat-carrier">Portenta Hat Carrier</a></td>
 <td align="center"></td>
 <td align="center"></td>
 <td align="center"></td>
@@ -478,6 +482,18 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 </tbody>
 </table>
+<h2 id="lora-radio">LoRa radio</h2>
+<p>The <a href="https://wiki.seeedstudio.com/Grove_LoRa_Radio/">Grove LoRa Radio</a> is an RFM95/RFM96 transceiver connected through
+a Grove UART socket. <a href="https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/device/grove/radio/GroveLoraRadio.java"><code>GroveLoraRadio</code></a>
+supports 433/868 MHz radio links, allocation-free send and receive buffers, RSSI/SNR readings and raw packets. The
+default modem settings are 125 kHz bandwidth, spreading factor 7 and coding rate 4/5.</p>
+<p>The repository includes a producer for a Grove Base Hat on a Portenta H7 and a consumer for a Grove Base Shield on an
+UNO R4 WiFi:</p>
+<ul>
+<li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/radio/PortentaGroveHatLoraProducer.java"><code>PortentaGroveHatLoraProducer</code></a></li>
+<li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/radio/UnoR4GroveShieldLoraConsumer.java"><code>UnoR4GroveShieldLoraConsumer</code></a></li>
+</ul>
+<p>At 868 MHz in Europe, respect the local duty-cycle limit when transmitting.</p>
     </div>
   </section>
 </article>

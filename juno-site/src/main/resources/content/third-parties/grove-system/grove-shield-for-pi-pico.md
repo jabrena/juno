@@ -5,7 +5,7 @@ layout: page
 ---
 
 {|
-Seeed's passive Grove adapter for the Raspberry Pi Pico 2 W. `GrovePicoShield` names every socket. The [Pico 2 W](../../../boards/raspberry-pi-pico-2-w#grove-shield-for-pi-pico) page has the board notes.
+Seeed's passive Grove adapter for the Raspberry Pi Pico 2 W. `GrovePicoShield` names every socket. The [Pico 2 W](../../../boards/others/raspberry-pi-pico-2-w#grove-shield-for-pi-pico) page has the board notes.
 
 <img src="../../../images/shields/shield-grove-pico.png" alt="Grove Shield for Pi Pico" width="280">
 
@@ -40,7 +40,7 @@ The shield seen from above, USB at the top, with each socket's pins as printed u
 ```
 
 Use the digital or analog getters with the same pin-based drivers shown below. For an I2C module such as the Grove
-SSD1315 OLED, pass `shield.getI2c0()` to the driver. The [Pico board page](../../../boards/raspberry-pi-pico-2-w#grove-shield-for-pi-pico)
+SSD1315 OLED, pass `shield.getI2c0()` to the driver. The [Pico board page](../../../boards/others/raspberry-pi-pico-2-w#grove-shield-for-pi-pico)
 has the complete socket diagram and pin table.
 
 ## API

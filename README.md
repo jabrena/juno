@@ -33,7 +33,7 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
     </td>
     <td align="center" width="50%">
       <strong>LILYGO T-Display-S3</strong><br>
-      <img src="./juno-site/src/main/resources/public/images/boards/lilygo-t-display-s3-landscape.png" alt="LILYGO T-Display-S3">
+      <img src="./juno-site/src/main/resources/public/images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3">
     </td>
   </tr>
   <tr>

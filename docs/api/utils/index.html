@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Utils">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Utils: MVC structures a multi-screen app with a model, views, a navigator and a router.">
-  <meta property="og:description" content="Utils: MVC structures a multi-screen app with a model, views, a navigator and a router." />
-  <meta name="twitter:description" content="Utils: MVC structures a multi-screen app with a model, views, a navigator and a router.">
+  <meta name="description" content="Utils: MVC structures a multi-screen app, QrCode draws QR codes on any display, and util.image holds pre-rendered pictures.">
+  <meta property="og:description" content="Utils: MVC structures a multi-screen app, QrCode draws QR codes on any display, and util.image holds pre-rendered pictures." />
+  <meta name="twitter:description" content="Utils: MVC structures a multi-screen app, QrCode draws QR codes on any display, and util.image holds pre-rendered pictures.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/api/utils/" />
@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class=" active" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="active" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -298,10 +300,15 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/api">Overview</a>
     <a class="" href="/juno/api/ai">AI</a>
     <a class="" href="/juno/api/observability">Observability</a>
-    <a class="" href="/juno/api/storage">Storage</a>
+    <a class="" href="/juno/api/sdcard">SD Card</a>
+    <a class="" href="/juno/api/secrets">Secrets</a>
     <a class="" href="/juno/api/internet">Internet</a>
     <a class="active" href="/juno/api/utils">Utils</a>
     <a class="" href="/juno/api/hardware">Hardware</a>
+    <a class="" href="/juno/api/display">Display</a>
+    <a class="" href="/juno/api/input">Input</a>
+    <a class="" href="/juno/api/audio">Audio</a>
+    <a class="" href="/juno/api/ota">OTA</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -314,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Utils</h1>
 </header>
     <div class="content-prose">
-<p>MVC is for multi-screen apps: a model, views, a navigator and a router from <code>util.mvc</code>, so each screen stays separate from the logic that drives it.</p>
+<p>MVC is for multi-screen apps: a model, views, a navigator and a router from <code>util.mvc</code>, so each screen stays separate from the logic that drives it. QR codes encodes text, URLs and Wi-Fi join payloads on the board and draws them on any display. Images are pictures pre-rendered for the TFT Touch Shield, drawn from flash.</p>
 <table>
 <thead>
 <tr>
@@ -328,6 +335,16 @@ document.addEventListener('DOMContentLoaded', function () {
 <td><a href="mvc">MVC</a></td>
 <td>Organizing a multi-screen app with a model, views, a navigator and a router from <code>util.mvc</code>.</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/client/MailboxCardputer.java"><code>MailboxCardputer</code></a></td>
+</tr>
+<tr>
+<td><a href="qr-codes">QR codes</a></td>
+<td><code>QrCode</code>: encodes text, URLs and Wi-Fi join payloads on the board and draws them on any <code>Display</code>, without allocating.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/qr/CardputerWifiQrProvisioning.java"><code>CardputerWifiQrProvisioning</code></a></td>
+</tr>
+<tr>
+<td><a href="images">Images</a></td>
+<td><code>util.image</code>: the Java logo and board pictures for the TFT Touch Shield, as run-length <code>Drawable</code>s.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/tft/JavaLogoTFT.java"><code>JavaLogoTFT</code></a></td>
 </tr>
 </tbody>
 </table>

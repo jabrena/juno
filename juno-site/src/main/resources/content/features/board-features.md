@@ -56,7 +56,7 @@ on every physical board; each board's page notes what is confirmed on hardware.
 
 ## Secret storage
 
-Juno's [`SecretStore`](../../api/storage/secure-element) API reads named Wi-Fi, API and email credentials from the
+Juno's [`SecretStore`](../../api/secrets) API reads named Wi-Fi, API and email credentials from the
 board's built-in store: the Portenta H7's NXP SE050C2, ESP32 boards' NVS partitions, the Pico 2 W's TrustZone store,
 or the UNO R3's EEPROM. Secrets stay outside the firmware image and the SD card, although the NVS and EEPROM stores
 are not secure elements and can be exposed by flash or EEPROM readout.
@@ -69,7 +69,7 @@ are not secure elements and can be exposed by flash or EEPROM readout.
 | Built in, in EEPROM | UNO R3 | No crypto chip: `MCU.getSecretStore()` uses the microcontroller's EEPROM, plain text that any flashed program or a programmer can read. |
 
 The chip must be provisioned with `juno:secret` before the application reads its secrets by name. The [secure-element
-guide](../../api/storage/secure-element) covers provisioning, wiring, missing-secret handling and the current hardware-validation
+guide](../../api/secrets) covers provisioning, wiring, missing-secret handling and the current hardware-validation
 status.
 
 ## Physical expansions

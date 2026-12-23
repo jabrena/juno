@@ -78,7 +78,7 @@ SntpClock.configure(properties);   // call once, before the first now()
 
 A missing key keeps the build-time value. The host must be at most 63 characters of letters, digits, dots and hyphens,
 and the port must be between 1 and 65535; otherwise `configure` returns `false` and leaves the settings unchanged. The
-loaded `Properties` is typically read from the SD card as shown in [SD Card](../../storage/sdcard).
+loaded `Properties` is typically read from the SD card as shown in [SD Card](../../sdcard).
 
 ## Measuring elapsed time with Clock
 

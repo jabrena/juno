@@ -81,18 +81,34 @@ class JunoSiteTest {
     }
 
     @Test
-    void boardsSectionListsBoardsInSecondaryNavigation() {
-        RestAssured.given().when().get("/boards/arduino-portenta-h7/").then().statusCode(200)
+    void boardsSectionListsBoardFamiliesInSecondaryNavigation() {
+        RestAssured.given().when().get("/boards/arduino/arduino-portenta-h7/").then().statusCode(200)
                 .body(containsString("juno-subnav"))
-                .body(containsString("UNO R4 WiFi"))
-                .body(containsString("Nano ESP32"))
+                .body(containsString("/boards/esp32\""))
+                .body(containsString("/boards/arduino\""))
+                .body(containsString("/boards/others\""))
                 .body(not(containsString("Clock &amp; Delay")));
+    }
+
+    @Test
+    void boardPageMarksItsFamilyInSecondaryNavigation() {
+        RestAssured.given().when().get("/boards/esp32/m5stack-chain-captain/").then().statusCode(200)
+                .body(containsString("<a class=\"active\" href=\"/boards/esp32\">ESP32 boards</a>"))
+                .body(not(containsString("<a class=\"active\" href=\"/boards\">Overview</a>")));
+    }
+
+    @Test
+    void boardFamilyPageLinksItsBoards() {
+        RestAssured.given().when().get("/boards/esp32/").then().statusCode(200)
+                .body(containsString("Hardware at a glance"))
+                .body(containsString("m5stack-chain-captain"))
+                .body(containsString("ai-thinker-esp32-cam"));
     }
 
     @Test
     void boardsOverviewComparesEveryBoard() {
         RestAssured.given().when().get("/boards/").then().statusCode(200)
-                .body(containsString("Hardware at a glance"))
+                .body(containsString("Boards supported"))
                 .body(containsString("../images/boards/juno-020-boards-supported.png"))
                 .body(containsString("arduino-uno-r3"))
                 .body(containsString("m5stack-cardputer"))
@@ -134,12 +150,13 @@ class JunoSiteTest {
         RestAssured.given().when().get("/api/").then().statusCode(200)
                 .body(containsString("juno-subnav"))
                 .body(containsString("Observability"))
-                .body(containsString("Storage"))
+                .body(containsString("SD Card"))
+                .body(containsString("Secrets"))
                 .body(containsString("Internet"))
                 .body(containsString("Utils"))
                 .body(containsString("Hardware"))
                 .body(containsString("href=\"/api/observability\""))
-                .body(containsString("href=\"/api/storage\""))
+                .body(containsString("href=\"/api/secrets\""))
                 .body(containsString("juno-topnav-children"));
     }
 

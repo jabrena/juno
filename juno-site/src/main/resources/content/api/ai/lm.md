@@ -41,9 +41,9 @@ attention cache live in external memory, while the Java arena holds only the fix
 
 | Board | External model memory | Current status |
 |---|---|---|
-| [Nano ESP32](../../../boards/arduino-nano-esp32) | 8 MB PSRAM | Web and serial chat examples supported; the model and attention cache use PSRAM. |
-| [AI Thinker ESP32-CAM](../../../boards/ai-thinker-esp32-cam) | 4 MB PSRAM | The web example is supported; the camera and model share the board's external-memory budget. |
-| [Portenta H7](../../../boards/arduino-portenta-h7) | 8 MB SDRAM | The web example is supported; JLM model memory uses SDRAM. |
+| [Nano ESP32](../../../boards/arduino/arduino-nano-esp32) | 8 MB PSRAM | Web and serial chat examples supported; the model and attention cache use PSRAM. |
+| [AI Thinker ESP32-CAM](../../../boards/esp32/ai-thinker-esp32-cam) | 4 MB PSRAM | The web example is supported; the camera and model share the board's external-memory budget. |
+| [Portenta H7](../../../boards/arduino/arduino-portenta-h7) | 8 MB SDRAM | The web example is supported; JLM model memory uses SDRAM. |
 
 The current web example reads `wifi.ssid` and `wifi.password` from `MCU.getSecretStore()` and does not require an SD
 card. `LanguageModelSdCardSecretStoreChat` is the separate SD-card variant for the Nano Connector Carrier.

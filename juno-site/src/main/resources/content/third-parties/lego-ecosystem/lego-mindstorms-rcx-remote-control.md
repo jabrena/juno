@@ -1,6 +1,6 @@
 ---
 title: "LEGO Mindstorms RCX remote control"
-description: "The 9738 infrared handset that sends button commands to an RCX brick, read with RcxRemoteControl."
+description: "The 9738 infrared handset that sends button commands to an RCX brick, read with RemoteRcxControl."
 layout: page
 ---
 
@@ -8,7 +8,7 @@ layout: page
 ### Receive the RCX remote control
 
 The LEGO Mindstorms 9738 remote control sends its buttons over the same infrared link the RCX brick listens to. With
-only an IR receiver on the board, [`RcxRemoteControl`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RcxRemoteControl.java)
+only an IR receiver on the board, [`RemoteRcxControl`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/remote/lego/rcx/RemoteRcxControl.java)
 turns the board into the brick's place: point the remote at the receiver and each click arrives as an
 `RcxRemoteControlButton`, from the three message buttons and the six motor arrows to the five programs, Stop and Sound.
 
@@ -22,14 +22,14 @@ when nothing is waiting. Clicking the same button again queues it again; holding
 import io.github.jabrena.juno.hardware.device.ir.hx.HXM121InfraredReceiver;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
-import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControl;
+import io.github.jabrena.juno.remote.lego.rcx.RemoteRcxControl;
 import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControlButton;
 import io.github.jabrena.juno.util.Delay;
 
 public final class RcxRemoteControlExample {
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
-        RcxRemoteControl remote = new RcxRemoteControl(new HXM121InfraredReceiver(2));
+        RemoteRcxControl remote = new RemoteRcxControl(new HXM121InfraredReceiver(2));
         Delay.millis(2000);
         Serial.println("Listening for the LEGO RCX remote");
         remote.start();

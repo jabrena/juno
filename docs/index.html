@@ -56,7 +56,7 @@
 
 
     <script type="module" src="/juno/static/bundle/app-P5LY5ZJW.js"></script>
-      <link rel="stylesheet" href="/juno/static/bundle/app-WZO47CZN.css" />
+      <link rel="stylesheet" href="/juno/static/bundle/app-CIAH47FE.css" />
 
 </head>
 <body>
@@ -95,31 +95,33 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
+        <a class="" href="/juno/api/display">Display</a>
+        <a class="" href="/juno/api/input">Input</a>
+        <a class="" href="/juno/api/audio">Audio</a>
+        <a class="" href="/juno/api/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/third-parties">Overview</a>
         <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
+        <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
         <a class="" href="/juno/third-parties/grove-system">Grove system</a>
         <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+        <a class="" href="/juno/third-parties/mould-king">Mould King</a>
       </div>
       <a class="" href="/juno/blog" >Blog</a>
       <div class="juno-topnav-children">
@@ -642,26 +644,26 @@ public final class ConnectFourWebGame {
     <div class="juno-boards">
       <div class="juno-boards-track">
         <div class="juno-boards-set">
-          <a class="juno-board" href="boards/arduino-portenta-h7"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/lilygo-t-display-s3"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/arduino-nano-esp32"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-cardputer"><img src="/juno/images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-chain-captain"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/ai-thinker-esp32-cam"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/raspberry-pi-pico-2-w"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r4-wifi"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r3"><img src="/juno/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-portenta-h7"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/esp32/lilygo-t-display-s3"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-nano-esp32"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-cardputer"><img src="/juno/images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-chain-captain"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/ai-thinker-esp32-cam"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/others/raspberry-pi-pico-2-w"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r4-wifi"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r3"><img src="/juno/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
         </div>
         <div class="juno-boards-set" aria-hidden="true">
-          <a class="juno-board" href="boards/arduino-portenta-h7" tabindex="-1"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/lilygo-t-display-s3" tabindex="-1"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/arduino-nano-esp32" tabindex="-1"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-cardputer" tabindex="-1"><img src="/juno/images/boards/m5stack-cardputer.png" alt="" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-chain-captain" tabindex="-1"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/ai-thinker-esp32-cam" tabindex="-1"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/raspberry-pi-pico-2-w" tabindex="-1"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r4-wifi" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r3" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r3.png" alt="" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-portenta-h7" tabindex="-1"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/esp32/lilygo-t-display-s3" tabindex="-1"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-nano-esp32" tabindex="-1"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-cardputer" tabindex="-1"><img src="/juno/images/boards/m5stack-cardputer.png" alt="" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-chain-captain" tabindex="-1"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/ai-thinker-esp32-cam" tabindex="-1"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/others/raspberry-pi-pico-2-w" tabindex="-1"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r4-wifi" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r3" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r3.png" alt="" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
         </div>
       </div>
     </div>
@@ -682,7 +684,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/arduino-shields/azdelivery-data-logger-shield"><img src="/juno/images/shields/shield-data-logger.png" alt="Data Logger Shield" loading="lazy"><span>Data Logger Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield"><img src="/juno/images/shields/shield-usb-host.png" alt="USB Host Shield" loading="lazy"><span>USB Host Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield"><img src="/juno/images/usb/rplidar-a2.png" alt="RPLIDAR A2 360-degree laser scanner" loading="lazy"><span>RPLIDAR A2</span><small>USB lidar</small></a>
-          <a class="juno-eco" href="third-parties/arduino-shields/portenta-hat-carrier"><img src="/juno/images/usb/rplidar-s2.png" alt="RPLIDAR S2 360-degree laser scanner" loading="lazy"><span>RPLIDAR S2</span><small>USB lidar</small></a>
+          <a class="juno-eco" href="third-parties/raspberry-pi-hats/portenta-hat-carrier"><img src="/juno/images/usb/rplidar-s2.png" alt="RPLIDAR S2 360-degree laser scanner" loading="lazy"><span>RPLIDAR S2</span><small>USB lidar</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-shield"><img src="/juno/images/shields/shield-grove.png" alt="Grove Base Shield" loading="lazy"><span>Grove Base Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-shield-for-pi-pico"><img src="/juno/images/shields/shield-grove-pico.png" alt="Grove Shield for Pi Pico" loading="lazy"><span>Grove Shield for Pi Pico</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-hat"><img src="/juno/images/hats/hat-grove.png" alt="Grove Base Hat for Raspberry Pi" loading="lazy"><span>Grove Base Hat</span><small>Hat</small></a>
@@ -693,7 +695,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="api"><img src="/juno/images/motors/l298n-driver.png" alt="L298N dual H-bridge motor driver module" loading="lazy"><span>L298N driver</span><small>Motor control</small></a>
           <a class="juno-eco" href="api"><img src="/juno/images/motors/tt-gear-motor.jpeg" alt="TT yellow DC gear motor" loading="lazy"><span>TT gear motor</span><small>DC motor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/nano-connector-carrier"><img src="/juno/images/shields/shield-nano-connector-carrier.png" alt="Nano Connector Carrier" loading="lazy"><span>Nano Connector Carrier</span><small>Carrier</small></a>
-          <a class="juno-eco" href="boards/m5stack-cardputer"><img src="/juno/images/caps/cap-lora-1262.png" alt="M5Stack Cap LoRa-1262 with SX1262 LoRa and GPS" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
+          <a class="juno-eco" href="boards/esp32/m5stack-cardputer"><img src="/juno/images/caps/cap-lora-1262.png" alt="M5Stack Cap LoRa-1262 with SX1262 LoRa and GPS" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-and-humidity-sensor-pro-dht22"><img src="/juno/images/grove/grove-dht22.jpg" alt="DHT22 Sensor" loading="lazy"><span>DHT22 Sensor</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-sensor-v12"><img src="/juno/images/grove/grove-temperature-v12.jpg" alt="Temperature v1.2" loading="lazy"><span>Temperature v1.2</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/light-sensor-v12"><img src="/juno/images/grove/grove-light-v12.jpg" alt="Light v1.2" loading="lazy"><span>Light v1.2</span><small>Grove sensor</small></a>
@@ -704,6 +706,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/lego-ecosystem/lego-mindstorms-rcx-remote-control"><img src="/juno/images/lego/lego-rcx-remote-control.png" alt="RCX remote control" loading="lazy"><span>RCX remote control</span><small>LEGO</small></a>
           <a class="juno-eco" href="third-parties/lego-ecosystem/lego-powered-up"><img src="/juno/images/lego/lego-powered-up-hub.jpg" alt="Powered Up hub" loading="lazy"><span>Powered Up hub</span><small>LEGO</small></a>
           <a class="juno-eco" href="third-parties/lego-ecosystem"><img src="/juno/images/lego/lego-power-functions.jpg" alt="Power Functions" loading="lazy"><span>Power Functions</span><small>LEGO</small></a>
+          <a class="juno-eco" href="api"><img src="/juno/images/bt/mould-king-hub-40.png" alt="Mould King 4.0 Bluetooth hub" loading="lazy"><span>Mould King 4.0 hub</span><small>Bluetooth LE</small></a>
         </div>
         <div class="juno-eco-set" aria-hidden="true">
           <a class="juno-eco" href="third-parties/arduino-shields/tft-touch-shield" tabindex="-1"><img src="/juno/images/shields/shield-tft.png" alt="" loading="lazy"><span>TFT Touch Shield</span><small>Shield</small></a>
@@ -713,7 +716,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/arduino-shields/azdelivery-data-logger-shield" tabindex="-1"><img src="/juno/images/shields/shield-data-logger.png" alt="" loading="lazy"><span>Data Logger Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield" tabindex="-1"><img src="/juno/images/shields/shield-usb-host.png" alt="" loading="lazy"><span>USB Host Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/arduino-shields/arduino-usb-host-shield" tabindex="-1"><img src="/juno/images/usb/rplidar-a2.png" alt="" loading="lazy"><span>RPLIDAR A2</span><small>USB lidar</small></a>
-          <a class="juno-eco" href="third-parties/arduino-shields/portenta-hat-carrier" tabindex="-1"><img src="/juno/images/usb/rplidar-s2.png" alt="" loading="lazy"><span>RPLIDAR S2</span><small>USB lidar</small></a>
+          <a class="juno-eco" href="third-parties/raspberry-pi-hats/portenta-hat-carrier" tabindex="-1"><img src="/juno/images/usb/rplidar-s2.png" alt="" loading="lazy"><span>RPLIDAR S2</span><small>USB lidar</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-shield" tabindex="-1"><img src="/juno/images/shields/shield-grove.png" alt="" loading="lazy"><span>Grove Base Shield</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-shield-for-pi-pico" tabindex="-1"><img src="/juno/images/shields/shield-grove-pico.png" alt="" loading="lazy"><span>Grove Shield for Pi Pico</span><small>Shield</small></a>
           <a class="juno-eco" href="third-parties/grove-system/grove-base-hat" tabindex="-1"><img src="/juno/images/hats/hat-grove.png" alt="" loading="lazy"><span>Grove Base Hat</span><small>Hat</small></a>
@@ -724,7 +727,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="api" tabindex="-1"><img src="/juno/images/motors/l298n-driver.png" alt="" loading="lazy"><span>L298N driver</span><small>Motor control</small></a>
           <a class="juno-eco" href="api" tabindex="-1"><img src="/juno/images/motors/tt-gear-motor.jpeg" alt="" loading="lazy"><span>TT gear motor</span><small>DC motor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/nano-connector-carrier" tabindex="-1"><img src="/juno/images/shields/shield-nano-connector-carrier.png" alt="" loading="lazy"><span>Nano Connector Carrier</span><small>Carrier</small></a>
-          <a class="juno-eco" href="boards/m5stack-cardputer" tabindex="-1"><img src="/juno/images/caps/cap-lora-1262.png" alt="" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
+          <a class="juno-eco" href="boards/esp32/m5stack-cardputer" tabindex="-1"><img src="/juno/images/caps/cap-lora-1262.png" alt="" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-and-humidity-sensor-pro-dht22" tabindex="-1"><img src="/juno/images/grove/grove-dht22.jpg" alt="" loading="lazy"><span>DHT22 Sensor</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-sensor-v12" tabindex="-1"><img src="/juno/images/grove/grove-temperature-v12.jpg" alt="" loading="lazy"><span>Temperature v1.2</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/light-sensor-v12" tabindex="-1"><img src="/juno/images/grove/grove-light-v12.jpg" alt="" loading="lazy"><span>Light v1.2</span><small>Grove sensor</small></a>
@@ -735,6 +738,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/lego-ecosystem/lego-mindstorms-rcx-remote-control" tabindex="-1"><img src="/juno/images/lego/lego-rcx-remote-control.png" alt="" loading="lazy"><span>RCX remote control</span><small>LEGO</small></a>
           <a class="juno-eco" href="third-parties/lego-ecosystem/lego-powered-up" tabindex="-1"><img src="/juno/images/lego/lego-powered-up-hub.jpg" alt="" loading="lazy"><span>Powered Up hub</span><small>LEGO</small></a>
           <a class="juno-eco" href="third-parties/lego-ecosystem" tabindex="-1"><img src="/juno/images/lego/lego-power-functions.jpg" alt="" loading="lazy"><span>Power Functions</span><small>LEGO</small></a>
+          <a class="juno-eco" href="api" tabindex="-1"><img src="/juno/images/bt/mould-king-hub-40.png" alt="" loading="lazy"><span>Mould King 4.0 hub</span><small>Bluetooth LE</small></a>
         </div>
       </div>
     </div>

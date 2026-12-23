@@ -32,22 +32,39 @@ items:
     children:
       - title: "Overview"
         path: "/boards"
-      - title: "Portenta H7"
-        path: "/boards/arduino-portenta-h7"
+      - title: "ESP32 boards"
+        path: "/boards/esp32"
+      - title: "Arduino boards"
+        path: "/boards/arduino"
+      - title: "Others boards"
+        path: "/boards/others"
+      - title: "M5Stack Chain Captain"
+        path: "/boards/esp32/m5stack-chain-captain"
+        hidden: true
       - title: "T-Display-S3"
-        path: "/boards/lilygo-t-display-s3"
+        path: "/boards/esp32/lilygo-t-display-s3"
+        hidden: true
       - title: "Nano ESP32"
-        path: "/boards/arduino-nano-esp32"
+        path: "/boards/arduino/arduino-nano-esp32"
+        hidden: true
       - title: "M5Stack Cardputer"
-        path: "/boards/m5stack-cardputer"
+        path: "/boards/esp32/m5stack-cardputer"
+        hidden: true
       - title: "ESP32-CAM"
-        path: "/boards/ai-thinker-esp32-cam"
-      - title: "Pico 2 W"
-        path: "/boards/raspberry-pi-pico-2-w"
+        path: "/boards/esp32/ai-thinker-esp32-cam"
+        hidden: true
+      - title: "Portenta H7"
+        path: "/boards/arduino/arduino-portenta-h7"
+        hidden: true
       - title: "UNO R4 WiFi"
-        path: "/boards/arduino-uno-r4-wifi"
+        path: "/boards/arduino/arduino-uno-r4-wifi"
+        hidden: true
       - title: "UNO R3"
-        path: "/boards/arduino-uno-r3"
+        path: "/boards/arduino/arduino-uno-r3"
+        hidden: true
+      - title: "Pico 2 W"
+        path: "/boards/others/raspberry-pi-pico-2-w"
+        hidden: true
   - title: "APIs"
     path: "/api"
     children:
@@ -57,14 +74,24 @@ items:
         path: "/api/ai"
       - title: "Observability"
         path: "/api/observability"
-      - title: "Storage"
-        path: "/api/storage"
+      - title: "SD Card"
+        path: "/api/sdcard"
+      - title: "Secrets"
+        path: "/api/secrets"
       - title: "Internet"
         path: "/api/internet"
       - title: "Utils"
         path: "/api/utils"
       - title: "Hardware"
         path: "/api/hardware"
+      - title: "Display"
+        path: "/api/display"
+      - title: "Input"
+        path: "/api/input"
+      - title: "Audio"
+        path: "/api/audio"
+      - title: "OTA"
+        path: "/api/ota"
       - title: "Delay"
         path: "/api/hardware/delay"
         hidden: true
@@ -80,11 +107,11 @@ items:
       - title: "Gpio"
         path: "/api/hardware/gpio"
         hidden: true
-      - title: "SecretStore"
-        path: "/api/storage/secure-element"
+      - title: "I2C"
+        path: "/api/hardware/i2c"
         hidden: true
-      - title: "SD Card"
-        path: "/api/storage/sdcard"
+      - title: "UART"
+        path: "/api/hardware/uart"
         hidden: true
       - title: "Wifi"
         path: "/api/internet/wifi"
@@ -104,6 +131,30 @@ items:
       - title: "MVC"
         path: "/api/utils/mvc"
         hidden: true
+      - title: "QR codes"
+        path: "/api/utils/qr-codes"
+        hidden: true
+      - title: "Images"
+        path: "/api/utils/images"
+        hidden: true
+      - title: "Display"
+        path: "/api/display/display"
+        hidden: true
+      - title: "Buttons"
+        path: "/api/input/buttons"
+        hidden: true
+      - title: "Keyboard"
+        path: "/api/input/keyboard"
+        hidden: true
+      - title: "Touch"
+        path: "/api/input/touch"
+        hidden: true
+      - title: "Speaker"
+        path: "/api/audio/speaker"
+        hidden: true
+      - title: "Microphone"
+        path: "/api/audio/microphone"
+        hidden: true
   - title: "Third parties"
     path: "/third-parties"
     children:
@@ -111,10 +162,14 @@ items:
         path: "/third-parties"
       - title: "Arduino Shields"
         path: "/third-parties/arduino-shields"
+      - title: "Raspberry Pi Hats"
+        path: "/third-parties/raspberry-pi-hats"
       - title: "Grove system"
         path: "/third-parties/grove-system"
       - title: "LEGO ecosystem"
         path: "/third-parties/lego-ecosystem"
+      - title: "Mould King"
+        path: "/third-parties/mould-king"
       - title: "LEGO Powered Up"
         path: "/third-parties/lego-ecosystem/lego-powered-up"
         hidden: true
@@ -132,6 +187,9 @@ items:
         hidden: true
       - title: "Grove Base Shield"
         path: "/third-parties/grove-system/grove-base-shield"
+        hidden: true
+      - title: "Grove Base Hat"
+        path: "/third-parties/grove-system/grove-base-hat"
         hidden: true
       - title: "Arduino 9 Axis Motion Shield"
         path: "/third-parties/arduino-shields/arduino-9-axis-motion-shield"
@@ -158,7 +216,10 @@ items:
         path: "/third-parties/grove-system/grove-shield-for-pi-pico"
         hidden: true
       - title: "Portenta Hat Carrier"
-        path: "/third-parties/arduino-shields/portenta-hat-carrier"
+        path: "/third-parties/raspberry-pi-hats/portenta-hat-carrier"
+        hidden: true
+      - title: "MHS-3.5 TFT display"
+        path: "/third-parties/raspberry-pi-hats/mhs-35-tft-display"
         hidden: true
       - title: "GPS Air530"
         path: "/third-parties/grove-system/gps-air530"
@@ -183,6 +244,12 @@ items:
         hidden: true
       - title: "PIR Motion Sensor"
         path: "/third-parties/grove-system/pir-motion-sensor"
+        hidden: true
+      - title: "Dual Button"
+        path: "/third-parties/grove-system/dual-button"
+        hidden: true
+      - title: "Magnetic Rotary Position Sensor (AS5600)"
+        path: "/third-parties/grove-system/magnetic-rotary-position-sensor-as5600"
         hidden: true
       - title: "BMI088 accelerometer and gyroscope"
         path: "/third-parties/grove-system/bmi088-accelerometer-and-gyroscope"
