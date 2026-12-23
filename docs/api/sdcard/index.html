@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>Secrets in a Secure Element - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="Secrets in a Secure Element" />
-  <meta name="twitter:title" content="Secrets in a Secure Element">
+  <title>SD Card - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="SD Card" />
+  <meta name="twitter:title" content="SD Card">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Storing Wi-Fi and API secrets in a secure element on the board, not on the SD card or in the firmware.">
-  <meta property="og:description" content="Storing Wi-Fi and API secrets in a secure element on the board, not on the SD card or in the firmware." />
-  <meta name="twitter:description" content="Storing Wi-Fi and API secrets in a secure element on the board, not on the SD card or in the firmware.">
+  <meta name="description" content="Loading configuration and credentials from an SD card at boot.">
+  <meta property="og:description" content="Loading configuration and credentials from an SD card at boot." />
+  <meta name="twitter:description" content="Loading configuration and credentials from an SD card at boot.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/api/storage/secure-element/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/api/storage/secure-element/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/api/storage/secure-element/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/api/sdcard/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/api/sdcard/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/api/sdcard/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/api/storage/secure-element/">
+<base href="/juno/api/sdcard/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class=" active" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="active" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -305,7 +300,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/api">Overview</a>
     <a class="" href="/juno/api/ai">AI</a>
     <a class="" href="/juno/api/observability">Observability</a>
-    <a class="" href="/juno/api/storage">Storage</a>
+    <a class="active" href="/juno/api/sdcard">SD Card</a>
+    <a class="" href="/juno/api/secrets">Secrets</a>
     <a class="" href="/juno/api/internet">Internet</a>
     <a class="" href="/juno/api/utils">Utils</a>
     <a class="" href="/juno/api/hardware">Hardware</a>
@@ -322,149 +318,236 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>Secrets in a Secure Element</h1>
+  <h1>SD Card</h1>
 </header>
     <div class="content-prose">
-<p>Juno reads named secrets through the <code>SecretStore</code> interface, so no secret is written on the SD card, in the firmware
-image or in build output. Three implementations sit behind that one interface:</p>
+<p>Juno exposes read-only <code>SdFat32</code>/<code>File32</code> operations through <code>SdCard</code> as the standard
+<code>java.io.InputStream</code>, so application code can construct a real <code>java.util.Properties</code> object and
+call <code>Properties.load(InputStream)</code>. Juno recognizes those
+standard-library bytecode calls and lowers them to a bounded embedded implementation; it does not
+link the desktop JDK's <code>Hashtable</code> implementation into the sketch. <code>SdFat</code> is used instead of
+Arduino's legacy <code>SD</code> library because <code>application.properties</code> is a long filename; the legacy
+library is limited to DOS 8.3 names.</p>
+<p><code>SdCard</code> is an interface: take the card from the shield or carrier that holds its socket, once, at
+startup, and pass it to the classes that need it. A unit test passes <code>mock(SdCard.class)</code> instead.</p>
 <table>
 <thead>
 <tr>
-<th>Implementation</th>
-<th>Boards</th>
-<th>Strength</th>
+<th>Socket</th>
+<th>Card</th>
+<th>Chip select</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Se050C2</code></td>
-<td>Portenta H7 (onboard NXP SE050C2)</td>
-<td>The value lives in a secure element; the processor asks it for the value.</td>
+<td>AZDelivery Data Logger Shield</td>
+<td><code>new DataLoggerShield().getSdCard()</code></td>
+<td>D10</td>
 </tr>
 <tr>
-<td><code>Esp32Nvs</code></td>
-<td>Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM, UNO R4 WiFi</td>
-<td>Weaker: an ESP32's own flash. See the warning below.</td>
+<td>ELEGOO 2.8&quot; TFT touch shield</td>
+<td><code>new TftTouchShield().getSdCard()</code></td>
+<td>D10</td>
 </tr>
 <tr>
-<td><code>Pico2WTrustZoneStore</code></td>
-<td>Raspberry Pi Pico 2 W</td>
-<td>Fenced flash behind Juno's TrustZone secure firmware. See below.</td>
+<td>LCD Keypad Shield (stacked on a data logger)</td>
+<td><code>new LcdKeypadShield().getSdCard()</code></td>
+<td>D10</td>
 </tr>
 <tr>
-<td><code>AvrEeprom</code></td>
-<td>UNO R3</td>
-<td>Weakest: plain text in the microcontroller's EEPROM. See the warning below.</td>
+<td>Nano Connector Carrier</td>
+<td><code>new NanoConnectorCarrier().getSdCard()</code></td>
+<td>D4</td>
 </tr>
 </tbody>
 </table>
-<p><code>MCU.getSecretStore()</code> returns the one the board has, the same way <code>MCU.getWifi()</code> returns its Wi-Fi; every supported
-board has one. The board query is answered when the program is linked and the branches the target cannot take are dropped
-with it, so only the chosen implementation reaches the image — and a core without the others' shim code never has to
-supply it.</p>
-<p><strong>The ESP32 store is not a secure element.</strong> Those boards carry no crypto chip, so <code>Esp32Nvs</code> keeps each value in an
-NVS entry in the board's own flash partition. That still takes the secret out of the firmware image, out of the build
-output and off the SD card — a shared sketch or a copied card carries nothing — but a flash readout of the board
-exposes every value unless flash encryption is enabled. Treat it as &quot;not in the program&quot;, not as &quot;not extractable
-from the hardware&quot;. The UNO R4 WiFi uses the same store in its ESP32-S3 coprocessor, reached through the core's
-<code>Preferences</code> library over the modem link: it needs coprocessor firmware 0.4.1 or later, each call is a round trip
-to the coprocessor, so <code>clearAll()</code> takes several seconds, and the program on the main MCU can still read every value
-through that link.</p>
-<p><strong>The Pico 2 W store is fenced, not locked.</strong> The RP2350 has no crypto chip either, so Juno ships its own small
-TrustZone secure firmware (<a href="https://github.com/jabrena/juno/tree/main/juno-third-parties/juno-pico-secure/src/main/c"><code>juno-pico-secure</code></a>):
-it takes the 12 KB boot slot arduino-pico reserves for its OTA stage, keeps the 16 slots in a flash sector the CPU
-fences off, and starts the program in the non-secure world, which reaches the slots only through one gateway.
-<code>juno:flash</code> installs it with any program that uses the store; nothing has to be flashed first. Code on the board,
-libraries included, cannot read the sector directly — the read faults — but no fuse is written and debug stays on,
-so anyone with the board and a USB cable can still read or replace the whole flash, and the values are not encrypted.
-Such a program still runs its virtual threads on both cores: the firmware starts the second core into a small relay
-that fences it the same way and hands it to the program non-secure. Its flash writes (BTstack's bonds, the EEPROM
-library) go through the firmware, so Wi-Fi and Bluetooth LE keep working. A crash reboots the board into BOOTSEL.</p>
-<p><strong>Status:</strong> the SE050C2 path is confirmed on a Portenta H7 — writes, updates, per-name clears, a rewrite after a clear
-and a 63-byte value round-trip, plus a reboot that joins Wi-Fi from the stored credentials. The ESP32 NVS path is
-confirmed on a Nano ESP32, and its UNO R4 WiFi variant on an R4 with coprocessor firmware 0.4.1
-(<code>SecretStoreCheck</code> and <code>SecretClearAllRead</code>). The Pico 2 W TrustZone path is confirmed on a Pico 2 W: <code>SecretStoreCheck</code> and
-<code>SecretClearAllRead</code> pass, values survive a reboot and a reflash, Wi-Fi and a BLE scan run beside it, and a direct
-read of the secure flash raises a SecureFault. Those checks ran before secrets were looked up by name (see
-<a href="#how-names-are-stored">How names are stored</a>); the name-lookup format has not been flashed yet.</p>
-<h2 id="what-is-protected">What is protected</h2>
-<ul>
-<li>A copied SD card or firmware image contains no secret value.</li>
-<li>Code running on the board can read the store, and physical access to the board is trusted. This is a deliberate
-limit: a program on the board can read any name.</li>
-<li>A secret that is missing, unreadable or fails its checksum is reported as missing. No copy is kept in plaintext anywhere.</li>
-</ul>
-<h2 id="provisioning">Provisioning</h2>
-<p>Provision with <code>juno:secret</code>. The goal uploads the plugin's own provisioning program (<code>SecretProvisioner</code>, shipped in
-<code>juno-maven-plugin</code>), so it works from any project without a program of its own; <code>-Djuno.main</code> can still name another
-program that speaks the same protocol. It asks for the value at a hidden prompt, sends it to the board over USB serial
-as hex, and never puts it on the command line or in the log:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml juno:secret \
-  -Djuno.board=arduino-portenta-h7 \
-  -Djuno.port=/dev/cu.usbmodemXXXX \
-  -Djuno.secret.key=wifi.ssid
-</code></pre>
-<p>Every name is yours: the program knows no names of its own.</p>
-<ul>
-<li><code>-Djuno.secret.list=wifi.ssid,wifi.password</code> prints <code>STATE &lt;name&gt; written|missing</code> for each name given, without
-values. The store cannot enumerate what it holds, so the names to check are always named.</li>
-<li><code>-Djuno.secret.clear=true</code> asks you to type <code>CLEAR</code> before uploading anything, then empties <strong>every data slot on the
-store</strong> — see <a href="#clearing">Clearing</a> below.</li>
-<li>Only one of <code>-Djuno.secret.key</code>, <code>-Djuno.secret.list</code> and <code>-Djuno.secret.clear</code> may be used at a time.</li>
-</ul>
-<p>Once provisioning is done, upload your own program again with <code>juno:flash</code>: the provisioning program replaces it on the
-board.</p>
-<h2 id="reading-secrets-in-a-program">Reading secrets in a program</h2>
-<pre><code class="language-java">SecretStore secrets = MCU.getSecretStore();
+<p>The card's <code>begin()</code> selects it on its socket's pin; <code>begin(chipSelectPin)</code> takes any other pin.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Argument</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>begin()</code></td>
+<td>none</td>
+<td>initializes the card on its socket's chip-select pin; returns whether it was detected</td>
+</tr>
+<tr>
+<td><code>begin(int)</code></td>
+<td>a chip-select pin</td>
+<td>initializes the card on any other pin</td>
+</tr>
+<tr>
+<td><code>exists(String)</code></td>
+<td>a path</td>
+<td>returns whether the path exists on the card</td>
+</tr>
+<tr>
+<td><code>createDirectory(String)</code></td>
+<td>a path</td>
+<td>creates the path and its missing parent directories</td>
+</tr>
+<tr>
+<td><code>size(String)</code></td>
+<td>a path</td>
+<td>the file's size in bytes; reports <code>Integer.MAX_VALUE</code> for files larger than that</td>
+</tr>
+<tr>
+<td><code>open(String)</code></td>
+<td>a path</td>
+<td>opens the file for reading, or returns <code>null</code> when it cannot be opened</td>
+</tr>
+<tr>
+<td><code>open(String, String)</code></td>
+<td>a directory and a file stem</td>
+<td>opens <code>directory/stem.txt</code> for reading, or returns <code>null</code></td>
+</tr>
+<tr>
+<td><code>list(String, int, byte[], int)</code></td>
+<td>a directory, an index, a name buffer and its capacity</td>
+<td>copies the name of the child at <code>index</code>; returns the number of bytes copied, <code>0</code> when there are no more children, or a negative value on failure</td>
+</tr>
+<tr>
+<td><code>appendLine(String, String)</code></td>
+<td>a path and a line</td>
+<td>appends the line and a newline, creating the file when needed; the line may be a runtime string</td>
+</tr>
+<tr>
+<td><code>appendText(String, String)</code></td>
+<td>a path and text</td>
+<td>appends the text with no newline added</td>
+</tr>
+<tr>
+<td><code>appendText(String, String, String)</code></td>
+<td>a directory, a file stem and text</td>
+<td>appends to <code>directory/stem.txt</code>, creating it when needed</td>
+</tr>
+<tr>
+<td><code>remove(String)</code></td>
+<td>a path</td>
+<td>deletes the file; returns whether it was removed</td>
+</tr>
+<tr>
+<td><code>removeDirectory(String)</code></td>
+<td>a path</td>
+<td>deletes an empty directory; returns <code>false</code> when it is missing or not empty</td>
+</tr>
+<tr>
+<td><code>remove(String, String)</code></td>
+<td>a directory and a file stem</td>
+<td>deletes <code>directory/stem.txt</code>; returns whether it was removed</td>
+</tr>
+<tr>
+<td><code>totalKiB()</code></td>
+<td>none</td>
+<td>the card's total capacity in KiB, or <code>-1</code> before a successful <code>begin()</code></td>
+</tr>
+<tr>
+<td><code>freeKiB()</code></td>
+<td>none</td>
+<td>the free space in KiB; counts the whole allocation table, so it can take a while on a large card</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reading-application-properties">Reading application properties</h2>
+<p><code>application.properties</code> is a plain text file of <code>key=value</code> lines on the card. Open it with <code>open()</code>, load it into a
+<code>java.util.Properties</code>, and read each value with <code>getProperty</code>. A key that is missing returns <code>null</code>, so check it
+before use. The example reads the Wi-Fi credentials used by the examples on this site:</p>
+<pre><code class="language-java">import io.github.jabrena.juno.hardware.device.sd.SdCard;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
 
-String ssid = secrets.getString(&quot;wifi.ssid&quot;);
-String password = secrets.getString(&quot;wifi.password&quot;);
+SdCard sd = new DataLoggerShield().getSdCard();
+if (sd.begin()) {
+    try (InputStream file = sd.open(&quot;application.properties&quot;)) {
+        if (file != null) {
+            Properties properties = new Properties();
+            properties.load(file);
+            String ssid = properties.getProperty(&quot;wifi.ssid&quot;);
+            String password = properties.getProperty(&quot;wifi.password&quot;);
+        }
+    } catch (IOException exception) {
+        Serial.println(&quot;application.properties could not be read&quot;);
+    }
+}
 </code></pre>
-<p>A secret is asked for by its name alone: the program never picks a slot, and the provisioning program and the reading
-program only have to agree on the name. <code>getString</code> returns <code>null</code> for a missing name. The <code>read(name, buffer)</code> form copies the bytes into your own
-buffer and allocates nothing.</p>
-<p>The complete example is <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java"><code>SecretWifiStatus</code></a> in <code>juno-examples</code>.</p>
-<h2 id="how-names-are-stored">How names are stored</h2>
-<p>Every store has 16 slots, and each slot holds one record of at most 63 bytes: a length byte, the name, then the value.</p>
+<p>The properties file on the card holds the same keys:</p>
+<pre><code class="language-properties">wifi.ssid=your-network
+wifi.password=your-password
+</code></pre>
+<p>Juno's <code>Properties</code> support is bounded: a file may hold up to 8 entries, with keys of up to 15 characters and values of
+up to 31 characters. A larger file, or a longer key or value, is not loaded in full.</p>
+<h2 id="build">Build</h2>
+<p>Install the Arduino <code>SdFat</code> library once, then compile the example through the real toolchain:</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml juno:install-deps
+./mvnw -f juno-examples/pom.xml compile juno:verify \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.net.wifi.WifiStatusSD
+</code></pre>
+<p>The essential Java flow is:</p>
+<pre><code class="language-java">import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+
+SdCard sdCard = new DataLoggerShield().getSdCard();
+if (sdCard.begin()) {
+    InputStream file = sdCard.open(&quot;application.properties&quot;);
+    Properties properties = new Properties();
+    properties.load(file);
+    file.close();
+    MCU.getWifi().begin(
+        properties.getProperty(&quot;wifi.ssid&quot;),
+        properties.getProperty(&quot;wifi.password&quot;));
+}
+</code></pre>
+<p>Because the standard <code>Properties.load(InputStream)</code> declaration throws <code>IOException</code>, the enclosing
+method must declare <code>throws IOException</code> (or catch it). Juno's embedded implementation never actually
+throws from <code>load</code>, so such a handler is accepted but never runs. As specified by the Java API, <code>load</code> reads from the stream's current position
+and leaves it open, so close the <code>InputStream</code> explicitly.</p>
+<h2 id="random-access-with-randomaccessfile">Random access with <code>RandomAccessFile</code></h2>
+<p>For files read out of order, such as a game's data file with a directory of offsets, Juno supports the standard
+<code>java.io.RandomAccessFile</code> in read-only mode. The same code runs unchanged on a desktop JVM against a local file:</p>
+<pre><code class="language-java">import java.io.EOFException;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+
+byte[] header = new byte[12];
+TftTouchShield tft = new TftTouchShield();
+if (tft.getSdCard().begin()) {
+    try (RandomAccessFile file = new RandomAccessFile(&quot;DATA.BIN&quot;, &quot;r&quot;)) {
+        file.readFully(header);                // the first 12 bytes
+        file.seek(file.length() - 16);         // jump anywhere in the file
+        int read = file.read(header, 0, 4);    // up to 4 bytes, or -1 at the end
+    } catch (FileNotFoundException missing) {
+        // no such file on the card
+    } catch (EOFException truncated) {
+        // readFully ran out of file
+    } catch (IOException failed) {
+        // any other card error
+    }
+}
+</code></pre>
+<p>Supported: the <code>(String, &quot;r&quot;)</code> constructor, <code>read()</code>, <code>read(byte[])</code>, <code>read(byte[], int, int)</code>, <code>readFully(byte[])</code>,
+<code>readFully(byte[], int, int)</code>, <code>seek(long)</code>, <code>getFilePointer()</code>, <code>length()</code>, <code>skipBytes(int)</code> and <code>close()</code>.
+Failures throw the JDK's own exceptions, as above, and a <code>RandomAccessFile</code> can be passed to helper methods.</p>
+<p>Limits:</p>
 <ul>
-<li><code>read</code> and <code>getString</code> look through the slots in order and return the first record with that name.</li>
-<li><code>write</code> replaces the record that has the name, in place, or takes the first empty slot for a new name. It fails
-once all 16 slots hold other names.</li>
-<li>A name is 1 to 31 printable, non-space ASCII characters, and the value can be up to <code>62 - name.length()</code> bytes
-(<code>SecretStore.RECORD_BYTES</code> is the 63).</li>
-<li>A lookup reads up to 16 slots, so read secrets once at startup. On the UNO R4 WiFi each slot read is a round trip to
-the coprocessor.</li>
+<li>The path is a compile-time string literal and the mode must be <code>&quot;r&quot;</code>; any other mode is a compile error.</li>
+<li><code>read(byte[])</code> and <code>readFully(byte[])</code> take their length from the array, so they need a local array created
+with a constant size in the same method. Pass <code>(buffer, offset, length)</code> for any other array; its bounds are
+then not checked against the array's real size.</li>
+<li><code>seek</code> past the end of the file throws <code>IOException</code> (the JDK allows it).</li>
+<li><code>RandomAccessFile</code> and <code>SdCard.open()</code> share the card's four open-file slots.</li>
 </ul>
-<p>A slot written before names were stored holds a raw value with no name, so it is never matched and never overwritten.
-A board provisioned that way has to be provisioned again, preferably after <code>-Djuno.secret.clear=true</code>.</p>
-<h2 id="clearing">Clearing</h2>
-<p>There are two different operations, and the difference matters:</p>
-<ul>
-<li><code>clear(name)</code> empties one name. The other names are untouched.</li>
-<li><code>clearAll()</code> empties <strong>every data slot on the store</strong>, not only the names the calling program uses. It
-decommissions the store: a credential another program provisioned is erased too. To empty just the names a program owns, loop over <code>clear(name)</code>.</li>
-</ul>
-<p><code>-Djuno.secret.clear=true</code> is the host side of <code>clearAll()</code>, which is why it asks for the word <code>CLEAR</code> first. On a
-provisioned board the Wi-Fi credentials go with it and have to be provisioned again.</p>
-<p>Two examples cover the two operations from the board itself, with dummy values and no host provisioning:
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a> checks writes, updates, per-name <code>clear</code> and the longest value
-without ever wiping the store, and <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/PortentaSecretWipe.java"><code>PortentaSecretWipe</code></a> writes two dummy names,
-reads them back, calls <code>clearAll()</code> and checks that both are then missing.
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretClearAllRead.java"><code>SecretClearAllRead</code></a>
-runs write, read, <code>clearAll()</code> and a read that must fail against an ESP32 board's NVS store or the Pico 2 W's TrustZone
-store; it passed on a Nano ESP32, an AI Thinker ESP32-CAM, an M5Stack Cardputer ADV, a Pico 2 W and an UNO R4 WiFi.</p>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretProbe.java"><code>SecretProbe</code></a> is the read-only one: it prints what each name holds, without writing
-anything, which is the first thing to run on a board whose store has never answered.</p>
-<h2 id="wiring">Wiring</h2>
-<ul>
-<li><strong>Portenta H7:</strong> the SE050C2 is on the board; no extra hardware and no I2C bus of your own.</li>
-<li><strong>Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM:</strong> nothing to wire — the store is the board's own NVS
-partition.</li>
-<li><strong>UNO R4 WiFi:</strong> nothing to wire — the store is the onboard ESP32-S3's NVS.</li>
-<li><strong>Raspberry Pi Pico 2 W:</strong> nothing to wire or flash separately — <code>juno:flash</code> installs the secure firmware.</li>
-<li><strong>UNO R3:</strong> nothing to wire — the store is the microcontroller's own EEPROM.</li>
-</ul>
-<p><strong>The UNO R3's store is plain EEPROM.</strong> The UNO R3 (ATmega328P) carries no crypto chip, so <code>AvrEeprom</code> keeps each name and value in plain text in the microcontroller's own EEPROM, split into 64-byte slots: 16 names in its 1 KB. The secret stays out of the firmware image, the build output and the SD card, and an upload keeps it, since the R3 is flashed through its bootloader, which never erases the EEPROM. But any program flashed to the board can read it, and so can anyone with an ISP programmer. Clearing a name erases its whole slot. On the UNO R3, <code>SecretProvisioner</code> does not fit in the 2 KB of RAM, so <code>juno:secret</code> cannot provision it yet.</p>
+<p>Every byte array, like any other <code>new</code> object, lives in Juno's garbage-collected arena, whose default size depends on the board (8 KB on the UNO R4 WiFi, 64 KB on the Nano ESP32). A program
+that keeps large tables in RAM, such as data loaded from a file at startup, can raise it with the Maven plugin's
+JVM-style <code>-Djuno.Xmx</code> (for example <code>-Djuno.Xmx=32k</code>), and check the room left at run time with
+<code>MCU.getBoardMemory().arenaCapacityBytes() - MCU.getBoardMemory().arenaUsedBytes()</code>. <code>-Djuno.Xss</code> sets each extra task's stack the same way.</p>
     </div>
   </section>
 </article>

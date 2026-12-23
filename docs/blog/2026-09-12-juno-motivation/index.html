@@ -19,14 +19,14 @@
 
   <!-- SEO TITLE -->
   
-  <title>What was the motivation to create Juno? - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="What was the motivation to create Juno?" />
-  <meta name="twitter:title" content="What was the motivation to create Juno?">
+  <title>What was the motivation to create JUno? - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="What was the motivation to create JUno?" />
+  <meta name="twitter:title" content="What was the motivation to create JUno?">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Why Juno exists: the motivation behind compiling Java straight to Arduino, ESP32 and Raspberry Pi Pico boards.">
-  <meta property="og:description" content="Why Juno exists: the motivation behind compiling Java straight to Arduino, ESP32 and Raspberry Pi Pico boards." />
-  <meta name="twitter:description" content="Why Juno exists: the motivation behind compiling Java straight to Arduino, ESP32 and Raspberry Pi Pico boards.">
+  <meta name="description" content="Why JUno exists: the motivation behind compiling Java straight to Arduino, ESP32 and Raspberry Pi Pico boards.">
+  <meta property="og:description" content="Why JUno exists: the motivation behind compiling Java straight to Arduino, ESP32 and Raspberry Pi Pico boards." />
+  <meta name="twitter:description" content="Why JUno exists: the motivation behind compiling Java straight to Arduino, ESP32 and Raspberry Pi Pico boards.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/blog/2026-09-12-juno-motivation/" />
@@ -98,22 +98,17 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -312,25 +307,53 @@ document.addEventListener('DOMContentLoaded', function () {
   <section class="page-content">
     <section class="wrap-content">
 <header class="juno-page-header">
-  <h1>What was the motivation to create Juno?</h1>
+  <h1>What was the motivation to create JUno?</h1>
 </header>
       <section class="content-prose">
-<p>Maybe it is not the first time that I try to create this kind of developments using Microcontrollers for Java but after <a href="https://news.slashdot.org/story/22/10/28/1529211/lego-to-discontinue-mindstorms-robot-line-after-a-24-year-run">announcement from LEGO to discountue Lego Mindstorms</a> after 24 years in 2022, it was a good moment make a pause after now.</p>
-<p>My first contributions to Java with smalls boards was with the contributions to <a href="https://lejos.sourceforge.io/nxt/nxj/tutorial/index.htm">LeJOS Tutorial for NXT</a> and the redesign of <a href="https://lejos.sourceforge.io/">LeJOS Website</a> in early 2000`s. In this age, develop with Java was not easy and the the whole project used <a href="https://ant.apache.org/">Apache Ant</a> to build the project. In this period I learn so much about Java Design from great people like: <a href="https://github.com/lawrie">Lawrie Griffiths</a>, <a href="https://ieor.berkeley.edu/people/roger-glassey/">Roger Glassey</a>, <a href="https://github.com/gloomyandy">Andy Shaw</a> &amp; <a href="https://nxttime.wordpress.com/">Aswin Bouwmeester</a>.</p>
-<p>That period was very prolific many people contributed to <a href="https://sourceforge.net/p/lejos/_members/">LeJOS</a> but in that moment, I collaborated adding new features but I didn´t have enought maturity to understand the beauty of Java Interfaces which model the solutions from LeJOS.</p>
-<p>In the next generation, Lego Mindstorms EV3, Andy Shaw was able to build a nice runtime based on <a href="https://busybox.net/">Busybox</a> with Java 8 support but the lack of Linux Package manager, USB support and other factors described here: <a href="https://www.juanantonio.info/blog/2017/03/20/why-use-ev3dev-lang-java.html">https://www.juanantonio.info/blog/2017/03/20/why-use-ev3dev-lang-java.html</a> triggred me to create <a href="https://ev3dev-lang-java.github.io/#/">EV3Dev-lang-java</a>. But suddently in 2022, discontinued EV3.</p>
-<p>I was waiting for my plane to return to Madrid after talk in <a href="https://jcconf.tw/2026/">JCconf 2026</a> and meanwhile I was taking a Coffee, JUno appeared in my mind? <strong>What if I invent a way to run Java in Arduino boards?</strong></p>
+<p>After my talk at <a href="https://jcconf.tw/2026/">JCConf 2026</a>, I was having a coffee at the hotel, killing time before heading to the airport for my flight back to Madrid, when the idea behind JUno popped into my head:</p>
+<blockquote>
+<p>What if I invented something to run Java on Arduino boards?</p>
+</blockquote>
+<p>In the past, I had seen similar initiatives like <a href="https://haiku-vm.sourceforge.net/">haiku-vm</a>, but they were discontinued. My initial premise was to build something that runs modern Java versions like Java 27 and uses standard Maven plugins, so that any user could flash Java programs onto microcontrollers in an easy way.</p>
+<h2 id="the-lejos-spirit-lives-on">The LeJOS spirit lives on</h2>
+<p>It is not the first time that I have tried to create or contribute to this kind of project, running Java on microcontrollers, but after <a href="https://news.slashdot.org/story/22/10/28/1529211/lego-to-discontinue-mindstorms-robot-line-after-a-24-year-run">LEGO announced it was discontinuing LEGO Mindstorms</a> in 2022, that chapter came to an end.</p>
+<p>For more than 20 years, a group of Java enthusiasts developed and maintained <a href="https://lejos.sourceforge.io/">LeJOS</a> in a healthy way. During that period I learned so much about Java design from great people like <a href="https://github.com/lawrie">Lawrie Griffiths</a>, <a href="https://ieor.berkeley.edu/people/roger-glassey/">Roger Glassey</a>, <a href="https://github.com/gloomyandy">Andy Shaw</a> and <a href="https://nxttime.wordpress.com/">Aswin Bouwmeester</a>. It was a very prolific period, and <a href="https://sourceforge.net/p/lejos/_members/">many people contributed to LeJOS</a>. It is amazing how the original idea from <strong>Jose Solorzano</strong>, <a href="https://tinyvm.sourceforge.net/">TinyVM</a>, evolved into LeJOS.</p>
+<h2 id="what-has-changed-in-the-last-10-years">What has changed in the last 10 years?</h2>
+<p>Microcontrollers in general have evolved enormously. Today you can find great products from manufacturers like <code>Arduino</code>, <code>M5Stack</code>, <code>LILYGO</code>, <code>STM</code> and <code>Raspberry Pi</code>, and their boards include features that in the past were only found on computer boards running Linux, such as:</p>
+<ul>
+<li>Multi-core CPUs to run tasks in parallel</li>
+<li>USB host support to handle 2D lidars or cameras</li>
+<li>Over-the-air (OTA) updates, like on smartphones</li>
+<li>Secure elements and TrustZone to store secrets</li>
+<li>Enough memory and CPU power to run small AI models</li>
+</ul>
+<p>Boards like these are no longer toys, and I think they deserve a modern language.</p>
+<h2 id="why-java-on-a-microcontroller">Why Java on a microcontroller?</h2>
+<p>Millions of developers write Java every day, but when they want to blink an LED or drive a robot, they have to switch to C++ and leave their tools behind. With JUno, you keep everything you already know:</p>
+<ul>
+<li>Your IDE, with code completion, refactoring and debugging</li>
+<li>Maven to build, and a plugin to compile, flash and monitor the board</li>
+<li>JUnit and mocks, so you can test your program on your laptop before you flash it</li>
+<li>Modern language features like records, sealed classes, pattern matching, lambdas and virtual threads</li>
+</ul>
+<h2 id="a-different-approach-compile-dont-interpret">A different approach: compile, don't interpret</h2>
+<p>TinyVM, LeJOS and haiku-vm all put a virtual machine on the device that interprets the bytecode. That works, but the interpreter costs time on every instruction and takes memory that the program could use. The alternative is to compile the bytecode instead of interpreting it, and the Java world already has good examples. <a href="https://www.graalvm.org/latest/reference-manual/native-image/">GraalVM Native Image</a> compiles a whole application ahead of time into a standalone executable that starts instantly and needs much less memory than a JVM. <a href="https://www.tornadovm.org/">TornadoVM</a> compiles Java bytecode for hardware the JVM was never designed for, like GPUs and FPGAs. Neither of them targets microcontrollers, though.</p>
+<p>JUno follows that path: it reads the <code>.class</code> files that <code>javac</code> produces and compiles them ahead of time into native code for each board (Thumb-2 for ARM, Xtensa for ESP32 and AVR for the UNO R3), with an experimental LLVM backend as an alternative. Like GraalVM, it analyzes the whole program at build time, but for boards with kilobytes of RAM instead of servers with gigabytes. There is no VM on the board, only your program and a small runtime. Your code runs at native speed, and almost all the RAM is available for your data.</p>
+<h2 id="whats-next">What's next</h2>
+<p>There is still a long way to go: more boards, more of the JDK, and a faster code generator. If you are a Java developer who has always wanted to play with hardware, follow the <a href="../../getting-started">Getting Started</a> guide, grab a board and flash your first program. The code is on <a href="https://github.com/jabrena/juno">GitHub</a>, and issues, ideas and pull requests are very welcome.</p>
+<p><em><strong>Thanks to everyone in the LeJOS community for the inspiration. The spirit lives on.</strong></em></p>
+<p>Juan Antonio</p>
       </section>
       <div class="page-footer">
         <div class="footer-links">
 <div class="page-share">
   <span class="page-share-label">Share this article</span>
   <div class="page-share-links">
-      <a href="https://x.com/intent/post?text=What+was+the+motivation+to+create+Juno%3F&amp;url=https%3A%2F%2Fjabrena.github.io%2Fjuno%2Fblog%2F2026-09-12-juno-motivation%2F" title="Share on X"
+      <a href="https://x.com/intent/post?text=What+was+the+motivation+to+create+JUno%3F&amp;url=https%3A%2F%2Fjabrena.github.io%2Fjuno%2Fblog%2F2026-09-12-juno-motivation%2F" title="Share on X"
         aria-label="Share on X" rel="nofollow noopener noreferrer" target="_blank"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
       <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fjabrena.github.io%2Fjuno%2Fblog%2F2026-09-12-juno-motivation%2F" title="Share on Facebook"
         aria-label="Share on Facebook" rel="nofollow noopener noreferrer" target="_blank"><i class="fa-brands fa-facebook" aria-hidden="true"></i></a>
-      <a href="https://bsky.app/intent/compose?text=What+was+the+motivation+to+create+Juno%3F%0Ahttps%3A%2F%2Fjabrena.github.io%2Fjuno%2Fblog%2F2026-09-12-juno-motivation%2F" title="Share on Bluesky"
+      <a href="https://bsky.app/intent/compose?text=What+was+the+motivation+to+create+JUno%3F%0Ahttps%3A%2F%2Fjabrena.github.io%2Fjuno%2Fblog%2F2026-09-12-juno-motivation%2F" title="Share on Bluesky"
         aria-label="Share on Bluesky" rel="nofollow noopener noreferrer" target="_blank"><i class="fa-brands fa-bluesky" aria-hidden="true"></i></a>
       <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjabrena.github.io%2Fjuno%2Fblog%2F2026-09-12-juno-motivation%2F" title="Share on LinkedIn"
         aria-label="Share on LinkedIn" rel="nofollow noopener noreferrer" target="_blank"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>

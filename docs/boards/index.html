@@ -95,22 +95,17 @@
       <a class="active active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="active" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="active" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -329,363 +318,50 @@ UNO R3, <strong>Thumb-2</strong> for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi 
 and <strong>Xtensa</strong> for the M5Stack Chain Captain, LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
 <code>@Board</code> annotation or with <code>-Djuno.board=&lt;id&gt;</code>.</p>
 <img src="../images/boards/juno-020-boards-supported.png" alt="Juno supported boards" width="720">
-<h2 id="hardware-at-a-glance">Hardware at a glance</h2>
-<p>Boards are ordered by clock speed, then flash, SRAM and PSRAM, highest first. PSRAM is external RAM on the
-module, slower than the SRAM inside the chip.</p>
-<p>Juno never places ordinary Java objects, arrays or stacks in PSRAM. The Nano ESP32, LILYGO T-Display-S3 and AI Thinker ESP32-CAM expose the
-static <code>ExternalMemory</code> byte-buffer API; the camera board also keeps its driver-owned frame buffers there behind <code>Camera</code>.</p>
-<h3 id="esp32-boards">ESP32 boards</h3>
+<h2 id="boards-supported">Boards supported</h2>
 <table>
 <thead>
 <tr>
-<th></th>
-<th>M5Stack Chain Captain</th>
-<th>LILYGO T-Display-S3</th>
-<th>Nano ESP32</th>
-<th>M5Stack Cardputer</th>
-<th>AI Thinker ESP32-CAM</th>
+<th>Category</th>
+<th>Board</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Microcontroller</td>
-<td>ESP32-S3</td>
-<td>ESP32-S3</td>
-<td>ESP32-S3</td>
-<td>ESP32-S3</td>
-<td>ESP32</td>
+<td><a href="esp32">ESP32</a></td>
+<td><a href="esp32/m5stack-chain-captain">M5Stack Chain Captain</a></td>
 </tr>
 <tr>
-<td>SoC</td>
-<td>ESP32-S3R8</td>
-<td>ESP32-S3R8</td>
-<td>ESP32-S3R8 (u-blox NORA-W106 module)</td>
-<td>ESP32-S3FN8 (M5StampS3 module)</td>
-<td>ESP32-D0WDQ6 (AI Thinker ESP32-S module)</td>
+<td><a href="esp32">ESP32</a></td>
+<td><a href="esp32/lilygo-t-display-s3">LILYGO T-Display-S3</a></td>
 </tr>
 <tr>
-<td>CPU</td>
-<td>Dual-core 32-bit Xtensa LX7</td>
-<td>Dual-core 32-bit Xtensa LX7</td>
-<td>Dual-core 32-bit Xtensa LX7</td>
-<td>Dual-core 32-bit Xtensa LX7</td>
-<td>Dual-core 32-bit Xtensa LX6</td>
+<td><a href="esp32">ESP32</a></td>
+<td><a href="esp32/m5stack-cardputer">M5Stack Cardputer</a></td>
 </tr>
 <tr>
-<td>Clock</td>
-<td>240 MHz</td>
-<td>240 MHz</td>
-<td>240 MHz</td>
-<td>240 MHz</td>
-<td>240 MHz</td>
+<td><a href="esp32">ESP32</a></td>
+<td><a href="esp32/ai-thinker-esp32-cam">AI Thinker ESP32-CAM</a></td>
 </tr>
 <tr>
-<td>Flash</td>
-<td>16 MB</td>
-<td>16 MB</td>
-<td>16 MB</td>
-<td>8 MB</td>
-<td>4 MB</td>
+<td><a href="arduino">Arduino</a></td>
+<td><a href="arduino/arduino-portenta-h7">Arduino Portenta H7</a></td>
 </tr>
 <tr>
-<td>SRAM</td>
-<td>512 kB</td>
-<td>512 kB</td>
-<td>512 kB</td>
-<td>512 kB</td>
-<td>520 kB</td>
+<td><a href="arduino">Arduino</a></td>
+<td><a href="arduino/arduino-nano-esp32">Arduino Nano ESP32</a></td>
 </tr>
 <tr>
-<td>PSRAM</td>
-<td>8 MB</td>
-<td>8 MB</td>
-<td>8 MB</td>
-<td>—</td>
-<td>4 MB</td>
+<td><a href="arduino">Arduino</a></td>
+<td><a href="arduino/arduino-uno-r4-wifi">Arduino UNO R4 WiFi</a></td>
 </tr>
 <tr>
-<td>Logic level</td>
-<td>3.3 V</td>
-<td>3.3 V</td>
-<td>3.3 V</td>
-<td>3.3 V</td>
-<td>3.3 V</td>
+<td><a href="arduino">Arduino</a></td>
+<td><a href="arduino/arduino-uno-r3">Arduino UNO R3</a></td>
 </tr>
 <tr>
-<td>Wi-Fi</td>
-<td>Wi-Fi</td>
-<td>Wi-Fi</td>
-<td>Wi-Fi</td>
-<td>Wi-Fi</td>
-<td>Wi-Fi</td>
-</tr>
-<tr>
-<td>Bluetooth</td>
-<td>BLE</td>
-<td>BLE</td>
-<td>BLE</td>
-<td>BLE</td>
-<td>BLE</td>
-</tr>
-<tr>
-<td>Display</td>
-<td>240 × 240 color display</td>
-<td>320 × 170 color display</td>
-<td>—</td>
-<td>240 × 135 color display</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Keyboard</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>Built-in keyboard</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Buttons</td>
-<td>PREV, OK and NEXT buttons</td>
-<td>BOOT and KEY buttons</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Speaker</td>
-<td>Built-in speaker</td>
-<td>—</td>
-<td>—</td>
-<td>Built-in speaker</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Microphone</td>
-<td>Built-in microphone</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>MicroSD reader</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>Built-in microSD reader</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Camera</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>OV2640 camera</td>
-</tr>
-</tbody>
-</table>
-<h3 id="arduino-boards">Arduino boards</h3>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Portenta H7</th>
-<th>UNO R4 WiFi</th>
-<th>UNO R3</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Microcontroller</td>
-<td>STM32H7</td>
-<td>Renesas RA4M1</td>
-<td>ATmega328P</td>
-</tr>
-<tr>
-<td>SoC</td>
-<td>STM32H747XIH6</td>
-<td>R7FA4M1AB3CFM</td>
-<td>ATmega328P-PU</td>
-</tr>
-<tr>
-<td>CPU</td>
-<td>Cortex-M7 at 480 MHz; M4 at 240 MHz</td>
-<td>32-bit Cortex-M4F</td>
-<td>8-bit AVR</td>
-</tr>
-<tr>
-<td>Clock</td>
-<td>480 MHz (M7)</td>
-<td>48 MHz</td>
-<td>16 MHz</td>
-</tr>
-<tr>
-<td>Flash</td>
-<td>2 MB internal + 16 MB NOR</td>
-<td>256 kB</td>
-<td>32 kB</td>
-</tr>
-<tr>
-<td>SRAM</td>
-<td>1 MB</td>
-<td>32 kB</td>
-<td>2 kB</td>
-</tr>
-<tr>
-<td>SDRAM</td>
-<td>8 MB</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>PSRAM</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Logic level</td>
-<td>3.3 V</td>
-<td>5 V</td>
-<td>5 V</td>
-</tr>
-<tr>
-<td>Wi-Fi</td>
-<td>Wi-Fi</td>
-<td>ESP32-S3 Wi-Fi</td>
-<td>None</td>
-</tr>
-<tr>
-<td>Bluetooth</td>
-<td>BLE</td>
-<td>ESP32-S3 BLE</td>
-<td>None</td>
-</tr>
-<tr>
-<td>Display</td>
-<td>—</td>
-<td>12×8 LED matrix display</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Keyboard</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Buttons</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Speaker</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Microphone</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>MicroSD reader</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Camera</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<h3 id="other-boards">Other boards</h3>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Raspberry Pi Pico 2 W</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Microcontroller</td>
-<td>RP2350</td>
-</tr>
-<tr>
-<td>SoC</td>
-<td>RP2350A</td>
-</tr>
-<tr>
-<td>CPU</td>
-<td>Dual-core 32-bit Cortex-M33F</td>
-</tr>
-<tr>
-<td>Clock</td>
-<td>150 MHz</td>
-</tr>
-<tr>
-<td>Flash</td>
-<td>4 MB</td>
-</tr>
-<tr>
-<td>SRAM</td>
-<td>520 kB</td>
-</tr>
-<tr>
-<td>SDRAM</td>
-<td>—</td>
-</tr>
-<tr>
-<td>PSRAM</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Logic level</td>
-<td>3.3 V</td>
-</tr>
-<tr>
-<td>Wi-Fi</td>
-<td>CYW43439 Wi-Fi</td>
-</tr>
-<tr>
-<td>Bluetooth</td>
-<td>CYW43439 BLE</td>
-</tr>
-<tr>
-<td>Display</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Keyboard</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Buttons</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Speaker</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Microphone</td>
-<td>—</td>
-</tr>
-<tr>
-<td>MicroSD reader</td>
-<td>—</td>
-</tr>
-<tr>
-<td>Camera</td>
-<td>—</td>
+<td><a href="others">Others</a></td>
+<td><a href="others/raspberry-pi-pico-2-w">Raspberry Pi Pico 2 W</a></td>
 </tr>
 </tbody>
 </table>

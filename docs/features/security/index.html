@@ -95,22 +95,17 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -453,7 +448,7 @@ Arduino-Pico and Portenta cores tested so far do not expose a production-ready P
 be measured separately from ordinary TLS 1.2 or TLS 1.3 support, because a successful TLS handshake does not prove
 post-quantum protection. Follow <a href="https://github.com/jabrena/juno/issues/566">Issue #566</a> for the PQC and TLS roadmap.</p>
 <h2 id="secret-storage">Secret storage</h2>
-<p>Applications read credentials through <a href="../../api/storage/secure-element"><code>SecretStore</code></a>, for example:</p>
+<p>Applications read credentials through <a href="../../api/secrets"><code>SecretStore</code></a>, for example:</p>
 <pre><code class="language-java">SecretStore secrets = MCU.getSecretStore();
 String ssid = secrets.getString(&quot;wifi.ssid&quot;);
 String password = secrets.getString(&quot;wifi.password&quot;);
@@ -491,7 +486,7 @@ String password = secrets.getString(&quot;wifi.password&quot;);
 </tbody>
 </table>
 <p>Provision values over USB with <code>juno:secret</code>; do not put credentials in Java source, command-line arguments, SD cards or
-the generated firmware. See the <a href="../../api/storage/secure-element">secure-element guide</a> for provisioning, clearing and
+the generated firmware. See the <a href="../../api/secrets">secure-element guide</a> for provisioning, clearing and
 the limitations of each store.</p>
 <h2 id="security-test-workflow">Security test workflow</h2>
 <p>For a board with HTTPS support:</p>

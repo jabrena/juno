@@ -95,22 +95,17 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -306,7 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <a class="" href="/juno/third-parties/arduino-shields">Arduino Shields</a>
     <a class="" href="/juno/third-parties/raspberry-pi-hats">Raspberry Pi Hats</a>
     <a class="" href="/juno/third-parties/grove-system">Grove system</a>
-    <a class="" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
+    <a class="active" href="/juno/third-parties/lego-ecosystem">LEGO ecosystem</a>
     <a class="" href="/juno/third-parties/mould-king">Mould King</a>
   </div>
 </nav>
@@ -326,7 +321,7 @@ One object represents the brick, and its getters hand out its parts, all allocat
 the <code>RemoteRcx</code> is created. The board needs an IR receiver module and an IR LED, here on pins 2 and 3, pointed at the
 brick's infrared window. The motors, sensors, sounds and battery work with LEGO's own firmware; reading the
 buttons and writing text on the display need Juno's RCX firmware, downloaded to the brick once with
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/RcxFirmwareDownload.java"><code>RcxFirmwareDownload</code></a>. The <a href="../../../boards/arduino-nano-esp32#remote-control-a-lego-rcx">Nano ESP32</a> page shows the same
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/RcxFirmwareDownload.java"><code>RcxFirmwareDownload</code></a>. The <a href="../../../boards/arduino/arduino-nano-esp32#remote-control-a-lego-rcx">Nano ESP32</a> page shows the same
 setup with Grove infrared modules.</p>
 <img src="../../../images/lego/lego-rcx.png" alt="LEGO Mindstorms RCX 1.0" width="280">
 <h3 id="installing-the-juno-firmware-to-lego-mindstorms-rcx">Installing the JUno firmware to lego mindstorms RCX</h3>

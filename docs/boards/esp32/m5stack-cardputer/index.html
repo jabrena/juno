@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>Arduino UNO R3 - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="Arduino UNO R3" />
-  <meta name="twitter:title" content="Arduino UNO R3">
+  <title>M5Stack Cardputer - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="M5Stack Cardputer" />
+  <meta name="twitter:title" content="M5Stack Cardputer">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Board notes for the Arduino UNO R3 (ATmega328P) and what Juno supports on it.">
-  <meta property="og:description" content="Board notes for the Arduino UNO R3 (ATmega328P) and what Juno supports on it." />
-  <meta name="twitter:description" content="Board notes for the Arduino UNO R3 (ATmega328P) and what Juno supports on it.">
+  <meta name="description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard.">
+  <meta property="og:description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard." />
+  <meta name="twitter:description" content="Board notes for the M5Stack Cardputer and what Juno supports on it: display, keyboard, speaker, battery, microSD, Wi-Fi, USB HID and a Bluetooth keyboard.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino-uno-r3/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino-uno-r3/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino-uno-r3/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/esp32/m5stack-cardputer/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/esp32/m5stack-cardputer/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/esp32/m5stack-cardputer/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/arduino-uno-r3/">
+<base href="/juno/boards/esp32/m5stack-cardputer/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="active" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="active" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="active" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -321,78 +310,66 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>Arduino UNO R3</h1>
+  <h1>M5Stack Cardputer</h1>
 </header>
     <div class="content-prose">
-<p>The UNO R3 is the classic 5 V UNO board based on the 8-bit Microchip ATmega328P. Juno compiles for it with its <strong>AVR
-backend</strong> and links against the <code>arduino:avr</code> core; the <code>MCU</code> facade is the entry point for the board's
-peripherals. With 2 KB of SRAM it is Juno's smallest target: the arena is 1 KB, and programs should allocate once at
-startup and stay small.</p>
-<img src="../../images/boards/arduino-uno-r3.png" alt="Arduino UNO R3" width="280">
+<p>The M5Stack Cardputer is a pocket computer built around an Espressif ESP32-S3, with its own keyboard,
+color display, speaker, microSD slot and battery. Its CPU is an Xtensa LX7, so Juno compiles for it
+with the same Xtensa backend as the Nano ESP32. The <code>MCU</code> facade is the entry
+point for its peripherals.</p>
+<img src="../../../images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer" width="280">
 <h2 id="core-specification">Core specification</h2>
 <table>
 <thead>
 <tr>
 <th>Characteristic</th>
-<th align="right">UNO R3</th>
+<th align="right">M5Stack Cardputer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Main microcontroller</td>
-<td align="right">Microchip ATmega328P</td>
+<td>Microcontroller</td>
+<td align="right">Espressif ESP32-S3</td>
 </tr>
 <tr>
 <td>CPU architecture</td>
-<td align="right">8-bit AVR</td>
+<td align="right">Dual-core 32-bit Xtensa LX7</td>
 </tr>
 <tr>
 <td>CPU clock</td>
-<td align="right">16 MHz</td>
+<td align="right">240 MHz</td>
 </tr>
 <tr>
 <td>Program flash</td>
-<td align="right">32 kB; 0.5 kB is used by the bootloader</td>
+<td align="right">8 MB</td>
 </tr>
 <tr>
 <td>SRAM</td>
-<td align="right">2 kB</td>
-</tr>
-<tr>
-<td>EEPROM</td>
-<td align="right">1 kB</td>
+<td align="right">512 kB</td>
 </tr>
 <tr>
 <td>Logic and operating voltage</td>
-<td align="right">5 V</td>
-</tr>
-<tr>
-<td>Digital I/O</td>
-<td align="right">14 pins, D0-D13 (6 with PWM: D3, D5, D6, D9, D10, D11)</td>
-</tr>
-<tr>
-<td>Analog inputs</td>
-<td align="right">6 pins, A0-A5, 10-bit ADC</td>
+<td align="right">3.3 V</td>
 </tr>
 <tr>
 <td>USB connector</td>
-<td align="right">USB Type-B, through an ATmega16U2 USB-to-serial converter</td>
+<td align="right">USB-C (native USB)</td>
 </tr>
 <tr>
-<td>Built-in LED</td>
-<td align="right">D13</td>
+<td>Display</td>
+<td align="right">240 × 135 pixel color</td>
 </tr>
 <tr>
-<td>Wireless connectivity</td>
-<td align="right">None</td>
+<td>Built-in hardware</td>
+<td align="right">Keyboard, speaker, microSD slot, battery</td>
 </tr>
 <tr>
 <td>Arduino CLI FQBN</td>
-<td align="right"><code>arduino:avr:uno</code></td>
+<td align="right"><code>m5stack:esp32:m5stack_cardputer</code></td>
 </tr>
 <tr>
 <td>Juno board id</td>
-<td align="right"><code>arduino-uno-r3</code></td>
+<td align="right"><code>m5stack-cardputer</code></td>
 </tr>
 </tbody>
 </table>
@@ -408,150 +385,135 @@ startup and stay small.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>Gpio</code>, <code>DigitalOutput</code>, <code>Delay</code>, <code>Clock</code></td>
+<td><code>Gpio</code>, <code>DigitalOutput</code></td>
 <td align="center">✓</td>
-<td>Resolve <code>D0</code>–<code>D13</code> with <code>digitalPin</code> and <code>A0</code>–<code>A5</code> with <code>analogPin</code>; modes come from the board's <code>Gpio</code>.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java"><code>Blink</code></a></td>
-</tr>
-<tr>
-<td><code>analogRead</code>, <code>analogWrite</code></td>
-<td align="center">✓</td>
-<td>Analog reads on A0–A5 through the 10-bit ADC; PWM output on D3, D5, D6, D9, D10 and D11.</td>
+<td><code>MCU.getGpio()</code> resolves portable <code>D*</code>/<code>A*</code> names and documented <code>G*</code>/<code>GPIO*</code> aliases; invalid names raise <code>IllegalArgumentException</code>.</td>
 <td></td>
 </tr>
 <tr>
-<td><code>Serial</code></td>
+<td><code>Delay</code>, <code>Serial</code></td>
 <td align="center">✓</td>
-<td>Through the ATmega16U2 USB-to-serial path.</td>
+<td><code>Serial</code> over the native USB port, at 115200 baud.</td>
 <td></td>
 </tr>
 <tr>
 <td>Classes, interfaces and inheritance</td>
 <td align="center">✓</td>
-<td>Larger object graphs may exceed the 1 KB arena or the flash.</td>
+<td></td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Inheritance.java"><code>Inheritance</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Interfaces.java"><code>Interfaces</code></a></td>
 </tr>
 <tr>
 <td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
 <td align="center">✓</td>
-<td>Bounded by the 1 KB arena and 2 KB of SRAM.</td>
 <td></td>
-</tr>
-<tr>
-<td><code>@Watchdog</code></td>
-<td align="center">✓</td>
-<td>ATmega328P hardware watchdog, at most 8 seconds.</td>
 <td></td>
-</tr>
-<tr>
-<td><code>SecretStore</code></td>
-<td align="center">✓</td>
-<td>Uses the ATmega328P's 1 KB EEPROM through <code>AvrEeprom</code>; values are stored as plain text and can be read by a flashed program or programmer.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a></td>
-</tr>
-<tr>
-<td><code>UUID.randomUUID()</code></td>
-<td align="center">✓</td>
-<td>Uses the AVR pseudorandom generator, seeded with timer jitter and unused A5 noise. It is suitable for best-effort node identities, never secrets, tokens or authentication values.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/WeakUuid.java"><code>WeakUuid</code></a></td>
 </tr>
 <tr>
 <td><code>SdCard</code></td>
 <td align="center">✓</td>
-<td>On the Data Logger Shield's microSD slot.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/storage/StorageOccupancy.java"><code>StorageOccupancy</code></a></td>
+<td>Built-in microSD slot through <code>MCU.getSdCard()</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/sd/M5CardputerSd.java"><code>M5CardputerSd</code></a></td>
 </tr>
 <tr>
-<td>Grove Base Shield</td>
+<td>Wi-Fi station and access point</td>
 <td align="center">✓</td>
-<td>Passive: every socket is an UNO pin.</td>
+<td><code>MCU.getWifi()</code>; credentials can come from the microSD card.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/M5CardputerWifi.java"><code>M5CardputerWifi</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/M5CardputerWifiStatusSD.java"><code>M5CardputerWifiStatusSD</code></a></td>
+</tr>
+<tr>
+<td>SNTP clock (<code>LocalDateTime.now()</code>)</td>
+<td align="center">✓</td>
+<td>UTC over SNTP, once Wi-Fi is up; the server can be set on the card with <code>sntp.host</code> and <code>sntp.port</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/udp/M5CardputerSntpTime.java"><code>M5CardputerSntpTime</code></a></td>
+</tr>
+<tr>
+<td><code>java.net.http</code> (HTTP and HTTPS)</td>
+<td align="center">✓</td>
+<td>HTTPS with Mozilla's roots, or a CA the program trusts through an <code>SSLContext</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/client/MailboxCardputer.java"><code>MailboxCardputer</code></a></td>
+</tr>
+<tr>
+<td><code>HttpServer</code> / <code>HttpsServer</code> (HTTP and HTTPS)</td>
+<td align="center">✓</td>
+<td>The JDK <code>com.sun.net.httpserver</code> API on the station address; HTTPS loads <code>server.crt</code> and <code>server.key</code> from the microSD card through an <code>SSLContext</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/CardputerHttpServerSD.java"><code>CardputerHttpServerSD</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/CardputerHttpsServerSD.java"><code>CardputerHttpsServerSD</code></a></td>
+</tr>
+<tr>
+<td>Email over TLS</td>
+<td align="center">✓</td>
+<td>POP3 over implicit TLS and SMTP over implicit TLS.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/email/M5CardputerPop3InboxSD.java"><code>M5CardputerPop3InboxSD</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/email/M5CardputerSmtpSendTlsSD.java"><code>M5CardputerSmtpSendTlsSD</code></a></td>
+</tr>
+<tr>
+<td>TCP and UDP sockets</td>
+<td align="center">✓</td>
+<td>Network sockets use the built-in Wi-Fi radio.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/M5SocketEcho.java"><code>M5SocketEcho</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/M5SocketDatagramEcho.java"><code>M5SocketDatagramEcho</code></a></td>
+</tr>
+<tr>
+<td>Bluetooth LE and Powered Up</td>
+<td align="center">✓</td>
+<td>Connects to LEGO Powered Up hubs through NimBLE.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/poweredup/M5CardputerPoweredUpHubHello.java"><code>M5CardputerPoweredUpHubHello</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/poweredup/M5CardputerMotorEncoders.java"><code>M5CardputerMotorEncoders</code></a></td>
+</tr>
+<tr>
+<td>Display</td>
+<td align="center">✓</td>
+<td>240 × 135 RGB565 through <code>MCU.getDisplay()</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/M5CardputerDisplay.java"><code>M5CardputerDisplay</code></a></td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td align="center">✓</td>
+<td><code>MCU.getKeyboard()</code>, polled without allocation.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/keyboard/M5CardputerKeyboard.java"><code>M5CardputerKeyboard</code></a></td>
+</tr>
+<tr>
+<td>Speaker</td>
+<td align="center">✓</td>
+<td><code>MCU.getAudio()</code>: <code>tone</code>, <code>setVolume</code>, <code>stop</code>.</td>
+<td>No dedicated Cardputer example yet</td>
+</tr>
+<tr>
+<td><code>@Watchdog</code></td>
+<td align="center">✓</td>
+<td>ESP32-S3 task watchdog; the timeout is rounded up to whole seconds.</td>
 <td></td>
 </tr>
 <tr>
-<td>9 Axis Motion Shield</td>
+<td>Battery</td>
 <td align="center">✓</td>
-<td>BNO055 over I2C; its reset line is D7.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/imu/NineAxisMotionShieldSerial.java"><code>NineAxisMotionShieldSerial</code></a></td>
+<td><code>MCU.getBattery()</code>: estimated level and voltage.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/battery/M5CardputerBatteryLevel.java"><code>M5CardputerBatteryLevel</code></a></td>
 </tr>
 <tr>
-<td>LCD Keypad Shield</td>
+<td>USB HID mouse</td>
 <td align="center">✓</td>
-<td>Uses D4-D10 for the LCD and backlight.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java"><code>LcdKeypadDemo</code></a></td>
+<td><code>MCU.getMouse()</code> through TinyUSB; shares the USB port with <code>Serial</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java"><code>RatonLoco</code></a></td>
 </tr>
 <tr>
-<td><code>Json</code>, <code>JsonValue</code>, <code>JsonWriter</code></td>
-<td align="center">✗</td>
-<td>Not supported: JSON support starts at the UNO R4 WiFi.</td>
-<td></td>
+<td>Bluetooth LE HID keyboard</td>
+<td align="center">✓</td>
+<td><code>MCU.getBluetoothKeyboard()</code>: pairs with a laptop as a wireless keyboard through the core's NimBLE HID service.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/CardputerSlideClicker.java"><code>CardputerSlideClicker</code></a></td>
+</tr>
+<tr>
+<td>UUIDs and double-precision math</td>
+<td align="center">✓</td>
+<td>Hardware random UUIDs and the Xtensa double-precision math implementation.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java"><code>UuidValues</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java"><code>MathFunctionsDoublePrecision</code></a></td>
+</tr>
+<tr>
+<td>Virtual threads and structured concurrency</td>
+<td align="center">✓</td>
+<td>Virtual threads, structured task scopes and scoped values run on the dual-carrier scheduler.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/VirtualThreads.java"><code>VirtualThreads</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/StructuredConcurrency.java"><code>StructuredConcurrency</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/ScopedValuesPrecision.java"><code>ScopedValuesPrecision</code></a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="shields">Shields</h2>
-<p>Seat each shield directly on the UNO R3. Check which pins a shield uses before stacking two: the compiler rejects a
-program whose shields share a pin, and the 9 Axis Motion Shield's sensor reset uses D7.</p>
-<h3 id="grove-base-shield">Grove Base Shield</h3>
-<img src="../../images/shields/shield-grove.png" alt="Grove Base Shield" width="280">
-<p>The Grove Base Shield is passive: every socket is an ordinary UNO pin, and <code>GroveBaseShield</code> names them so programs
-don't hard-code numbers. Plug a Grove module in and pass the socket's getter to its driver; the socket supplies the
-module's <code>GND</code> and <code>VCC</code>. A Grove DHT22 temperature and humidity sensor in the D4 socket:</p>
-<pre><code class="language-java">GroveBaseShield shield = new GroveBaseShield();
-GroveDht22 dht = new GroveDht22();
-int[] reading = new int[GroveDht22.READING_LENGTH];
-int[] frame = new int[GroveDht22.FRAME_LENGTH];
-
-if (dht.read(shield.getD4(), reading, reading.length, frame, frame.length)) {
-    Serial.print(reading[GroveDht22.TEMPERATURE_TENTHS_CELSIUS]);
-    Serial.println(&quot; tenths of a degree&quot;);
-}
-</code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/GroveDht22Monitor.java"><code>GroveDht22Monitor</code></a> prints a DHT22's readings; it runs on the UNO R3,
-UNO R4 WiFi, and the snippet above is the same read for the R3. See <a href="../../third-parties/grove-system">Grove</a> for the
-sensor drivers.</p>
-<h3 id="arduino-9-axis-motion-shield">Arduino 9 Axis Motion Shield</h3>
-<img src="../../images/shields/shield-nine-axis.png" alt="Arduino 9 Axis Motion Shield" width="280">
-<p>The shield's Bosch BNO055 fuses its accelerometer and gyroscope itself and reports the heading in degrees.
-<code>NineAxisMotionShield</code> reads it over I2C (A4/A5) as plain Java, with no Arduino library. The heading is relative to the
-direction the sensor pointed at construction. Construction drives D7, the sensor's reset line, so don't use D7 for
-anything else:</p>
-<pre><code class="language-java">NineAxisMotionShield imu = new NineAxisMotionShield();
-imu.reset();                                      // count the turn from here
-while (true) {
-    Serial.println(imu.getAngle());               // heading since the reset, whole degrees, clockwise
-    Delay.millis(200);
-}
-</code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/imu/NineAxisMotionShieldSerial.java"><code>NineAxisMotionShieldSerial</code></a> prints heading, yaw rate,
-and acceleration readings.</p>
-<h3 id="lcd-keypad-shield">LCD Keypad Shield</h3>
-<img src="../../images/shields/shield-lcd.png" alt="LCD Keypad Shield" width="280">
-<p>A 16 × 2 character LCD with five buttons read through one analog pin (A0). <code>LcdKeypadShield</code> needs no extra library:
-the LCD uses D4-D9 and its backlight D10.</p>
-<pre><code class="language-java">LcdKeypadShield lcd = new LcdKeypadShield();
-lcd.print(&quot;Hello, Juno&quot;);
-
-while (true) {
-    if (lcd.readButton() == LcdKeypadShield.SELECT) {
-        lcd.setCursor(0, 1);
-        lcd.print(&quot;SELECT pressed&quot;);
-    }
-    Delay.millis(100);
-}
-</code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java"><code>LcdKeypadDemo</code></a> shows each button press.</p>
-<h3 id="azdelivery-data-logger-shield">AZDelivery Data Logger Shield</h3>
-<img src="../../images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="280">
-<p>A microSD socket on the UNO's SPI pins (chip select D10, MOSI D11, MISO D12, SCK D13), plus a DS1307 real-time clock
-that Juno does not drive. Format the card as FAT16 or FAT32.</p>
-<pre><code class="language-java">SdCard sd = new DataLoggerShield().getSdCard();
-if (sd.begin()) {
-    Serial.print(&quot;used KiB: &quot;);
-    Serial.println(sd.totalKiB() - sd.freeKiB());
-}
-</code></pre>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/storage/StorageOccupancy.java"><code>StorageOccupancy</code></a> reports the card's used and total space.</p>
 <h2 id="product-documentation">Product documentation</h2>
-<p>The board details and pin map are maintained in <a href="https://docs.arduino.cc/hardware/uno-rev3/">Arduino's UNO R3 documentation</a>.</p>
+<p>The board details and pin map are maintained in <a href="https://docs.m5stack.com/en/core/Cardputer">M5Stack's Cardputer documentation</a>.</p>
     </div>
   </section>
 </article>

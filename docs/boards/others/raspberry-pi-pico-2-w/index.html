@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>Arduino Portenta H7 - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="Arduino Portenta H7" />
-  <meta name="twitter:title" content="Arduino Portenta H7">
+  <title>Raspberry Pi Pico 2 W - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="Raspberry Pi Pico 2 W" />
+  <meta name="twitter:title" content="Raspberry Pi Pico 2 W">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Board notes for the Arduino Portenta H7 M7 core and what Juno supports on it so far.">
-  <meta property="og:description" content="Board notes for the Arduino Portenta H7 M7 core and what Juno supports on it so far." />
-  <meta name="twitter:description" content="Board notes for the Arduino Portenta H7 M7 core and what Juno supports on it so far.">
+  <meta name="description" content="Board notes for the Raspberry Pi Pico 2 W and what Juno supports on it: GPIO, Wi-Fi, BLE, TLS, concurrency and the Grove Shield for Pi Pico.">
+  <meta property="og:description" content="Board notes for the Raspberry Pi Pico 2 W and what Juno supports on it: GPIO, Wi-Fi, BLE, TLS, concurrency and the Grove Shield for Pi Pico." />
+  <meta name="twitter:description" content="Board notes for the Raspberry Pi Pico 2 W and what Juno supports on it: GPIO, Wi-Fi, BLE, TLS, concurrency and the Grove Shield for Pi Pico.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino-portenta-h7/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino-portenta-h7/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino-portenta-h7/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/others/raspberry-pi-pico-2-w/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/others/raspberry-pi-pico-2-w/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/others/raspberry-pi-pico-2-w/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/arduino-portenta-h7/">
+<base href="/juno/boards/others/raspberry-pi-pico-2-w/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="active" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="active" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="active" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -321,75 +310,61 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>Arduino Portenta H7</h1>
+  <h1>Raspberry Pi Pico 2 W</h1>
 </header>
     <div class="content-prose">
-<p>The Arduino Portenta H7 is a dual-core STM32H747 board. Juno targets its Cortex-M7 core through Arduino's Mbed
-Portenta core, and the Cortex-M4 runs Java threads too, as a second carrier. The
-M7 runs at up to 480 MHz and has a
-double-precision floating-point unit, while the board provides 2 MB of internal flash, 1 MB of internal RAM, external
-flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.</p>
-<img src="../../images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" width="280">
+<p>The Raspberry Pi Pico 2 W pairs the RP2350's Cortex-M33 with an Infineon CYW43439 Wi-Fi radio. Juno compiles
+for it with the same Thumb-2 backend as the UNO R4 WiFi, linking against Earle Philhower's
+<a href="https://github.com/earlephilhower/arduino-pico">arduino-pico</a> core (<code>rp2040:rp2040:rpipico2w:ipbtstack=ipv4btcble</code>).</p>
+<img src="../../../images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" width="280">
 <h2 id="core-specification">Core specification</h2>
 <table>
 <thead>
 <tr>
 <th>Characteristic</th>
-<th align="right">Portenta H7</th>
+<th align="right">Raspberry Pi Pico 2 W</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Main microcontroller</td>
-<td align="right">STMicroelectronics STM32H747XI</td>
+<td>Microcontroller</td>
+<td align="right">RP2350A</td>
 </tr>
 <tr>
-<td>Juno target core</td>
-<td align="right">32-bit Arm Cortex-M7 at 480 MHz</td>
+<td>CPU architecture</td>
+<td align="right">Dual-core 32-bit Cortex-M33F</td>
 </tr>
 <tr>
-<td>Companion core</td>
-<td align="right">Arm Cortex-M4 at 240 MHz: a second carrier for Java threads</td>
+<td>CPU clock</td>
+<td align="right">150 MHz</td>
 </tr>
 <tr>
 <td>Program flash</td>
-<td align="right">2 MB internal, plus 16 MB NOR flash</td>
+<td align="right">4 MB</td>
 </tr>
 <tr>
 <td>SRAM</td>
-<td align="right">1 MB internal, plus 8 MB SDRAM</td>
+<td align="right">520 kB</td>
 </tr>
 <tr>
 <td>Logic and operating voltage</td>
 <td align="right">3.3 V</td>
 </tr>
 <tr>
-<td>USB connector</td>
-<td align="right">USB-C</td>
+<td>Wi-Fi/Bluetooth radio</td>
+<td align="right">Infineon CYW43439</td>
 </tr>
 <tr>
-<td>Built-in RGB LED</td>
-<td align="right">Arduino pin 24 (<code>LED_BUILTIN</code>)</td>
-</tr>
-<tr>
-<td>Wireless connectivity</td>
-<td align="right">2.4 GHz Wi-Fi and Bluetooth Low Energy</td>
-</tr>
-<tr>
-<td>Ethernet</td>
-<td align="right">10/100 Mbps through the onboard Ethernet interface</td>
-</tr>
-<tr>
-<td>Secure element</td>
-<td align="right">NXP SE050C2, read through <code>SecretStore</code></td>
+<td>Built-in LED</td>
+<td align="right">CYW43439 radio chip (core pin 64)</td>
 </tr>
 <tr>
 <td>Arduino CLI FQBN</td>
-<td align="right"><code>arduino:mbed_portenta:envie_m7</code></td>
+<td align="right"><code>rp2040:rp2040:rpipico2w:ipbtstack=ipv4btcble</code></td>
 </tr>
 <tr>
 <td>Juno board id</td>
-<td align="right"><code>arduino-portenta-h7</code></td>
+<td align="right"><code>raspberry-pi-pico-2-w</code></td>
 </tr>
 </tbody>
 </table>
@@ -405,188 +380,271 @@ flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>Gpio</code>, <code>DigitalOutput</code>, analog input</td>
+<td><code>Gpio</code>, <code>DigitalOutput</code></td>
 <td align="center">✓</td>
-<td><code>D0</code>–<code>D13</code> and <code>A0</code>–<code>A5</code> use the Portenta M7 pin context; <code>A0</code>–<code>A5</code> map to Arduino pins 15–20.</td>
+<td>Resolve <code>A0</code>–<code>A2</code>, <code>GP*</code> and <code>GPIO*</code> names. <code>A0</code>–<code>A2</code> map to ADC pins GP26–GP28; the built-in LED is routed by the core through pin 64.</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java"><code>Blink</code></a></td>
 </tr>
 <tr>
-<td>Built-in RGB LED</td>
+<td><code>Delay</code>, <code>Serial</code></td>
 <td align="center">✓</td>
-<td>The Portenta variant exposes <code>LED_BUILTIN</code> as Arduino pin 24.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java"><code>Blink</code></a></td>
+<td>Serial output uses the board's USB serial connection.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/RaspberryPico2WifiStatus.java"><code>RaspberryPico2WifiStatus</code></a></td>
 </tr>
 <tr>
-<td><code>Delay</code>, <code>Clock</code>, <code>Serial</code></td>
+<td><code>int</code>, <code>long</code>, <code>float</code>, <code>double</code></td>
 <td align="center">✓</td>
-<td>Serial output uses the native USB connection.</td>
+<td>Java primitive semantics, including double-precision arithmetic.</td>
 <td></td>
-</tr>
-<tr>
-<td>Explicit external-memory buffers</td>
-<td align="center">✓</td>
-<td><code>ExternalMemory</code> allocates caller-owned byte buffers in the board's 8 MB SDRAM.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/memory/ExternalMemoryPayload.java"><code>ExternalMemoryPayload</code></a></td>
-</tr>
-<tr>
-<td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
-<td align="center">✓</td>
-<td>Runs in Juno's fixed arena.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/BigNumberValues.java"><code>BigNumberValues</code></a></td>
-</tr>
-<tr>
-<td>Objects, arrays, inheritance, static and interface calls</td>
-<td align="center">✓</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Wi-Fi station and access-point modes</td>
-<td align="center">✓</td>
-<td>Uses the Mbed core's <code>WiFi.h</code> transport, including the Portenta-specific <code>beginAP(ssid, password)</code> overload.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/WifiStatus.java"><code>WifiStatus</code></a></td>
-</tr>
-<tr>
-<td>HTTP and HTTPS client/server</td>
-<td align="center">✓</td>
-<td>Plain HTTP uses the Mbed Wi-Fi sockets; HTTPS clients use <code>WiFiSSLClient</code>, and the HTTPS server uses the core's bundled mbedTLS. Confirmed on hardware: the HTTP and HTTPS clients, a plain HTTP server on port 80 through the JDK <code>com.sun.net.httpserver</code> API, with Wi-Fi credentials from the SE050C2 secret store and the Hat Carrier's MHS-3.5 TFT as its LED (<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/PortentaHttpServer.java"><code>PortentaHttpServer</code></a>). The <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/server/Mailbox.java"><code>Mailbox</code></a> serves HTTPS through the JDK <code>HttpsServer</code>, with its certificate and key on the Hat Carrier's microSD card.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpsMethods.java"><code>HttpsMethods</code></a></td>
-</tr>
-<tr>
-<td>Email over TLS and STARTTLS</td>
-<td align="center">✓</td>
-<td><code>Smtp.send</code> upgrades a TCP socket to TLS with Mbed's <code>TLSSocketWrapper</code> and checks the server certificate against the bundled Mozilla roots; <code>Smtp.sendTls</code> and <code>Pop3Client</code> use the Portenta's TLS client. Credentials come from <code>SecretStore</code>. Confirmed on hardware: STARTTLS on port 587, implicit TLS on port 465 and POP3 on port 995.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/email/PortentaEmailSmoke.java"><code>PortentaEmailSmoke</code></a></td>
-</tr>
-<tr>
-<td>Bluetooth LE</td>
-<td align="center">✓</td>
-<td>Uses the ArduinoBLE library for the Powered Up central runtime.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/poweredup/PoweredUpHubHello.java"><code>PoweredUpHubHello</code></a></td>
 </tr>
 <tr>
 <td>Double-precision <code>java.lang.Math</code></td>
 <td align="center">✓</td>
-<td>The M7's floating-point toolchain assembles Juno's double runtime.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java"><code>MathFunctionsDoublePrecision</code></a></td>
+<td>Supported by the RP2350 Thumb-2 toolchain.</td>
+<td></td>
 </tr>
 <tr>
-<td>Threads, locks, structured concurrency and scoped values</td>
+<td>Objects, arrays, static and interface calls</td>
 <td align="center">✓</td>
-<td>Uses the Portenta Mbed RTOS carrier for Java threads, locks, structured task scopes and scoped-value bindings. Confirmed on hardware with soak programs that repeated their concurrent work every round.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ThreadStartAndJoin.java"><code>ThreadStartAndJoin</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/Locks.java"><code>Locks</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/StructuredRace.java"><code>StructuredRace</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Synchronization.java"><code>Synchronization</code></a></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Lambdas and method references</td>
+<td align="center">✓</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
+<td align="center">✓</td>
+<td>Runs in the board's fixed arena with the JDK's rounding and text rules.</td>
+<td></td>
+</tr>
+<tr>
+<td>Threads, <code>synchronized</code>, <code>ReentrantLock</code>, <code>StructuredTaskScope</code>, <code>ScopedValue</code></td>
+<td align="center">✓</td>
+<td>Uses Juno's non-FreeRTOS Thumb-2 scheduler. The arduino-pico BLE library is not compatible with its FreeRTOS menu.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>@Watchdog</code></td>
+<td align="center">✓</td>
+<td>Uses the RP2350 watchdog runtime.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>SecretStore</code> / TrustZone</td>
+<td align="center">✓</td>
+<td><code>Pico2WTrustZoneStore</code>: 16 slots fenced off by Juno's TrustZone secure firmware, which <code>juno:flash</code> installs in the boot slot; one carrier, Wi-Fi and BLE keep working. Not locked or encrypted — see <a href="../../../api/secrets">Secrets in a Secure Element</a>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a></td>
+</tr>
+<tr>
+<td><code>UUID.randomUUID()</code></td>
+<td align="center">✓</td>
+<td>Uses the RP2350's hardware TRNG through the Pico SDK's <code>pico_rand</code> generator, which mixes fresh TRNG samples into every 128-bit value. The SDK describes it as a software PRNG seeded from hardware entropy rather than a cryptographic DRBG, so the board is not listed among the cryptographic-entropy boards on <a href="../../../features/board-features">Board features</a>. Compiles with <code>UuidValues</code>; not yet flashed to hardware.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java"><code>UuidValues</code></a></td>
+</tr>
+<tr>
+<td>Wi-Fi station</td>
+<td align="center">✓</td>
+<td><code>MCU.getWifi()</code> provides station mode, status, addresses and TCP/UDP networking.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/RaspberryPico2WifiStatus.java"><code>RaspberryPico2WifiStatus</code></a></td>
+</tr>
+<tr>
+<td>Wi-Fi access point</td>
+<td align="center">✓</td>
+<td><code>beginAP(ssid, password)</code>.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Udp</code>, SNTP (<code>LocalDateTime.now()</code>)</td>
+<td align="center">✓</td>
+<td>Uses the CYW43439 Wi-Fi radio and the core's UDP support.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>java.net.http</code> (HTTP)</td>
+<td align="center">✓</td>
+<td>Plain HTTP through the board's Wi-Fi runtime.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpWeather.java"><code>JdkHttpWeather</code></a></td>
+</tr>
+<tr>
+<td><code>java.net.http</code> (HTTPS)</td>
+<td align="center">✓</td>
+<td>BearSSL with Mozilla's roots, or an <code>SSLContext</code>'s own; certificate dates are checked once SNTP sets the clock.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsRequests.java"><code>JdkHttpsRequests</code></a></td>
+</tr>
+<tr>
+<td><code>HttpServer</code></td>
+<td align="center">✓</td>
+<td>HTTP and HTTPS server support through the board's Wi-Fi runtime.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Smtp.sendTls</code>, <code>Pop3Client</code></td>
+<td align="center">✓</td>
+<td>Implicit TLS email support.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Smtp.send</code> (STARTTLS)</td>
+<td align="center">—</td>
+<td>STARTTLS is not available on this board.</td>
+<td></td>
+</tr>
+<tr>
+<td>Bluetooth LE</td>
+<td align="center">✓</td>
+<td><code>MCU.getBluetoothLe()</code> uses the arduino-pico BTstack central adapter.</td>
+<td></td>
 </tr>
 <tr>
 <td>USB HID mouse</td>
 <td align="center">✓</td>
-<td>Uses the Mbed core's <code>USBMouse</code>.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/hid/RatonLoco.java"><code>RatonLoco</code></a></td>
-</tr>
-<tr>
-<td>USB host</td>
-<td align="center">✓</td>
-<td>The Hat Carrier's USB-A socket is the H7's full-speed USB port in host mode, through Arduino's <code>Arduino_USBHostMbed5</code> library (<code>arduino-cli lib install Arduino_USBHostMbed5</code>); the USB-C port keeps the serial monitor. <code>PortentaHatCarrier.getUsbHost()</code> takes the same <code>Cp210xSerial</code> and RPLIDAR drivers as the UNO R4's USB Host Shield. Confirmed on hardware with an RPLIDAR A2M8 and an RPLIDAR S2M1.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarA2Scan.java"><code>PortentaHatCarrierRplidarA2Scan</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/PortentaHatCarrierRplidarS2Radar.java"><code>PortentaHatCarrierRplidarS2Radar</code></a></td>
-</tr>
-<tr>
-<td>Watchdog</td>
-<td align="center">✓</td>
-<td>Uses <code>mbed::Watchdog</code> behind <code>@Watchdog</code>.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/GcDemo.java"><code>GcDemo</code></a></td>
-</tr>
-<tr>
-<td>Cryptographic UUID</td>
-<td align="center">✓</td>
-<td>Uses the Mbed hardware entropy provider behind <code>UUID.randomUUID()</code>.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java"><code>UuidValues</code></a></td>
-</tr>
-<tr>
-<td><code>SecretStore</code> / SE050C2</td>
-<td align="center">✓</td>
-<td>The board's onboard NXP SE050C2 holds each name as a binary object; <code>MCU.getSecretStore()</code> picks that provider for this board, and the values are not embedded in firmware. Confirmed on hardware: writes, updates, per-name clears and the 63-byte maximum with <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a>, a reboot that joins Wi-Fi from the stored credentials, and <code>clearAll()</code>, a whole-chip wipe that erases the Wi-Fi and SMTP credentials too, checked with <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretClearAllRead.java"><code>SecretClearAllRead</code></a>.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java"><code>SecretWifiStatus</code></a></td>
-</tr>
-<tr>
-<td>Ethernet</td>
-<td align="center">—</td>
-<td>The hardware has Ethernet, but Juno has no Ethernet API/capability yet.</td>
+<td><code>MCU.getMouse()</code> uses the core's <code>Mouse</code> library.</td>
 <td></td>
+</tr>
+<tr>
+<td><code>GrovePicoShield</code></td>
+<td align="center">✓</td>
+<td>D16, D18, D20, A0–A2, I2C0/I2C1, UART0/UART1 and SPI0 socket mappings.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/RaspberryPico2GroveOled.java"><code>RaspberryPico2GroveOled</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>The Juno runtime emits a small C-linkage wrapper for the Mbed core's <code>pinMode</code> overload. This keeps generated
-Thumb-2 assembly independent of C++ overload mangling while leaving the regular Arduino <code>digitalWrite</code>, <code>analogRead</code>
-and <code>delay</code> calls on the core's native symbols. Optional networking, BLE, HID, watchdog, UUID and double-math helpers
-are selected by reachability, so a GPIO-only sketch does not pull them into the image.</p>
-<h2 id="wi-fi-with-secretstore">Wi-Fi with SecretStore</h2>
-<p>Provision the SE050C2 with <code>wifi.ssid</code> and <code>wifi.password</code> (see <a href="../../api/storage/secure-element">Secrets in a Secure
-Element</a>), then compile the example for Portenta:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:verify \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.security.SecretWifiStatus \
-  -Djuno.board=arduino-portenta-h7
+<p>The BLE-enabled board menu is selected automatically by the compiler. BLE uses the core's non-FreeRTOS build because
+the arduino-pico BLE library is not compatible with its FreeRTOS menu.</p>
+<p>Install the core with <code>juno:install-deps</code>. To flash a new board, hold BOOTSEL while plugging it in; <code>juno:flash</code>
+finds its <code>UF2_Board</code> drive by itself, and later uploads reset the board through its USB serial port.</p>
+<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
+  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
+  -Djuno.board=raspberry-pi-pico-2-w
 </code></pre>
-<p>The example reads both values from the secure element and prints only status, never the SSID or password. Flash it over
-USB with <code>-Djuno.port=&lt;serial-port&gt;</code> and follow with <code>juno:monitor -Djuno.baudRate=115200</code>.</p>
-<h2 id="shields">Shields</h2>
-<h3 id="portenta-hat-carrier">Portenta Hat Carrier</h3>
-<img src="../../images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="280">
-<p>The Arduino Portenta Hat Carrier (ASX00049) takes a Portenta H7 and adds a 40-pin Raspberry Pi header for HATs and a
-microSD slot of its own. <code>PortentaHatCarrier</code> names the header pins and the slot, so a HAT's driver needs no hard-coded
-numbers:</p>
+<p>Blinking the built-in LED and the Grove Shield support are confirmed on hardware. The remaining network, BLE, concurrency,
+watchdog, math and HID paths have compiler/toolchain coverage but have not been uploaded as part of this change.</p>
+<h2 id="grove-shield-for-pi-pico">Grove Shield for Pi Pico</h2>
+<img src="../../../images/shields/shield-grove-pico.webp" alt="Grove Shield for Pi Pico" width="240">
+<p>Seeed Studio's <a href="https://www.seeedstudio.com/Grove-Shield-for-Pi-Pico-v1-0-p-4846.html">Grove Shield for Pi Pico v1.0</a>
+does for the Pico what the <a href="../../../third-parties/grove-system/grove-base-shield">Grove Base Shield</a> does for the UNO: it is
+passive, and <code>GrovePicoShield</code> names its sockets. The digital sockets carry their GPIO number in the label (<code>D16</code> is
+GP16), the analog sockets <code>A0</code>–<code>A2</code> are the Pico's ADC pins GP26–GP28, and the I2C0 (GP8/GP9) and I2C1 (GP6/GP7)
+socket pins are exposed. Plug I2C modules into the I2C0 socket and pass <code>shield.getI2c0()</code>, the bus on its GP8/GP9, to
+their driver; the I2C1 pins are only for drivers that wire their own bus. UART0, UART1 and SPI0 expose their signal pins
+through dedicated getters. Set the shield's power switch to 3.3 V for modules that need it.</p>
+<p>The shield seen from above, USB at the top, with each socket's pins as printed under it. The first pin is the <code>SIG</code>
+wire its getter returns. The analog sockets always take 3.3 V; the others take <code>VCC</code> from the power switch.</p>
+<pre><code class="language-text">+----------------------------[ USB ]-----------------------------+
+| SPI0  GND o o SCK                              VCC switch:  5V |
+|       3V3 o o TX                                           3V3 |
+|       CS  o o RX                                               |
+|                                                                |
+| UART0  RX=GP1 TX=GP0                   I2C0  SCL=GP9  SDA=GP8  |
+| [RX |TX |VCC|GND]                            [SCL|SDA|VCC|GND] |
+| UART1  RX=GP5 TX=GP4                   I2C1  SCL=GP7  SDA=GP6  |
+| [RX |TX |VCC|GND]        Raspberry Pi        [SCL|SDA|VCC|GND] |
+| D16  SIG=GP16              Pico 2 W               A0  SIG=GP26 |
+| [D16|D17|VCC|GND]                            [A0 |NC |3V3|GND] |
+| D18  SIG=GP18                                     A1  SIG=GP27 |
+| [D18|D19|VCC|GND]                            [A1 |A0 |3V3|GND] |
+| D20  SIG=GP20                                     A2  SIG=GP28 |
+| [D20|D21|VCC|GND]                            [A2 |A1 |3V3|GND] |
++-------------------[ DEBUG: SWCLK GND SWDIO ]-------------------+
+</code></pre>
 <table>
 <thead>
 <tr>
-<th>Carrier part</th>
-<th>Juno name</th>
-<th><code>PortentaHatCarrier</code></th>
+<th>Socket</th>
+<th><code>GrovePicoShield</code> getter</th>
+<th>Pico pin</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Header pins 19, 21 and 23: SPI MOSI, MISO and SCLK</td>
-<td>D8, D10 and D9</td>
-<td>The SPI bus, <code>MCU.getSpi()</code></td>
+<td>D16</td>
+<td><code>getD16()</code></td>
+<td>GP16</td>
 </tr>
 <tr>
-<td>Header pin 24: SPI CE0</td>
-<td>D7</td>
-<td><code>getLcdChipSelect()</code></td>
+<td>D18</td>
+<td><code>getD18()</code></td>
+<td>GP18</td>
 </tr>
 <tr>
-<td>Header pin 18: data/command line</td>
-<td>PI7 (raw index 161)</td>
-<td><code>getLcdDataCommand()</code></td>
+<td>D20</td>
+<td><code>getD20()</code></td>
+<td>GP20</td>
 </tr>
 <tr>
-<td>Header pin 22: reset</td>
-<td>D5</td>
-<td><code>getLcdReset()</code></td>
+<td>A0</td>
+<td><code>getA0()</code></td>
+<td>GP26 (ADC0)</td>
 </tr>
 <tr>
-<td>Header pin 26: touch chip select</td>
-<td>D4</td>
-<td><code>getTouchChipSelect()</code></td>
+<td>A1</td>
+<td><code>getA1()</code></td>
+<td>GP27 (ADC1)</td>
 </tr>
 <tr>
-<td>microSD slot (J7)</td>
-<td>SDMMC2 bus, no pin</td>
-<td><code>getSdCard()</code></td>
+<td>A2</td>
+<td><code>getA2()</code></td>
+<td>GP28 (ADC2)</td>
 </tr>
 <tr>
-<td>USB-A socket</td>
-<td>The H7's full-speed USB port</td>
-<td><code>getUsbHost()</code></td>
+<td>I2C0</td>
+<td><code>getI2c0()</code> (the bus), <code>getI2c0Sda()</code>, <code>getI2c0Scl()</code></td>
+<td>GP8, GP9</td>
+</tr>
+<tr>
+<td>I2C1</td>
+<td><code>getI2c1Sda()</code>, <code>getI2c1Scl()</code></td>
+<td>GP6, GP7</td>
+</tr>
+<tr>
+<td>UART0</td>
+<td><code>getUart0Rx()</code>, <code>getUart0Tx()</code></td>
+<td>GP1, GP0</td>
+</tr>
+<tr>
+<td>UART1</td>
+<td><code>getUart1Rx()</code>, <code>getUart1Tx()</code></td>
+<td>GP5, GP4</td>
+</tr>
+<tr>
+<td>SPI0</td>
+<td><code>getSpi0Miso()</code>, <code>getSpi0Mosi()</code>, <code>getSpi0Sck()</code>, <code>getSpi0Cs()</code></td>
+<td>GP16, GP19, GP18, GP17</td>
 </tr>
 </tbody>
 </table>
-<p>The microSD slot is on the H7's SDMMC2 bus, not on SPI, so it does not share the header's SPI bus with a HAT display.
-The <a href="https://docs.arduino.cc/resources/datasheets/ASX00049-datasheet.pdf">ASX00049 datasheet</a> has the full pinout.</p>
-<p>The <a href="../../third-parties/grove-system/grove-base-hat">Grove Base Hat for Raspberry Pi</a> plugs onto the same header and
-gives the H7 Grove sockets: <code>GroveBaseHat</code> names D5, D16, D22, D24, D26 and PWM. The
-<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/PortentaGroveHatDht11.java"><code>PortentaGroveHatDht11</code></a>
-example reads a Grove DHT11 on its D5 socket.</p>
+<p>With a Grove LED in socket D16 and an analog module, such as a light sensor, in A0:</p>
+<pre><code class="language-java">import io.github.jabrena.juno.hardware.MCU;
+import io.github.jabrena.juno.hardware.device.grove.GrovePicoShield;
+import io.github.jabrena.juno.hardware.gpio.DigitalOutput;
+import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.serial.BaudRate;
+import io.github.jabrena.juno.hardware.serial.Serial;
+import io.github.jabrena.juno.util.Delay;
+
+public final class GrovePicoExample {
+    public static void main(String[] args) {
+        Gpio gpio = MCU.getGpio();
+        GrovePicoShield shield = new GrovePicoShield(gpio);
+        DigitalOutput led = DigitalOutput.of(shield.getD16());
+        Serial.begin(BaudRate.BAUD_9600);
+
+        while (true) {
+            led.high();
+            Delay.millis(500);
+            led.low();
+            Serial.println(gpio.analogRead(shield.getA0()));
+            Delay.millis(500);
+        }
+    }
+}
+</code></pre>
 <h2 id="product-documentation">Product documentation</h2>
-<p>The board details and pin map are maintained in <a href="https://docs.arduino.cc/hardware/portenta-h7/">Arduino's Portenta H7 documentation</a>.</p>
+<p>The board details and pin map are maintained in <a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html">Raspberry Pi's Pico-series documentation</a>.</p>
     </div>
   </section>
 </article>

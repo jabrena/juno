@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>Raspberry Pi Pico 2 W - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="Raspberry Pi Pico 2 W" />
-  <meta name="twitter:title" content="Raspberry Pi Pico 2 W">
+  <title>Arduino UNO R3 - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="Arduino UNO R3" />
+  <meta name="twitter:title" content="Arduino UNO R3">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Board notes for the Raspberry Pi Pico 2 W and what Juno supports on it: GPIO, Wi-Fi, BLE, TLS, concurrency and the Grove Shield for Pi Pico.">
-  <meta property="og:description" content="Board notes for the Raspberry Pi Pico 2 W and what Juno supports on it: GPIO, Wi-Fi, BLE, TLS, concurrency and the Grove Shield for Pi Pico." />
-  <meta name="twitter:description" content="Board notes for the Raspberry Pi Pico 2 W and what Juno supports on it: GPIO, Wi-Fi, BLE, TLS, concurrency and the Grove Shield for Pi Pico.">
+  <meta name="description" content="Board notes for the Arduino UNO R3 (ATmega328P) and what Juno supports on it.">
+  <meta property="og:description" content="Board notes for the Arduino UNO R3 (ATmega328P) and what Juno supports on it." />
+  <meta name="twitter:description" content="Board notes for the Arduino UNO R3 (ATmega328P) and what Juno supports on it.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/raspberry-pi-pico-2-w/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/raspberry-pi-pico-2-w/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/raspberry-pi-pico-2-w/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino/arduino-uno-r3/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino/arduino-uno-r3/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino/arduino-uno-r3/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/raspberry-pi-pico-2-w/">
+<base href="/juno/boards/arduino/arduino-uno-r3/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="active" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="active" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="active" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -321,61 +310,78 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>Raspberry Pi Pico 2 W</h1>
+  <h1>Arduino UNO R3</h1>
 </header>
     <div class="content-prose">
-<p>The Raspberry Pi Pico 2 W pairs the RP2350's Cortex-M33 with an Infineon CYW43439 Wi-Fi radio. Juno compiles
-for it with the same Thumb-2 backend as the UNO R4 WiFi, linking against Earle Philhower's
-<a href="https://github.com/earlephilhower/arduino-pico">arduino-pico</a> core (<code>rp2040:rp2040:rpipico2w:ipbtstack=ipv4btcble</code>).</p>
-<img src="../../images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" width="280">
+<p>The UNO R3 is the classic 5 V UNO board based on the 8-bit Microchip ATmega328P. Juno compiles for it with its <strong>AVR
+backend</strong> and links against the <code>arduino:avr</code> core; the <code>MCU</code> facade is the entry point for the board's
+peripherals. With 2 KB of SRAM it is Juno's smallest target: the arena is 1 KB, and programs should allocate once at
+startup and stay small.</p>
+<img src="../../../images/boards/arduino-uno-r3.png" alt="Arduino UNO R3" width="280">
 <h2 id="core-specification">Core specification</h2>
 <table>
 <thead>
 <tr>
 <th>Characteristic</th>
-<th align="right">Raspberry Pi Pico 2 W</th>
+<th align="right">UNO R3</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Microcontroller</td>
-<td align="right">RP2350A</td>
+<td>Main microcontroller</td>
+<td align="right">Microchip ATmega328P</td>
 </tr>
 <tr>
 <td>CPU architecture</td>
-<td align="right">Dual-core 32-bit Cortex-M33F</td>
+<td align="right">8-bit AVR</td>
 </tr>
 <tr>
 <td>CPU clock</td>
-<td align="right">150 MHz</td>
+<td align="right">16 MHz</td>
 </tr>
 <tr>
 <td>Program flash</td>
-<td align="right">4 MB</td>
+<td align="right">32 kB; 0.5 kB is used by the bootloader</td>
 </tr>
 <tr>
 <td>SRAM</td>
-<td align="right">520 kB</td>
+<td align="right">2 kB</td>
+</tr>
+<tr>
+<td>EEPROM</td>
+<td align="right">1 kB</td>
 </tr>
 <tr>
 <td>Logic and operating voltage</td>
-<td align="right">3.3 V</td>
+<td align="right">5 V</td>
 </tr>
 <tr>
-<td>Wi-Fi/Bluetooth radio</td>
-<td align="right">Infineon CYW43439</td>
+<td>Digital I/O</td>
+<td align="right">14 pins, D0-D13 (6 with PWM: D3, D5, D6, D9, D10, D11)</td>
+</tr>
+<tr>
+<td>Analog inputs</td>
+<td align="right">6 pins, A0-A5, 10-bit ADC</td>
+</tr>
+<tr>
+<td>USB connector</td>
+<td align="right">USB Type-B, through an ATmega16U2 USB-to-serial converter</td>
 </tr>
 <tr>
 <td>Built-in LED</td>
-<td align="right">CYW43439 radio chip (core pin 64)</td>
+<td align="right">D13</td>
+</tr>
+<tr>
+<td>Wireless connectivity</td>
+<td align="right">None</td>
 </tr>
 <tr>
 <td>Arduino CLI FQBN</td>
-<td align="right"><code>rp2040:rp2040:rpipico2w:ipbtstack=ipv4btcble</code></td>
+<td align="right"><code>arduino:avr:uno</code></td>
 </tr>
 <tr>
 <td>Juno board id</td>
-<td align="right"><code>raspberry-pi-pico-2-w</code></td>
+<td align="right"><code>arduino-uno-r3</code></td>
 </tr>
 </tbody>
 </table>
@@ -391,271 +397,150 @@ for it with the same Thumb-2 backend as the UNO R4 WiFi, linking against Earle P
 </thead>
 <tbody>
 <tr>
-<td><code>Gpio</code>, <code>DigitalOutput</code></td>
+<td><code>Gpio</code>, <code>DigitalOutput</code>, <code>Delay</code>, <code>Clock</code></td>
 <td align="center">✓</td>
-<td>Resolve <code>A0</code>–<code>A2</code>, <code>GP*</code> and <code>GPIO*</code> names. <code>A0</code>–<code>A2</code> map to ADC pins GP26–GP28; the built-in LED is routed by the core through pin 64.</td>
+<td>Resolve <code>D0</code>–<code>D13</code> with <code>digitalPin</code> and <code>A0</code>–<code>A5</code> with <code>analogPin</code>; modes come from the board's <code>Gpio</code>.</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java"><code>Blink</code></a></td>
 </tr>
 <tr>
-<td><code>Delay</code>, <code>Serial</code></td>
+<td><code>analogRead</code>, <code>analogWrite</code></td>
 <td align="center">✓</td>
-<td>Serial output uses the board's USB serial connection.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/RaspberryPico2WifiStatus.java"><code>RaspberryPico2WifiStatus</code></a></td>
-</tr>
-<tr>
-<td><code>int</code>, <code>long</code>, <code>float</code>, <code>double</code></td>
-<td align="center">✓</td>
-<td>Java primitive semantics, including double-precision arithmetic.</td>
+<td>Analog reads on A0–A5 through the 10-bit ADC; PWM output on D3, D5, D6, D9, D10 and D11.</td>
 <td></td>
 </tr>
 <tr>
-<td>Double-precision <code>java.lang.Math</code></td>
+<td><code>Serial</code></td>
 <td align="center">✓</td>
-<td>Supported by the RP2350 Thumb-2 toolchain.</td>
+<td>Through the ATmega16U2 USB-to-serial path.</td>
 <td></td>
 </tr>
 <tr>
-<td>Objects, arrays, static and interface calls</td>
+<td>Classes, interfaces and inheritance</td>
 <td align="center">✓</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Lambdas and method references</td>
-<td align="center">✓</td>
-<td></td>
-<td></td>
+<td>Larger object graphs may exceed the 1 KB arena or the flash.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Inheritance.java"><code>Inheritance</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Interfaces.java"><code>Interfaces</code></a></td>
 </tr>
 <tr>
 <td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
 <td align="center">✓</td>
-<td>Runs in the board's fixed arena with the JDK's rounding and text rules.</td>
-<td></td>
-</tr>
-<tr>
-<td>Threads, <code>synchronized</code>, <code>ReentrantLock</code>, <code>StructuredTaskScope</code>, <code>ScopedValue</code></td>
-<td align="center">✓</td>
-<td>Uses Juno's non-FreeRTOS Thumb-2 scheduler. The arduino-pico BLE library is not compatible with its FreeRTOS menu.</td>
+<td>Bounded by the 1 KB arena and 2 KB of SRAM.</td>
 <td></td>
 </tr>
 <tr>
 <td><code>@Watchdog</code></td>
 <td align="center">✓</td>
-<td>Uses the RP2350 watchdog runtime.</td>
+<td>ATmega328P hardware watchdog, at most 8 seconds.</td>
 <td></td>
 </tr>
 <tr>
-<td><code>SecretStore</code> / TrustZone</td>
+<td><code>SecretStore</code></td>
 <td align="center">✓</td>
-<td><code>Pico2WTrustZoneStore</code>: 16 slots fenced off by Juno's TrustZone secure firmware, which <code>juno:flash</code> installs in the boot slot; one carrier, Wi-Fi and BLE keep working. Not locked or encrypted — see <a href="../../api/storage/secure-element">Secrets in a Secure Element</a>.</td>
+<td>Uses the ATmega328P's 1 KB EEPROM through <code>AvrEeprom</code>; values are stored as plain text and can be read by a flashed program or programmer.</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a></td>
 </tr>
 <tr>
 <td><code>UUID.randomUUID()</code></td>
 <td align="center">✓</td>
-<td>Uses the RP2350's hardware TRNG through the Pico SDK's <code>pico_rand</code> generator, which mixes fresh TRNG samples into every 128-bit value. The SDK describes it as a software PRNG seeded from hardware entropy rather than a cryptographic DRBG, so the board is not listed among the cryptographic-entropy boards on <a href="../../features/board-features">Board features</a>. Compiles with <code>UuidValues</code>; not yet flashed to hardware.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java"><code>UuidValues</code></a></td>
+<td>Uses the AVR pseudorandom generator, seeded with timer jitter and unused A5 noise. It is suitable for best-effort node identities, never secrets, tokens or authentication values.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/WeakUuid.java"><code>WeakUuid</code></a></td>
 </tr>
 <tr>
-<td>Wi-Fi station</td>
+<td><code>SdCard</code></td>
 <td align="center">✓</td>
-<td><code>MCU.getWifi()</code> provides station mode, status, addresses and TCP/UDP networking.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/RaspberryPico2WifiStatus.java"><code>RaspberryPico2WifiStatus</code></a></td>
+<td>On the Data Logger Shield's microSD slot.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/storage/StorageOccupancy.java"><code>StorageOccupancy</code></a></td>
 </tr>
 <tr>
-<td>Wi-Fi access point</td>
+<td>Grove Base Shield</td>
 <td align="center">✓</td>
-<td><code>beginAP(ssid, password)</code>.</td>
+<td>Passive: every socket is an UNO pin.</td>
 <td></td>
 </tr>
 <tr>
-<td><code>Udp</code>, SNTP (<code>LocalDateTime.now()</code>)</td>
+<td>9 Axis Motion Shield</td>
 <td align="center">✓</td>
-<td>Uses the CYW43439 Wi-Fi radio and the core's UDP support.</td>
+<td>BNO055 over I2C; its reset line is D7.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/imu/NineAxisMotionShieldSerial.java"><code>NineAxisMotionShieldSerial</code></a></td>
+</tr>
+<tr>
+<td>LCD Keypad Shield</td>
+<td align="center">✓</td>
+<td>Uses D4-D10 for the LCD and backlight.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java"><code>LcdKeypadDemo</code></a></td>
+</tr>
+<tr>
+<td><code>Json</code>, <code>JsonValue</code>, <code>JsonWriter</code></td>
+<td align="center">✗</td>
+<td>Not supported: JSON support starts at the UNO R4 WiFi.</td>
 <td></td>
-</tr>
-<tr>
-<td><code>java.net.http</code> (HTTP)</td>
-<td align="center">✓</td>
-<td>Plain HTTP through the board's Wi-Fi runtime.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpWeather.java"><code>JdkHttpWeather</code></a></td>
-</tr>
-<tr>
-<td><code>java.net.http</code> (HTTPS)</td>
-<td align="center">✓</td>
-<td>BearSSL with Mozilla's roots, or an <code>SSLContext</code>'s own; certificate dates are checked once SNTP sets the clock.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsRequests.java"><code>JdkHttpsRequests</code></a></td>
-</tr>
-<tr>
-<td><code>HttpServer</code></td>
-<td align="center">✓</td>
-<td>HTTP and HTTPS server support through the board's Wi-Fi runtime.</td>
-<td></td>
-</tr>
-<tr>
-<td><code>Smtp.sendTls</code>, <code>Pop3Client</code></td>
-<td align="center">✓</td>
-<td>Implicit TLS email support.</td>
-<td></td>
-</tr>
-<tr>
-<td><code>Smtp.send</code> (STARTTLS)</td>
-<td align="center">—</td>
-<td>STARTTLS is not available on this board.</td>
-<td></td>
-</tr>
-<tr>
-<td>Bluetooth LE</td>
-<td align="center">✓</td>
-<td><code>MCU.getBluetoothLe()</code> uses the arduino-pico BTstack central adapter.</td>
-<td></td>
-</tr>
-<tr>
-<td>USB HID mouse</td>
-<td align="center">✓</td>
-<td><code>MCU.getMouse()</code> uses the core's <code>Mouse</code> library.</td>
-<td></td>
-</tr>
-<tr>
-<td><code>GrovePicoShield</code></td>
-<td align="center">✓</td>
-<td>D16, D18, D20, A0–A2, I2C0/I2C1, UART0/UART1 and SPI0 socket mappings.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/RaspberryPico2GroveOled.java"><code>RaspberryPico2GroveOled</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>The BLE-enabled board menu is selected automatically by the compiler. BLE uses the core's non-FreeRTOS build because
-the arduino-pico BLE library is not compatible with its FreeRTOS menu.</p>
-<p>Install the core with <code>juno:install-deps</code>. To flash a new board, hold BOOTSEL while plugging it in; <code>juno:flash</code>
-finds its <code>UF2_Board</code> drive by itself, and later uploads reset the board through its USB serial port.</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
-  -Djuno.board=raspberry-pi-pico-2-w
-</code></pre>
-<p>Blinking the built-in LED and the Grove Shield support are confirmed on hardware. The remaining network, BLE, concurrency,
-watchdog, math and HID paths have compiler/toolchain coverage but have not been uploaded as part of this change.</p>
-<h2 id="grove-shield-for-pi-pico">Grove Shield for Pi Pico</h2>
-<img src="../../images/shields/shield-grove-pico.webp" alt="Grove Shield for Pi Pico" width="240">
-<p>Seeed Studio's <a href="https://www.seeedstudio.com/Grove-Shield-for-Pi-Pico-v1-0-p-4846.html">Grove Shield for Pi Pico v1.0</a>
-does for the Pico what the <a href="../../third-parties/grove-system/grove-base-shield">Grove Base Shield</a> does for the UNO: it is
-passive, and <code>GrovePicoShield</code> names its sockets. The digital sockets carry their GPIO number in the label (<code>D16</code> is
-GP16), the analog sockets <code>A0</code>–<code>A2</code> are the Pico's ADC pins GP26–GP28, and the I2C0 (GP8/GP9) and I2C1 (GP6/GP7)
-socket pins are exposed. Plug I2C modules into the I2C0 socket and pass <code>shield.getI2c0()</code>, the bus on its GP8/GP9, to
-their driver; the I2C1 pins are only for drivers that wire their own bus. UART0, UART1 and SPI0 expose their signal pins
-through dedicated getters. Set the shield's power switch to 3.3 V for modules that need it.</p>
-<p>The shield seen from above, USB at the top, with each socket's pins as printed under it. The first pin is the <code>SIG</code>
-wire its getter returns. The analog sockets always take 3.3 V; the others take <code>VCC</code> from the power switch.</p>
-<pre><code class="language-text">+----------------------------[ USB ]-----------------------------+
-| SPI0  GND o o SCK                              VCC switch:  5V |
-|       3V3 o o TX                                           3V3 |
-|       CS  o o RX                                               |
-|                                                                |
-| UART0  RX=GP1 TX=GP0                   I2C0  SCL=GP9  SDA=GP8  |
-| [RX |TX |VCC|GND]                            [SCL|SDA|VCC|GND] |
-| UART1  RX=GP5 TX=GP4                   I2C1  SCL=GP7  SDA=GP6  |
-| [RX |TX |VCC|GND]        Raspberry Pi        [SCL|SDA|VCC|GND] |
-| D16  SIG=GP16              Pico 2 W               A0  SIG=GP26 |
-| [D16|D17|VCC|GND]                            [A0 |NC |3V3|GND] |
-| D18  SIG=GP18                                     A1  SIG=GP27 |
-| [D18|D19|VCC|GND]                            [A1 |A0 |3V3|GND] |
-| D20  SIG=GP20                                     A2  SIG=GP28 |
-| [D20|D21|VCC|GND]                            [A2 |A1 |3V3|GND] |
-+-------------------[ DEBUG: SWCLK GND SWDIO ]-------------------+
-</code></pre>
-<table>
-<thead>
-<tr>
-<th>Socket</th>
-<th><code>GrovePicoShield</code> getter</th>
-<th>Pico pin</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>D16</td>
-<td><code>getD16()</code></td>
-<td>GP16</td>
-</tr>
-<tr>
-<td>D18</td>
-<td><code>getD18()</code></td>
-<td>GP18</td>
-</tr>
-<tr>
-<td>D20</td>
-<td><code>getD20()</code></td>
-<td>GP20</td>
-</tr>
-<tr>
-<td>A0</td>
-<td><code>getA0()</code></td>
-<td>GP26 (ADC0)</td>
-</tr>
-<tr>
-<td>A1</td>
-<td><code>getA1()</code></td>
-<td>GP27 (ADC1)</td>
-</tr>
-<tr>
-<td>A2</td>
-<td><code>getA2()</code></td>
-<td>GP28 (ADC2)</td>
-</tr>
-<tr>
-<td>I2C0</td>
-<td><code>getI2c0()</code> (the bus), <code>getI2c0Sda()</code>, <code>getI2c0Scl()</code></td>
-<td>GP8, GP9</td>
-</tr>
-<tr>
-<td>I2C1</td>
-<td><code>getI2c1Sda()</code>, <code>getI2c1Scl()</code></td>
-<td>GP6, GP7</td>
-</tr>
-<tr>
-<td>UART0</td>
-<td><code>getUart0Rx()</code>, <code>getUart0Tx()</code></td>
-<td>GP1, GP0</td>
-</tr>
-<tr>
-<td>UART1</td>
-<td><code>getUart1Rx()</code>, <code>getUart1Tx()</code></td>
-<td>GP5, GP4</td>
-</tr>
-<tr>
-<td>SPI0</td>
-<td><code>getSpi0Miso()</code>, <code>getSpi0Mosi()</code>, <code>getSpi0Sck()</code>, <code>getSpi0Cs()</code></td>
-<td>GP16, GP19, GP18, GP17</td>
-</tr>
-</tbody>
-</table>
-<p>With a Grove LED in socket D16 and an analog module, such as a light sensor, in A0:</p>
-<pre><code class="language-java">import io.github.jabrena.juno.hardware.MCU;
-import io.github.jabrena.juno.hardware.device.grove.GrovePicoShield;
-import io.github.jabrena.juno.hardware.gpio.DigitalOutput;
-import io.github.jabrena.juno.hardware.gpio.Gpio;
-import io.github.jabrena.juno.hardware.serial.BaudRate;
-import io.github.jabrena.juno.hardware.serial.Serial;
-import io.github.jabrena.juno.util.Delay;
+<h2 id="shields">Shields</h2>
+<p>Seat each shield directly on the UNO R3. Check which pins a shield uses before stacking two: the compiler rejects a
+program whose shields share a pin, and the 9 Axis Motion Shield's sensor reset uses D7.</p>
+<h3 id="grove-base-shield">Grove Base Shield</h3>
+<img src="../../../images/shields/shield-grove.png" alt="Grove Base Shield" width="280">
+<p>The Grove Base Shield is passive: every socket is an ordinary UNO pin, and <code>GroveBaseShield</code> names them so programs
+don't hard-code numbers. Plug a Grove module in and pass the socket's getter to its driver; the socket supplies the
+module's <code>GND</code> and <code>VCC</code>. A Grove DHT22 temperature and humidity sensor in the D4 socket:</p>
+<pre><code class="language-java">GroveBaseShield shield = new GroveBaseShield();
+GroveDht22 dht = new GroveDht22();
+int[] reading = new int[GroveDht22.READING_LENGTH];
+int[] frame = new int[GroveDht22.FRAME_LENGTH];
 
-public final class GrovePicoExample {
-    public static void main(String[] args) {
-        Gpio gpio = MCU.getGpio();
-        GrovePicoShield shield = new GrovePicoShield(gpio);
-        DigitalOutput led = DigitalOutput.of(shield.getD16());
-        Serial.begin(BaudRate.BAUD_9600);
-
-        while (true) {
-            led.high();
-            Delay.millis(500);
-            led.low();
-            Serial.println(gpio.analogRead(shield.getA0()));
-            Delay.millis(500);
-        }
-    }
+if (dht.read(shield.getD4(), reading, reading.length, frame, frame.length)) {
+    Serial.print(reading[GroveDht22.TEMPERATURE_TENTHS_CELSIUS]);
+    Serial.println(&quot; tenths of a degree&quot;);
 }
 </code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/GroveDht22Monitor.java"><code>GroveDht22Monitor</code></a> prints a DHT22's readings; it runs on the UNO R3,
+UNO R4 WiFi, and the snippet above is the same read for the R3. See <a href="../../../third-parties/grove-system">Grove</a> for the
+sensor drivers.</p>
+<h3 id="arduino-9-axis-motion-shield">Arduino 9 Axis Motion Shield</h3>
+<img src="../../../images/shields/shield-nine-axis.png" alt="Arduino 9 Axis Motion Shield" width="280">
+<p>The shield's Bosch BNO055 fuses its accelerometer and gyroscope itself and reports the heading in degrees.
+<code>NineAxisMotionShield</code> reads it over I2C (A4/A5) as plain Java, with no Arduino library. The heading is relative to the
+direction the sensor pointed at construction. Construction drives D7, the sensor's reset line, so don't use D7 for
+anything else:</p>
+<pre><code class="language-java">NineAxisMotionShield imu = new NineAxisMotionShield();
+imu.reset();                                      // count the turn from here
+while (true) {
+    Serial.println(imu.getAngle());               // heading since the reset, whole degrees, clockwise
+    Delay.millis(200);
+}
+</code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/imu/NineAxisMotionShieldSerial.java"><code>NineAxisMotionShieldSerial</code></a> prints heading, yaw rate,
+and acceleration readings.</p>
+<h3 id="lcd-keypad-shield">LCD Keypad Shield</h3>
+<img src="../../../images/shields/shield-lcd.png" alt="LCD Keypad Shield" width="280">
+<p>A 16 × 2 character LCD with five buttons read through one analog pin (A0). <code>LcdKeypadShield</code> needs no extra library:
+the LCD uses D4-D9 and its backlight D10.</p>
+<pre><code class="language-java">LcdKeypadShield lcd = new LcdKeypadShield();
+lcd.print(&quot;Hello, Juno&quot;);
+
+while (true) {
+    if (lcd.readButton() == LcdKeypadShield.SELECT) {
+        lcd.setCursor(0, 1);
+        lcd.print(&quot;SELECT pressed&quot;);
+    }
+    Delay.millis(100);
+}
+</code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java"><code>LcdKeypadDemo</code></a> shows each button press.</p>
+<h3 id="azdelivery-data-logger-shield">AZDelivery Data Logger Shield</h3>
+<img src="../../../images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="280">
+<p>A microSD socket on the UNO's SPI pins (chip select D10, MOSI D11, MISO D12, SCK D13), plus a DS1307 real-time clock
+that Juno does not drive. Format the card as FAT16 or FAT32.</p>
+<pre><code class="language-java">SdCard sd = new DataLoggerShield().getSdCard();
+if (sd.begin()) {
+    Serial.print(&quot;used KiB: &quot;);
+    Serial.println(sd.totalKiB() - sd.freeKiB());
+}
+</code></pre>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/storage/StorageOccupancy.java"><code>StorageOccupancy</code></a> reports the card's used and total space.</p>
 <h2 id="product-documentation">Product documentation</h2>
-<p>The board details and pin map are maintained in <a href="https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html">Raspberry Pi's Pico-series documentation</a>.</p>
+<p>The board details and pin map are maintained in <a href="https://docs.arduino.cc/hardware/uno-rev3/">Arduino's UNO R3 documentation</a>.</p>
     </div>
   </section>
 </article>

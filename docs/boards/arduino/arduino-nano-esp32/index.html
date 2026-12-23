@@ -29,9 +29,9 @@
   <meta name="twitter:description" content="Board notes for the Arduino Nano ESP32 and what Juno supports on it so far.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino-nano-esp32/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino-nano-esp32/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino-nano-esp32/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino/arduino-nano-esp32/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino/arduino-nano-esp32/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino/arduino-nano-esp32/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/arduino-nano-esp32/">
+<base href="/juno/boards/arduino/arduino-nano-esp32/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="active" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="active" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="active" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -327,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <p>The Nano ESP32 puts an Espressif ESP32-S3 (in a u-blox NORA-W106 module) on the Nano form factor.
 Unlike the UNO boards, its CPU is an Xtensa LX7, so Juno generates Xtensa assembly for it with its
 own backend instead of the Thumb-2 or AVR one.</p>
-<img src="../../images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" width="280">
+<img src="../../../images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" width="280">
 <h2 id="core-specification">Core specification</h2>
 <table>
 <thead>
@@ -459,7 +448,7 @@ own backend instead of the Thumb-2 or AVR one.</p>
 <tr>
 <td>Wi-Fi station</td>
 <td align="center">✓</td>
-<td><code>begin</code>, <code>status</code>, <code>localIP</code>, <code>gatewayIP</code>, <code>macAddress</code>; credentials from the microSD card (see <a href="../../api/storage/sdcard">SD Card</a>).</td>
+<td><code>begin</code>, <code>status</code>, <code>localIP</code>, <code>gatewayIP</code>, <code>macAddress</code>; credentials from the microSD card (see <a href="../../../api/sdcard">SD Card</a>).</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/NanoWifiStatusSD.java"><code>NanoWifiStatusSD</code></a></td>
 </tr>
 <tr>
@@ -520,7 +509,7 @@ own backend instead of the Thumb-2 or AVR one.</p>
 </table>
 <h2 id="shields">Shields</h2>
 <h3 id="nano-connector-carrier">Nano Connector Carrier</h3>
-<img src="../../images/shields/shield-nano-connector-carrier.png" alt="Arduino Nano Connector Carrier" width="280">
+<img src="../../../images/shields/shield-nano-connector-carrier.png" alt="Arduino Nano Connector Carrier" width="280">
 <p>The Arduino Nano Connector Carrier (ASX00061) is passive: every connector is a Nano header pin, and
 <code>NanoConnectorCarrier</code> names them so programs don't hard-code numbers:</p>
 <table>
@@ -641,7 +630,7 @@ Grove PIR in the A2/A3 socket and a light sensor in the A0/A1 socket once a seco
 <h5 id="remote-control-a-lego-rcx">Remote-control a LEGO RCX</h5>
 <p>With a Grove infrared emitter in the A0/A1 socket and a Grove infrared receiver on the I2C socket's
 SCL line, the Nano talks to a LEGO Mindstorms RCX brick through <code>RemoteRcx</code> (see
-<a href="../../third-parties/lego-ecosystem">LEGO</a>). Download Juno's RCX firmware to the brick once with
+<a href="../../../third-parties/lego-ecosystem">LEGO</a>). Download Juno's RCX firmware to the brick once with
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/NanoCarrierRcxFirmwareDownload.java"><code>NanoCarrierRcxFirmwareDownload</code></a>: keep the brick 10 to 50 cm away and still for about ten
 minutes. The brick then answers on channel 1:</p>
 <pre><code class="language-java">NanoConnectorCarrier carrier = new NanoConnectorCarrier();

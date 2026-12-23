@@ -95,22 +95,17 @@
       <a class="" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -649,26 +644,26 @@ public final class ConnectFourWebGame {
     <div class="juno-boards">
       <div class="juno-boards-track">
         <div class="juno-boards-set">
-          <a class="juno-board" href="boards/arduino-portenta-h7"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/lilygo-t-display-s3"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/arduino-nano-esp32"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-cardputer"><img src="/juno/images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-chain-captain"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/ai-thinker-esp32-cam"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/raspberry-pi-pico-2-w"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r4-wifi"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r3"><img src="/juno/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-portenta-h7"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/esp32/lilygo-t-display-s3"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-nano-esp32"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="Arduino Nano ESP32" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-cardputer"><img src="/juno/images/boards/m5stack-cardputer.png" alt="M5Stack Cardputer" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-chain-captain"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/ai-thinker-esp32-cam"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/others/raspberry-pi-pico-2-w"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r4-wifi"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r3"><img src="/juno/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
         </div>
         <div class="juno-boards-set" aria-hidden="true">
-          <a class="juno-board" href="boards/arduino-portenta-h7" tabindex="-1"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/lilygo-t-display-s3" tabindex="-1"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/arduino-nano-esp32" tabindex="-1"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-cardputer" tabindex="-1"><img src="/juno/images/boards/m5stack-cardputer.png" alt="" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/m5stack-chain-captain" tabindex="-1"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/ai-thinker-esp32-cam" tabindex="-1"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
-          <a class="juno-board" href="boards/raspberry-pi-pico-2-w" tabindex="-1"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r4-wifi" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
-          <a class="juno-board" href="boards/arduino-uno-r3" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r3.png" alt="" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-portenta-h7" tabindex="-1"><img src="/juno/images/boards/arduino-portenta-h7.png" alt="" loading="lazy"><span>Portenta H7</span><small>STM32H747 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/esp32/lilygo-t-display-s3" tabindex="-1"><img src="/juno/images/boards/lilygo-t-display-s3.png" alt="" loading="lazy"><span>T-Display-S3</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-nano-esp32" tabindex="-1"><img src="/juno/images/boards/arduino-nano-esp32.png" alt="" loading="lazy"><span>Nano ESP32</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-cardputer" tabindex="-1"><img src="/juno/images/boards/m5stack-cardputer.png" alt="" loading="lazy"><span>M5Stack Cardputer</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/m5stack-chain-captain" tabindex="-1"><img src="/juno/images/boards/m5stack-chain-captain.png" alt="" loading="lazy"><span>Chain Captain</span><small>ESP32-S3 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/esp32/ai-thinker-esp32-cam" tabindex="-1"><img src="/juno/images/boards/ai-thinker-esp32-cam.jpg" alt="" loading="lazy"><span>ESP32-CAM</span><small>ESP32 &middot; Xtensa</small></a>
+          <a class="juno-board" href="boards/others/raspberry-pi-pico-2-w" tabindex="-1"><img src="/juno/images/boards/raspberry-pico2-wifi.png" alt="" loading="lazy"><span>Pico 2 W</span><small>RP2350 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r4-wifi" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r4-wifi.png" alt="" loading="lazy"><span>UNO R4 WiFi</span><small>Renesas RA4M1 &middot; Thumb-2</small></a>
+          <a class="juno-board" href="boards/arduino/arduino-uno-r3" tabindex="-1"><img src="/juno/images/boards/arduino-uno-r3.png" alt="" loading="lazy"><span>UNO R3</span><small>ATmega328P &middot; AVR</small></a>
         </div>
       </div>
     </div>
@@ -700,7 +695,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="api"><img src="/juno/images/motors/l298n-driver.png" alt="L298N dual H-bridge motor driver module" loading="lazy"><span>L298N driver</span><small>Motor control</small></a>
           <a class="juno-eco" href="api"><img src="/juno/images/motors/tt-gear-motor.jpeg" alt="TT yellow DC gear motor" loading="lazy"><span>TT gear motor</span><small>DC motor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/nano-connector-carrier"><img src="/juno/images/shields/shield-nano-connector-carrier.png" alt="Nano Connector Carrier" loading="lazy"><span>Nano Connector Carrier</span><small>Carrier</small></a>
-          <a class="juno-eco" href="boards/m5stack-cardputer"><img src="/juno/images/caps/cap-lora-1262.png" alt="M5Stack Cap LoRa-1262 with SX1262 LoRa and GPS" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
+          <a class="juno-eco" href="boards/esp32/m5stack-cardputer"><img src="/juno/images/caps/cap-lora-1262.png" alt="M5Stack Cap LoRa-1262 with SX1262 LoRa and GPS" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-and-humidity-sensor-pro-dht22"><img src="/juno/images/grove/grove-dht22.jpg" alt="DHT22 Sensor" loading="lazy"><span>DHT22 Sensor</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-sensor-v12"><img src="/juno/images/grove/grove-temperature-v12.jpg" alt="Temperature v1.2" loading="lazy"><span>Temperature v1.2</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/light-sensor-v12"><img src="/juno/images/grove/grove-light-v12.jpg" alt="Light v1.2" loading="lazy"><span>Light v1.2</span><small>Grove sensor</small></a>
@@ -732,7 +727,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="api" tabindex="-1"><img src="/juno/images/motors/l298n-driver.png" alt="" loading="lazy"><span>L298N driver</span><small>Motor control</small></a>
           <a class="juno-eco" href="api" tabindex="-1"><img src="/juno/images/motors/tt-gear-motor.jpeg" alt="" loading="lazy"><span>TT gear motor</span><small>DC motor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/nano-connector-carrier" tabindex="-1"><img src="/juno/images/shields/shield-nano-connector-carrier.png" alt="" loading="lazy"><span>Nano Connector Carrier</span><small>Carrier</small></a>
-          <a class="juno-eco" href="boards/m5stack-cardputer" tabindex="-1"><img src="/juno/images/caps/cap-lora-1262.png" alt="" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
+          <a class="juno-eco" href="boards/esp32/m5stack-cardputer" tabindex="-1"><img src="/juno/images/caps/cap-lora-1262.png" alt="" loading="lazy"><span>Cap LoRa-1262</span><small>Cardputer Cap</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-and-humidity-sensor-pro-dht22" tabindex="-1"><img src="/juno/images/grove/grove-dht22.jpg" alt="" loading="lazy"><span>DHT22 Sensor</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/temperature-sensor-v12" tabindex="-1"><img src="/juno/images/grove/grove-temperature-v12.jpg" alt="" loading="lazy"><span>Temperature v1.2</span><small>Grove sensor</small></a>
           <a class="juno-eco" href="third-parties/grove-system/light-sensor-v12" tabindex="-1"><img src="/juno/images/grove/grove-light-v12.jpg" alt="" loading="lazy"><span>Light v1.2</span><small>Grove sensor</small></a>

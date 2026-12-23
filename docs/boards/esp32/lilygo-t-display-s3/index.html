@@ -29,9 +29,9 @@
   <meta name="twitter:description" content="Board notes for the LILYGO T-Display-S3 and what Juno supports on it: its 320 × 170 color display, its two buttons, Wi-Fi and the ESP32-S3 runtime.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/lilygo-t-display-s3/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/lilygo-t-display-s3/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/lilygo-t-display-s3/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/esp32/lilygo-t-display-s3/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/esp32/lilygo-t-display-s3/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/esp32/lilygo-t-display-s3/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/lilygo-t-display-s3/">
+<base href="/juno/boards/esp32/lilygo-t-display-s3/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="active" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="active" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="active" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -328,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
 Its CPU is an Xtensa LX7, so Juno compiles for it with the same Xtensa backend as the Nano ESP32 and the M5Stack
 Cardputer, and builds it with Espressif's <code>esp32:esp32</code> Arduino core. The <code>MCU</code> facade is the entry point for its
 peripherals.</p>
-<img src="../../images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" width="160">
+<img src="../../../images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" width="160">
 <h2 id="core-specification">Core specification</h2>
 <table>
 <thead>

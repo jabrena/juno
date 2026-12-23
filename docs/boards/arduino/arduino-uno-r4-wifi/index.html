@@ -29,9 +29,9 @@
   <meta name="twitter:description" content="Board notes for the Arduino UNO R4 WiFi (Renesas RA4M1) and what Juno supports on it.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino-uno-r4-wifi/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino-uno-r4-wifi/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino-uno-r4-wifi/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/arduino/arduino-uno-r4-wifi/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/arduino/arduino-uno-r4-wifi/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/arduino/arduino-uno-r4-wifi/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/arduino-uno-r4-wifi/">
+<base href="/juno/boards/arduino/arduino-uno-r4-wifi/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="active" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="active" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="active" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -328,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
 Renesas RA4M1, and adds an ESP32-S3 module for Wi-Fi and Bluetooth, a 12 × 8 LED matrix and a Qwiic connector. Juno
 compiles for the RA4M1 with its Thumb-2 backend; the <code>MCU</code> facade is the entry point for the board's
 peripherals. The UNO R4 Minima is not a Juno target.</p>
-<img src="../../images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" width="280">
+<img src="../../../images/boards/arduino-uno-r4-wifi.png" alt="Arduino UNO R4 WiFi" width="280">
 <h2 id="core-specification">Core specification</h2>
 <table>
 <thead>
@@ -456,7 +445,7 @@ peripherals. The UNO R4 Minima is not a Juno target.</p>
 <tr>
 <td><code>SecretStore</code></td>
 <td align="center">✓</td>
-<td><code>Esp32Nvs</code> in the ESP32-S3's NVS, through the core's <code>Preferences</code> library; needs coprocessor firmware 0.4.1 or later. Not a secure element — see <a href="../../api/storage/secure-element">Secrets in a Secure Element</a>.</td>
+<td><code>Esp32Nvs</code> in the ESP32-S3's NVS, through the core's <code>Preferences</code> library; needs coprocessor firmware 0.4.1 or later. Not a secure element — see <a href="../../../api/secrets">Secrets in a Secure Element</a>.</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a></td>
 </tr>
 <tr>
@@ -516,7 +505,7 @@ peripherals. The UNO R4 Minima is not a Juno target.</p>
 <tr>
 <td>Bluetooth LE (LEGO Powered Up)</td>
 <td align="center">✓</td>
-<td>Through <code>ArduinoBLE</code>; see <a href="../../third-parties/lego-ecosystem">LEGO</a>.</td>
+<td>Through <code>ArduinoBLE</code>; see <a href="../../../third-parties/lego-ecosystem">LEGO</a>.</td>
 <td></td>
 </tr>
 <tr>
@@ -531,11 +520,11 @@ peripherals. The UNO R4 Minima is not a Juno target.</p>
 <p>Seat each shield directly on the UNO R4 WiFi. Check which pins a shield uses before stacking two: the LCD Keypad
 Shield's backlight and the Data Logger Shield's SD chip select are both D10.</p>
 <h3 id="tft-touch-shield">TFT Touch Shield</h3>
-<img src="../../images/shields/shield-tft.png" alt="ELEGOO 2.8-inch TFT Touch Shield" width="280">
+<img src="../../../images/shields/shield-tft.png" alt="ELEGOO 2.8-inch TFT Touch Shield" width="280">
 <p>The ELEGOO 2.8&quot; TFT touch shield is a 240 × 320 ILI9341 color display on an 8-bit parallel bus, with a resistive
 touch panel and a microSD socket; it needs no extra Arduino library. <code>TftTouchShield</code> draws through <code>ParallelBus</code>, a
 compiler intrinsic that writes a whole GPIO port per store through the RA4M1's port set/reset registers. The TFT Touch Shield
-API, wiring and touch calibration are on the <a href="../../third-parties/arduino-shields">Arduino Shields</a> page.</p>
+API, wiring and touch calibration are on the <a href="../../../third-parties/arduino-shields">Arduino Shields</a> page.</p>
 <pre><code class="language-java">TftTouchShield tft = new TftTouchShield();
 tft.setRotation(TftTouchShield.LANDSCAPE);
 tft.fillScreen(TftTouchShield.BLACK);
@@ -554,7 +543,7 @@ while (true) {
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/weather/WeatherTFT.java"><code>WeatherTFT</code></a> a desk weather station that reads its Wi-Fi credentials from the
 shield's microSD card (<code>TftTouchShield.getSdCard()</code> on the shield instance, chip select D10).</p>
 <h3 id="grove-base-shield">Grove Base Shield</h3>
-<img src="../../images/shields/shield-grove.png" alt="Grove Base Shield" width="280">
+<img src="../../../images/shields/shield-grove.png" alt="Grove Base Shield" width="280">
 <p>The Grove Base Shield is passive: every socket is an ordinary UNO pin, and <code>GroveBaseShield</code> names them so programs
 don't hard-code numbers. Plug a Grove module in and pass the socket's getter to its driver; the socket supplies the
 module's <code>GND</code> and <code>VCC</code>. A Grove DHT22 temperature and humidity sensor in the D4 socket:</p>
@@ -569,9 +558,9 @@ if (dht.read(shield.getD4(), reading, reading.length, frame, frame.length)) {
 }
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/supabase/publisher/SupabaseGroveTemperatures.java"><code>SupabaseGroveTemperatures</code></a> reads three Grove temperature sensors on this shield
-once a minute and publishes them to Supabase. See <a href="../../third-parties/grove-system">Grove</a> for the sensor drivers.</p>
+once a minute and publishes them to Supabase. See <a href="../../../third-parties/grove-system">Grove</a> for the sensor drivers.</p>
 <h3 id="arduino-9-axis-motion-shield">Arduino 9 Axis Motion Shield</h3>
-<img src="../../images/shields/shield-nine-axis.png" alt="Arduino 9 Axis Motion Shield" width="280">
+<img src="../../../images/shields/shield-nine-axis.png" alt="Arduino 9 Axis Motion Shield" width="280">
 <p>The shield's Bosch BNO055 fuses its accelerometer and gyroscope itself and reports the heading in degrees.
 <code>NineAxisMotionShield</code> reads it over I2C as plain Java, with no Arduino library. The heading is relative to the direction
 the sensor pointed at construction, which suits measuring how far a vehicle has turned. Construction drives D7, the
@@ -585,7 +574,7 @@ while (true) {
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/imu/NineAxisMotionShieldSerial.java"><code>NineAxisMotionShieldSerial</code></a> prints heading, yaw rate and acceleration readings.</p>
 <h3 id="lcd-keypad-shield">LCD Keypad Shield</h3>
-<img src="../../images/shields/shield-lcd.png" alt="LCD Keypad Shield" width="280">
+<img src="../../../images/shields/shield-lcd.png" alt="LCD Keypad Shield" width="280">
 <p>A 16 × 2 character LCD with five buttons read through one analog pin (A0). <code>LcdKeypadShield</code> needs no extra library:
 the LCD uses D4-D9 and its backlight D10.</p>
 <pre><code class="language-java">LcdKeypadShield lcd = new LcdKeypadShield();
@@ -602,7 +591,7 @@ while (true) {
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lcd/LcdKeypadDemo.java"><code>LcdKeypadDemo</code></a> shows each button press, and <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/pomodoro/Pomodoro.java"><code>Pomodoro</code></a>
 is a Pomodoro timer.</p>
 <h3 id="joystick-shield-v1a">JoyStick Shield V1.A</h3>
-<img src="../../images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="280">
+<img src="../../../images/shields/shield-joystick.png" alt="JoyStick Shield V1.A" width="280">
 <p>A two-axis analog thumbstick on A0 and A1 that also clicks (K, D8), and six buttons A to F on D2 to D7.
 <code>JoystickShield</code> needs no extra library; set the shield's <code>3V3/5V</code> switch to <code>5V</code>.</p>
 <pre><code class="language-java">JoystickShield joystick = new JoystickShield();
@@ -617,7 +606,7 @@ while (true) {
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/JoystickShieldDemo.java"><code>JoystickShieldDemo</code></a> reports every button and the stick's direction over Serial.</p>
 <h3 id="azdelivery-data-logger-shield">AZDelivery Data Logger Shield</h3>
-<img src="../../images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="280">
+<img src="../../../images/shields/shield-data-logger.png" alt="AZDelivery Data Logger Shield" width="280">
 <p>A microSD socket on the UNO's SPI pins (chip select D10, MOSI D11, MISO D12, SCK D13), plus a DS1307 real-time clock
 that Juno does not drive. Format the card as FAT16 or FAT32. Keep the network's credentials on the card rather than
 in the source: put <code>wifi.ssid</code> and <code>wifi.password</code> in <code>application.properties</code> at the card's root, then:</p>
@@ -639,7 +628,7 @@ if (sd.begin()) {
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/UnoR4HttpServerSD.java"><code>UnoR4HttpServerSD</code></a> joins the network the same way and serves HTTP on port 80;
 the built-in LED shares D13 with the shield's SPI clock, so it uses the LED matrix as its LED.</p>
 <h3 id="arduino-usb-host-shield">Arduino USB Host Shield</h3>
-<img src="../../images/shields/shield-usb-host.png" alt="Arduino USB Host Shield" width="280">
+<img src="../../../images/shields/shield-usb-host.png" alt="Arduino USB Host Shield" width="280">
 <p>The Arduino USB Host Shield adds a MAX3421E USB host controller and a USB-A socket. <code>UsbHostShield</code> drives one
 full- or low-speed device over SPI, using D10 for chip select and polling D9 for the interrupt state. The shield can
 drive a CP210x USB serial bridge, an RPLIDAR A2 or a TI-84 Plus CE calculator.</p>
@@ -652,17 +641,17 @@ if (usb.begin() &amp;&amp; usb.attach()) {
 connects an RPLIDAR A2 through a CP210x bridge and prints one scan summary every ten revolutions;
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/lidar/UsbHostRplidarA2Web.java"><code>UsbHostRplidarA2Web</code></a>
 serves the scans as a live map in a web browser. See the
-<a href="../../third-parties/arduino-shields/arduino-usb-host-shield">Arduino USB Host Shield</a> page for control, bulk-transfer
+<a href="../../../third-parties/arduino-shields/arduino-usb-host-shield">Arduino USB Host Shield</a> page for control, bulk-transfer
 and TI-84 APIs.</p>
 <h3 id="pca9685-pwm-and-servo-shield">PCA9685 PWM and Servo Shield</h3>
-<img src="../../images/shields/shield-pwm-servo.png" alt="PCA9685 PWM and Servo Shield" width="280">
+<img src="../../../images/shields/shield-pwm-servo.png" alt="PCA9685 PWM and Servo Shield" width="280">
 <p>The PCA9685 shield provides 16 channels of 12-bit servo PWM over I2C. <code>PwmServoShield</code> uses address <code>0x40</code> by
 default; its green terminal block supplies the servos with 5–6 V, independently of the UNO's 5 V rail.</p>
 <pre><code class="language-java">PwmServoShield shield = new PwmServoShield(MCU.getI2c(), PwmServoShield.ADDRESS_DEFAULT);
 shield.write(0, 90);
 </code></pre>
 <p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/servo/PwmServoShieldDemo.java"><code>PwmServoShieldDemo</code></a>
-sweeps servos on several channels. See the <a href="../../third-parties/arduino-shields/pca9685-pwm-and-servo-shield">PCA9685 PWM and Servo Shield</a>
+sweeps servos on several channels. See the <a href="../../../third-parties/arduino-shields/pca9685-pwm-and-servo-shield">PCA9685 PWM and Servo Shield</a>
 page for the complete API.</p>
 <h2 id="product-documentation">Product documentation</h2>
 <p>The board details and pin map are maintained in <a href="https://docs.arduino.cc/hardware/uno-r4-wifi/">Arduino's UNO R4 WiFi documentation</a>.</p>

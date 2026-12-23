@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>Storage - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="Storage" />
-  <meta name="twitter:title" content="Storage">
+  <title>ESP32 boards - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="ESP32 boards" />
+  <meta name="twitter:title" content="ESP32 boards">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Storage: SD Card is for files on a microSD card, and SecretStore is for named secrets kept out of the program image.">
-  <meta property="og:description" content="Storage: SD Card is for files on a microSD card, and SecretStore is for named secrets kept out of the program image." />
-  <meta name="twitter:description" content="Storage: SD Card is for files on a microSD card, and SecretStore is for named secrets kept out of the program image.">
+  <meta name="description" content="The ESP32 boards Juno compiles for, with their hardware side by side.">
+  <meta property="og:description" content="The ESP32 boards Juno compiles for, with their hardware side by side." />
+  <meta name="twitter:description" content="The ESP32 boards Juno compiles for, with their hardware side by side.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/api/storage/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/api/storage/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/api/storage/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/esp32/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/esp32/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/esp32/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/api/storage/">
+<base href="/juno/boards/esp32/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -92,25 +92,20 @@
         <a class="" href="/juno/features/juno-maven-plugin">Maven Plugin</a>
         <a class="" href="/juno/features/javadocs">Javadocs</a>
       </div>
-      <a class="" href="/juno/boards" >Boards</a>
+      <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="active" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
-      <a class=" active" href="/juno/api" >APIs</a>
+      <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="active" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -300,19 +295,12 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.juno-search').forEach(attach);
 })();
 </script>
-<nav class="juno-subnav" aria-label="APIs">
+<nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
-    <a class="" href="/juno/api">Overview</a>
-    <a class="" href="/juno/api/ai">AI</a>
-    <a class="" href="/juno/api/observability">Observability</a>
-    <a class="active" href="/juno/api/storage">Storage</a>
-    <a class="" href="/juno/api/internet">Internet</a>
-    <a class="" href="/juno/api/utils">Utils</a>
-    <a class="" href="/juno/api/hardware">Hardware</a>
-    <a class="" href="/juno/api/display">Display</a>
-    <a class="" href="/juno/api/input">Input</a>
-    <a class="" href="/juno/api/audio">Audio</a>
-    <a class="" href="/juno/api/ota">OTA</a>
+    <a class="" href="/juno/boards">Overview</a>
+    <a class="active" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -322,28 +310,158 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>Storage</h1>
+  <h1>ESP32 boards</h1>
 </header>
     <div class="content-prose">
-<p>SD Card is for files on a microSD card, such as configuration and Wi-Fi credentials read at boot. SecretStore is for named secrets kept in the secure element or the ESP32's NVS, so credentials stay off the SD card and out of the firmware image.</p>
+<p>Juno compiles for five Espressif ESP32 boards through its <strong>Xtensa</strong> backend: four ESP32-S3 boards with a dual-core LX7 and the original ESP32 on the AI Thinker ESP32-CAM.</p>
+<h2 id="hardware-at-a-glance">Hardware at a glance</h2>
 <table>
 <thead>
 <tr>
-<th>API</th>
-<th>What it provides</th>
-<th>Complete example</th>
+<th></th>
+<th><a href="m5stack-chain-captain">M5Stack Chain Captain</a></th>
+<th><a href="lilygo-t-display-s3">LILYGO T-Display-S3</a></th>
+<th><a href="../arduino/arduino-nano-esp32">Arduino Nano ESP32</a></th>
+<th><a href="m5stack-cardputer">M5Stack Cardputer</a></th>
+<th><a href="ai-thinker-esp32-cam">AI Thinker ESP32-CAM</a></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="sdcard">SD Card</a></td>
-<td>Loading configuration and credentials from a microSD card at boot, and reading and writing files.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/sd/SdFileOperations.java"><code>SdFileOperations</code></a></td>
+<td>Microcontroller</td>
+<td>ESP32-S3</td>
+<td>ESP32-S3</td>
+<td>ESP32-S3</td>
+<td>ESP32-S3</td>
+<td>ESP32</td>
 </tr>
 <tr>
-<td><a href="secure-element">SecretStore</a></td>
-<td>Reading named secrets from the Portenta H7's secure element or an ESP32 board's NVS, without placing credentials on the SD card or in the firmware image.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java"><code>SecretWifiStatus</code></a></td>
+<td>SoC</td>
+<td>ESP32-S3R8</td>
+<td>ESP32-S3R8</td>
+<td>ESP32-S3R8 (u-blox NORA-W106 module)</td>
+<td>ESP32-S3FN8 (M5StampS3 module)</td>
+<td>ESP32-D0WDQ6 (AI Thinker ESP32-S module)</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>Dual-core 32-bit Xtensa LX7</td>
+<td>Dual-core 32-bit Xtensa LX7</td>
+<td>Dual-core 32-bit Xtensa LX7</td>
+<td>Dual-core 32-bit Xtensa LX7</td>
+<td>Dual-core 32-bit Xtensa LX6</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>240 MHz</td>
+<td>240 MHz</td>
+<td>240 MHz</td>
+<td>240 MHz</td>
+<td>240 MHz</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>16 MB</td>
+<td>16 MB</td>
+<td>16 MB</td>
+<td>8 MB</td>
+<td>4 MB</td>
+</tr>
+<tr>
+<td>SRAM</td>
+<td>512 kB</td>
+<td>512 kB</td>
+<td>512 kB</td>
+<td>512 kB</td>
+<td>520 kB</td>
+</tr>
+<tr>
+<td>PSRAM</td>
+<td>8 MB</td>
+<td>8 MB</td>
+<td>8 MB</td>
+<td>—</td>
+<td>4 MB</td>
+</tr>
+<tr>
+<td>Logic level</td>
+<td>3.3 V</td>
+<td>3.3 V</td>
+<td>3.3 V</td>
+<td>3.3 V</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>Wi-Fi</td>
+<td>Wi-Fi</td>
+<td>Wi-Fi</td>
+<td>Wi-Fi</td>
+<td>Wi-Fi</td>
+</tr>
+<tr>
+<td>Bluetooth</td>
+<td>BLE</td>
+<td>BLE</td>
+<td>BLE</td>
+<td>BLE</td>
+<td>BLE</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>240 × 240 color display</td>
+<td>320 × 170 color display</td>
+<td>—</td>
+<td>240 × 135 color display</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Built-in keyboard</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td>PREV, OK and NEXT buttons</td>
+<td>BOOT and KEY buttons</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Speaker</td>
+<td>Built-in speaker</td>
+<td>—</td>
+<td>—</td>
+<td>Built-in speaker</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Microphone</td>
+<td>Built-in microphone</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MicroSD reader</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Built-in microSD reader</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Camera</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>OV2640 camera</td>
 </tr>
 </tbody>
 </table>

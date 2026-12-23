@@ -19,19 +19,19 @@
 
   <!-- SEO TITLE -->
   
-  <title>AI Thinker ESP32-CAM - Juno: Java for Microcontrollers</title>
-  <meta property="og:title" content="AI Thinker ESP32-CAM" />
-  <meta name="twitter:title" content="AI Thinker ESP32-CAM">
+  <title>M5Stack Chain Captain - Juno: Java for Microcontrollers</title>
+  <meta property="og:title" content="M5Stack Chain Captain" />
+  <meta name="twitter:title" content="M5Stack Chain Captain">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Board notes for the AI Thinker ESP32-CAM and what Juno supports on it: GPIO, Wi-Fi, TLS networking, microSD, Bluetooth LE and the OV2640 camera.">
-  <meta property="og:description" content="Board notes for the AI Thinker ESP32-CAM and what Juno supports on it: GPIO, Wi-Fi, TLS networking, microSD, Bluetooth LE and the OV2640 camera." />
-  <meta name="twitter:description" content="Board notes for the AI Thinker ESP32-CAM and what Juno supports on it: GPIO, Wi-Fi, TLS networking, microSD, Bluetooth LE and the OV2640 camera.">
+  <meta name="description" content="Board notes for the M5Stack Chain Captain: ESP32-S3, display, buttons, audio, battery and Wi-Fi.">
+  <meta property="og:description" content="Board notes for the M5Stack Chain Captain: ESP32-S3, display, buttons, audio, battery and Wi-Fi." />
+  <meta name="twitter:description" content="Board notes for the M5Stack Chain Captain: ESP32-S3, display, buttons, audio, battery and Wi-Fi.">
 
   <!-- SEO URL -->
-  <link rel="canonical" href="https://jabrena.github.io/juno/boards/ai-thinker-esp32-cam/" />
-  <meta property="og:url" content="https://jabrena.github.io/juno/boards/ai-thinker-esp32-cam/" />
-  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/ai-thinker-esp32-cam/">
+  <link rel="canonical" href="https://jabrena.github.io/juno/boards/esp32/m5stack-chain-captain/" />
+  <meta property="og:url" content="https://jabrena.github.io/juno/boards/esp32/m5stack-chain-captain/" />
+  <meta name="twitter:url" content="https://jabrena.github.io/juno/boards/esp32/m5stack-chain-captain/">
 
 
   <!-- SEO TYPE -->
@@ -46,7 +46,7 @@
 
 <!-- Favicon -->
 
-<base href="/juno/boards/ai-thinker-esp32-cam/">
+<base href="/juno/boards/esp32/m5stack-chain-captain/">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
@@ -95,22 +95,17 @@
       <a class=" active" href="/juno/boards" >Boards</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/boards">Overview</a>
-        <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-        <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-        <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-        <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-        <a class="active" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-        <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-        <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-        <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-        <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+        <a class="" href="/juno/boards/esp32">ESP32 boards</a>
+        <a class="" href="/juno/boards/arduino">Arduino boards</a>
+        <a class="" href="/juno/boards/others">Others boards</a>
       </div>
       <a class="" href="/juno/api" >APIs</a>
       <div class="juno-topnav-children">
         <a class="" href="/juno/api">Overview</a>
         <a class="" href="/juno/api/ai">AI</a>
         <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/storage">Storage</a>
+        <a class="" href="/juno/api/sdcard">SD Card</a>
+        <a class="" href="/juno/api/secrets">Secrets</a>
         <a class="" href="/juno/api/internet">Internet</a>
         <a class="" href="/juno/api/utils">Utils</a>
         <a class="" href="/juno/api/hardware">Hardware</a>
@@ -303,15 +298,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <nav class="juno-subnav" aria-label="Boards">
   <div class="juno-subnav-inner">
     <a class="" href="/juno/boards">Overview</a>
-    <a class="" href="/juno/boards/m5stack-chain-captain">M5Stack Chain Captain</a>
-    <a class="" href="/juno/boards/lilygo-t-display-s3">T-Display-S3</a>
-    <a class="" href="/juno/boards/arduino-nano-esp32">Nano ESP32</a>
-    <a class="" href="/juno/boards/m5stack-cardputer">M5Stack Cardputer</a>
-    <a class="active" href="/juno/boards/ai-thinker-esp32-cam">ESP32-CAM</a>
-    <a class="" href="/juno/boards/arduino-portenta-h7">Portenta H7</a>
-    <a class="" href="/juno/boards/arduino-uno-r4-wifi">UNO R4 WiFi</a>
-    <a class="" href="/juno/boards/arduino-uno-r3">UNO R3</a>
-    <a class="" href="/juno/boards/raspberry-pi-pico-2-w">Pico 2 W</a>
+    <a class="active" href="/juno/boards/esp32">ESP32 boards</a>
+    <a class="" href="/juno/boards/arduino">Arduino boards</a>
+    <a class="" href="/juno/boards/others">Others boards</a>
   </div>
 </nav>
 <!-- Overrides the roq-default main layout: docs pages are navigated from the top bar only, no sidebar. -->
@@ -321,22 +310,70 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <section class="content-main">
 <header class="juno-page-header">
-  <h1>AI Thinker ESP32-CAM</h1>
+  <h1>M5Stack Chain Captain</h1>
 </header>
     <div class="content-prose">
-<p>The AI Thinker ESP32-CAM is an original ESP32 module with an OV2640 camera, a microSD socket and a
-status LED on a small board. Its CPU is an Xtensa LX6, so Juno compiles for it with the same Xtensa
-backend as the Nano ESP32.</p>
-<p>The board has 4 MB of PSRAM. <code>Camera.begin()</code> leaves frame-buffer ownership inside the camera driver; application code
-receives copied bytes through <code>Camera.capture()</code>. For other large, caller-owned byte payloads use the static <code>ExternalMemory</code> API.
-PSRAM is not part of the Java arena and is not managed by the garbage collector.</p>
-<img src="../../images/boards/ai-thinker-esp32-cam.jpg" alt="AI Thinker ESP32-CAM" width="280">
+<p>The M5Stack Chain Captain is an ESP32-S3R8 controller in the M5Stack Chain family. Juno supports its GPIO, USB serial,
+Wi-Fi, Bluetooth LE, 240 × 240 display, four buttons (A/B/C and PMIC-managed power), speaker, microphone, battery and
+M5Unified internal I²C bus through the usual <code>MCU</code> facade.</p>
+<img src="../../../images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
+<h2 id="core-specification">Core specification</h2>
+<table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th align="right">M5Stack Chain Captain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microcontroller</td>
+<td align="right">Espressif ESP32-S3R8</td>
+</tr>
+<tr>
+<td>CPU architecture</td>
+<td align="right">Dual-core 32-bit Xtensa LX7</td>
+</tr>
+<tr>
+<td>CPU clock</td>
+<td align="right">240 MHz</td>
+</tr>
+<tr>
+<td>Program flash</td>
+<td align="right">16 MB</td>
+</tr>
+<tr>
+<td>PSRAM</td>
+<td align="right">8 MB</td>
+</tr>
+<tr>
+<td>Display</td>
+<td align="right">240 × 240 JD9853A color LCD</td>
+</tr>
+<tr>
+<td>Built-in hardware</td>
+<td align="right">A/B/C/power buttons, speaker, microphone, BMI270 IMU, RTC, IR and 800 mAh battery</td>
+</tr>
+<tr>
+<td>Arduino board option</td>
+<td align="right"><code>M5ChainCaptain</code></td>
+</tr>
+<tr>
+<td>Arduino CLI FQBN</td>
+<td align="right"><code>m5stack:esp32:m5stack_chain_captain</code></td>
+</tr>
+<tr>
+<td>Juno board id</td>
+<td align="right"><code>m5stack-chain-captain</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="what-juno-supports">What Juno supports</h2>
 <table>
 <thead>
 <tr>
 <th>Feature</th>
-<th align="center">Status</th>
+<th>Status</th>
 <th>Notes</th>
 <th>Example</th>
 </tr>
@@ -344,187 +381,152 @@ PSRAM is not part of the Java arena and is not managed by the garbage collector.
 <tbody>
 <tr>
 <td><code>Gpio</code>, <code>DigitalOutput</code></td>
-<td align="center">✓</td>
-<td>Resolve portable <code>D0</code>–<code>D13</code> and <code>A0</code>–<code>A5</code> names through the board context; board-specific aliases are available where documented, including the red status LED on GPIO33.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/gpio/Blink.java"><code>Blink</code></a></td>
+<td>✓</td>
+<td><code>MCU.getGpio()</code> resolves the board pin names.</td>
+<td></td>
 </tr>
 <tr>
 <td><code>Delay</code>, <code>Serial</code></td>
-<td align="center">✓</td>
-<td>Serial output uses a USB-serial adapter because the board has no USB port.</td>
-<td></td>
+<td>✓</td>
+<td><code>Serial</code> over the native USB port.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/serial/SerialCounter.java"><code>SerialCounter</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/serial/SerialBlink.java"><code>SerialBlink</code></a></td>
 </tr>
 <tr>
 <td>Classes, interfaces and inheritance</td>
-<td align="center">✓</td>
+<td>✓</td>
 <td></td>
-<td></td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Inheritance.java"><code>Inheritance</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/Interfaces.java"><code>Interfaces</code></a></td>
 </tr>
 <tr>
 <td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
-<td align="center">✓</td>
+<td>✓</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Wi-Fi station</td>
-<td align="center">✓</td>
-<td>Through <code>MCU.getWifi()</code>; credentials can come from the onboard microSD card.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/AiThinkerEsp32CamWifiFromSd.java"><code>AiThinkerEsp32CamWifiFromSd</code></a></td>
+<td>Wi-Fi station and access point</td>
+<td>✓</td>
+<td><code>MCU.getWifi()</code>; credentials can come from the secret store.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainWifiScan.java"><code>ChainCaptainWifiScan</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretWifiStatus.java"><code>SecretWifiStatus</code></a></td>
 </tr>
 <tr>
-<td>Wi-Fi access point</td>
-<td align="center">✓</td>
-<td><code>MCU.getWifi().beginAP(ssid, password)</code> uses the ESP32 soft-AP.</td>
-<td></td>
+<td>Secret store</td>
+<td>✓</td>
+<td><code>wifi.ssid</code>, <code>wifi.password</code> and other secrets, provisioned with <code>juno:secret</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java"><code>SecretStoreCheck</code></a></td>
+</tr>
+<tr>
+<td>SNTP clock (<code>LocalDateTime.now()</code>) and RTC</td>
+<td>✓</td>
+<td>UTC over SNTP once Wi-Fi is up; <code>MCU.getRtc()</code> keeps the time while the board is off.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainRtc.java"><code>ChainCaptainRtc</code></a></td>
 </tr>
 <tr>
 <td><code>java.net.http</code> (HTTP and HTTPS)</td>
-<td align="center">✓</td>
-<td>Mozilla root certificates; an <code>SSLContext</code> can add its own. Certificate dates are checked once SNTP sets the clock.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/ParallelHttpsGet.java"><code>ParallelHttpsGet</code></a></td>
+<td>✓</td>
+<td>HTTPS with Mozilla's roots, or a CA the program trusts through an <code>SSLContext</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpRequests.java"><code>JdkHttpRequests</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsRequests.java"><code>JdkHttpsRequests</code></a></td>
 </tr>
 <tr>
-<td><code>HttpServer</code> (HTTP)</td>
-<td align="center">✓</td>
-<td>Runs on the station address, through the JDK <code>com.sun.net.httpserver</code> API or Juno's own.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/AiThinkerEsp32CamHttpServerSD.java"><code>AiThinkerEsp32CamHttpServerSD</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/AiThinkerEsp32CamStream.java"><code>AiThinkerEsp32CamStream</code></a></td>
+<td><code>HttpServer</code> / <code>HttpsServer</code> (HTTP and HTTPS)</td>
+<td>✓</td>
+<td>The JDK <code>com.sun.net.httpserver</code> API on the station address.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/tictactoe/TicTacToeWebGame.java"><code>TicTacToeWebGame</code></a></td>
 </tr>
 <tr>
-<td>HTTPS server</td>
-<td align="center">✓</td>
-<td>The JDK <code>HttpsServer</code> with an <code>SSLContext</code> built from <code>server.crt</code> and <code>server.key</code> on the microSD card, over the ESP32 mbedTLS server transport.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/AiThinkerEsp32CamHttpsServerSD.java"><code>AiThinkerEsp32CamHttpsServerSD</code></a></td>
+<td>TCP and UDP sockets</td>
+<td>✓</td>
+<td>Network sockets use the built-in Wi-Fi radio.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/ChainCaptainSocketEcho.java"><code>ChainCaptainSocketEcho</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/ChainCaptainSocketDatagramEcho.java"><code>ChainCaptainSocketDatagramEcho</code></a></td>
 </tr>
 <tr>
-<td>HTTP response streaming</td>
-<td align="center">✓</td>
-<td><code>sendResponseHeaders(200, 0)</code> sends the camera's MJPEG response until the viewer disconnects; build it with <code>-Djuno.Xmx=59k</code>.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/AiThinkerEsp32CamStream.java"><code>AiThinkerEsp32CamStream</code></a></td>
-</tr>
-<tr>
-<td>Email over TLS (<code>Smtp.sendTls</code>, <code>Pop3Client</code>)</td>
-<td align="center">✓</td>
-<td>Implicit TLS uses the ESP32 secure client.</td>
+<td>Email over TLS</td>
+<td>✓</td>
+<td>POP3 and SMTP over implicit TLS.</td>
 <td></td>
 </tr>
 <tr>
-<td>Email over STARTTLS (<code>Smtp.send</code>)</td>
-<td align="center">✓</td>
-<td>STARTTLS upgrades through the ESP32 <code>ESP_SSLClient</code> wrapper.</td>
+<td>Bluetooth LE</td>
+<td>✓</td>
+<td>Scanning and advertising through NimBLE; drives Mould King 4.0 modules.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainBleScan.java"><code>ChainCaptainBleScan</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/mouldking/ChainCaptainMouldKing.java"><code>ChainCaptainMouldKing</code></a></td>
+</tr>
+<tr>
+<td>Display</td>
+<td>✓</td>
+<td>240 × 240 RGB565 through <code>MCU.getDisplay()</code>.</td>
 <td></td>
 </tr>
 <tr>
-<td>Bluetooth LE (LEGO Powered Up)</td>
-<td align="center">✓</td>
-<td>Through <code>RemotePoweredUpHub</code> and ArduinoBLE.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/poweredup/PoweredUpMotorEncoders.java"><code>PoweredUpMotorEncoders</code></a></td>
+<td>Buttons and speaker</td>
+<td>✓</td>
+<td>PREV, OK and NEXT buttons; <code>MCU.getAudio()</code>: <code>tone</code>, <code>setVolume</code>, <code>stop</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainButtonsSpeaker.java"><code>ChainCaptainButtonsSpeaker</code></a></td>
 </tr>
 <tr>
-<td><code>SdCard</code></td>
-<td align="center">✓</td>
-<td>Built-in microSD socket through <code>MCU.getSdCard()</code>, using GPIO13 as chip select.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/AiThinkerEsp32CamWifiFromSd.java"><code>AiThinkerEsp32CamWifiFromSd</code></a></td>
+<td>Microphone</td>
+<td>✓</td>
+<td><code>MCU.getMicrophone()</code> records into caller-owned buffers; it shares one codec with the speaker.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainVoiceRecorder.java"><code>ChainCaptainVoiceRecorder</code></a></td>
 </tr>
 <tr>
-<td>OV2640 camera</td>
-<td align="center">✓</td>
-<td><code>MCU.getCamera()</code> captures JPEG frames into a caller-owned buffer; the native driver owns the camera frame buffer. <code>setFrameSize(FrameSize)</code> switches between 160×120 and 800×600 at run time; the GPIO4 flash LED is a plain <code>D4</code> output.</td>
-<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/camera/AiThinkerEsp32CamCapture.java"><code>AiThinkerEsp32CamCapture</code></a></td>
+<td>IMU</td>
+<td>✓</td>
+<td>BMI270 through <code>MCU.getAccelerometer()</code> and <code>MCU.getGyroscope()</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainImu.java"><code>ChainCaptainImu</code></a></td>
 </tr>
 <tr>
-<td>Explicit external-memory buffers</td>
-<td align="center">✓</td>
-<td>The static <code>ExternalMemory</code> API provides caller-owned byte buffers; PSRAM is outside the Java arena.</td>
-<td></td>
+<td>Battery</td>
+<td>✓</td>
+<td><code>MCU.getBattery()</code>: level, voltage and charging state.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainBattery.java"><code>ChainCaptainBattery</code></a></td>
 </tr>
 <tr>
-<td>Threads, <code>synchronized</code>, locks, <code>StructuredTaskScope</code>, <code>ScopedValue</code></td>
-<td align="center">✓</td>
-<td></td>
-<td></td>
+<td>PSRAM (<code>ExternalMemory</code>)</td>
+<td>✓</td>
+<td>8 MB of PSRAM for byte buffers and external arrays.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/memory/ExternalMemoryPayload.java"><code>ExternalMemoryPayload</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/memory/ExternalMemoryArrays.java"><code>ExternalMemoryArrays</code></a></td>
 </tr>
 <tr>
-<td>USB HID mouse</td>
-<td align="center">—</td>
-<td>The board has no native USB port; use a USB-serial adapter for flashing and serial output.</td>
-<td></td>
+<td>Over-the-air updates</td>
+<td>✓</td>
+<td><code>MCU.getOta()</code> writes a new image into the inactive slot; the bootloader rolls back unless it calls <code>confirm()</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaFirmwareUpdate.java"><code>OtaFirmwareUpdate</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaRollbackDemo.java"><code>OtaRollbackDemo</code></a></td>
 </tr>
 <tr>
 <td><code>@Watchdog</code></td>
-<td align="center">✓</td>
-<td>ESP32 task watchdog; the timeout is rounded up to whole seconds.</td>
+<td>✓</td>
+<td>ESP32-S3 task watchdog; the timeout is rounded up to whole seconds.</td>
 <td></td>
 </tr>
 <tr>
-<td>Cryptographic <code>UUID.randomUUID()</code></td>
-<td align="center">✓</td>
-<td>Uses the ESP32 hardware random-number generator.</td>
+<td>USB HID and Bluetooth LE HID</td>
+<td>✓</td>
+<td><code>MCU.getMouse()</code> over TinyUSB and <code>MCU.getBluetoothKeyboard()</code> over NimBLE.</td>
 <td></td>
 </tr>
 <tr>
-<td>Double-precision <code>java.lang.Math</code></td>
-<td align="center">✓</td>
-<td>Uses the Xtensa toolchain's double-precision libm functions.</td>
-<td></td>
+<td>UUIDs and double-precision math</td>
+<td>✓</td>
+<td>Hardware random UUIDs and the Xtensa double-precision math implementation.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/MathFunctionsDoublePrecision.java"><code>MathFunctionsDoublePrecision</code></a></td>
+</tr>
+<tr>
+<td>Virtual threads and structured concurrency</td>
+<td>✓</td>
+<td>Virtual threads, structured task scopes and scoped values run on the dual-carrier scheduler.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/VirtualThreads.java"><code>VirtualThreads</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/StructuredConcurrency.java"><code>StructuredConcurrency</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/ScopedValuesPrecision.java"><code>ScopedValuesPrecision</code></a></td>
+</tr>
+<tr>
+<td>On-board AI models</td>
+<td>✓</td>
+<td>JLM1 language model and JEV decision models.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/lm/LanguageModelSerialChat.java"><code>LanguageModelSerialChat</code></a>, <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/connectfour/ConnectFourWebGame.java"><code>ConnectFourWebGame</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>The board has no USB port, so flash it through a USB-serial adapter; the port is passed with
-<code>-Djuno.port</code>.</p>
-<p><strong>Remove the microSD card before every upload.</strong> The card holds GPIO2 high, which keeps the ESP32 out of download
-mode, so <code>juno:flash</code> cannot connect while it is inserted. Upload with the card out, put it back, then reset the
-board; opening <code>juno:monitor</code> resets it too, through the adapter's DTR/RTS lines.</p>
-<h2 id="camera">Camera</h2>
-<p><code>Camera.begin()</code> starts the OV2640 at <code>FrameSize.QQVGA</code> (160×120), small enough to stream from a few kilobytes of
-buffer. <code>Camera.setFrameSize(FrameSize)</code> switches it at run time to <code>QQVGA</code> (160×120), <code>QVGA</code> (320×240), <code>VGA</code>
-(640×480) or <code>SVGA</code> (800×600), and drops the frames already taken at the old size, so the next <code>capture</code> is at the new
-one; each <code>FrameSize</code> also gives its <code>width()</code> and <code>height()</code>. A larger frame needs a larger buffer: a 640×480 JPEG
-takes tens of kilobytes, and <code>capture</code> returns <code>-1</code> for a frame that does not fit rather than truncating it.</p>
-<pre><code class="language-java">Camera camera = MCU.getCamera();
-byte[] jpeg = new byte[49152];
-if (camera.begin() &amp;&amp; camera.setFrameSize(FrameSize.VGA)) {
-    int length = camera.capture(jpeg);
-}
-</code></pre>
-<h3 id="flash-led">Flash LED</h3>
-<p>The bright white LED next to the lens is the flash. It is not part of <code>Camera</code>: it sits on GPIO4, which the board
-numbers as <code>D4</code>, so it is an ordinary digital output. Light it before the capture and turn it off right after:</p>
-<pre><code class="language-java">Gpio gpio = MCU.getGpio();
-int flash = gpio.digitalPin(&quot;D4&quot;);
-gpio.pinMode(flash, gpio.getOutput());
-
-gpio.digitalWrite(flash, true);
-camera.setFrameSize(FrameSize.VGA);    // drops the frames queued before the light came on
-int length = camera.capture(jpeg);
-gpio.digitalWrite(flash, false);
-</code></pre>
-<p>The camera keeps up to two frames queued, so a frame taken right after the LED goes on may still have been exposed
-without it: switching the frame size drops the queued frames, or capture and discard one frame first. Keep the LED on
-only for the photo: it is bright and gets hot when left lit.</p>
-<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/AiThinkerEsp32CamStream.java"><code>AiThinkerEsp32CamStream</code></a>
-serves four paths: <code>GET /</code> is a page with the live view, <code>GET /stream</code> is a 160×120 MJPEG stream, <code>GET /capture</code>
-takes one fresh 640×480 photo on every request, and <code>GET /capture/flash</code> takes it with the flash lit. It reads
-<code>wifi.ssid</code> and <code>wifi.password</code> from the board's secret store (provision them once with <code>juno:secret</code>), and its 48 KB
-frame buffer, the camera driver, Wi-Fi and the HTTP server leave too little static DRAM for the default 64 KB
-arena, so build it with a smaller one:</p>
-<pre><code class="language-bash">./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.board=ai-thinker-esp32-cam -Djuno.port=&lt;PORT&gt; \
-  -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.AiThinkerEsp32CamStream -Djuno.Xmx=59k
-</code></pre>
-<p><code>-Djuno.Xmx=60k</code> does not link: the arena would overflow the ESP32's static DRAM segment by a few hundred bytes. The
-server answers one connection at a time, so a second viewer waits until the first one leaves.</p>
-<h3 id="when-the-camera-does-not-start">When the camera does not start</h3>
-<ul>
-<li><code>Camera probe failed</code>, <code>sccb-ng … fail</code>, or <code>assert failed: xQueueGenericSendFromISR … (pxQueue)</code> at boot mean the
-OV2640 is not answering. That is the ribbon cable or the module's seating, not the program: reseat the ribbon with
-the power off, then unplug the board for a few seconds before powering it again, since a reset alone does not power
-the sensor down. Juno clocks the sensor at 10 MHz rather than 20, which marginal modules probe more reliably.</li>
-<li>The stream example retries a camera start that fails and carries <code>@Watchdog</code>, so a start that hangs inside the
-driver reboots the board instead of leaving it silent.</li>
-<li>If uploads still fail with the card out, hold IO0 low through the whole upload.</li>
-</ul>
 <h2 id="product-documentation">Product documentation</h2>
-<p>The board details and pin map are maintained in <a href="https://docs.ai-thinker.com/en/esp32-cam">AI Thinker's ESP32-CAM documentation</a>.</p>
+<p>The board details and pin map are maintained in <a href="https://docs.m5stack.com/en/chain/Chain_Captain">M5Stack's Chain Captain documentation</a>.</p>
     </div>
   </section>
 </article>
