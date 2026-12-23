@@ -84,7 +84,7 @@ final class CapabilityRequirements {
         require(required, Capability.M5_INTERNAL_I2C, Intrinsic.M5_INTERNAL_I2C_WRITE_REGISTER,
                 Intrinsic.M5_INTERNAL_I2C_READ_REGISTER, Intrinsic.M5_INTERNAL_I2C_READ_REGISTER16,
                 Intrinsic.M5_INTERNAL_I2C_WRITE, Intrinsic.M5_INTERNAL_I2C_READ);
-        require(required, Capability.WIFI_ACCESS_POINT, Intrinsic.WIFI_BEGIN_AP);
+        require(required, Capability.WIFI_ACCESS_POINT, Intrinsic.WIFI_BEGIN_AP, Intrinsic.WIFI_END_AP);
         require(required, Capability.ONBOARD_SD_CARD, Intrinsic.BOARD_ONBOARD_SD_CHIP_SELECT);
         require(required, Capability.WIFI, Intrinsic.LOCAL_DATE_TIME_NOW);
         require(required, Capability.WIFI, Intrinsic.WIFI_BEGIN, Intrinsic.WIFI_STATUS, Intrinsic.WIFI_LOCAL_IP,

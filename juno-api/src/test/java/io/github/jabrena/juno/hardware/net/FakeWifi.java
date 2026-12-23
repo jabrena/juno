@@ -40,6 +40,13 @@ final class FakeWifi implements Wifi {
     }
 
     @Override
+    public void endAP() {
+        if (status == STATUS_AP_LISTENING) {
+            status = 0;
+        }
+    }
+
+    @Override
     public int status() {
         if (warmupReads > 0) {
             warmupReads--;
