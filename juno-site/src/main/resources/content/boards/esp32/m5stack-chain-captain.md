@@ -8,7 +8,7 @@ The M5Stack Chain Captain is an ESP32-S3R8 controller in the M5Stack Chain famil
 Wi-Fi, Bluetooth LE, 240 × 240 display, four buttons (A/B/C and PMIC-managed power), speaker, microphone, battery and
 M5Unified internal I²C bus through the usual `MCU` facade.
 
-<img src="../../images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
+<img src="../../../images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
 
 ## Core specification
 

@@ -9,7 +9,7 @@ Its CPU is an Xtensa LX7, so Juno compiles for it with the same Xtensa backend a
 Cardputer, and builds it with Espressif's `esp32:esp32` Arduino core. The `MCU` facade is the entry point for its
 peripherals.
 
-<img src="../../images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" width="160">
+<img src="../../../images/boards/lilygo-t-display-s3.png" alt="LILYGO T-Display-S3" width="160">
 
 ## Core specification
 

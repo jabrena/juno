@@ -5,7 +5,7 @@ layout: page
 ---
 
 {|
-Arduino's carrier for the Portenta H7 (ASX00049). It adds a 40-pin Raspberry Pi header for HATs, a microSD slot of its own and a USB-A host socket. `PortentaHatCarrier` names the header pins, the slot and the socket. Two HATs plug onto the header: the [MHS-3.5 TFT display](../mhs-35-tft-display), a 480 × 320 touch display, and the [Grove Base Hat for Raspberry Pi](../../grove-system/grove-base-hat), whose Grove sockets `GroveBaseHat` names. The [Portenta H7](../../../boards/arduino-portenta-h7#portenta-hat-carrier) page has the pin map.
+Arduino's carrier for the Portenta H7 (ASX00049). It adds a 40-pin Raspberry Pi header for HATs, a microSD slot of its own and a USB-A host socket. `PortentaHatCarrier` names the header pins, the slot and the socket. Two HATs plug onto the header: the [MHS-3.5 TFT display](../mhs-35-tft-display), a 480 × 320 touch display, and the [Grove Base Hat for Raspberry Pi](../../grove-system/grove-base-hat), whose Grove sockets `GroveBaseHat` names. The [Portenta H7](../../../boards/arduino/arduino-portenta-h7#portenta-hat-carrier) page has the pin map.
 
 <img src="../../../images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="280">
 

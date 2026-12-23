@@ -32,24 +32,39 @@ items:
     children:
       - title: "Overview"
         path: "/boards"
+      - title: "ESP32 boards"
+        path: "/boards/esp32"
+      - title: "Arduino boards"
+        path: "/boards/arduino"
+      - title: "Others boards"
+        path: "/boards/others"
       - title: "M5Stack Chain Captain"
-        path: "/boards/m5stack-chain-captain"
+        path: "/boards/esp32/m5stack-chain-captain"
+        hidden: true
       - title: "T-Display-S3"
-        path: "/boards/lilygo-t-display-s3"
+        path: "/boards/esp32/lilygo-t-display-s3"
+        hidden: true
       - title: "Nano ESP32"
-        path: "/boards/arduino-nano-esp32"
+        path: "/boards/arduino/arduino-nano-esp32"
+        hidden: true
       - title: "M5Stack Cardputer"
-        path: "/boards/m5stack-cardputer"
+        path: "/boards/esp32/m5stack-cardputer"
+        hidden: true
       - title: "ESP32-CAM"
-        path: "/boards/ai-thinker-esp32-cam"
+        path: "/boards/esp32/ai-thinker-esp32-cam"
+        hidden: true
       - title: "Portenta H7"
-        path: "/boards/arduino-portenta-h7"
+        path: "/boards/arduino/arduino-portenta-h7"
+        hidden: true
       - title: "UNO R4 WiFi"
-        path: "/boards/arduino-uno-r4-wifi"
+        path: "/boards/arduino/arduino-uno-r4-wifi"
+        hidden: true
       - title: "UNO R3"
-        path: "/boards/arduino-uno-r3"
+        path: "/boards/arduino/arduino-uno-r3"
+        hidden: true
       - title: "Pico 2 W"
-        path: "/boards/raspberry-pi-pico-2-w"
+        path: "/boards/others/raspberry-pi-pico-2-w"
+        hidden: true
   - title: "APIs"
     path: "/api"
     children:
@@ -59,8 +74,10 @@ items:
         path: "/api/ai"
       - title: "Observability"
         path: "/api/observability"
-      - title: "Storage"
-        path: "/api/storage"
+      - title: "SD Card"
+        path: "/api/sdcard"
+      - title: "Secrets"
+        path: "/api/secrets"
       - title: "Internet"
         path: "/api/internet"
       - title: "Utils"
@@ -90,11 +107,11 @@ items:
       - title: "Gpio"
         path: "/api/hardware/gpio"
         hidden: true
-      - title: "SecretStore"
-        path: "/api/storage/secure-element"
+      - title: "I2C"
+        path: "/api/hardware/i2c"
         hidden: true
-      - title: "SD Card"
-        path: "/api/storage/sdcard"
+      - title: "UART"
+        path: "/api/hardware/uart"
         hidden: true
       - title: "Wifi"
         path: "/api/internet/wifi"

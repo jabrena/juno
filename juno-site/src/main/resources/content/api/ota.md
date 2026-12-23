@@ -36,7 +36,7 @@ application slot, `isPendingVerify()` is always `false`, `confirm()` does nothin
 
 [`OtaFirmwareUpdate`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaFirmwareUpdate.java)
 polls `firmware.json` on an update server and installs a newer `firmware.bin`, reading the server's URL and the Wi-Fi
-credentials from the [SecretStore](../storage/secure-element).
+credentials from the [SecretStore](../secrets).
 [`OtaRollbackDemo`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/ota/OtaRollbackDemo.java)
 never confirms itself, so the board returns to the previous image.
 

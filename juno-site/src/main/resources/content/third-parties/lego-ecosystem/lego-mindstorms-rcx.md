@@ -11,7 +11,7 @@ One object represents the brick, and its getters hand out its parts, all allocat
 the `RemoteRcx` is created. The board needs an IR receiver module and an IR LED, here on pins 2 and 3, pointed at the
 brick's infrared window. The motors, sensors, sounds and battery work with LEGO's own firmware; reading the
 buttons and writing text on the display need Juno's RCX firmware, downloaded to the brick once with
-[`RcxFirmwareDownload`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/RcxFirmwareDownload.java). The [Nano ESP32](../../../boards/arduino-nano-esp32#remote-control-a-lego-rcx) page shows the same
+[`RcxFirmwareDownload`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/remote/lego/rcx/RcxFirmwareDownload.java). The [Nano ESP32](../../../boards/arduino/arduino-nano-esp32#remote-control-a-lego-rcx) page shows the same
 setup with Grove infrared modules.
 
 <img src="../../../images/lego/lego-rcx.png" alt="LEGO Mindstorms RCX 1.0" width="280">

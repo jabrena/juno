@@ -4,17 +4,18 @@ description: "The hardware, network and AI APIs a Juno program can use."
 layout: page
 ---
 
-Juno's APIs fall into ten categories. Each category page lists its APIs with what they provide and a complete example.
+Juno's APIs fall into eleven categories. Each category page lists its APIs with what they provide and a complete example.
 
-| Category | APIs | What it covers |
+| Category | APIs | Capability |
 |---|---|---|
-| [AI](ai) | [JEV decision models](ai/jev), [JLM language models](ai/lm) | JEV selects a legal action from a caller-owned state and action list. JLM1 generates text one character at a time from a model linked into the firmware. |
-| [Observability](observability) | [Serial](observability/serial), [Syslog](observability/syslog) | Serial is for USB output and input, the first thing to try. Syslog is for remote logging over Wi-Fi, so `juno:monitor` can follow a board without a cable. |
-| [Storage](storage) | [SD Card](storage/sdcard), [SecretStore](storage/secure-element) | SD Card is for files on a microSD card, such as configuration and Wi-Fi credentials read at boot. SecretStore is for named secrets kept in the secure element or the ESP32's NVS, out of the SD card and the firmware image. |
-| [Internet](internet) | [Wifi](internet/wifi), [Time](internet/time), [HTTP client](internet/httpclient), [HTTP server](internet/httpserver), [Email](internet/email) | Wifi joins a network. Time reads UTC over SNTP and measures intervals. The HTTP client sends requests and reads JSON responses, and the HTTP server answers requests on the board. Email sends mail over SMTP and reads a mailbox over POP3. |
-| [Utils](utils) | [MVC](utils/mvc), [QR codes](utils/qr-codes), [Images](utils/images) | MVC structures a multi-screen app with a model, views, a navigator and a router, so each screen stays separate from the logic that drives it. QR codes are encoded and drawn on the board. Images are pictures pre-rendered for the TFT Touch Shield. |
-| [Hardware](hardware) | [Gpio](hardware/gpio), [Delay](hardware/delay), [Clock](hardware/clock) | Gpio drives and reads the board's pins. Delay pauses a program for a fixed time. Clock reads the board's timer for measuring intervals. |
-| [Display](display) | [Display](display/display) | `Display` is the one interface every screen implements: the board panels, the UNO R4 WiFi's 12 × 8 LED matrix, the TFT shield, the MHS-3.5 hat and the Grove OLED. |
-| [Input](input) | [Buttons](input/buttons), [Keyboard](input/keyboard), [Touch](input/touch) | Buttons are the board's own push buttons. Keyboard reads the Cardputer's built-in keyboard. Touch reads a touch display's panel in the display's own coordinates. |
-| [Audio](audio) | [Speaker](audio/speaker), [Microphone](audio/microphone) | Speaker plays tones and 16-bit samples on the M5Stack boards. Microphone records the Chain Captain's microphone into a caller-owned buffer. |
-| [OTA](ota) | [OTA](ota) | OTA writes a new firmware image received over the network, checks its SHA-256, restarts into it and rolls back unless the new image confirms itself. |
+| [AI](ai) | [JEV decision models](ai/jev), [JLM language models](ai/lm) | Let the board make decisions on its own, such as the next move in a game, and answer questions in plain text, with no cloud service. |
+| [Observability](observability) | [Serial](observability/serial), [Syslog](observability/syslog) | See what your program is doing: print messages over the USB cable, or send them over Wi-Fi when the board is out of reach. |
+| [SD Card](sdcard) | [SD Card](sdcard) | Read and write files on a microSD card, such as settings, logs or data collected by the board. |
+| [Secrets](secrets) | [SecretStore](secrets) | Keep passwords and API keys safe on the board, out of your code and off the SD card. |
+| [Internet](internet) | [Wifi](internet/wifi), [Time](internet/time), [HTTP client](internet/httpclient), [HTTP server](internet/httpserver), [Email](internet/email) | Connect the board to Wi-Fi to know the time, call web APIs, serve its own web pages and send or read email. |
+| [Utils](utils) | [MVC](utils/mvc), [QR codes](utils/qr-codes), [Images](utils/images) | Build apps with several screens, show QR codes a phone can scan, and draw ready-made pictures. |
+| [Hardware](hardware) | [Gpio](hardware/gpio), [I2C](hardware/i2c), [UART](hardware/uart), [Delay](hardware/delay), [Clock](hardware/clock) | Turn LEDs and motors on and off, read buttons and sensors, talk to add-on modules, wait and measure time. |
+| [Display](display) | [Display](display/display) | Draw text, shapes and colors on the board's screen or an add-on display, with the same code for all of them. |
+| [Input](input) | [Buttons](input/buttons), [Keyboard](input/keyboard), [Touch](input/touch) | React to the user: the board's buttons, the Cardputer's keyboard and a touch screen. |
+| [Audio](audio) | [Speaker](audio/speaker), [Microphone](audio/microphone) | Play sounds and melodies through a speaker, and record sound with a microphone. |
+| [OTA](ota) | [OTA](ota) | Update the program over Wi-Fi without a cable; on ESP32 boards, the board goes back to the previous version if the new one fails. |

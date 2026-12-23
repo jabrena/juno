@@ -17,7 +17,7 @@ trained Connect Four player.
 | Field | Value |
 |---|---|
 | Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm) (datasets, oracles), [`ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm) (tracked `.JEV` files), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm) (examples) |
-| Boards supported | [`Nano ESP32`](../../boards/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino-portenta-h7); linked JEV models run from flash |
+| Boards supported | [`Nano ESP32`](../../boards/arduino/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/esp32/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino/arduino-portenta-h7); linked JEV models run from flash |
 | Features used | `MCU.getDecisionModel()`, flash tables, Secret Store, Wi-Fi, JDK `HttpServer` |
 
 ## What a JEV model computes

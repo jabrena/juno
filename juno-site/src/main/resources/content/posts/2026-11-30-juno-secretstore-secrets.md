@@ -129,7 +129,7 @@ wrote. It asks you to type `CLEAR` before it uploads anything.
 On the Raspberry Pi Pico 2 W, the plugin also installs Juno's TrustZone secure firmware while it builds the provisioning
 program, so there is no extra step. The bundled provisioning program targets the Portenta H7, Nano ESP32, Pico 2 W,
 Cardputer, ESP32-CAM and UNO R4 WiFi. On any other board, `-Djuno.main` can name your own program that speaks the
-same protocol. The [SecretStore reference](../../api/storage/secure-element) has the full details.
+same protocol. The [SecretStore reference](../../api/secrets) has the full details.
 
 ## What protection means on each board
 

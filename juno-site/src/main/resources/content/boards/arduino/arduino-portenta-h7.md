@@ -10,7 +10,7 @@ M7 runs at up to 480 MHz and has a
 double-precision floating-point unit, while the board provides 2 MB of internal flash, 1 MB of internal RAM, external
 flash and SDRAM, Wi-Fi, Bluetooth, Ethernet and a built-in RGB LED.
 
-<img src="../../images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" width="280">
+<img src="../../../images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7" width="280">
 
 ## Core specification
 
@@ -61,7 +61,7 @@ are selected by reachability, so a GPIO-only sketch does not pull them into the 
 ## Wi-Fi with SecretStore
 
 Provision the SE050C2 with `wifi.ssid` and `wifi.password` (see [Secrets in a Secure
-Element](../../api/storage/secure-element)), then compile the example for Portenta:
+Element](../../../api/secrets)), then compile the example for Portenta:
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:verify \
@@ -76,7 +76,7 @@ USB with `-Djuno.port=<serial-port>` and follow with `juno:monitor -Djuno.baudRa
 
 ### Portenta Hat Carrier
 
-<img src="../../images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="280">
+<img src="../../../images/shields/portenta-hat-carrier.png" alt="Arduino Portenta Hat Carrier" width="280">
 
 The Arduino Portenta Hat Carrier (ASX00049) takes a Portenta H7 and adds a 40-pin Raspberry Pi header for HATs and a
 microSD slot of its own. `PortentaHatCarrier` names the header pins and the slot, so a HAT's driver needs no hard-coded
@@ -95,7 +95,7 @@ numbers:
 The microSD slot is on the H7's SDMMC2 bus, not on SPI, so it does not share the header's SPI bus with a HAT display.
 The [ASX00049 datasheet](https://docs.arduino.cc/resources/datasheets/ASX00049-datasheet.pdf) has the full pinout.
 
-The [Grove Base Hat for Raspberry Pi](../../third-parties/grove-system/grove-base-hat) plugs onto the same header and
+The [Grove Base Hat for Raspberry Pi](../../../third-parties/grove-system/grove-base-hat) plugs onto the same header and
 gives the H7 Grove sockets: `GroveBaseHat` names D5, D16, D22, D24, D26 and PWM. The
 [`PortentaGroveHatDht11`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/PortentaGroveHatDht11.java)
 example reads a Grove DHT11 on its D5 socket.

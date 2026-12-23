@@ -8,7 +8,7 @@ The Raspberry Pi Pico 2 W pairs the RP2350's Cortex-M33 with an Infineon CYW4343
 for it with the same Thumb-2 backend as the UNO R4 WiFi, linking against Earle Philhower's
 [arduino-pico](https://github.com/earlephilhower/arduino-pico) core (`rp2040:rp2040:rpipico2w:ipbtstack=ipv4btcble`).
 
-<img src="../../images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" width="280">
+<img src="../../../images/boards/raspberry-pico2-wifi.png" alt="Raspberry Pi Pico 2 W" width="280">
 
 ## Core specification
 
@@ -38,8 +38,8 @@ for it with the same Thumb-2 backend as the UNO R4 WiFi, linking against Earle P
 | `BigInteger`, `BigDecimal`, `MathContext` | ✓ | Runs in the board's fixed arena with the JDK's rounding and text rules. | |
 | Threads, `synchronized`, `ReentrantLock`, `StructuredTaskScope`, `ScopedValue` | ✓ | Uses Juno's non-FreeRTOS Thumb-2 scheduler. The arduino-pico BLE library is not compatible with its FreeRTOS menu. | |
 | `@Watchdog` | ✓ | Uses the RP2350 watchdog runtime. | |
-| `SecretStore` / TrustZone | ✓ | `Pico2WTrustZoneStore`: 16 slots fenced off by Juno's TrustZone secure firmware, which `juno:flash` installs in the boot slot; one carrier, Wi-Fi and BLE keep working. Not locked or encrypted — see [Secrets in a Secure Element](../../api/storage/secure-element). | [`SecretStoreCheck`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java) |
-| `UUID.randomUUID()` | ✓ | Uses the RP2350's hardware TRNG through the Pico SDK's `pico_rand` generator, which mixes fresh TRNG samples into every 128-bit value. The SDK describes it as a software PRNG seeded from hardware entropy rather than a cryptographic DRBG, so the board is not listed among the cryptographic-entropy boards on [Board features](../../features/board-features). Compiles with `UuidValues`; not yet flashed to hardware. | [`UuidValues`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java) |
+| `SecretStore` / TrustZone | ✓ | `Pico2WTrustZoneStore`: 16 slots fenced off by Juno's TrustZone secure firmware, which `juno:flash` installs in the boot slot; one carrier, Wi-Fi and BLE keep working. Not locked or encrypted — see [Secrets in a Secure Element](../../../api/secrets). | [`SecretStoreCheck`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/security/SecretStoreCheck.java) |
+| `UUID.randomUUID()` | ✓ | Uses the RP2350's hardware TRNG through the Pico SDK's `pico_rand` generator, which mixes fresh TRNG samples into every 128-bit value. The SDK describes it as a software PRNG seeded from hardware entropy rather than a cryptographic DRBG, so the board is not listed among the cryptographic-entropy boards on [Board features](../../../features/board-features). Compiles with `UuidValues`; not yet flashed to hardware. | [`UuidValues`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/UuidValues.java) |
 | Wi-Fi station | ✓ | `MCU.getWifi()` provides station mode, status, addresses and TCP/UDP networking. | [`RaspberryPico2WifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/RaspberryPico2WifiStatus.java) |
 | Wi-Fi access point | ✓ | `beginAP(ssid, password)`. | |
 | `Udp`, SNTP (`LocalDateTime.now()`) | ✓ | Uses the CYW43439 Wi-Fi radio and the core's UDP support. | |
@@ -69,10 +69,10 @@ watchdog, math and HID paths have compiler/toolchain coverage but have not been 
 
 ## Grove Shield for Pi Pico
 
-<img src="../../images/shields/shield-grove-pico.webp" alt="Grove Shield for Pi Pico" width="240">
+<img src="../../../images/shields/shield-grove-pico.webp" alt="Grove Shield for Pi Pico" width="240">
 
 Seeed Studio's [Grove Shield for Pi Pico v1.0](https://www.seeedstudio.com/Grove-Shield-for-Pi-Pico-v1-0-p-4846.html)
-does for the Pico what the [Grove Base Shield](../../third-parties/grove-system/grove-base-shield) does for the UNO: it is
+does for the Pico what the [Grove Base Shield](../../../third-parties/grove-system/grove-base-shield) does for the UNO: it is
 passive, and `GrovePicoShield` names its sockets. The digital sockets carry their GPIO number in the label (`D16` is
 GP16), the analog sockets `A0`–`A2` are the Pico's ADC pins GP26–GP28, and the I2C0 (GP8/GP9) and I2C1 (GP6/GP7)
 socket pins are exposed. Plug I2C modules into the I2C0 socket and pass `shield.getI2c0()`, the bus on its GP8/GP9, to

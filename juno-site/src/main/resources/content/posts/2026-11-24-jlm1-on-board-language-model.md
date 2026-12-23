@@ -16,7 +16,7 @@ and explains what is inside the model.
 | Field | Value |
 |---|---|
 | Sources | [`usecases/ai/lm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/lm) (examples), [`juno-lm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-lm) (trainer and format), [`JlmLanguageModel`](https://github.com/jabrena/juno/blob/main/juno-api/src/main/java/io/github/jabrena/juno/hardware/internal/JlmLanguageModel.java) (board engine) |
-| Boards supported | [`Nano ESP32`](../../boards/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino-portenta-h7); the engine uses PSRAM on ESP32 and external SDRAM on Portenta |
+| Boards supported | [`Nano ESP32`](../../boards/arduino/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/esp32/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino/arduino-portenta-h7); the engine uses PSRAM on ESP32 and external SDRAM on Portenta |
 | Features used | `MCU.getLanguageModel()`, external model memory, Secret Store, Wi-Fi, JDK `HttpServer`, serial output |
 
 ## Try it: LanguageModelSecretStoreChat
