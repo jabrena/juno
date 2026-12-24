@@ -36,6 +36,7 @@
         <module>juno-compiler</module>
         <module>juno-maven-plugin</module>
         <module>juno-examples</module>
+        <module>juno-benchmark/Juno</module>
         <module>juno-site</module>
         <module>juno-third-parties</module>
         <module>coverage-aggregator</module>
@@ -389,8 +390,8 @@
                 <sonar.projectName>Java for Arduino</sonar.projectName>
                 <!-- Board examples and their tests are excluded from Sonar analysis; they are validated by
                      their dedicated compiler, Arduino CLI, and hardware-oriented test workflows. -->
-                <sonar.exclusions>juno-examples/**</sonar.exclusions>
-                <sonar.test.exclusions>juno-examples/**</sonar.test.exclusions>
+                <sonar.exclusions>juno-examples/**,juno-benchmark/**</sonar.exclusions>
+                <sonar.test.exclusions>juno-examples/**,juno-benchmark/**</sonar.test.exclusions>
                 <!-- SonarQube imports JaCoCo XML; coverage-aggregator creates this aggregate
                      report during verify and writes the merged execution data used by its check
                      to coverage-aggregator/target/jacoco-merged.exec. -->
@@ -615,6 +616,7 @@
                             <excludeArtifacts>
                                 <excludeArtifact>juno-ai</excludeArtifact>
                                 <excludeArtifact>juno-examples</excludeArtifact>
+                                <excludeArtifact>juno-benchmark</excludeArtifact>
                                 <excludeArtifact>juno-site</excludeArtifact>
                                 <excludeArtifact>juno-third-parties</excludeArtifact>
                                 <excludeArtifact>coverage-aggregator</excludeArtifact>

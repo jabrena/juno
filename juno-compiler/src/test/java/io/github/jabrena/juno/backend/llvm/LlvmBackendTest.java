@@ -766,6 +766,37 @@ class LlvmBackendTest {
     }
 
     @Test
+    @DisplayName("UNO R3 shim calls pass their words through juno_avr_args and the AVR thunks")
+    void shouldCallTheAvrShimThroughThunks() throws Exception {
+        CompilationResult result = compile("AvrThunks", """
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.gpio.DigitalOutput;
+                import io.github.jabrena.juno.hardware.serial.Serial;
+
+                public class AvrThunks {
+                    private static volatile long wide = 125_753L;
+
+                    public static void main(String[] args) {
+                        Serial.begin(9600);
+                        DigitalOutput pin = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
+                        pin.high();
+                        Serial.print("for-loop ");
+                        Serial.println(wide);
+                    }
+                }
+                """, UNO_R3, copyingClang());
+
+        // avr-gcc takes a const char* in r24-r25, an int64_t in r18-r25 and a uint8_t pin in r24: called with one
+        // i32 per word, a string printed "null", a long had its words swapped and digitalWrite drove pin 0
+        assertThat(result.assembly())
+                .contains("@juno_avr_args = global [", "store i32 %t", "call void () @juno_avr_thunk_juno_digital_write()")
+                .containsPattern("getelementptr inbounds \\(i32, ptr @juno_avr_args, i16 1\\)")
+                .doesNotContainPattern("@digitalWrite\\(|@juno_serial_print\\w*\\(i32");
+        assertThat(result.runtimeShim()).contains("extern \"C\" void juno_avr_thunk_juno_digital_write()",
+                "extern \"C\" uint32_t juno_avr_args[];");
+    }
+
+    @Test
     @DisplayName("An UNO R3 double-to-float conversion calls the runtime and stores its i32 bits as the float")
     void shouldStoreTheAvrDoubleToFloatBitsAsTheFloatWord() throws Exception {
         CompilationResult result = compile("DoubleToFloat", """

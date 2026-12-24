@@ -1,0 +1,207 @@
+name: Benchmark
+
+# The cross-language loop and GPIO benchmark (juno-benchmark, issue #690): one job per language runs it on every
+# emulated Juno board that language supports (five ESP32 boards on QEMU, the UNO R3 on simavr), and the report job
+# publishes one results table per board as the run's summary.
+#
+# Images: the Juno and C++ (Arduino) languages build ESP32 sketches in the juno-xtensa image maven.yaml publishes, and
+# juno-llvm takes esp-clang and avr-clang from its juno-llvm and juno-llvm-avr images; maven.yaml passes those
+# references when it calls this workflow, otherwise they are derived with maven-images.yml's digest formula. The other
+# toolchains (and the UNO R3's Arduino core) are docker/Dockerfile targets, published to ghcr by the job that needs
+# each one with the same digest-tag pattern, so later runs pull them.
+on:
+  workflow_call:
+    inputs:
+      xtensa_image:
+        required: false
+        type: string
+        default: ''
+      llvm_image:
+        required: false
+        type: string
+        default: ''
+      llvm_avr_image:
+        required: false
+        type: string
+        default: ''
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'juno-benchmark/**'
+      - '.github/workflows/benchmark.yml'
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: benchmark-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # maven.yaml, which runs actionlint for every other workflow, ignores changes that only touch the benchmark.
+  actionlint:
+    name: Lint the benchmark workflow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color .github/workflows/benchmark.yml
+
+  refs:
+    name: Resolve images
+    runs-on: ubuntu-latest
+    outputs:
+      template: ${{ steps.refs.outputs.template }}
+      xtensa: ${{ steps.refs.outputs.xtensa }}
+      llvm: ${{ steps.refs.outputs.llvm }}
+      llvm_avr: ${{ steps.refs.outputs.llvm_avr }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: refs
+        env:
+          XTENSA_INPUT: ${{ inputs.xtensa_image }}
+          LLVM_INPUT: ${{ inputs.llvm_image }}
+          LLVM_AVR_INPUT: ${{ inputs.llvm_avr_image }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          digest() { git ls-files -z -- "$@" | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1; }
+          template="ghcr.io/$owner/juno-benchmark-%s:sha-$(digest juno-benchmark/docker/Dockerfile juno-benchmark/docker/fetch-nuget.sh)"
+          # The same formulas as maven-images.yml.
+          xtensa_dir=juno-compiler/src/test/docker/xtensa
+          xtensa="ghcr.io/$owner/juno-xtensa:sha-$(digest "$xtensa_dir/Dockerfile" "$xtensa_dir/emulator_adc.cpp" \
+            "$xtensa_dir/merge_flash.sh" "$xtensa_dir/run.sh" "$xtensa_dir/variant.cpp")"
+          llvm="ghcr.io/$owner/juno-llvm:sha-$(digest juno-compiler/src/test/docker/llvm)"
+          llvm_avr="ghcr.io/$owner/juno-llvm-avr:sha-$(digest juno-compiler/src/test/docker/llvm-avr)"
+          {
+            echo "template=$template"
+            echo "xtensa=${XTENSA_INPUT:-$xtensa}"
+            echo "llvm=${LLVM_INPUT:-$llvm}"
+            echo "llvm_avr=${LLVM_AVR_INPUT:-$llvm_avr}"
+          } >> "$GITHUB_OUTPUT"
+
+  run:
+    name: ${{ matrix.language }}
+    needs: refs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each language runs on every board it supports (run-benchmarks.sh lists them): the five ESP32 boards on QEMU
+        # and the UNO R3 on simavr. Espruino and nanoFramework have no job: their firmware runs the program on none of
+        # them. Each job publishes only the docker/Dockerfile target it needs, so a language starts as soon as its own
+        # toolchain is ready instead of waiting for the slowest image.
+        include:
+          - { language: juno-asm, target: avr }
+          - { language: juno-llvm, target: avr }
+          - { language: cpp-arduino, target: avr }
+          - { language: c-idf, target: c-idf }
+          # rust is paused: on the ESP32-S3 boards the esp-hal program prints nothing after boot under QEMU (it
+          # runs on the ESP32-CAM). run-benchmarks.sh rust still runs it locally while that is debugged.
+          - { language: tinygo, target: tinygo }
+          - { language: micropython, target: micropython }
+    env:
+      JUNO_XTENSA_IMAGE: ${{ needs.refs.outputs.xtensa }}
+      BENCHMARK_IMAGE_TEMPLATE: ${{ needs.refs.outputs.template }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          # shellcheck disable=SC2059
+          ref="$(printf "$BENCHMARK_IMAGE_TEMPLATE" "$TARGET")"
+          if docker manifest inspect "$ref" > /dev/null 2>&1; then exists=true; else exists=false; fi
+          { echo "ref=$ref"; echo "exists=$exists"; } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      # Published here, the image is pulled by later runs; run-benchmarks.sh pulls it from ghcr for this one.
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-benchmark/docker
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.image.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - uses: ./.github/actions/setup-maven
+        if: startsWith(matrix.language, 'juno-')
+        with:
+          cache-read-only: 'true'
+      # Only the jars: maven.yaml runs the build checks. PMD once hung this step for its whole limit, without output.
+      - name: Install the Juno compiler and Maven plugin
+        if: startsWith(matrix.language, 'juno-')
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-maven-plugin,juno-benchmark/Juno -am install
+          -DskipTests -Dspotless.check.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djacoco.skip=true
+          -Dcyclonedx.skip=true
+      - name: Extract the pinned LLVM toolchains
+        if: matrix.language == 'juno-llvm'
+        timeout-minutes: 40
+        env:
+          LLVM_IMAGE: ${{ needs.refs.outputs.llvm }}
+          LLVM_AVR_IMAGE: ${{ needs.refs.outputs.llvm_avr }}
+        run: |
+          set -euo pipefail
+          # extract <image> <docker build context> <path in the image> <local name>
+          extract() {
+            local image="$1"
+            if ! docker pull "$image"; then
+              image="juno-benchmark/$4"
+              docker build -t "$image" "$2"
+            fi
+            container="$(docker create "$image")"
+            docker cp "$container:$3" "$RUNNER_TEMP/$4"
+            docker rm "$container"
+          }
+          extract "$LLVM_IMAGE" juno-compiler/src/test/docker/llvm /opt/esp-clang esp-clang
+          extract "$LLVM_AVR_IMAGE" juno-compiler/src/test/docker/llvm-avr /opt/avr-clang avr-clang
+          "$RUNNER_TEMP/esp-clang/bin/clang" --version
+          LD_LIBRARY_PATH="$RUNNER_TEMP/avr-clang/lib" "$RUNNER_TEMP/avr-clang/bin/clang" --target=avr --version
+          {
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/avr-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            echo "JUNO_LLVM_HOME=$RUNNER_TEMP/esp-clang"
+            echo "JUNO_AVR_LLVM_HOME=$RUNNER_TEMP/avr-clang"
+          } >> "$GITHUB_ENV"
+      - name: Run the benchmark
+        timeout-minutes: 300
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: juno-benchmark/run-benchmarks.sh "$LANGUAGE"
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-${{ matrix.language }}
+          path: juno-benchmark/target/results/*/*.log
+          if-no-files-found: ignore
+
+  report:
+    name: Benchmark Results
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Every artifact holds its language's <board>/<language>.log files; merged, they rebuild results/.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: benchmark-*
+          path: juno-benchmark/target/results
+          merge-multiple: true
+      - name: Publish the results tables
+        run: juno-benchmark/run-benchmarks.sh --report >> "$GITHUB_STEP_SUMMARY"

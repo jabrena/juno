@@ -4,6 +4,7 @@ import io.github.jabrena.juno.CompileException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,6 +27,18 @@ public final class AvrShimThunks {
     private final RuntimeSource runtimeSource = new RuntimeSource();
 
     private static final String PREFIX = "juno_avr_thunk_";
+    /**
+     * Arduino core functions the shared intrinsic table names directly take 8- and 16-bit parameters on this core, so
+     * AVR code reaches them through these {@code juno_*} wrappers with Java-width parameters instead.
+     */
+    private static final Map<String, String> CORE_WRAPPERS = Map.of(
+            "pinMode", "juno_pin_mode",
+            "digitalWrite", "juno_digital_write",
+            "digitalRead", "juno_digital_read",
+            "analogRead", "juno_analog_read",
+            "analogWrite", "juno_analog_write",
+            "millis", "juno_millis",
+            "micros", "juno_micros");
 
     /** How one parameter or result crosses the word interface. */
     private enum Kind {
@@ -35,6 +48,11 @@ public final class AvrShimThunks {
     private record Parameter(String type, Kind kind) {
     }
 
+
+    /** The shim function AVR code calls for {@code function}: its Java-width core wrapper, or itself. */
+    public String callee(String function) {
+        return CORE_WRAPPERS.getOrDefault(function, function);
+    }
 
     public String thunkName(String function) {
         return PREFIX + function;

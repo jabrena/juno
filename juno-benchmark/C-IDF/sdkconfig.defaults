@@ -1,0 +1,5 @@
+# The Nano ESP32 runs its ESP32-S3 at 240 MHz; build with -O2 like the Arduino core.
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# The benchmark keeps CPU 0 busy for seconds at a time; the task watchdog would only print warnings in between.
+CONFIG_ESP_TASK_WDT_INIT=n

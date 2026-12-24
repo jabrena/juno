@@ -56,6 +56,12 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   AI examples link: `JUNO.BIN` in `src/main/resources/ai/lm/` (`-Djuno.lm.model`) and the `.JEV` files in
   `src/main/resources/ai/dm/` (`-Djuno.dm.model`), built with `juno-dm` by the datasets, oracles and factories in the
   `usecases.ai.dm` test package.
+- `juno-benchmark/` – cross-language benchmarks (issue #690, after FlintVN/ESP32-Perfomance): the Juno program in the
+  `Juno/` Maven module (board-side code, so the zero-allocation rules of `juno-examples` apply), the same workloads in
+  `CPP-Arduino/`, `C-IDF/`, `Rust/`, `TinyGo/`, `MicroPython/`, `Espruino/` and `NanoFramework/`, and
+  `run-benchmarks.sh` with `docker/`, which run each language in Docker on every emulated Juno board it supports
+  (QEMU for the five ESP32 boards, simavr for the UNO R3); the `Benchmark` workflow runs one job per language
+  and publishes one results table per board.
 - `juno-site/` – documentation site: edit prose in `src/main/resources/content/`, never hand-edit `docs/`. Images
   live once, in `src/main/resources/public/images/`; the README links to them there.
 - `documentation/openspec/` – OpenSpec project, currently removed. Recreate it only when a requirement is complex

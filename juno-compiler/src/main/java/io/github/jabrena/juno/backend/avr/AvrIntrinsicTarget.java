@@ -9,28 +9,19 @@ import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.ir.Value;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
  * {@link IntrinsicTarget} for AVR: every runtime call goes through a generated shim thunk (see {@link AvrShimThunks}),
- * results come back in r22-r25 (r18-r25 for two words). Arduino core functions the shared intrinsic table names
- * directly take 8- and 16-bit parameters on this core, so they are reached through {@code juno_*} wrappers with
- * Java-width parameters instead.
+ * results come back in r22-r25 (r18-r25 for two words). Arduino core functions with 8- and 16-bit parameters are
+ * reached through their Java-width wrappers ({@link AvrShimThunks#callee}).
  */
 record AvrIntrinsicTarget(AvrEmitter avr) implements IntrinsicTarget {
-    private static final Map<String, String> CORE_WRAPPERS = Map.of(
-            "pinMode", "juno_pin_mode",
-            "digitalWrite", "juno_digital_write",
-            "digitalRead", "juno_digital_read",
-            "analogRead", "juno_analog_read",
-            "analogWrite", "juno_analog_write",
-            "millis", "juno_millis",
-            "micros", "juno_micros");
+    private static final AvrShimThunks THUNKS = new AvrShimThunks();
 
     @Override
     public void emitShimCall(StringBuilder output, FrameLayout frame, String function, List<WordSource> words) {
-        avr.emitThunkCall(output, frame, CORE_WRAPPERS.getOrDefault(function, function), words);
+        avr.emitThunkCall(output, frame, THUNKS.callee(function), words);
     }
 
     @Override
