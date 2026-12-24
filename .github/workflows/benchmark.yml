@@ -69,15 +69,18 @@ jobs:
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           digest() { git ls-files -z -- "$@" | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1; }
           template="ghcr.io/$owner/juno-benchmark-%s:sha-$(digest juno-benchmark/docker/Dockerfile juno-benchmark/docker/fetch-nuget.sh)"
-          echo "template=$template" >> "$GITHUB_OUTPUT"
           # The same formulas as maven-images.yml.
           xtensa_dir=juno-compiler/src/test/docker/xtensa
           xtensa="ghcr.io/$owner/juno-xtensa:sha-$(digest "$xtensa_dir/Dockerfile" "$xtensa_dir/emulator_adc.cpp" \
             "$xtensa_dir/merge_flash.sh" "$xtensa_dir/run.sh" "$xtensa_dir/variant.cpp")"
           llvm="ghcr.io/$owner/juno-llvm:sha-$(digest juno-compiler/src/test/docker/llvm)"
-          echo "xtensa=${XTENSA_INPUT:-$xtensa}" >> "$GITHUB_OUTPUT"
-          echo "llvm=${LLVM_INPUT:-$llvm}" >> "$GITHUB_OUTPUT"
-          echo "llvm_avr=${LLVM_AVR_INPUT:-ghcr.io/$owner/juno-llvm-avr:sha-$(digest juno-compiler/src/test/docker/llvm-avr)}" >> "$GITHUB_OUTPUT"
+          llvm_avr="ghcr.io/$owner/juno-llvm-avr:sha-$(digest juno-compiler/src/test/docker/llvm-avr)"
+          {
+            echo "template=$template"
+            echo "xtensa=${XTENSA_INPUT:-$xtensa}"
+            echo "llvm=${LLVM_INPUT:-$llvm}"
+            echo "llvm_avr=${LLVM_AVR_INPUT:-$llvm_avr}"
+          } >> "$GITHUB_OUTPUT"
 
   images:
     name: Publish ${{ matrix.target }} image
@@ -176,11 +179,13 @@ jobs:
           }
           extract "$LLVM_IMAGE" juno-compiler/src/test/docker/llvm /opt/esp-clang esp-clang
           extract "$LLVM_AVR_IMAGE" juno-compiler/src/test/docker/llvm-avr /opt/avr-clang avr-clang
-          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/avr-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/esp-clang/bin/clang" --version
           LD_LIBRARY_PATH="$RUNNER_TEMP/avr-clang/lib" "$RUNNER_TEMP/avr-clang/bin/clang" --target=avr --version
-          echo "JUNO_LLVM_HOME=$RUNNER_TEMP/esp-clang" >> "$GITHUB_ENV"
-          echo "JUNO_AVR_LLVM_HOME=$RUNNER_TEMP/avr-clang" >> "$GITHUB_ENV"
+          {
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/avr-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            echo "JUNO_LLVM_HOME=$RUNNER_TEMP/esp-clang"
+            echo "JUNO_AVR_LLVM_HOME=$RUNNER_TEMP/avr-clang"
+          } >> "$GITHUB_ENV"
       - name: Run the benchmark
         timeout-minutes: 300
         env:
