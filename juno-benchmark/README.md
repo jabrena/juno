@@ -6,9 +6,13 @@ same workloads has its own folder:
 
 | Folder | Language | Platform |
 |---|---|---|
-| `Juno/` | Java | Juno (Maven module `juno-benchmark`; assembly backend, or `-Djuno.backend=llvm`) |
+| `Juno/` | Java | Juno (Maven module `juno-benchmark`), ASM and LLVM backends |
+| `CPP-Arduino/` | C++ | the Arduino core Juno's ESP32 programs build on |
 | `C-IDF/` | C | ESP-IDF v5.5 |
+| `Rust/` | Rust | esp-hal 1.3 (no_std) |
+| `TinyGo/` | Go | TinyGo 0.45 |
 | `MicroPython/` | Python | MicroPython v1.26.0 |
+| `Espruino/` | JavaScript | Espruino 2v29 |
 | `NanoFramework/` | C# | .NET nanoFramework |
 
 FlintJVM, which the original also compares, is not included.
@@ -42,24 +46,32 @@ gpio-frequency 483533Hz
 
 ```bash
 ./mvnw install -DskipTests
-juno-benchmark/run-benchmarks.sh   # all, or name some: juno-asm juno-llvm c-idf micropython nanoframework
+juno-benchmark/run-benchmarks.sh --board arduino-nano-esp32 juno-asm cpp-arduino c-idf rust tinygo
+juno-benchmark/run-benchmarks.sh --board ai-thinker-esp32-cam micropython espruino
+juno-benchmark/run-benchmarks.sh nanoframework
 ```
 
-`juno-llvm` builds with `-Djuno.backend=llvm` and needs `JUNO_LLVM_HOME` set to an Espressif esp-clang; the workflow
-takes it from the pinned `juno-llvm` image. The script builds one image per implementation, runs it, writes each log to `juno-benchmark/target/results/` and
-prints the results table (also written to `target/results/RESULTS.md`):
+The boards are the Juno boards that Espressif's QEMU emulates, one per chip (`docker/boards.sh`):
+**Arduino Nano ESP32** (ESP32-S3) and **AI Thinker ESP32-CAM** (classic ESP32). Each language builds for the board's
+chip and drives the LED Juno uses on it (GPIO48, GPIO33):
 
-- **Juno and C-IDF** boot on the same Espressif QEMU ESP32-S3 machine, pinned to the release that `juno-compiler`'s
-  Xtensa conformance tests use. The Juno image is that harness itself (`juno-compiler/src/test/docker/xtensa`); the
-  others are targets of `docker/Dockerfile`.
-- **MicroPython** boots the classic ESP32 firmware on that QEMU's ESP32 machine, the chip of FlintVN's board: the
-  ESP32-S3 firmware keeps its REPL on native USB, which QEMU does not model.
-- **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system, then runs on `nanoclr`, the
-  nanoFramework virtual device. It has no GPIO, so the toggle reports `n/a`.
+- **Juno and C++** run in the `juno-xtensa` image, the conformance harness that `maven.yaml` publishes
+  (`JUNO_XTENSA_IMAGE`; built locally when unset). `juno-llvm` needs `JUNO_LLVM_HOME`, an Espressif esp-clang.
+- **C, Rust, TinyGo, MicroPython, Espruino and C#** run in the targets of `docker/Dockerfile`
+  (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
+- **MicroPython and Espruino** run only on the ESP32-CAM: their ESP32-S3 firmware keeps the REPL on native USB,
+  which QEMU does not model.
+- **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system and runs on `nanoclr`, the
+  nanoFramework virtual device, on the host CPU and without GPIO.
 
-QEMU and `nanoclr` run on the host CPU, so the times compare the implementations with each other on one host, not with
-a real board. The `Benchmark` GitHub Actions workflow (`.github/workflows/benchmark.yml`) runs each implementation in
-its own job and publishes the table as the run's summary. It runs on demand, and on pull requests that change this folder.
+QEMU and `nanoclr` run on the host CPU: the times compare the implementations with each other on one host, not with a
+real board, and the emulator does not model what tells boards of the same chip apart (clock, flash cache, PSRAM).
+
+The `Benchmark` GitHub Actions workflow (`.github/workflows/benchmark.yml`) runs every language on every board in its
+own job and publishes one table per board as the run's summary. It runs on pull requests that change this folder,
+on demand, and nightly from `maven.yaml`, which passes it the `juno-xtensa` and `juno-llvm` images it has just
+published. The other toolchain images are published to ghcr under a tag derived from `docker/Dockerfile`, so later
+runs pull them.
 
 ## Running on a board
 
@@ -74,7 +86,12 @@ sleep 30 | script -q benchmark.log ./mvnw -f juno-benchmark/Juno/pom.xml juno:mo
 
 Add `-Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>` for the LLVM backend.
 
+- **C++:** `arduino-cli compile --fqbn arduino:esp32:nano_nora CPP-Arduino/LoopAndGpioBenchmark`, then upload.
 - **C-IDF:** `idf.py set-target esp32s3 && idf.py build flash monitor` from `C-IDF/`.
+- **Rust:** `cargo run --release --target xtensa-esp32s3-none-elf --features esp32s3` from `Rust/` (with espup and
+  espflash; switch esp-println to `jtag-serial` for the Nano's USB port).
+- **TinyGo:** `tinygo flash -target=esp32s3-generic .` from `TinyGo/`.
+- **Espruino:** send `Espruino/main.js` with the Espruino Web IDE.
 - **MicroPython:** `mpremote cp MicroPython/main.py :main.py + reset` (set `LED_PIN` for another board).
 - **NanoFramework:** open `NanoFramework/LoopAndGpioBenchmark.sln` in Visual Studio with the nanoFramework extension
   and deploy it to a device flashed with `nanoff`; the output appears in the debugger's output window.

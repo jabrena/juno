@@ -58,8 +58,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   `usecases.ai.dm` test package.
 - `juno-benchmark/` – cross-language benchmarks (issue #690, after FlintVN/ESP32-Perfomance): the Juno program in the
   `Juno/` Maven module (board-side code, so the zero-allocation rules of `juno-examples` apply), the same workloads in
-  `C-IDF/`, `MicroPython/` and `NanoFramework/`, and `run-benchmarks.sh` with `docker/`, which run them all in Docker
-  (QEMU ESP32-S3, nanoclr); the `Benchmark` workflow publishes the results table.
+  `CPP-Arduino/`, `C-IDF/`, `Rust/`, `TinyGo/`, `MicroPython/`, `Espruino/` and `NanoFramework/`, and
+  `run-benchmarks.sh` with `docker/`, which run them per board in Docker (QEMU for the Nano ESP32 and ESP32-CAM,
+  nanoclr); the `Benchmark` workflow publishes one results table per board.
 - `juno-site/` – documentation site: edit prose in `src/main/resources/content/`, never hand-edit `docs/`. Images
   live once, in `src/main/resources/public/images/`; the README links to them there.
 - `documentation/openspec/` – OpenSpec project, currently removed. Recreate it only when a requirement is complex
