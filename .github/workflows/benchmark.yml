@@ -140,12 +140,14 @@ jobs:
         if: startsWith(matrix.language, 'juno-')
         with:
           cache-read-only: 'true'
+      # Only the jars: maven.yaml runs the build checks. PMD once hung this step for its whole limit, without output.
       - name: Install the Juno compiler and Maven plugin
         if: startsWith(matrix.language, 'juno-')
         timeout-minutes: 30
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -pl juno-maven-plugin,juno-benchmark/Juno -am install
-          -DskipTests -Dspotless.check.skip=true
+          -DskipTests -Dspotless.check.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djacoco.skip=true
+          -Dcyclonedx.skip=true
       - name: Extract the pinned LLVM toolchains
         if: matrix.language == 'juno-llvm'
         timeout-minutes: 40
