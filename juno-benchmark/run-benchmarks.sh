@@ -2,10 +2,11 @@
 # Runs the loop and GPIO benchmark of every implementation in Docker and prints the results table.
 #
 # Usage, from the repository root, after ./mvnw install -DskipTests (juno:compile resolves the plugin from ~/.m2):
-#   juno-benchmark/run-benchmarks.sh [juno] [c-idf] [micropython] [nanoframework]
+#   juno-benchmark/run-benchmarks.sh [juno-asm] [juno-llvm] [c-idf] [micropython] [nanoframework]
 #   juno-benchmark/run-benchmarks.sh --report
 #
-# With no arguments it runs all four; --report only rebuilds the table from the logs already in target/results (the
+# juno-asm uses Juno's default assembly backend, juno-llvm -Djuno.backend=llvm with Espressif's esp-clang, which
+# JUNO_LLVM_HOME names. With no arguments it runs all of them; --report only rebuilds the table from the logs already in target/results (the
 # benchmark workflow runs each implementation in its own job, then the report from their downloaded logs).
 # Juno and C (ESP-IDF) boot on the same Espressif QEMU ESP32-S3 machine, MicroPython on its classic ESP32 machine (the
 # S3 builds keep their REPL on native USB, which QEMU does not model); C# runs on nanoclr, the nanoFramework virtual device, which has no GPIO. QEMU translates Xtensa code on the
@@ -20,7 +21,7 @@ results="$benchmark/target/results"
 main_class=io.github.jabrena.juno.benchmark.LoopAndGpioBenchmark
 juno_version="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$benchmark/Juno/pom.xml" | head -1)"
 limit_qemu="${BENCHMARK_QEMU_LIMIT:-1800}"
-limit_micropython="${BENCHMARK_MICROPYTHON_LIMIT:-5400}"
+limit_micropython="${BENCHMARK_MICROPYTHON_LIMIT:-2700}"
 limit_nanoframework="${BENCHMARK_NANOFRAMEWORK_LIMIT:-3600}"
 
 report_only=0
@@ -28,18 +29,32 @@ if [ "${1:-}" = "--report" ]; then
     report_only=1
     set --
 elif [ "$#" -eq 0 ]; then
-    set -- juno c-idf micropython nanoframework
+    set -- juno-asm juno-llvm c-idf micropython nanoframework
 fi
 mkdir -p "$results"
 
+# Generates the Nano ESP32 sketch with the given extra juno:compile options and runs it on QEMU.
 run_juno() {
     docker build --build-arg EXTRA_CORES=false -t juno-benchmark/juno "$root/juno-compiler/src/test/docker/xtensa"
+    rm -rf "$benchmark/Juno/target/juno"
     "$root/mvnw" -q -f "$benchmark/Juno/pom.xml" compile juno:compile -Djuno.main="$main_class" \
-        -Djuno.board=arduino-nano-esp32
+        -Djuno.board=arduino-nano-esp32 "$@"
     local sketch
     sketch="$(dirname "$(find "$benchmark/Juno/target/juno" -maxdepth 2 -name 'LoopAndGpioBenchmark*.ino' | head -1)")"
     docker run --rm -v "$sketch:/sketch/$(basename "$sketch"):ro" -v "$benchmark/docker:/benchmark:ro" \
         juno-benchmark/juno /benchmark/run-juno.sh "/sketch/$(basename "$sketch")" "$limit_qemu"
+}
+
+run_juno_asm() {
+    run_juno
+}
+
+run_juno_llvm() {
+    if [ -z "${JUNO_LLVM_HOME:-}" ]; then
+        echo "run-benchmarks.sh: juno-llvm needs JUNO_LLVM_HOME, the home of Espressif's esp-clang" >&2
+        return 1
+    fi
+    run_juno -Djuno.backend=llvm -Djuno.llvm.home="$JUNO_LLVM_HOME"
 }
 
 run_c_idf() {
@@ -119,7 +134,8 @@ row() {
     echo "| Language | Platform | for loop (10M) | while loop (10M) | GPIO toggle frequency |"
     echo "|---|---|---|---|---|"
     row c-idf C "IDF v5.5.0 (QEMU ESP32-S3)"
-    row juno Java "Juno $juno_version (QEMU ESP32-S3)"
+    row juno-asm Java "Juno $juno_version, ASM backend (QEMU ESP32-S3)"
+    row juno-llvm Java "Juno $juno_version, LLVM backend (QEMU ESP32-S3)"
     row micropython MicroPython "MicroPython v1.26.0 (QEMU ESP32)"
     row nanoframework "C#" "NanoFramework (nanoclr virtual device)"
     echo

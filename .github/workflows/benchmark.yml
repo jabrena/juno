@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: benchmark-${{ github.ref }}
@@ -23,21 +24,44 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        implementation: [juno, c-idf, micropython, nanoframework]
+        implementation: [juno-asm, juno-llvm, c-idf, micropython, nanoframework]
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: ./.github/actions/setup-maven
-        if: matrix.implementation == 'juno'
+        if: startsWith(matrix.implementation, 'juno-')
         with:
           cache-read-only: 'true'
       - name: Install the Juno compiler and Maven plugin
-        if: matrix.implementation == 'juno'
+        if: startsWith(matrix.implementation, 'juno-')
         timeout-minutes: 30
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -pl juno-maven-plugin,juno-benchmark/Juno -am install
           -DskipTests -Dspotless.check.skip=true
+      # The pinned esp-clang, from the juno-llvm image the main CI publishes (same digest tag), built here if missing.
+      - uses: docker/login-action@v4
+        if: matrix.implementation == 'juno-llvm'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract the pinned LLVM toolchain
+        if: matrix.implementation == 'juno-llvm'
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- juno-compiler/src/test/docker/llvm | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-llvm:sha-$digest"
+          if ! docker pull "$image"; then
+            image=juno-benchmark/llvm
+            docker build -t "$image" juno-compiler/src/test/docker/llvm
+          fi
+          container="$(docker create "$image")"
+          docker cp "$container:/opt/esp-clang" "$RUNNER_TEMP/esp-clang"
+          docker rm "$container"
+          "$RUNNER_TEMP/esp-clang/bin/clang" --version
+          echo "JUNO_LLVM_HOME=$RUNNER_TEMP/esp-clang" >> "$GITHUB_ENV"
       - name: Run the benchmark
         timeout-minutes: 120
         run: juno-benchmark/run-benchmarks.sh ${{ matrix.implementation }}

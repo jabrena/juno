@@ -42,15 +42,18 @@ gpio-frequency 483533Hz
 
 ```bash
 ./mvnw install -DskipTests
-juno-benchmark/run-benchmarks.sh                  # all four, or name some: juno c-idf micropython nanoframework
+juno-benchmark/run-benchmarks.sh   # all, or name some: juno-asm juno-llvm c-idf micropython nanoframework
 ```
 
-The script builds one image per implementation, runs it, writes each log to `juno-benchmark/target/results/` and
+`juno-llvm` builds with `-Djuno.backend=llvm` and needs `JUNO_LLVM_HOME` set to an Espressif esp-clang; the workflow
+takes it from the pinned `juno-llvm` image. The script builds one image per implementation, runs it, writes each log to `juno-benchmark/target/results/` and
 prints the results table (also written to `target/results/RESULTS.md`):
 
-- **Juno, C-IDF and MicroPython** boot on the same Espressif QEMU ESP32-S3 machine, pinned to the release that
-  `juno-compiler`'s Xtensa conformance tests use. The Juno image is that harness itself
-  (`juno-compiler/src/test/docker/xtensa`); the others are targets of `docker/Dockerfile`.
+- **Juno and C-IDF** boot on the same Espressif QEMU ESP32-S3 machine, pinned to the release that `juno-compiler`'s
+  Xtensa conformance tests use. The Juno image is that harness itself (`juno-compiler/src/test/docker/xtensa`); the
+  others are targets of `docker/Dockerfile`.
+- **MicroPython** boots the classic ESP32 firmware on that QEMU's ESP32 machine, the chip of FlintVN's board: the
+  ESP32-S3 firmware keeps its REPL on native USB, which QEMU does not model.
 - **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system, then runs on `nanoclr`, the
   nanoFramework virtual device. It has no GPIO, so the toggle reports `n/a`.
 
