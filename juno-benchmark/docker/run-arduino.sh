@@ -1,17 +1,28 @@
 #!/bin/sh
-# Usage (inside the juno-xtensa image): run-arduino.sh <board id> <sketch directory> <time limit in seconds>
-# Builds an Arduino sketch (Juno-generated or the C++ reference) with the board's pinned core, Serial on UART0, merges
-# the flash image with the conformance harness's merge_flash.sh and boots it on QEMU.
+# Usage: run-arduino.sh <board id> <sketch directory> <time limit in seconds>
+# Builds an Arduino sketch (Juno-generated or the C++ reference) with the board's pinned core and Serial on UART0, then
+# runs it: an ESP32 board's merged flash image on QEMU (inside the juno-xtensa image), the UNO R3's on simavr (inside
+# the benchmark's avr image).
 set -eu
 . /benchmark/boards.sh
 board_settings "$1"
-sketch="$2"
 limit="$3"
-name="$(basename "$sketch")"
+name="$(basename "$2")"
+# A writable copy: some boards add an emulator shim to the sketch.
+sketch="/tmp/sketch/$name"
+mkdir -p /tmp/sketch
+cp -r "$2" "$sketch"
+[ -z "$SKETCH_EXTRA" ] || cp "$SKETCH_EXTRA" "$sketch/"
+for library in $LIBRARIES; do
+    arduino-cli lib install "$library" >&2
+done
 build=/tmp/arduino-build
-# ARDUINO_PROPERTIES is unquoted on purpose: empty, it adds no argument; set, it splits into the option and its value.
+# ARDUINO_PROPERTIES is unquoted on purpose: empty, it adds no argument; set, it splits into options and values.
 # shellcheck disable=SC2086
 arduino-cli compile --fqbn "$FQBN" --build-property build.cdc_on_boot=0 $ARDUINO_PROPERTIES \
     --build-path "$build" "$sketch" >&2
+if [ "$CHIP" = avr ]; then
+    exec /benchmark/run-simavr.sh "$build/$name.ino.elf" "$limit"
+fi
 /harness/merge_flash.sh "$build" "$name" /tmp/arduino-flash.bin "$FLASH_MIB" "$BOOTLOADER_OFFSET"
 exec /benchmark/run-qemu.sh "$1" /tmp/arduino-flash.bin "$limit"

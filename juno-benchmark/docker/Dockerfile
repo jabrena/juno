@@ -4,7 +4,9 @@
 # the digest of this file and fetch-nuget.sh alone. C, Rust and TinyGo boot on the same pinned Espressif QEMU as Juno;
 # MicroPython and Espruino on its classic ESP32 machine; NanoFramework runs on nanoclr, on the host CPU.
 #
-#   docker build --target <c-idf|rust|tinygo|micropython|espruino|nanoframework> -t juno-benchmark/<target> juno-benchmark/docker
+# The UNO R3 runs on simavr, a cycle-accurate ATmega328P simulator, in the avr image (Juno, C++) and the tinygo image.
+#
+#   docker build --target <avr|c-idf|rust|tinygo|micropython|espruino|nanoframework> -t juno-benchmark/<target> juno-benchmark/docker
 
 # --- Espressif QEMU, pinned to the release juno-compiler's Xtensa harness uses ---------------------------------------
 FROM debian:bookworm-slim AS qemu
@@ -25,6 +27,24 @@ RUN case "$(dpkg --print-architecture)" in \
     && tar -xJf /tmp/qemu.tar.xz -C /opt \
     && rm /tmp/qemu.tar.xz
 ENV PATH=/opt/qemu/bin:$PATH
+WORKDIR /work
+
+# --- UNO R3: arduino-cli with the AVR core, and simavr ---------------------------------------------------------------
+FROM debian:bookworm-slim AS avr
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl simavr \
+    && rm -rf /var/lib/apt/lists/*
+ARG ARDUINO_CLI_VERSION=1.3.1
+ARG AVR_CORE=arduino:avr@1.8.6
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) asset=Linux_64bit ;; \
+        arm64) asset=Linux_ARM64 ;; \
+        *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_${asset}.tar.gz" \
+        | tar -xz -C /usr/local/bin arduino-cli \
+    && arduino-cli core update-index \
+    && arduino-cli core install "${AVR_CORE}"
 WORKDIR /work
 
 # --- C on ESP-IDF v5.5 (the version of the FlintVN reference), toolchains for the boards' two chips ------------------
@@ -67,7 +87,7 @@ ENV PATH=/opt/qemu/bin:$PATH
 FROM tinygo/tinygo:0.45.0 AS tinygo
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 \
+    && apt-get install -y --no-install-recommends python3 simavr libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 \
         libsdl2-2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=qemu /opt/qemu /opt/qemu

@@ -1,8 +1,9 @@
 // TinyGo reference for io.github.jabrena.juno.benchmark.LoopAndGpioBenchmark: the same workloads and output format.
-// Build for the Nano ESP32's chip or the ESP32-CAM's (led_*.go picks the board's LED, as in Juno):
+// Build for an ESP32-S3 board, a classic ESP32 board or the UNO R3 (led_*.go picks the LED per chip):
 //
 //	tinygo build -target=esp32s3-generic -serial=uart -o benchmark.bin .
 //	tinygo build -target=esp32-generic -o benchmark.bin .
+//	tinygo build -target=arduino -o benchmark.elf .
 //
 // runtime/volatile keeps LLVM from removing the loops, exactly as the volatile fields do in the Java version.
 package main

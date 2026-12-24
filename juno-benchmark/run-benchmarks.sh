@@ -1,25 +1,28 @@
 #!/usr/bin/env bash
-# Runs the loop and GPIO benchmark in Docker, per language and board, and prints the results tables.
+# Runs the loop and GPIO benchmark in Docker, per language on each board it supports, and prints one table per board.
 #
 # Usage, from the repository root (after ./mvnw install -DskipTests for the Juno languages: juno:compile resolves the
 # plugin from ~/.m2):
-#   juno-benchmark/run-benchmarks.sh [--board <id>] <language>...
+#   juno-benchmark/run-benchmarks.sh [--boards "<id> ..."] <language>...
 #   juno-benchmark/run-benchmarks.sh --report
 #
 # Languages: juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework.
-# Boards: arduino-nano-esp32 (ESP32-S3, the default) and ai-thinker-esp32-cam (classic ESP32), the Juno boards
-# Espressif's QEMU emulates, one per chip (docker/boards.sh). micropython and espruino run only on the ESP32-CAM: their
-# ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not model. nanoframework runs on nanoclr, the
-# nanoFramework virtual device, on the host CPU and without GPIO, whatever the board.
+# Boards (docker/boards.sh): the Juno boards an emulator runs with a real clock. The ESP32 boards (Nano ESP32,
+# Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by
+# cycle. Each language runs on every board it supports unless --boards narrows the list:
+#   juno-asm, juno-llvm, cpp-arduino, tinygo   all six
+#   c-idf, rust                                 the ESP32 boards
+#   micropython, espruino                       the ESP32-CAM (their ESP32-S3 firmware keeps the REPL on native USB)
+#   nanoframework                               nanoclr, the nanoFramework virtual device (host CPU, no GPIO)
 #
-# juno-llvm needs JUNO_LLVM_HOME, the home of Espressif's esp-clang. Images: the Juno and C++ languages use
-# JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml publishes), the others BENCHMARK_IMAGE_TEMPLATE, a printf
-# template with one %s for the docker/Dockerfile target; unset or not pullable, each image is built locally.
-# QEMU and nanoclr run on the host CPU: compare the rows with each other, not with a real board.
+# Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and JUNO_AVR_LLVM_HOME
+# (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
+# publishes), the rest BENCHMARK_IMAGE_TEMPLATE, a printf template with one %s for the docker/Dockerfile target; unset
+# or not pullable, each image is built locally. QEMU and nanoclr run on the host CPU: compare those rows with each
+# other, not with a real board. simavr counts the UNO R3's own cycles, so its times are the board's.
 #
-# Each run's log goes to juno-benchmark/target/results/<board>/<language>.log and the tables to
-# juno-benchmark/target/results/RESULTS.md; --report only rebuilds the tables from the logs already there (the
-# benchmark workflow runs each pair in its own job, then the report from their downloaded logs).
+# Logs go to juno-benchmark/target/results/<board>/<language>.log and the tables to target/results/RESULTS.md; --report
+# only rebuilds the tables from the logs already there (the workflow runs each language in its own job, then reports).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,29 +32,38 @@ main_class=io.github.jabrena.juno.benchmark.LoopAndGpioBenchmark
 juno_version="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$benchmark/Juno/pom.xml" | head -1)"
 limit_compiled="${BENCHMARK_QEMU_LIMIT:-1800}"
 limit_interpreted="${BENCHMARK_INTERPRETER_LIMIT:-3600}"
+# shellcheck source=docker/boards.sh
+. "$benchmark/docker/boards.sh"
 
-board=arduino-nano-esp32
+boards_override=""
 report_only=0
 languages=()
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --board) board="$2"; shift 2 ;;
+        --boards) boards_override="$2"; shift 2 ;;
         --report) report_only=1; shift ;;
         *) languages+=("$1"); shift ;;
     esac
 done
 
-# The juno-xtensa image: the published one, else built locally (the ESP32-CAM needs the extra cores).
+supported_boards() {
+    case "$1" in
+        juno-asm | juno-llvm | cpp-arduino | tinygo) echo "$BOARDS" ;;
+        c-idf | rust) echo "$ESP32_BOARDS" ;;
+        micropython | espruino) echo "ai-thinker-esp32-cam" ;;
+        nanoframework) echo "nanoclr" ;;
+        *) return 1 ;;
+    esac
+}
+
+# The juno-xtensa image: the published one, else built locally with every ESP32 core.
 xtensa_image() {
-    if [ -n "${JUNO_XTENSA_IMAGE:-}" ] && docker pull "$JUNO_XTENSA_IMAGE" >&2; then
+    if [ -n "${JUNO_XTENSA_IMAGE:-}" ] && docker pull -q "$JUNO_XTENSA_IMAGE" >&2; then
         echo "$JUNO_XTENSA_IMAGE"
         return
     fi
-    local extra_cores=false
-    [ "$board" = arduino-nano-esp32 ] || extra_cores=true
-    docker build --build-arg EXTRA_CORES="$extra_cores" -t "juno-benchmark/xtensa-$extra_cores" \
-        "$root/juno-compiler/src/test/docker/xtensa" >&2
-    echo "juno-benchmark/xtensa-$extra_cores"
+    docker build -q -t juno-benchmark/xtensa "$root/juno-compiler/src/test/docker/xtensa" >&2
+    echo juno-benchmark/xtensa
 }
 
 # A docker/Dockerfile target's image: the published one, else built locally.
@@ -60,75 +72,93 @@ benchmark_image() {
     if [ -n "${BENCHMARK_IMAGE_TEMPLATE:-}" ]; then
         # shellcheck disable=SC2059
         published="$(printf "$BENCHMARK_IMAGE_TEMPLATE" "$1")"
-        if docker pull "$published" >&2; then
+        if docker pull -q "$published" >&2; then
             echo "$published"
             return
         fi
     fi
-    docker build --target "$1" -t "juno-benchmark/$1" "$benchmark/docker" >&2
+    docker build -q --target "$1" -t "juno-benchmark/$1" "$benchmark/docker" >&2
     echo "juno-benchmark/$1"
 }
 
-# Runs an image with the runner scripts at /benchmark and the given source folder at /src.
+# The image an Arduino sketch builds and runs in for a board: the AVR core and simavr, or the ESP32 cores and QEMU.
+arduino_image() {
+    board_settings "$1"
+    if [ "$CHIP" = avr ]; then
+        benchmark_image avr
+    else
+        xtensa_image
+    fi
+}
+
+# Runs an image with the runner scripts at /benchmark and the given source folder at the given mount point.
 run_in() {
-    local image="$1" source="$2"
-    shift 2
-    docker run --rm -v "$benchmark/docker:/benchmark:ro" -v "$source:/src:ro" "$image" "$@"
+    local image="$1" source="$2" mount="$3"
+    shift 3
+    docker run --rm -v "$benchmark/docker:/benchmark:ro" -v "$source:$mount:ro" "$image" "$@"
 }
 
 run_juno() {
-    local image sketch
-    image="$(xtensa_image)"
+    local board="$1" sketch name
+    local arena=()
+    shift
+    board_settings "$board"
+    # A 24 KiB arena on the ESP32 boards, as the Xtensa conformance runs use; the UNO R3 keeps its 1 KiB default.
+    [ "$CHIP" = avr ] || arena=(-Djuno.Xmx=24k)
     rm -rf "$benchmark/Juno/target/juno"
-    # A 24 KiB arena, as the Xtensa conformance runs use: the benchmark allocates nothing in its loops.
     "$root/mvnw" -q -f "$benchmark/Juno/pom.xml" compile juno:compile -Djuno.main="$main_class" \
-        -Djuno.board="$board" -Djuno.Xmx=24k "$@"
+        -Djuno.board="$board" ${arena[@]+"${arena[@]}"} "$@"
     sketch="$(dirname "$(find "$benchmark/Juno/target/juno" -maxdepth 2 -name 'LoopAndGpioBenchmark*.ino' | head -1)")"
-    docker run --rm -v "$benchmark/docker:/benchmark:ro" -v "$sketch:/sketch/$(basename "$sketch"):ro" "$image" \
-        /benchmark/run-arduino.sh "$board" "/sketch/$(basename "$sketch")" "$limit_compiled"
+    name="$(basename "$sketch")"
+    # The sketch keeps its folder name: arduino-cli wants the .ino named after its folder.
+    run_in "$(arduino_image "$board")" "$sketch" "/sketch/$name" \
+        /benchmark/run-arduino.sh "$board" "/sketch/$name" "$limit_compiled"
 }
 
 run_juno_asm() {
-    run_juno
+    run_juno "$1"
 }
 
 run_juno_llvm() {
-    if [ -z "${JUNO_LLVM_HOME:-}" ]; then
-        echo "run-benchmarks.sh: juno-llvm needs JUNO_LLVM_HOME, the home of Espressif's esp-clang" >&2
+    local home
+    board_settings "$1"
+    if [ "$CHIP" = avr ]; then home="${JUNO_AVR_LLVM_HOME:-}"; else home="${JUNO_LLVM_HOME:-}"; fi
+    if [ -z "$home" ]; then
+        echo "run-benchmarks.sh: juno-llvm on $1 needs JUNO_LLVM_HOME (esp-clang) or JUNO_AVR_LLVM_HOME (avr-clang)" >&2
         return 1
     fi
-    run_juno -Djuno.backend=llvm -Djuno.llvm.home="$JUNO_LLVM_HOME"
+    run_juno "$1" -Djuno.backend=llvm -Djuno.llvm.home="$home"
 }
 
 run_cpp_arduino() {
-    run_in "$(xtensa_image)" "$benchmark/CPP-Arduino" \
-        /benchmark/run-arduino.sh "$board" /src/LoopAndGpioBenchmark "$limit_compiled"
+    run_in "$(arduino_image "$1")" "$benchmark/CPP-Arduino" /src \
+        /benchmark/run-arduino.sh "$1" /src/LoopAndGpioBenchmark "$limit_compiled"
 }
 
 run_c_idf() {
-    run_in "$(benchmark_image c-idf)" "$benchmark/C-IDF" /benchmark/run-c-idf.sh "$board" "$limit_compiled"
+    run_in "$(benchmark_image c-idf)" "$benchmark/C-IDF" /src /benchmark/run-c-idf.sh "$1" "$limit_compiled"
 }
 
 run_rust() {
-    run_in "$(benchmark_image rust)" "$benchmark/Rust" /benchmark/run-rust.sh "$board" "$limit_compiled"
+    run_in "$(benchmark_image rust)" "$benchmark/Rust" /src /benchmark/run-rust.sh "$1" "$limit_compiled"
 }
 
 run_tinygo() {
-    run_in "$(benchmark_image tinygo)" "$benchmark/TinyGo" /benchmark/run-tinygo.sh "$board" "$limit_compiled"
+    run_in "$(benchmark_image tinygo)" "$benchmark/TinyGo" /src /benchmark/run-tinygo.sh "$1" "$limit_compiled"
 }
 
 run_micropython() {
-    run_in "$(benchmark_image micropython)" "$benchmark/MicroPython" \
-        python3 /benchmark/run-repl.py micropython "$board" "$limit_interpreted"
+    run_in "$(benchmark_image micropython)" "$benchmark/MicroPython" /src \
+        python3 /benchmark/run-repl.py micropython "$1" "$limit_interpreted"
 }
 
 run_espruino() {
-    run_in "$(benchmark_image espruino)" "$benchmark/Espruino" \
-        python3 /benchmark/run-repl.py espruino "$board" "$limit_interpreted"
+    run_in "$(benchmark_image espruino)" "$benchmark/Espruino" /src \
+        python3 /benchmark/run-repl.py espruino "$1" "$limit_interpreted"
 }
 
 run_nanoframework() {
-    run_in "$(benchmark_image nanoframework)" "$benchmark/NanoFramework" \
+    run_in "$(benchmark_image nanoframework)" "$benchmark/NanoFramework" /src \
         /benchmark/run-nanoframework.sh "$limit_interpreted"
 }
 
@@ -138,42 +168,39 @@ if [ "$report_only" -eq 0 ]; then
     # The ${...+...} form keeps an empty list working under set -u in macOS's bash 3.2.
     for language in ${languages[@]+"${languages[@]}"}; do
         function="run_${language//-/_}"
-        if ! declare -F "$function" >/dev/null; then
+        if ! declare -F "$function" >/dev/null || ! supported_boards "$language" >/dev/null; then
             echo "run-benchmarks.sh: unknown language '$language'" >&2
             exit 2
         fi
-        # nanoclr is the same virtual device whatever the board.
-        log_board="$board"
-        [ "$language" = nanoframework ] && log_board=nanoclr
-        mkdir -p "$results/$log_board"
-        echo "=== $language on $log_board ===" >&2
-        if ! "$function" 2>&1 | tee "$results/$log_board/$language.log"; then
-            echo "run-benchmarks.sh: $language on $log_board failed; see $results/$log_board/$language.log" >&2
-            failed=1
-        fi
+        for board in ${boards_override:-$(supported_boards "$language")}; do
+            mkdir -p "$results/$board"
+            echo "=== $language on $board ===" >&2
+            # One board's failure is recorded and the next board still runs.
+            if ! "$function" "$board" 2>&1 | tee "$results/$board/$language.log"; then
+                echo "run-benchmarks.sh: $language on $board failed; see $results/$board/$language.log" >&2
+                failed=1
+            fi
+        done
     done
 fi
 
-# The value of the last "<name> <count> <value><unit>" line of a log, or "-" when the run never printed it.
+# The value of the last "<name> <count> <value>ms" line of a log, wherever it sits on the line (simavr prefixes UART
+# output), or "-" when the run never printed it.
 milliseconds() {
-    local line
-    line="$(grep -a "^$2 " "$1" 2>/dev/null | tail -1 | tr -d '\r' || true)"
-    if [ -z "$line" ]; then
-        echo "-"
-    else
-        echo "$line" | awk '{ v = $NF; sub(/ms$/, "", v); print v " ms" }'
-    fi
+    local value
+    value="$(grep -aoE "$2 [0-9]+ [0-9]+ms" "$1" 2>/dev/null | tail -1 | awk '{ print $3 }' || true)"
+    if [ -z "$value" ]; then echo "-"; else echo "${value%ms} ms"; fi
 }
 
 frequency() {
-    local raw
+    local hz
     if grep -aq "gpio-toggle unsupported" "$1" 2>/dev/null; then
         echo "n/a (no GPIO)"
         return
     fi
-    raw="$(grep -a "^gpio-frequency " "$1" 2>/dev/null | tail -1 | tr -d '\r' | awk '{ print $2 }' || true)"
-    [ -z "$raw" ] && { echo "-"; return; }
-    awk -v hz="${raw%Hz}" 'BEGIN {
+    hz="$(grep -aoE "gpio-frequency [0-9]+Hz" "$1" 2>/dev/null | tail -1 | awk '{ print $2 }' || true)"
+    [ -z "$hz" ] && { echo "-"; return; }
+    awk -v hz="${hz%Hz}" 'BEGIN {
         if (hz >= 1000000) printf "%.1f MHz\n", hz / 1000000;
         else if (hz >= 1000) printf "%.0f KHz\n", hz / 1000;
         else printf "%d Hz\n", hz }'
@@ -196,7 +223,7 @@ board_table() {
     echo "|---|---|---|---|---|"
     row "$directory/c-idf.log" C "IDF v5.5.0"
     row "$directory/cpp-arduino.log" "C++" "Arduino core"
-    row "$directory/rust.log" Rust "esp-hal 1.3.0"
+    row "$directory/rust.log" Rust "esp-hal 1.2.3"
     row "$directory/tinygo.log" Go "TinyGo 0.45.0"
     row "$directory/juno-asm.log" Java "Juno $juno_version, ASM backend"
     row "$directory/juno-llvm.log" Java "Juno $juno_version, LLVM backend"
@@ -208,10 +235,15 @@ board_table() {
 {
     echo "## Benchmark Results"
     board_table arduino-nano-esp32 "Arduino Nano ESP32 (ESP32-S3, QEMU)"
+    board_table m5stack-cardputer "M5Stack Cardputer (ESP32-S3, QEMU)"
+    board_table lilygo-t-display-s3 "LILYGO T-Display-S3 (ESP32-S3, QEMU)"
+    board_table m5stack-chain-captain "M5Stack Chain Captain (ESP32-S3, QEMU)"
     board_table ai-thinker-esp32-cam "AI Thinker ESP32-CAM (ESP32, QEMU)"
+    board_table arduino-uno-r3 "Arduino UNO R3 (ATmega328P at 16 MHz, simavr: board timings)"
     board_table nanoclr "nanoFramework virtual device (nanoclr, host CPU)"
     echo
-    echo "QEMU and nanoclr run on the CI host's CPU: compare the rows with each other, not with a real board."
+    echo "QEMU and nanoclr run on the CI host's CPU: compare those rows with each other, not with a real board."
+    echo "simavr counts the UNO R3's own cycles, so its rows are the board's timings."
 } | tee "$results/RESULTS.md"
 
 exit "$failed"
