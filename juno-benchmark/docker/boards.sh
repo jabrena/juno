@@ -51,16 +51,16 @@ board_settings() {
             ;;
         lilygo-t-display-s3)
             CHIP=esp32s3
-            # The T-Display-S3's 8 MiB octal PSRAM.
-            QEMU_ARGS="-m 8M -global driver=ssi_psram,property=is_octal,value=true"
+            # No PSRAM: the esp32:esp32 3.3.12 core's octal-PSRAM start-up crashes QEMU itself (the Nano ESP32's
+            # older arduino:esp32 core probes the same emulated octal PSRAM fine). The core carries on without PSRAM,
+            # which the benchmark does not use.
             FLASH_MIB=16
             LED_GPIO=13
-            # The core's own QIO boot with octal PSRAM (qio_opi), as the Nano ESP32 boots under QEMU: forcing DIO
-            # selects the dio_opi libraries, which crash QEMU itself right after the second-stage bootloader.
+            # The core's own boot settings (QIO flash, octal-PSRAM libraries); nanoFramework's MIN image has no PSRAM.
             FQBN=esp32:esp32:lilygo_t_display_s3
             SKETCH_EXTRA=/harness/emulator_adc.cpp
             ARDUINO_PROPERTIES="$ADC_PROPERTIES"
-            NANOFRAMEWORK_FIRMWARE=ESP32_S3_OCTAL
+            NANOFRAMEWORK_FIRMWARE=ESP32_S3_MIN
             ;;
         m5stack-chain-captain)
             CHIP=esp32s3
