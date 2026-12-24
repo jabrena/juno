@@ -1,0 +1,65 @@
+name: Benchmark
+
+# The cross-language loop and GPIO benchmark (juno-benchmark, issue #690): every implementation runs in Docker in its
+# own job, and the report job publishes the results table as the run's summary.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'juno-benchmark/**'
+      - '.github/workflows/benchmark.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: Run ${{ matrix.implementation }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        implementation: [juno, c-idf, micropython, nanoframework]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        if: matrix.implementation == 'juno'
+        with:
+          cache-read-only: 'true'
+      - name: Install the Juno compiler and Maven plugin
+        if: matrix.implementation == 'juno'
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-maven-plugin,juno-benchmark/Juno -am install
+          -DskipTests -Dspotless.check.skip=true
+      - name: Run the benchmark
+        timeout-minutes: 120
+        run: juno-benchmark/run-benchmarks.sh ${{ matrix.implementation }}
+      - name: Upload the log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-${{ matrix.implementation }}
+          path: juno-benchmark/target/results/${{ matrix.implementation }}.log
+          if-no-files-found: ignore
+
+  report:
+    name: Benchmark Results
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: benchmark-*
+          path: juno-benchmark/target/results
+          merge-multiple: true
+      - name: Publish the results table
+        run: juno-benchmark/run-benchmarks.sh --report >> "$GITHUB_STEP_SUMMARY"
