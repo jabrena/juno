@@ -72,8 +72,9 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
 - **MicroPython** runs only on the ESP32-CAM: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not
   model. **Espruino** runs on every ESP32 board, built from the 2v29 source without its Bluetooth library (the
-  published firmware starts the Bluetooth controller at boot, which QEMU does not model) and, on the ESP32-S3, with its
-  console on UART0 instead of the USB serial/JTAG port.
+  published firmware starts the Bluetooth controller at boot, which QEMU does not model), with Wi-Fi off at start-up
+  (the state `ESP32.enableWifi(false)` saves) and, on the ESP32-S3, with its console on UART0 instead of the USB
+  serial/JTAG port.
 - **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system; its `.pe` assemblies are
   written into the deployment partition of the board's nanoFramework firmware image (`ESP32_REV0`, `ESP32_S3_OCTAL`,
   `ESP32_S3_QUAD` or `ESP32_S3_MIN`, by the board's PSRAM), which boots on QEMU like the other languages.

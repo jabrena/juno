@@ -107,13 +107,18 @@ RUN mkdir -p /opt/firmware \
 # an unmodelled register and the ESP32-S3 build asserts in BLE_INIT. Both chips are built here from the 2v29 release
 # with Espruino's own ESP-IDF 4 board files (ESP32_IDF4, ESP32S3_IDF4) and toolchain (ESP-IDF v4.4.8), minus the
 # BLUETOOTH library; the S3 build also drops ESPR_USE_USB_SERIAL_JTAG so its console stays on UART0, as on a board
-# with a USB-to-UART bridge. The interpreter and its compiler flags are the release's own.
+# with a USB-to-UART bridge. Wi-Fi starts off (ESP32HARDWAREDEFAULT 0, the state ESP32.enableWifi(false) saves): QEMU
+# does not model the radio either, and the ESP32-S3 hangs in RF calibration while the ESP32 runs out of heap. The
+# interpreter and its compiler flags are the release's own.
 FROM espressif/idf:v4.4.8 AS espruino-build
 ARG ESPRUINO_COMMIT=6106910b8a3dc1253e3f8388a68d068f4c71fadf
 RUN git clone --filter=blob:none https://github.com/espruino/Espruino.git /espruino \
     && git -C /espruino checkout --quiet "${ESPRUINO_COMMIT}" \
     && sed -i "/'BLUETOOTH'/d" /espruino/boards/ESP32_IDF4.py /espruino/boards/ESP32S3_IDF4.py \
     && sed -i "/^ *'DEFINES+=-DESPR_USE_USB_SERIAL_JTAG'/d" /espruino/boards/ESP32S3_IDF4.py \
+    && sed -i 's/^#define ESP32HARDWAREDEFAULT 1[[:space:]]*$/#define ESP32HARDWAREDEFAULT 0/' \
+        /espruino/targets/esp32/jshardwareESP32.h \
+    && grep -q '^#define ESP32HARDWAREDEFAULT 0$' /espruino/targets/esp32/jshardwareESP32.h \
     && ! grep -q "'BLUETOOTH'\|^ *'DEFINES+=-DESPR_USE_USB_SERIAL_JTAG'" \
         /espruino/boards/ESP32_IDF4.py /espruino/boards/ESP32S3_IDF4.py \
     && cp -r /espruino /espruino-s3
