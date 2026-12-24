@@ -44,6 +44,11 @@ while true; do
                 break
             fi
             ;;
+        # The second-stage bootloader rejected the image and resets for ever, without a "Rebooting..." line.
+        *'No bootable app partitions'*)
+            reason="the bootloader found no bootable app"
+            break
+            ;;
     esac
 done <"$work/uart"
 kill "$qemu" 2>/dev/null || true
