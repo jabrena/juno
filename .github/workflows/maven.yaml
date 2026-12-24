@@ -13,6 +13,18 @@ on:
       - '**/*.svg'
       - '**/*.webp'
       - 'docs/**'
+      # The benchmark's non-Java implementations and its workflow: benchmark.yml runs (and lints) them on its own.
+      # juno-benchmark/Juno stays in: it is a reactor module.
+      - 'juno-benchmark/C-IDF/**'
+      - 'juno-benchmark/CPP-Arduino/**'
+      - 'juno-benchmark/Espruino/**'
+      - 'juno-benchmark/MicroPython/**'
+      - 'juno-benchmark/NanoFramework/**'
+      - 'juno-benchmark/Rust/**'
+      - 'juno-benchmark/TinyGo/**'
+      - 'juno-benchmark/docker/**'
+      - 'juno-benchmark/run-benchmarks.sh'
+      - '.github/workflows/benchmark.yml'
   pull_request:
     paths-ignore:
       - '**/*.md'
@@ -23,6 +35,18 @@ on:
       - '**/*.svg'
       - '**/*.webp'
       - 'docs/**'
+      # The benchmark's non-Java implementations and its workflow: benchmark.yml runs (and lints) them on its own.
+      # juno-benchmark/Juno stays in: it is a reactor module.
+      - 'juno-benchmark/C-IDF/**'
+      - 'juno-benchmark/CPP-Arduino/**'
+      - 'juno-benchmark/Espruino/**'
+      - 'juno-benchmark/MicroPython/**'
+      - 'juno-benchmark/NanoFramework/**'
+      - 'juno-benchmark/Rust/**'
+      - 'juno-benchmark/TinyGo/**'
+      - 'juno-benchmark/docker/**'
+      - 'juno-benchmark/run-benchmarks.sh'
+      - '.github/workflows/benchmark.yml'
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:

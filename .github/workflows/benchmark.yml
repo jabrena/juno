@@ -33,6 +33,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # maven.yaml, which runs actionlint for every other workflow, ignores changes that only touch the benchmark.
+  actionlint:
+    name: Lint the benchmark workflow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color .github/workflows/benchmark.yml
+
   refs:
     name: Resolve images
     runs-on: ubuntu-latest
