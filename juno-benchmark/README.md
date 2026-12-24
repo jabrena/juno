@@ -12,7 +12,7 @@ same workloads has its own folder:
 | `Rust/` | Rust | esp-hal 1.2 (no_std) |
 | `TinyGo/` | Go | TinyGo 0.45 |
 | `MicroPython/` | Python | MicroPython v1.26.0 |
-| `Espruino/` | JavaScript | Espruino 2v29 (built without Bluetooth for QEMU) |
+| `Espruino/` | JavaScript | Espruino 2v29 (not benchmarked: does not boot under QEMU, see below) |
 | `NanoFramework/` | C# | .NET nanoFramework |
 
 FlintJVM, which the original also compares, is not included.
@@ -46,7 +46,7 @@ gpio-frequency 483533Hz
 
 ```bash
 ./mvnw install -DskipTests
-juno-benchmark/run-benchmarks.sh juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework
+juno-benchmark/run-benchmarks.sh juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython nanoframework
 juno-benchmark/run-benchmarks.sh --boards "arduino-nano-esp32 arduino-uno-r3" juno-asm   # only some boards
 ```
 
@@ -54,11 +54,11 @@ Each language runs on every Juno board it supports that an emulator runs with a 
 
 | Board | Emulator | Languages |
 |---|---|---|
-| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, Espruino |
-| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, Espruino |
-| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, Espruino |
-| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, Espruino |
-| AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, MicroPython, Espruino |
+| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, MicroPython |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
 
 The UNO R4 WiFi, Portenta H7 and Pico 2 W have no emulator for their board (Juno's Cortex-M QEMU harness stubs the
@@ -68,13 +68,16 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   publishes (`JUNO_XTENSA_IMAGE`; built locally when unset), and UNO R3 sketches in the `avr` target of
   `docker/Dockerfile`. `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and
   `JUNO_AVR_LLVM_HOME` (avr-clang) for the UNO R3.
-- **C, Rust, TinyGo, MicroPython, Espruino and C#** run in the targets of `docker/Dockerfile`
+- **C, Rust, TinyGo, MicroPython and C#** run in the targets of `docker/Dockerfile`
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
 - **MicroPython** runs only on the ESP32-CAM: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not
-  model. **Espruino** runs on every ESP32 board, built from the 2v29 source without its Bluetooth library (the
-  published firmware starts the Bluetooth controller at boot, which QEMU does not model), with Wi-Fi off at start-up
-  (the state `ESP32.enableWifi(false)` saves) and, on the ESP32-S3, with its console on UART0 instead of the USB
-  serial/JTAG port.
+  model.
+- **Espruino** is n/a on every board, and the workflow has no Espruino job. Its published ESP32 firmware starts the
+  Bluetooth controller at boot, which QEMU does not model, and crashes. The `espruino` target of `docker/Dockerfile`
+  builds 2v29 from source without Bluetooth, with Wi-Fi off at start-up and, on the ESP32-S3, its console on UART0,
+  but that firmware still asserts right after its banner on the ESP32-S3 boards and, without PSRAM, fails to allocate
+  its variable store on the ESP32-CAM, so the REPL never starts. `run-benchmarks.sh --boards "<id>" espruino` runs it
+  again, to try a new build.
 - **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system; its `.pe` assemblies are
   written into the deployment partition of the board's nanoFramework firmware image (`ESP32_REV0`, `ESP32_S3_OCTAL`,
   `ESP32_S3_QUAD` or `ESP32_S3_MIN`, by the board's PSRAM), which boots on QEMU like the other languages.

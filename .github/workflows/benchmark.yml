@@ -93,9 +93,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Each language runs on every board it supports (run-benchmarks.sh lists them): the five ESP32 boards on QEMU,
-        # the UNO R3 on simavr, and nanoclr for nanoFramework. Each job publishes only the docker/Dockerfile target it
-        # needs, so a language starts as soon as its own toolchain is ready instead of waiting for the slowest image.
+        # Each language runs on every board it supports (run-benchmarks.sh lists them): the five ESP32 boards on QEMU
+        # and the UNO R3 on simavr. Espruino has no job: its firmware boots on none of them. Each job publishes only
+        # the docker/Dockerfile target it needs, so a language starts as soon as its own toolchain is ready instead of
+        # waiting for the slowest image.
         include:
           - { language: juno-asm, target: avr }
           - { language: juno-llvm, target: avr }
@@ -104,7 +105,6 @@ jobs:
           - { language: rust, target: rust }
           - { language: tinygo, target: tinygo }
           - { language: micropython, target: micropython }
-          - { language: espruino, target: espruino }
           - { language: nanoframework, target: nanoframework }
     env:
       JUNO_XTENSA_IMAGE: ${{ needs.refs.outputs.xtensa }}

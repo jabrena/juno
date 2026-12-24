@@ -11,8 +11,10 @@
 # Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by
 # cycle. Each language runs on every board it supports unless --boards narrows the list:
 #   juno-asm, juno-llvm, cpp-arduino, tinygo   all six
-#   c-idf, rust, nanoframework, espruino        the ESP32 boards
+#   c-idf, rust, nanoframework                  the ESP32 boards
 #   micropython                                 the ESP32-CAM (its ESP32-S3 firmware keeps the REPL on native USB)
+#   espruino                                    none: its firmware does not boot to the REPL on any of them under
+#                                               QEMU (see the README); --boards still runs it, to retry a new build
 #
 # Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and JUNO_AVR_LLVM_HOME
 # (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
@@ -49,7 +51,7 @@ supported_boards() {
     case "$1" in
         juno-asm | juno-llvm | cpp-arduino | tinygo) echo "$BOARDS" ;;
         c-idf | rust | nanoframework) echo "$ESP32_BOARDS" ;;
-        espruino) echo "$ESP32_BOARDS" ;;
+        espruino) echo "" ;;
         micropython) echo "ai-thinker-esp32-cam" ;;
         *) return 1 ;;
     esac
@@ -297,6 +299,10 @@ coverage_table() {
     echo "✅ complete round · ❌ ran without a complete round (see the language's job log) ·"
     echo "n/a: the language does not run on that board under emulation ·"
     echo "no emulator: Juno supports the board, but no emulator runs it with a real clock."
+    echo
+    echo "Espruino is n/a on every board: its prebuilt ESP32 firmware crashes in Bluetooth under QEMU, and a 2v29"
+    echo "build without Bluetooth and Wi-Fi still asserts after the banner on the ESP32-S3 boards and runs out of"
+    echo "memory before the REPL on the ESP32-CAM, so the benchmark script never runs."
 }
 
 {
