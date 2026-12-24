@@ -11,15 +11,14 @@
 # Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by
 # cycle. Each language runs on every board it supports unless --boards narrows the list:
 #   juno-asm, juno-llvm, cpp-arduino, tinygo   all six
-#   c-idf, rust                                 the ESP32 boards
+#   c-idf, rust, nanoframework                  the ESP32 boards
 #   micropython, espruino                       the ESP32-CAM (their ESP32-S3 firmware keeps the REPL on native USB)
-#   nanoframework                               nanoclr, the nanoFramework virtual device (host CPU, no GPIO)
 #
 # Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and JUNO_AVR_LLVM_HOME
 # (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
 # publishes), the rest BENCHMARK_IMAGE_TEMPLATE, a printf template with one %s for the docker/Dockerfile target; unset
-# or not pullable, each image is built locally. QEMU and nanoclr run on the host CPU: compare those rows with each
-# other, not with a real board. simavr counts the UNO R3's own cycles, so its times are the board's.
+# or not pullable, each image is built locally. QEMU runs on the host CPU: compare its rows with each other, not with a
+# real board. simavr counts the UNO R3's own cycles, so its times are the board's.
 #
 # Logs go to juno-benchmark/target/results/<board>/<language>.log and the tables to target/results/RESULTS.md; --report
 # only rebuilds the tables from the logs already there (the workflow runs each language in its own job, then reports).
@@ -49,9 +48,8 @@ done
 supported_boards() {
     case "$1" in
         juno-asm | juno-llvm | cpp-arduino | tinygo) echo "$BOARDS" ;;
-        c-idf | rust) echo "$ESP32_BOARDS" ;;
+        c-idf | rust | nanoframework) echo "$ESP32_BOARDS" ;;
         micropython | espruino) echo "ai-thinker-esp32-cam" ;;
-        nanoframework) echo "nanoclr" ;;
         *) return 1 ;;
     esac
 }
@@ -159,7 +157,7 @@ run_espruino() {
 
 run_nanoframework() {
     run_in "$(benchmark_image nanoframework)" "$benchmark/NanoFramework" /src \
-        /benchmark/run-nanoframework.sh "$limit_interpreted"
+        /benchmark/run-nanoframework.sh "$1" "$limit_interpreted"
 }
 
 failed=0
@@ -174,11 +172,27 @@ if [ "$report_only" -eq 0 ]; then
         fi
         for board in ${boards_override:-$(supported_boards "$language")}; do
             mkdir -p "$results/$board"
-            echo "=== $language on $board ===" >&2
+            # On GitHub Actions each board's output folds into its own section of the job log.
+            if [ -n "${GITHUB_ACTIONS:-}" ]; then
+                echo "::group::$language on $board"
+            else
+                echo "=== $language on $board ===" >&2
+            fi
             # One board's failure is recorded and the next board still runs.
-            if ! "$function" "$board" 2>&1 | tee "$results/$board/$language.log"; then
-                echo "run-benchmarks.sh: $language on $board failed; see $results/$board/$language.log" >&2
+            if "$function" "$board" 2>&1 | tee "$results/$board/$language.log"; then
+                outcome=passed
+            else
+                outcome=failed
                 failed=1
+            fi
+            [ -z "${GITHUB_ACTIONS:-}" ] || echo "::endgroup::"
+            if [ "$outcome" = failed ]; then
+                message="$language on $board failed; see $results/$board/$language.log"
+                if [ -n "${GITHUB_ACTIONS:-}" ]; then
+                    echo "::error title=$language on $board::$message"
+                else
+                    echo "run-benchmarks.sh: $message" >&2
+                fi
             fi
         done
     done
@@ -229,20 +243,72 @@ board_table() {
     row "$directory/juno-llvm.log" Java "Juno $juno_version, LLVM backend"
     row "$directory/micropython.log" MicroPython "MicroPython v1.26.0"
     row "$directory/espruino.log" JavaScript "Espruino 2v29"
-    row "$directory/nanoframework.log" "C#" "NanoFramework"
+    row "$directory/nanoframework.log" "C#" "nanoFramework 1.18 (ESP32 firmware)"
+}
+
+board_name() {
+    case "$1" in
+        arduino-nano-esp32) echo "Nano ESP32" ;;
+        m5stack-cardputer) echo "Cardputer" ;;
+        lilygo-t-display-s3) echo "T-Display-S3" ;;
+        m5stack-chain-captain) echo "Chain Captain" ;;
+        ai-thinker-esp32-cam) echo "ESP32-CAM" ;;
+        arduino-uno-r3) echo "UNO R3" ;;
+        arduino-uno-r4-wifi) echo "UNO R4 WiFi" ;;
+        arduino-portenta-h7) echo "Portenta H7" ;;
+        raspberry-pi-pico-2-w) echo "Pico 2 W" ;;
+        *) echo "$1" ;;
+    esac
+}
+
+# One row per language, one column per Juno board: whether that pair ran and printed a complete round.
+coverage_table() {
+    local language board cell header="| Language |" rule="|---|"
+    for board in $JUNO_BOARDS; do
+        header="$header $(board_name "$board") |"
+        rule="$rule:-:|"
+    done
+    echo
+    echo "### Coverage"
+    echo
+    echo "$header"
+    echo "$rule"
+    for language in juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework; do
+        printf '| %s |' "$language"
+        for board in $JUNO_BOARDS; do
+            log="$results/$board/$language.log"
+            if ! printf ' %s ' $BOARDS | grep -q " $board "; then
+                cell="no emulator"
+            elif ! printf ' %s ' $(supported_boards "$language") | grep -q " $board "; then
+                cell="n/a"
+            elif [ ! -f "$log" ]; then
+                cell="not run"
+            elif grep -aqE "gpio-frequency [0-9]+Hz|gpio-toggle unsupported" "$log"; then
+                cell="✅"
+            else
+                cell="❌"
+            fi
+            printf ' %s |' "$cell"
+        done
+        echo
+    done
+    echo
+    echo "✅ complete round · ❌ ran without a complete round (see the language's job log) ·"
+    echo "n/a: the language does not run on that board under emulation ·"
+    echo "no emulator: Juno supports the board, but no emulator runs it with a real clock."
 }
 
 {
     echo "## Benchmark Results"
+    coverage_table
     board_table arduino-nano-esp32 "Arduino Nano ESP32 (ESP32-S3, QEMU)"
     board_table m5stack-cardputer "M5Stack Cardputer (ESP32-S3, QEMU)"
     board_table lilygo-t-display-s3 "LILYGO T-Display-S3 (ESP32-S3, QEMU)"
     board_table m5stack-chain-captain "M5Stack Chain Captain (ESP32-S3, QEMU)"
     board_table ai-thinker-esp32-cam "AI Thinker ESP32-CAM (ESP32, QEMU)"
     board_table arduino-uno-r3 "Arduino UNO R3 (ATmega328P at 16 MHz, simavr: board timings)"
-    board_table nanoclr "nanoFramework virtual device (nanoclr, host CPU)"
     echo
-    echo "QEMU and nanoclr run on the CI host's CPU: compare those rows with each other, not with a real board."
+    echo "QEMU runs on the CI host's CPU: compare those rows with each other, not with a real board."
     echo "simavr counts the UNO R3's own cycles, so its rows are the board's timings."
 } | tee "$results/RESULTS.md"
 

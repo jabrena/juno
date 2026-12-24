@@ -54,13 +54,12 @@ Each language runs on every Juno board it supports that an emulator runs with a 
 
 | Board | Emulator | Languages |
 |---|---|---|
-| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython, Espruino |
+| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
+| AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, MicroPython, Espruino |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
-| nanoFramework virtual device | `nanoclr` | C# |
 
 The UNO R4 WiFi, Portenta H7 and Pico 2 W have no emulator for their board (Juno's Cortex-M QEMU harness stubs the
 clock), so they are not benchmarked here. Each language drives the LED Juno uses on the board.
@@ -73,18 +72,21 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
 - **MicroPython and Espruino** run only on the ESP32-CAM: their ESP32-S3 firmware keeps the REPL on native USB,
   which QEMU does not model.
-- **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system and runs on `nanoclr`, the
-  nanoFramework virtual device, on the host CPU and without GPIO.
+- **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system; its `.pe` assemblies are
+  written into the deployment partition of the board's nanoFramework firmware image (`ESP32_REV0`, `ESP32_S3_OCTAL`,
+  `ESP32_S3_QUAD` or `ESP32_S3_MIN`, by the board's PSRAM), which boots on QEMU like the other languages.
 
-QEMU and `nanoclr` run on the host CPU: those times compare the implementations with each other on one host, not with
-a real board, and QEMU does not model what tells boards of the same chip apart (clock, flash cache, PSRAM). simavr
+QEMU runs on the host CPU: those times compare the implementations with each other on one host, not with a real
+board, and QEMU does not model what tells boards of the same chip apart (clock, flash cache, PSRAM). simavr
 simulates the ATmega328P cycle by cycle at 16 MHz, so the UNO R3 times are the board's own.
 
 The `Benchmark` GitHub Actions workflow (`.github/workflows/benchmark.yml`) runs each language in its own job, on every
-board it supports, and publishes one table per board as the run's summary. It runs on pull requests that change this
+board it supports, each board in its own folded section of the job log. The run's summary starts with a coverage table
+(every language against all nine Juno boards: passed, failed, not supported, or no emulator), then one results table
+per board. It runs on pull requests that change this
 folder, on demand, and nightly from `maven.yaml`, which passes it the `juno-xtensa`, `juno-llvm` and `juno-llvm-avr`
-images it has just published. The other toolchain images are published to ghcr under a tag derived from `docker/Dockerfile`, so later
-runs pull them.
+images it has just published. The other toolchain images are published to ghcr under a tag derived from
+`docker/Dockerfile`, so later runs pull them.
 
 ## Running on a board
 
