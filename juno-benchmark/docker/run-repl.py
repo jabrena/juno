@@ -110,7 +110,8 @@ def main():
     directory = tempfile.mkdtemp()
     image = directory + "/flash.bin"
     subprocess.run([sys.executable, "/benchmark/pad-flash.py", image, "4"] + interpreter.flash_parts, check=True)
-    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", "esp32", "-display", "none", "-monitor", "none",
+    # The ESP32-CAM's 4 MiB PSRAM: Espruino's firmware panics without it.
+    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", "esp32", "-m", "4M", "-display", "none", "-monitor", "none",
                              "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT,
                              "-global", "driver=timer.esp32.timg,property=wdt_disable,value=true",
                              "-drive", "file=%s,if=mtd,format=raw" % image])
