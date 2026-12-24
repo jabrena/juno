@@ -118,6 +118,20 @@ jobs:
       packages: read
       actions: write
 
+  # The cross-language benchmark (juno-benchmark) on the images above, nightly and on demand; pull requests that change
+  # juno-benchmark run it through benchmark.yml's own trigger.
+  benchmark:
+    name: Run the cross-language benchmark
+    needs: images
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/benchmark.yml
+    with:
+      xtensa_image: ${{ needs.images.outputs.xtensa_image }}
+      llvm_image: ${{ needs.images.outputs.llvm_image }}
+    permissions:
+      contents: read
+      packages: write
+
   actionlint:
     name: Lint GitHub Actions workflows
     runs-on: ubuntu-latest

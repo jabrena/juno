@@ -1,8 +1,23 @@
 name: Benchmark
 
-# The cross-language loop and GPIO benchmark (juno-benchmark, issue #690): every implementation runs in Docker in its
-# own job, and the report job publishes the results table as the run's summary.
+# The cross-language loop and GPIO benchmark (juno-benchmark, issue #690): every language runs on every emulated Juno
+# board in its own job, and the report job publishes one results table per board as the run's summary.
+#
+# Images: the Juno and C++ (Arduino) languages run in the juno-xtensa image maven.yaml publishes, and juno-llvm takes
+# esp-clang from its juno-llvm image; maven.yaml passes both references when it calls this workflow, otherwise they are
+# derived with maven-images.yml's digest formula. The other languages' toolchains are the docker/Dockerfile targets,
+# published here to ghcr with the same digest-tag pattern, so later runs pull them instead of rebuilding them.
 on:
+  workflow_call:
+    inputs:
+      xtensa_image:
+        required: false
+        type: string
+        default: ''
+      llvm_image:
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
   pull_request:
     paths:
@@ -14,45 +29,126 @@ permissions:
   packages: read
 
 concurrency:
-  group: benchmark-${{ github.ref }}
+  group: benchmark-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  run:
-    name: Run ${{ matrix.implementation }}
+  refs:
+    name: Resolve images
     runs-on: ubuntu-latest
+    outputs:
+      template: ${{ steps.refs.outputs.template }}
+      xtensa: ${{ steps.refs.outputs.xtensa }}
+      llvm: ${{ steps.refs.outputs.llvm }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: refs
+        env:
+          XTENSA_INPUT: ${{ inputs.xtensa_image }}
+          LLVM_INPUT: ${{ inputs.llvm_image }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          digest() { git ls-files -z -- "$@" | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1; }
+          template="ghcr.io/$owner/juno-benchmark-%s:sha-$(digest juno-benchmark/docker/Dockerfile juno-benchmark/docker/fetch-nuget.sh)"
+          echo "template=$template" >> "$GITHUB_OUTPUT"
+          # The same formulas as maven-images.yml.
+          xtensa_dir=juno-compiler/src/test/docker/xtensa
+          xtensa="ghcr.io/$owner/juno-xtensa:sha-$(digest "$xtensa_dir/Dockerfile" "$xtensa_dir/emulator_adc.cpp" \
+            "$xtensa_dir/merge_flash.sh" "$xtensa_dir/run.sh" "$xtensa_dir/variant.cpp")"
+          llvm="ghcr.io/$owner/juno-llvm:sha-$(digest juno-compiler/src/test/docker/llvm)"
+          echo "xtensa=${XTENSA_INPUT:-$xtensa}" >> "$GITHUB_OUTPUT"
+          echo "llvm=${LLVM_INPUT:-$llvm}" >> "$GITHUB_OUTPUT"
+
+  images:
+    name: Publish ${{ matrix.target }} image
+    needs: refs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
-        implementation: [juno-asm, juno-llvm, c-idf, micropython, nanoframework]
+        target: [c-idf, rust, tinygo, micropython, espruino, nanoframework]
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true
-      - uses: ./.github/actions/setup-maven
-        if: startsWith(matrix.implementation, 'juno-')
-        with:
-          cache-read-only: 'true'
-      - name: Install the Juno compiler and Maven plugin
-        if: startsWith(matrix.implementation, 'juno-')
-        timeout-minutes: 30
-        run: >-
-          ./mvnw --batch-mode --no-transfer-progress -pl juno-maven-plugin,juno-benchmark/Juno -am install
-          -DskipTests -Dspotless.check.skip=true
-      # The pinned esp-clang, from the juno-llvm image the main CI publishes (same digest tag), built here if missing.
       - uses: docker/login-action@v4
-        if: matrix.implementation == 'juno-llvm'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          TEMPLATE: ${{ needs.refs.outputs.template }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          # shellcheck disable=SC2059
+          ref="$(printf "$TEMPLATE" "$TARGET")"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          if docker manifest inspect "$ref" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-benchmark/docker
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.image.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  run:
+    name: ${{ matrix.language }} on ${{ matrix.board }}
+    needs: [refs, images]
+    # A failed image publication falls back to building the image in the job.
+    if: always() && needs.refs.result == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [arduino-nano-esp32, ai-thinker-esp32-cam]
+        language: [juno-asm, juno-llvm, cpp-arduino, c-idf, rust, tinygo, micropython, espruino]
+        exclude:
+          # The interpreters' ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not model.
+          - board: arduino-nano-esp32
+            language: micropython
+          - board: arduino-nano-esp32
+            language: espruino
+    env:
+      JUNO_XTENSA_IMAGE: ${{ needs.refs.outputs.xtensa }}
+      BENCHMARK_IMAGE_TEMPLATE: ${{ needs.refs.outputs.template }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/setup-maven
+        if: startsWith(matrix.language, 'juno-')
+        with:
+          cache-read-only: 'true'
+      - name: Install the Juno compiler and Maven plugin
+        if: startsWith(matrix.language, 'juno-')
+        timeout-minutes: 30
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-maven-plugin,juno-benchmark/Juno -am install
+          -DskipTests -Dspotless.check.skip=true
       - name: Extract the pinned LLVM toolchain
-        if: matrix.implementation == 'juno-llvm'
+        if: matrix.language == 'juno-llvm'
         timeout-minutes: 40
+        env:
+          LLVM_IMAGE: ${{ needs.refs.outputs.llvm }}
         run: |
           set -euo pipefail
-          digest="$(git ls-files -z -- juno-compiler/src/test/docker/llvm | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-llvm:sha-$digest"
+          image="$LLVM_IMAGE"
           if ! docker pull "$image"; then
             image=juno-benchmark/llvm
             docker build -t "$image" juno-compiler/src/test/docker/llvm
@@ -63,19 +159,47 @@ jobs:
           "$RUNNER_TEMP/esp-clang/bin/clang" --version
           echo "JUNO_LLVM_HOME=$RUNNER_TEMP/esp-clang" >> "$GITHUB_ENV"
       - name: Run the benchmark
-        timeout-minutes: 120
-        run: juno-benchmark/run-benchmarks.sh ${{ matrix.implementation }}
+        timeout-minutes: 90
+        env:
+          BOARD: ${{ matrix.board }}
+          LANGUAGE: ${{ matrix.language }}
+        run: juno-benchmark/run-benchmarks.sh --board "$BOARD" "$LANGUAGE"
       - name: Upload the log
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: benchmark-${{ matrix.implementation }}
-          path: juno-benchmark/target/results/${{ matrix.implementation }}.log
+          name: benchmark-${{ matrix.board }}-${{ matrix.language }}
+          path: juno-benchmark/target/results/${{ matrix.board }}/
+          if-no-files-found: ignore
+
+  nanoframework:
+    name: nanoframework on nanoclr
+    needs: [refs, images]
+    if: always() && needs.refs.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      BENCHMARK_IMAGE_TEMPLATE: ${{ needs.refs.outputs.template }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run the benchmark
+        timeout-minutes: 90
+        run: juno-benchmark/run-benchmarks.sh nanoframework
+      - name: Upload the log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-nanoclr-nanoframework
+          path: juno-benchmark/target/results/nanoclr/
           if-no-files-found: ignore
 
   report:
     name: Benchmark Results
-    needs: run
+    needs: [run, nanoframework]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -83,7 +207,21 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           pattern: benchmark-*
-          path: juno-benchmark/target/results
-          merge-multiple: true
-      - name: Publish the results table
-        run: juno-benchmark/run-benchmarks.sh --report >> "$GITHUB_STEP_SUMMARY"
+          path: ${{ runner.temp }}/benchmark
+      - name: Publish the results tables
+        run: |
+          set -euo pipefail
+          # Each artifact holds one board's log; benchmark-<board>-<language> puts it back under results/<board>/.
+          for artifact in "$RUNNER_TEMP"/benchmark/benchmark-*; do
+            [ -d "$artifact" ] || continue
+            name="$(basename "$artifact")"
+            for board in arduino-nano-esp32 ai-thinker-esp32-cam nanoclr; do
+              case "$name" in
+                "benchmark-$board-"*)
+                  mkdir -p "juno-benchmark/target/results/$board"
+                  cp "$artifact"/*.log "juno-benchmark/target/results/$board/" 2>/dev/null || true
+                  ;;
+              esac
+            done
+          done
+          juno-benchmark/run-benchmarks.sh --report >> "$GITHUB_STEP_SUMMARY"

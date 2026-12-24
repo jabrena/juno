@@ -1,6 +1,7 @@
 // C (ESP-IDF) reference for io.github.jabrena.juno.benchmark.LoopAndGpioBenchmark: the same workloads and output
 // format, on bare ESP-IDF without the Arduino core. The volatile globals keep gcc from removing the loops, exactly as
-// the volatile fields do in the Java version. LED_GPIO is the Nano ESP32's built-in LED (D13, GPIO48).
+// the volatile fields do in the Java version. LED_GPIO defaults to the Nano ESP32's built-in LED (D13, GPIO48);
+// idf.py -DLED_GPIO=<n> selects another board's.
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -13,7 +14,10 @@
 #define TOGGLE_PASSES 250000
 #define TOGGLES_PER_PASS 4
 #define TOGGLE_CYCLES (TOGGLE_PASSES * TOGGLES_PER_PASS)
-#define LED_GPIO GPIO_NUM_48
+#ifndef BENCHMARK_LED_GPIO
+#define BENCHMARK_LED_GPIO 48
+#endif
+#define LED_GPIO ((gpio_num_t) BENCHMARK_LED_GPIO)
 
 static volatile int32_t sink;
 static volatile int32_t counter;

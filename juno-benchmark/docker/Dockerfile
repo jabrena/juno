@@ -1,16 +1,15 @@
-# Images that run the benchmark's non-Java implementations in Docker (see ../run-benchmarks.sh). Each target is one
-# implementation; the Juno image is built from juno-compiler/src/test/docker/xtensa, the harness the Xtensa QEMU
-# conformance tests already use. C-IDF boots on the same pinned Espressif QEMU ESP32-S3 machine that Juno boots on,
-# MicroPython on that QEMU's classic ESP32 machine; NanoFramework runs on nanoclr, the nanoFramework virtual device, which runs on the host CPU.
+# Toolchain images for the benchmark's non-Juno implementations (see ../run-benchmarks.sh); the Juno and C++ (Arduino)
+# implementations run in the juno-xtensa image that maven.yaml publishes. The runner scripts are not copied in: they are
+# mounted at /benchmark, so a script change never rebuilds an image, and the benchmark workflow tags every image with
+# the digest of this file and fetch-nuget.sh alone. C, Rust and TinyGo boot on the same pinned Espressif QEMU as Juno;
+# MicroPython and Espruino on its classic ESP32 machine; NanoFramework runs on nanoclr, on the host CPU.
 #
-#   docker build --target c-idf         -t juno-benchmark/c-idf         juno-benchmark/docker
-#   docker build --target micropython   -t juno-benchmark/micropython   juno-benchmark/docker
-#   docker build --target nanoframework -t juno-benchmark/nanoframework juno-benchmark/docker
+#   docker build --target <c-idf|rust|tinygo|micropython|espruino|nanoframework> -t juno-benchmark/<target> juno-benchmark/docker
 
 # --- Espressif QEMU, pinned to the release juno-compiler's Xtensa harness uses ---------------------------------------
 FROM debian:bookworm-slim AS qemu
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl python3 xz-utils procps libglib2.0-0 \
+    && apt-get install -y --no-install-recommends ca-certificates curl python3 xz-utils libglib2.0-0 \
         libpixman-1-0 libgcrypt20 libslirp0 libsdl2-2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 ARG QEMU_RELEASE=esp-develop-9.2.2-20260417
@@ -26,11 +25,9 @@ RUN case "$(dpkg --print-architecture)" in \
     && tar -xJf /tmp/qemu.tar.xz -C /opt \
     && rm /tmp/qemu.tar.xz
 ENV PATH=/opt/qemu/bin:$PATH
-COPY run-qemu.sh /harness/
-RUN chmod +x /harness/run-qemu.sh
 WORKDIR /work
 
-# --- C on ESP-IDF v5.5 (the version of the FlintVN reference), ESP32-S3 toolchain only ------------------------------
+# --- C on ESP-IDF v5.5 (the version of the FlintVN reference), toolchains for the boards' two chips ------------------
 FROM qemu AS c-idf
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git wget flex bison gperf cmake ninja-build ccache libffi-dev \
@@ -39,23 +36,65 @@ RUN apt-get update \
 ARG IDF_VERSION=v5.5
 RUN git clone --depth 1 --branch "${IDF_VERSION}" --recursive --shallow-submodules \
         https://github.com/espressif/esp-idf.git /opt/esp-idf \
-    && /opt/esp-idf/install.sh esp32s3 \
+    && /opt/esp-idf/install.sh esp32,esp32s3 \
     && rm -rf /root/.espressif/dist
 ENV IDF_PATH=/opt/esp-idf
-COPY run-c-idf.sh /harness/
-RUN chmod +x /harness/run-c-idf.sh
-CMD ["/harness/run-c-idf.sh"]
 
-# --- MicroPython v1.26.0 (the version of the FlintVN reference), ESP32_GENERIC firmware -----------------------------
-# The classic ESP32 build, as on FlintVN's board: the ESP32-S3 builds put the REPL on native USB, which QEMU does not
-# model, so their UART stays silent.
+# --- Rust on esp-hal: Espressif's Xtensa Rust toolchain (espup), QEMU and espflash -----------------------------------
+FROM espressif/idf-rust:all_1.95.0.0 AS rust
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl unzip libglib2.0-0 libpixman-1-0 libgcrypt20 \
+        libslirp0 libsdl2-2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=qemu /opt/qemu /opt/qemu
+ARG ESPFLASH_VERSION=4.7.0
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) asset=x86_64; sha256=a9bf20c76ab42d0d4330bbc33707c4424d5541f5129149d889dbfa8dab476910 ;; \
+        arm64) asset=aarch64; sha256=a2081c002f6050a287007a93ba01cdd4c9d111181b69d5ddf7bdb71d33841c65 ;; \
+        *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/espflash.zip \
+        "https://github.com/esp-rs/espflash/releases/download/v${ESPFLASH_VERSION}/espflash-${asset}-unknown-linux-musl.zip" \
+    && echo "${sha256}  /tmp/espflash.zip" | sha256sum -c - \
+    && unzip -o /tmp/espflash.zip -d /usr/local/bin \
+    && chmod +x /usr/local/bin/espflash \
+    && rm /tmp/espflash.zip
+USER esp
+ENV PATH=/opt/qemu/bin:$PATH
+
+# --- Go on TinyGo 0.45 ---------------------------------------------------------------------------------------------
+FROM tinygo/tinygo:0.45.0 AS tinygo
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 \
+        libsdl2-2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=qemu /opt/qemu /opt/qemu
+ENV PATH=/opt/qemu/bin:$PATH
+
+# --- MicroPython v1.26.0 (the version of the FlintVN reference), classic ESP32 firmware -----------------------------
+# The ESP32-S3 builds keep the REPL on native USB, which QEMU does not model, so their UART stays silent.
 FROM qemu AS micropython
 ARG MICROPYTHON_FIRMWARE=ESP32_GENERIC-20250809-v1.26.0.bin
 ARG MICROPYTHON_SHA256=5a0544986700b51a61f69414566979a937bb7861ef9a44752bd48791c0fd30a4
-RUN curl -fsSL -o /harness/micropython.bin "https://micropython.org/resources/firmware/${MICROPYTHON_FIRMWARE}" \
-    && echo "${MICROPYTHON_SHA256}  /harness/micropython.bin" | sha256sum -c -
-COPY run-micropython.py /harness/
-CMD ["python3", "/harness/run-micropython.py"]
+RUN mkdir -p /opt/firmware \
+    && curl -fsSL -o /opt/firmware/micropython.bin "https://micropython.org/resources/firmware/${MICROPYTHON_FIRMWARE}" \
+    && echo "${MICROPYTHON_SHA256}  /opt/firmware/micropython.bin" | sha256sum -c -
+
+# --- JavaScript on Espruino 2v29, classic ESP32 firmware (bootloader, partition table, application) ----------------
+FROM qemu AS espruino
+ARG ESPRUINO_VERSION=2v29
+RUN mkdir -p /opt/firmware && cd /opt/firmware \
+    && base="https://www.espruino.com/binaries/espruino_${ESPRUINO_VERSION}_esp32" \
+    && curl -fsSL -o bootloader.bin "$base/bootloader.bin" \
+    && curl -fsSL -o partitions_espruino.bin "$base/partitions_espruino.bin" \
+    && curl -fsSL -o espruino_esp32.bin "$base/espruino_esp32.bin" \
+    && printf '%s\n' \
+        "2d4ac6879966b1cfb9fca1092459b29546d65640c0f6d8de6f080984d4b624da  bootloader.bin" \
+        "262482a5f6d74f4261f6d52cea326110b4acda552a69347a10cafc1d746ad045  partitions_espruino.bin" \
+        "8c9ee9f030d0a8482d20dc10d7f46d70a44702fd6f3bdcf183ae324c685ecedb  espruino_esp32.bin" \
+        | sha256sum -c -
 
 # --- C# on .NET nanoFramework: built with dotnet msbuild, run on the nanoclr virtual device ----------------------------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS nanoframework
@@ -94,7 +133,4 @@ RUN chmod +x /harness/fetch-nuget.sh && mkdir -p /opt/nanoframework/packages \
         97bcc430dae4731ca2e516c4306c9f6b51d5b0a9e36f15717b775492dcdc7fd0 \
     && /harness/fetch-nuget.sh nanoFramework.System.Device.Gpio 1.1.64 \
         ea9aac0e986cabe008eec82a2a454b25870319ac994696e7ecfdfc660f2b706d
-COPY run-nanoframework.sh /harness/
-RUN chmod +x /harness/run-nanoframework.sh
 WORKDIR /work
-CMD ["/harness/run-nanoframework.sh"]
