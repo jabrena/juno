@@ -1,7 +1,7 @@
 # Images that run the benchmark's non-Java implementations in Docker (see ../run-benchmarks.sh). Each target is one
 # implementation; the Juno image is built from juno-compiler/src/test/docker/xtensa, the harness the Xtensa QEMU
-# conformance tests already use. C-IDF and MicroPython boot on the same pinned Espressif QEMU ESP32-S3 machine that
-# Juno boots on; NanoFramework runs on nanoclr, the nanoFramework virtual device, which runs on the host CPU.
+# conformance tests already use. C-IDF boots on the same pinned Espressif QEMU ESP32-S3 machine that Juno boots on,
+# MicroPython on that QEMU's classic ESP32 machine; NanoFramework runs on nanoclr, the nanoFramework virtual device, which runs on the host CPU.
 #
 #   docker build --target c-idf         -t juno-benchmark/c-idf         juno-benchmark/docker
 #   docker build --target micropython   -t juno-benchmark/micropython   juno-benchmark/docker
@@ -46,10 +46,12 @@ COPY run-c-idf.sh /harness/
 RUN chmod +x /harness/run-c-idf.sh
 CMD ["/harness/run-c-idf.sh"]
 
-# --- MicroPython v1.26.0 (the version of the FlintVN reference), ESP32_GENERIC_S3 firmware --------------------------
+# --- MicroPython v1.26.0 (the version of the FlintVN reference), ESP32_GENERIC firmware -----------------------------
+# The classic ESP32 build, as on FlintVN's board: the ESP32-S3 builds put the REPL on native USB, which QEMU does not
+# model, so their UART stays silent.
 FROM qemu AS micropython
-ARG MICROPYTHON_FIRMWARE=ESP32_GENERIC_S3-20250809-v1.26.0.bin
-ARG MICROPYTHON_SHA256=01bac90e726db0585a0439b235f3453b1e66ccc02a2f7d31fee537b687caa53a
+ARG MICROPYTHON_FIRMWARE=ESP32_GENERIC-20250809-v1.26.0.bin
+ARG MICROPYTHON_SHA256=5a0544986700b51a61f69414566979a937bb7861ef9a44752bd48791c0fd30a4
 RUN curl -fsSL -o /harness/micropython.bin "https://micropython.org/resources/firmware/${MICROPYTHON_FIRMWARE}" \
     && echo "${MICROPYTHON_SHA256}  /harness/micropython.bin" | sha256sum -c -
 COPY run-micropython.py /harness/

@@ -3,8 +3,10 @@
 #
 #   mpremote cp juno-benchmark/src/main/micropython/main.py :main.py + reset
 #
-# LED_PIN is the built-in LED's GPIO number: 48 on the Nano ESP32 (MicroPython numbers GPIOs, not Arduino pins);
-# change it for another board. The loops write module globals, like the volatile fields of the Java version.
+# LED_PIN is the built-in LED's GPIO number (MicroPython numbers GPIOs, not Arduino pins): 48 on the Nano ESP32's
+# ESP32-S3, 2 on a classic ESP32 DevKit, as in FlintVN's reference; change it for another board. The loops write module
+# globals, like the volatile fields of the Java version.
+import sys
 import time
 from machine import Pin
 
@@ -12,7 +14,7 @@ ITERATIONS = 10_000_000
 TOGGLE_PASSES = 250_000
 TOGGLES_PER_PASS = 4
 TOGGLE_CYCLES = TOGGLE_PASSES * TOGGLES_PER_PASS
-LED_PIN = 48
+LED_PIN = 48 if "ESP32S3" in sys.implementation._machine else 2
 
 sink = 0
 counter = 0

@@ -6,8 +6,9 @@
 #   juno-benchmark/run-benchmarks.sh --report
 #
 # With no arguments it runs all four; --report only rebuilds the table from the logs already in target/results (the
-# benchmark workflow runs each implementation in its own job, then the report from their downloaded logs). Juno, C (ESP-IDF) and MicroPython boot on the same Espressif QEMU ESP32-S3
-# machine; C# runs on nanoclr, the nanoFramework virtual device, which has no GPIO. QEMU translates Xtensa code on the
+# benchmark workflow runs each implementation in its own job, then the report from their downloaded logs).
+# Juno and C (ESP-IDF) boot on the same Espressif QEMU ESP32-S3 machine, MicroPython on its classic ESP32 machine (the
+# S3 builds keep their REPL on native USB, which QEMU does not model); C# runs on nanoclr, the nanoFramework virtual device, which has no GPIO. QEMU translates Xtensa code on the
 # host CPU, so the times compare the implementations with each other on one host, not with a real board.
 # Each run's log goes to juno-benchmark/target/results/<implementation>.log and the table to
 # juno-benchmark/target/results/RESULTS.md.
@@ -119,7 +120,7 @@ row() {
     echo "|---|---|---|---|---|"
     row c-idf C "IDF v5.5.0 (QEMU ESP32-S3)"
     row juno Java "Juno $juno_version (QEMU ESP32-S3)"
-    row micropython MicroPython "MicroPython v1.26.0 (QEMU ESP32-S3)"
+    row micropython MicroPython "MicroPython v1.26.0 (QEMU ESP32)"
     row nanoframework "C#" "NanoFramework (nanoclr virtual device)"
     echo
     echo "QEMU and nanoclr run on the CI host's CPU: compare the rows with each other, not with a real board."

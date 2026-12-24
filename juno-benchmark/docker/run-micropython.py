@@ -1,11 +1,13 @@
-"""Runs the MicroPython benchmark on Espressif's QEMU ESP32-S3 machine.
+"""Runs the MicroPython benchmark on Espressif's QEMU classic ESP32 machine.
 
 Usage (inside juno-benchmark/micropython, with juno-benchmark/MicroPython mounted at /src):
     python3 /harness/run-micropython.py [time limit in seconds]
 
 Boots the MicroPython firmware with its UART on a TCP socket, waits for the REPL prompt, sends main.py through the raw
 REPL (Ctrl-A, the source, Ctrl-D) and copies the output to stdout until the round's last line ("gpio-frequency").
-The firmware image is padded to the 16 MiB flash QEMU emulates; MicroPython formats its filesystem on first boot.
+The firmware goes at 0x1000, where the classic ESP32's boot ROM loads the bootloader, in a 4 MiB flash image;
+MicroPython formats its filesystem on first boot. The ESP32-S3 builds are not used: their REPL is on native USB, which
+QEMU does not model.
 """
 import shutil
 import socket
@@ -17,7 +19,8 @@ import time
 FIRMWARE = "/harness/micropython.bin"
 SCRIPT = "/src/main.py"
 PORT = 5555
-FLASH_BYTES = 16 * 1024 * 1024
+FLASH_BYTES = 4 * 1024 * 1024
+BOOTLOADER_OFFSET = 0x1000
 
 
 def flash_image(directory):
@@ -25,7 +28,8 @@ def flash_image(directory):
     with open(FIRMWARE, "rb") as source:
         firmware = source.read()
     with open(image, "wb") as target:
-        target.write(firmware + b"\xff" * (FLASH_BYTES - len(firmware)))
+        padding = FLASH_BYTES - BOOTLOADER_OFFSET - len(firmware)
+        target.write(b"\xff" * BOOTLOADER_OFFSET + firmware + b"\xff" * padding)
     return image
 
 
@@ -60,9 +64,9 @@ def main():
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 3600
     deadline = time.monotonic() + limit
     directory = tempfile.mkdtemp()
-    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", "esp32s3", "-display", "none", "-monitor", "none",
+    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", "esp32", "-display", "none", "-monitor", "none",
                              "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT,
-                             "-global", "driver=timer.esp32s3.timg,property=wdt_disable,value=true",
+                             "-global", "driver=timer.esp32.timg,property=wdt_disable,value=true",
                              "-drive", "file=%s,if=mtd,format=raw" % flash_image(directory)])
     try:
         connection = connect(time.monotonic() + 30)
