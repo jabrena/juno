@@ -102,7 +102,8 @@ jobs:
           - { language: juno-llvm, target: avr }
           - { language: cpp-arduino, target: avr }
           - { language: c-idf, target: c-idf }
-          - { language: rust, target: rust }
+          # rust is paused: on the ESP32-S3 boards the esp-hal program prints nothing after boot under QEMU (it
+          # runs on the ESP32-CAM). run-benchmarks.sh rust still runs it locally while that is debugged.
           - { language: tinygo, target: tinygo }
           - { language: micropython, target: micropython }
     env:

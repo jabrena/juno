@@ -72,6 +72,10 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
 - **MicroPython** runs only on the ESP32-CAM: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not
   model.
+- **Rust** is paused in the workflow, which has no Rust job for now: on the ESP32-S3 boards the esp-hal program
+  prints nothing after the bootloader loads it under QEMU, while it runs on the ESP32-CAM (built with
+  `ESP_HAL_CONFIG_MIN_CHIP_REVISION=0`, since QEMU's ESP32 reports chip revision v0.0). `run-benchmarks.sh rust`
+  still runs it locally.
 - **Espruino** is n/a on every board, and the workflow has no Espruino job. Its published ESP32 firmware starts the
   Bluetooth controller at boot, which QEMU does not model, and crashes. The `espruino` target of `docker/Dockerfile`
   builds 2v29 from source without Bluetooth, with Wi-Fi off at start-up and, on the ESP32-S3, its console on UART0,

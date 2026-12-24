@@ -304,6 +304,9 @@ coverage_table() {
     echo "build without Bluetooth and Wi-Fi still asserts after the banner on the ESP32-S3 boards and runs out of"
     echo "memory before the REPL on the ESP32-CAM, so the benchmark script never runs."
     echo
+    echo "Rust is paused in the workflow (not run): its esp-hal program prints nothing after boot on the ESP32-S3"
+    echo "boards under QEMU, while it runs on the ESP32-CAM; run-benchmarks.sh rust runs it locally."
+    echo
     echo "nanoFramework is n/a on every board: its prebuilt ESP32 firmware starts Wi-Fi at boot and faults on the Wi-Fi"
     echo "MAC registers (0x60033c00) QEMU does not model on the ESP32-CAM, and its ESP32-S3 firmware prints nothing on"
     echo "UART0 after the bootloader, so the C# program never reports."
