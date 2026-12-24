@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: run-qemu.sh <board id> <flash image> <time limit in seconds>
 # Boots the flash image on the board's Espressif QEMU machine and copies its UART to stdout until the benchmark's
-# last line of a round ("gpio-frequency"), then stops QEMU. Exits 1 if the limit expires first. The timer-group
-# watchdog is disabled: a benchmark loop never feeds it.
+# last line of a round ("gpio-frequency", or "gpio-toggle unsupported"), then stops QEMU. Exits 1 if the limit expires
+# first. The timer-group watchdog is disabled: a benchmark loop never feeds it.
 set -eu
 . /benchmark/boards.sh
 board_settings "$1"
@@ -22,7 +22,7 @@ status=1
 while IFS= read -r line; do
     printf '%s\n' "$line"
     case "$line" in
-        *gpio-frequency*)
+        *gpio-frequency*|*'gpio-toggle unsupported'*)
             status=0
             break
             ;;

@@ -2,7 +2,7 @@
 # implementations run in the juno-xtensa image that maven.yaml publishes. The runner scripts are not copied in: they are
 # mounted at /benchmark, so a script change never rebuilds an image, and the benchmark workflow tags every image with
 # the digest of this file and fetch-nuget.sh alone. C, Rust and TinyGo boot on the same pinned Espressif QEMU as Juno;
-# MicroPython and Espruino on its classic ESP32 machine; NanoFramework runs on nanoclr, on the host CPU.
+# MicroPython and Espruino on its classic ESP32 machine; NanoFramework's ESP32 firmware on both machines.
 #
 # The UNO R3 runs on simavr, a cycle-accurate ATmega328P simulator, in the avr image (Juno, C++) and the tinygo image.
 #
@@ -116,15 +116,31 @@ RUN mkdir -p /opt/firmware && cd /opt/firmware \
         "8c9ee9f030d0a8482d20dc10d7f46d70a44702fd6f3bdcf183ae324c685ecedb  espruino_esp32.bin" \
         | sha256sum -c -
 
-# --- C# on .NET nanoFramework: built with dotnet msbuild, run on the nanoclr virtual device ----------------------------
+# --- C# on .NET nanoFramework: built with dotnet msbuild, deployed into its ESP32 firmware and booted on QEMU -------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS nanoframework
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip procps \
+    && apt-get install -y --no-install-recommends unzip python3 libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 \
+        libsdl2-2.0-0 \
     && rm -rf /var/lib/apt/lists/*
-# nanoclr targets .NET 8; let it run on the image's newer runtime.
-ENV DOTNET_ROLL_FORWARD=Major DOTNET_CLI_TELEMETRY_OPTOUT=1 PATH=$PATH:/root/.dotnet/tools
-ARG NANOCLR_VERSION=1.1.361
-RUN dotnet tool install --global nanoclr --version "${NANOCLR_VERSION}"
+COPY --from=qemu /opt/qemu /opt/qemu
+# The metadata processor task targets .NET 6; let it run on the image's newer runtime.
+ENV DOTNET_ROLL_FORWARD=Major DOTNET_CLI_TELEMETRY_OPTOUT=1 PATH=/opt/qemu/bin:$PATH
+# The nanoFramework firmware each board boots, as nanoff would flash it: ESP32_REV0 (ESP32-CAM), ESP32_S3_OCTAL and
+# ESP32_S3_QUAD (S3 boards with octal or quad PSRAM), ESP32_S3_MIN (the Cardputer, without PSRAM). Their
+# native_assemblies.csv checksums match the mscorlib, Runtime.Events and System.Device.Gpio packages below.
+RUN mkdir -p /opt/nanoframework/firmware \
+    && for entry in \
+        ESP32_REV0:1.18.0.98:c77223899510726c15780fa3ecc13825ad2e99f1bb3493fd60c479722efa2edb \
+        ESP32_S3_MIN:1.18.0.98:c66f68b37dbe9822e8fcf0492419c9aa9a14c611533266fd591774dd621c1f19 \
+        ESP32_S3_OCTAL:1.18.0.119:cbd427a033c7e48ef2eface690b3dbea865bc81baae9687fef25d864ce17adf5 \
+        ESP32_S3_QUAD:1.18.0.119:74429948ea0baa9b72c961a8b19e0d6685da9650e8bd33a90d3756c7e1fdd9d6; do \
+        target="${entry%%:*}"; rest="${entry#*:}"; version="${rest%%:*}"; sha256="${rest#*:}"; \
+        curl -fsSL -o /tmp/firmware.zip \
+            "https://dl.cloudsmith.io/public/net-nanoframework/nanoframework-images/raw/names/${target}/versions/${version}/${target}-${version}.zip" \
+        && echo "${sha256}  /tmp/firmware.zip" | sha256sum -c - \
+        && unzip -q /tmp/firmware.zip -d "/opt/nanoframework/firmware/${target}" \
+        && rm /tmp/firmware.zip || exit 1; \
+    done
 # The nanoFramework project system (NFProjectSystem.*.targets) ships only in the Visual Studio extension, pinned here.
 ARG NF_VSIX_VERSION=2022.14.3.3
 ARG NF_VSIX_SHA256=fa2f8fa7b491355f41d015f347ed5c8e0bc7764b852e919f5a4e3c63c5ac2f90

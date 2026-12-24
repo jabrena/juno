@@ -1,6 +1,7 @@
 // C# (.NET nanoFramework) reference for io.github.jabrena.juno.benchmark.LoopAndGpioBenchmark: the same workloads and
-// output format. LedPin is the Nano ESP32's built-in LED (D13, GPIO48). Console output goes to the debugger channel on
-// a device and to stdout on the nanoclr virtual device, which has no GPIO: there the toggle reports "unsupported".
+// output format. LedPin is the Nano ESP32's built-in LED (D13, GPIO48); the benchmark's runner sets each board's LED.
+// With no debugger attached, nanoCLR writes Console output as plain text to the board's UART0. Where the pin cannot be
+// opened, the toggle reports "unsupported".
 using System;
 using System.Device.Gpio;
 using System.Threading;
