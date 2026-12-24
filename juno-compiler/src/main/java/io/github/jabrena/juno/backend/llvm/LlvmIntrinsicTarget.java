@@ -18,7 +18,7 @@ import java.util.Optional;
  * {@link #flush}) a {@code void} one. The frame layout is ignored, since every value has its own slot. With two
  * carriers the runtime lock brackets a shim call and a barrier is a {@code fence seq_cst}, which Xtensa lowers to
  * {@code memw} and Thumb-2 to {@code dmb}. A call the core hands to another core goes through a
- * {@link LlvmNativeCallStubs stub}.
+ * {@link LlvmNativeCallStubs stub}, and on AVR every shim call goes through a {@link LlvmAvrShimCalls thunk}.
  */
 final class LlvmIntrinsicTarget implements IntrinsicTarget {
     private record PendingCall(String function, List<String> arguments) {
@@ -28,6 +28,7 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
     private final boolean dualCarrier;
     private final String leaveClobber;
     private final LlvmNativeCallStubs stubs;
+    private final @Nullable LlvmAvrShimCalls avrShimCalls;
     private @Nullable PendingCall pending;
 
     /**
@@ -36,12 +37,16 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
      *                     clobbers the callee-saved registers so every value live across the runtime call is in the
      *                     frame, which that collector scans
      * @param stubs        the stubs of the calls handed to another core
+     * @param avrShimCalls on AVR, the thunks every shim call goes through; {@code null} on the other cores, which call
+     *                     the shim directly
      */
-    LlvmIntrinsicTarget(LlvmEmitter llvm, boolean dualCarrier, String leaveClobber, LlvmNativeCallStubs stubs) {
+    LlvmIntrinsicTarget(LlvmEmitter llvm, boolean dualCarrier, String leaveClobber, LlvmNativeCallStubs stubs,
+                        @Nullable LlvmAvrShimCalls avrShimCalls) {
         this.llvm = llvm;
         this.dualCarrier = dualCarrier;
         this.leaveClobber = leaveClobber;
         this.stubs = stubs;
+        this.avrShimCalls = avrShimCalls;
     }
 
     @Override
@@ -72,7 +77,9 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
         for (WordSource word : words) {
             arguments.add(llvm.word(output, word));
         }
-        pending = new PendingCall(function, List.copyOf(arguments));
+        LlvmAvrShimCalls thunks = avrShimCalls;
+        pending = thunks == null ? new PendingCall(function, List.copyOf(arguments))
+                : new PendingCall(thunks.route(output, function, arguments), List.of());
     }
 
     @Override
