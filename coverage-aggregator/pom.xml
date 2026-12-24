@@ -94,6 +94,7 @@
                                     </includes>
                                     <excludes>
                                         <exclude>juno-examples/**</exclude>
+                                        <exclude>juno-benchmark/**</exclude>
                                         <exclude>juno-site/**</exclude>
                                         <exclude>coverage-aggregator/**</exclude>
                                     </excludes>

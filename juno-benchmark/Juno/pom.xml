@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.jabrena</groupId>
+        <artifactId>juno-parent</artifactId>
+        <version>0.3.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>juno-benchmark</artifactId>
+    <name>Juno Benchmark</name>
+    <description>Cross-language performance benchmarks: Juno (Java) against C (Arduino core) and MicroPython</description>
+
+    <properties>
+        <!-- Not a library: never published to Maven Central. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+        <!-- Board programs run on hardware; the JaCoCo gate and PIT do not apply to them. -->
+        <jacoco.skip>true</jacoco.skip>
+        <skipPitest>true</skipPitest>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jabrena</groupId>
+            <artifactId>juno-api</artifactId>
+        </dependency>
+        <!-- Tests drive the compiler directly (JunoCompiler, CompilationRequest) on the benchmark classes. -->
+        <dependency>
+            <groupId>io.github.jabrena</groupId>
+            <artifactId>juno-compiler</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Declared so juno:compile, juno:verify, juno:flash and juno:monitor resolve against this module. -->
+            <plugin>
+                <groupId>io.github.jabrena</groupId>
+                <artifactId>juno-maven-plugin</artifactId>
+                <version>${project.version}</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
