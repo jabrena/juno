@@ -17,9 +17,10 @@ namespace LoopAndGpioBenchmark
         private const long TicksPerMillisecond = TimeSpan.TicksPerMillisecond;
         private const long TicksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
 
-        // volatile: the same contract as the Java and C versions, every iteration touches memory.
-        private static volatile int _sink;
-        private static volatile int _counter;
+        // Every iteration touches a static field, as in the Java and C versions. nanoFramework's mscorlib has no
+        // IsVolatile, so the fields cannot be volatile; Roslyn never removes a field store and the CLR interprets IL.
+        private static int _sink;
+        private static int _counter;
 
         public static void Main()
         {

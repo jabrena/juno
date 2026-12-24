@@ -22,8 +22,9 @@ FlintJVM, which the original also compares, is not included.
 | `gpio-toggle` | the built-in LED (Nano ESP32: D13, GPIO48) driven high and low by the CPU, 4 times per pass, 1,000,000 cycles | microseconds and Hz |
 
 The original loops have empty bodies. Only an interpreter runs an empty loop; an optimizing compiler (Juno's
-optimizer, `clang -O2`, `gcc -O2`) deletes it. So every iteration here writes a `volatile` field (Java, C#), a
-`volatile` global (C) or a module global (MicroPython), and every implementation runs all 10,000,000 iterations.
+optimizer, `clang -O2`, `gcc -O2`) deletes it. So every iteration here writes a `volatile` field (Java), a
+`volatile` global (C), a static field (C#: nanoFramework has no `volatile` and interprets IL) or a module global
+(MicroPython), and every implementation runs all 10,000,000 iterations.
 Each program measures the GPIO frequency itself from the elapsed microseconds; an oscilloscope on the LED pin shows
 the same signal.
 
