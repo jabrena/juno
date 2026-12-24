@@ -118,10 +118,10 @@ RUN git clone --filter=blob:none https://github.com/espruino/Espruino.git /espru
         /espruino/boards/ESP32_IDF4.py /espruino/boards/ESP32S3_IDF4.py \
     && cp -r /espruino /espruino-s3
 # build <source> <board> <output>: Espruino's "proj" target packs bootloader.bin, partition-table.bin and the
-# application into a .tgz.
+# application into bin/espruino_<version>_<chip>.tgz.
 RUN build() { \
         cd "$1" && make BOARD="$2" RELEASE=1 PYTHON=python proj \
-        && mkdir -p "$3" && tar -xzf ./*.tgz -C "$3" --strip-components=1 \
+        && mkdir -p "$3" && tar -xzf bin/espruino_*.tgz -C "$3" --strip-components=1 \
         && ls -l "$3"; \
     } \
     && . "$IDF_PATH/export.sh" \
