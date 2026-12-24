@@ -24,5 +24,23 @@ arduino-cli compile --fqbn "$FQBN" --build-property build.cdc_on_boot=0 $ARDUINO
 if [ "$CHIP" = avr ]; then
     exec /benchmark/run-simavr.sh "$build/$name.ino.elf" "$limit"
 fi
+if [ -n "$BOOTLOADER_VENDOR" ]; then
+    # The other package's prebuilt bootloader for this chip, converted with the board core's esptool.
+    packages="${ARDUINO_DIRECTORIES_DATA:-$HOME/.arduino15}/packages"
+    elf="$(find "$packages/$BOOTLOADER_VENDOR" -path "*$CHIP*" -name bootloader_qio_80m.elf 2>/dev/null \
+        | sort | tail -1)"
+    esptool="$(find "$packages" -path '*esptool*' -type f \( -name esptool -o -name esptool.py \) 2>/dev/null \
+        | sort | tail -1)"
+    if [ -z "$elf" ] || [ -z "$esptool" ]; then
+        echo "run-arduino.sh: no $BOOTLOADER_VENDOR bootloader ($elf) or esptool ($esptool) for $CHIP; bootloaders:" >&2
+        find "$packages" -name 'bootloader*.elf' -path "*$CHIP*" >&2 || true
+        exit 1
+    fi
+    echo "run-arduino.sh: bootloader from $elf" >&2
+    case "$esptool" in *.py) esptool="python3 $esptool" ;; esac
+    # shellcheck disable=SC2086
+    $esptool --chip "$CHIP" elf2image --flash_mode dio --flash_freq 80m --flash_size "${FLASH_MIB}MB" \
+        -o "$build/$name.ino.bootloader.bin" "$elf" >&2
+fi
 /harness/merge_flash.sh "$build" "$name" /tmp/arduino-flash.bin "$FLASH_MIB" "$BOOTLOADER_OFFSET"
 exec /benchmark/run-qemu.sh "$1" /tmp/arduino-flash.bin "$limit"

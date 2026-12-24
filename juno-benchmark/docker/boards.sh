@@ -3,9 +3,10 @@
 #   . /benchmark/boards.sh && board_settings <board id>
 # sets CHIP (esp32s3, esp32 or avr), LED_GPIO (Juno's builtin LED, Esp32CoreRuntime) and, for the ESP32 boards on
 # Espressif's QEMU, MACHINE, QEMU_ARGS, TIMER, FLASH_MIB, BOOTLOADER_OFFSET; plus the Arduino core's FQBN,
-# ARDUINO_PROPERTIES, SKETCH_EXTRA (a file copied into the sketch), LIBRARIES (installed before the build) and
-# NANOFRAMEWORK_FIRMWARE (the nanoFramework image matching the board's chip and PSRAM). The ESP32 settings follow
-# juno-compiler/src/test/docker/xtensa/run.sh, the conformance harness. The UNO R3 runs on simavr, which simulates the
+# ARDUINO_PROPERTIES, SKETCH_EXTRA (a file copied into the sketch), LIBRARIES (installed before the build),
+# NANOFRAMEWORK_FIRMWARE (the nanoFramework image matching the board's chip and PSRAM) and BOOTLOADER_VENDOR (the
+# Arduino package whose second-stage bootloader replaces the board core's own, when that one fails under QEMU). The
+# ESP32 settings follow juno-compiler/src/test/docker/xtensa/run.sh, the conformance harness. The UNO R3 runs on simavr, which simulates the
 # ATmega328P cycle by cycle at the board's 16 MHz. The UNO R4 WiFi, Portenta H7 and Pico 2 W have no emulator for
 # their board, so they are not here (run-benchmarks.sh still lists them in its coverage table).
 BOARDS="arduino-nano-esp32 m5stack-cardputer lilygo-t-display-s3 m5stack-chain-captain ai-thinker-esp32-cam
@@ -26,6 +27,7 @@ board_settings() {
     SKETCH_EXTRA=""
     LIBRARIES=""
     NANOFRAMEWORK_FIRMWARE=""
+    BOOTLOADER_VENDOR=""
     case "$1" in
         arduino-nano-esp32)
             CHIP=esp32s3
@@ -55,9 +57,11 @@ board_settings() {
             QEMU_ARGS="-m 8M -global driver=ssi_psram,property=is_octal,value=true"
             FLASH_MIB=16
             LED_GPIO=13
-            # The core's own QIO boot with octal PSRAM (qio_opi), as the Nano ESP32 boots under QEMU: forcing DIO
-            # selects the dio_opi libraries, which crash QEMU itself right after the second-stage bootloader.
             FQBN=esp32:esp32:lilygo_t_display_s3
+            # The esp32:esp32 3.3.12 core's ESP32-S3 second-stage bootloader crashes QEMU itself (with either flash
+            # mode), while the arduino:esp32 core's boots the Nano ESP32: run-arduino.sh swaps that one in. The
+            # application is the board's own build; the bootloader only checks and loads it.
+            BOOTLOADER_VENDOR=arduino
             SKETCH_EXTRA=/harness/emulator_adc.cpp
             ARDUINO_PROPERTIES="$ADC_PROPERTIES"
             NANOFRAMEWORK_FIRMWARE=ESP32_S3_OCTAL
