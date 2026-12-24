@@ -13,7 +13,7 @@ same workloads has its own folder:
 | `TinyGo/` | Go | TinyGo 0.45 |
 | `MicroPython/` | Python | MicroPython v1.26.0 |
 | `Espruino/` | JavaScript | Espruino 2v29 (not benchmarked: does not boot under QEMU, see below) |
-| `NanoFramework/` | C# | .NET nanoFramework |
+| `NanoFramework/` | C# | .NET nanoFramework (not benchmarked: does not run under QEMU, see below) |
 
 FlintJVM, which the original also compares, is not included.
 
@@ -46,7 +46,7 @@ gpio-frequency 483533Hz
 
 ```bash
 ./mvnw install -DskipTests
-juno-benchmark/run-benchmarks.sh juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython nanoframework
+juno-benchmark/run-benchmarks.sh juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython
 juno-benchmark/run-benchmarks.sh --boards "arduino-nano-esp32 arduino-uno-r3" juno-asm   # only some boards
 ```
 
@@ -54,11 +54,11 @@ Each language runs on every Juno board it supports that an emulator runs with a 
 
 | Board | Emulator | Languages |
 |---|---|---|
-| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
-| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
-| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
-| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C# |
-| AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, C#, MicroPython |
+| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
+| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
+| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
+| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
+| AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
 
 The UNO R4 WiFi, Portenta H7 and Pico 2 W have no emulator for their board (Juno's Cortex-M QEMU harness stubs the
@@ -68,7 +68,7 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   publishes (`JUNO_XTENSA_IMAGE`; built locally when unset), and UNO R3 sketches in the `avr` target of
   `docker/Dockerfile`. `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and
   `JUNO_AVR_LLVM_HOME` (avr-clang) for the UNO R3.
-- **C, Rust, TinyGo, MicroPython and C#** run in the targets of `docker/Dockerfile`
+- **C, Rust, TinyGo and MicroPython** run in the targets of `docker/Dockerfile`
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
 - **MicroPython** runs only on the ESP32-CAM: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not
   model.
@@ -78,9 +78,12 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   but that firmware still asserts right after its banner on the ESP32-S3 boards and, without PSRAM, fails to allocate
   its variable store on the ESP32-CAM, so the REPL never starts. `run-benchmarks.sh --boards "<id>" espruino` runs it
   again, to try a new build.
-- **NanoFramework** is built with `dotnet msbuild` and the nanoFramework project system; its `.pe` assemblies are
-  written into the deployment partition of the board's nanoFramework firmware image (`ESP32_REV0`, `ESP32_S3_OCTAL`,
-  `ESP32_S3_QUAD` or `ESP32_S3_MIN`, by the board's PSRAM), which boots on QEMU like the other languages.
+- **NanoFramework** is n/a on every board, and the workflow has no nanoFramework job. The `nanoframework` target of
+  `docker/Dockerfile` builds the program with `dotnet msbuild` and writes its `.pe` assemblies into the deployment
+  partition of the board's prebuilt firmware (`ESP32_REV0`, `ESP32_S3_OCTAL`, `ESP32_S3_QUAD` or `ESP32_S3_MIN`), and
+  the image flashes, but the firmware starts Wi-Fi at boot: on the ESP32-CAM it faults on the Wi-Fi MAC registers
+  (`0x60033c00`), which QEMU does not model, and the ESP32-S3 firmware prints nothing on UART0 after the bootloader.
+  `run-benchmarks.sh --boards "<id>" nanoframework` runs it again, to try another firmware.
 
 QEMU runs on the host CPU: those times compare the implementations with each other on one host, not with a real
 board, and QEMU does not model what tells boards of the same chip apart (clock, flash cache, PSRAM). simavr
