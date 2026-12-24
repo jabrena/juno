@@ -6,6 +6,9 @@ set -eu
 . /benchmark/boards.sh
 board_settings "$1"
 limit="$2"
+# The idf-rust image puts the Xtensa GCC linker (xtensa-<chip>-elf-gcc) on the PATH only through export-esp.sh.
+# shellcheck disable=SC1091
+. "${HOME:-/home/esp}/export-esp.sh"
 cp -r /src /tmp/project
 cd /tmp/project
 target="xtensa-$CHIP-none-elf"
