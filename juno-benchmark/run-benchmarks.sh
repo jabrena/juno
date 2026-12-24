@@ -11,8 +11,8 @@
 # Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by
 # cycle. Each language runs on every board it supports unless --boards narrows the list:
 #   juno-asm, juno-llvm, cpp-arduino, tinygo   all six
-#   c-idf, rust, nanoframework                  the ESP32 boards
-#   micropython, espruino                       the ESP32-CAM (their ESP32-S3 firmware keeps the REPL on native USB)
+#   c-idf, rust, nanoframework, espruino        the ESP32 boards
+#   micropython                                 the ESP32-CAM (its ESP32-S3 firmware keeps the REPL on native USB)
 #
 # Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and JUNO_AVR_LLVM_HOME
 # (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
@@ -49,7 +49,8 @@ supported_boards() {
     case "$1" in
         juno-asm | juno-llvm | cpp-arduino | tinygo) echo "$BOARDS" ;;
         c-idf | rust | nanoframework) echo "$ESP32_BOARDS" ;;
-        micropython | espruino) echo "ai-thinker-esp32-cam" ;;
+        espruino) echo "$ESP32_BOARDS" ;;
+        micropython) echo "ai-thinker-esp32-cam" ;;
         *) return 1 ;;
     esac
 }

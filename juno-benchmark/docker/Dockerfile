@@ -115,6 +115,17 @@ RUN mkdir -p /opt/firmware && cd /opt/firmware \
         "262482a5f6d74f4261f6d52cea326110b4acda552a69347a10cafc1d746ad045  partitions_espruino.bin" \
         "8c9ee9f030d0a8482d20dc10d7f46d70a44702fd6f3bdcf183ae324c685ecedb  espruino_esp32.bin" \
         | sha256sum -c -
+# The ESP32-S3 build, for the S3 boards: bootloader at 0x0, partition table at 0x8000, application at 0x10000.
+RUN mkdir -p /opt/firmware/esp32s3 && cd /opt/firmware/esp32s3 \
+    && base="https://www.espruino.com/binaries/espruino_${ESPRUINO_VERSION}_esp32s3" \
+    && curl -fsSL -o bootloader.bin "$base/bootloader.bin" \
+    && curl -fsSL -o partition-table.bin "$base/partition-table.bin" \
+    && curl -fsSL -o espruino-esp32s3.bin "$base/espruino-esp32s3.bin" \
+    && printf '%s\n' \
+        "bf5266c59aaee63432c005ec305749f522026c981024c68e27380d276c0e0f3d  bootloader.bin" \
+        "f42c1223f77ab8ba3fc0c93a0a0b0995101f3ecc0f2b3663618192783d319bfe  partition-table.bin" \
+        "96af9d2939feeb58ac98bf71a1662db5a03b077d299f88d686f3552c46cd973d  espruino-esp32s3.bin" \
+        | sha256sum -c -
 
 # --- C# on .NET nanoFramework: built with dotnet msbuild, deployed into its ESP32 firmware and booted on QEMU -------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS nanoframework

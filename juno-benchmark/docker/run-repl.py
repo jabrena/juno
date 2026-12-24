@@ -5,8 +5,10 @@ Usage (inside juno-benchmark/micropython or juno-benchmark/espruino, with the pr
 
 Boots the interpreter's firmware with its UART on a TCP socket, waits for the prompt, sends the program and copies
 the output to stdout until the round's last line ("gpio-frequency"). The board's LED GPIO is defined ahead of the
-program (LED_PIN, BENCHMARK_LED_PIN). Only the classic ESP32 is supported: the interpreters' ESP32-S3 firmware keeps
-the REPL on native USB, which QEMU does not model.
+program (LED_PIN, BENCHMARK_LED_PIN). The QEMU machine, PSRAM, flash size and LED come from boards.sh. MicroPython
+runs only on the classic ESP32: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not model. Espruino's
+ESP32-S3 firmware registers the USB serial/JTAG console too (QEMU models that port only on the ESP32-C3), so on those
+boards the run shows whether its console still reaches UART0.
 """
 import shutil
 import socket
@@ -16,23 +18,37 @@ import tempfile
 import time
 
 PORT = 5555
-LED_GPIO = {"ai-thinker-esp32-cam": 33}
 
 
 class Interpreter:
     def __init__(self, prompt, script, flash_parts, end_markers):
         self.prompt = prompt
         self.script = script
+        # The firmware's flash parts per chip ("offset=file"); a chip missing here is not supported.
         self.flash_parts = flash_parts
         self.end_markers = end_markers
 
 
-MICROPYTHON = Interpreter(b">>> ", "/src/main.py", ["0x1000=/opt/firmware/micropython.bin"],
+MICROPYTHON = Interpreter(b">>> ", "/src/main.py", {"esp32": ["0x1000=/opt/firmware/micropython.bin"]},
                           [b"\x04>", b"Traceback"])
 ESPRUINO = Interpreter(b"\n>", "/src/main.js",
-                       ["0x1000=/opt/firmware/bootloader.bin", "0x8000=/opt/firmware/partitions_espruino.bin",
-                        "0x10000=/opt/firmware/espruino_esp32.bin"],
+                       {"esp32": ["0x1000=/opt/firmware/bootloader.bin",
+                                  "0x8000=/opt/firmware/partitions_espruino.bin",
+                                  "0x10000=/opt/firmware/espruino_esp32.bin"],
+                        "esp32s3": ["0x0=/opt/firmware/esp32s3/bootloader.bin",
+                                    "0x8000=/opt/firmware/esp32s3/partition-table.bin",
+                                    "0x10000=/opt/firmware/esp32s3/espruino-esp32s3.bin"]},
                        [b"Uncaught", b"ERROR:"])
+
+
+def board_settings(board):
+    """The board's settings from boards.sh, the file every runner sources."""
+    names = ["CHIP", "MACHINE", "QEMU_ARGS", "TIMER", "FLASH_MIB", "LED_GPIO"]
+    script = '. /benchmark/boards.sh && board_settings "$1" && printf "%s\\n" ' + " ".join(
+        '"$%s"' % name for name in names)
+    values = subprocess.run(["sh", "-c", script, "sh", board], check=True, capture_output=True,
+                            text=True).stdout.split("\n")
+    return dict(zip(names, values))
 
 
 def connect(deadline):
@@ -102,27 +118,31 @@ def run_espruino(connection, led, deadline):
 
 def main():
     language, board, limit = sys.argv[1], sys.argv[2], int(sys.argv[3])
-    if board not in LED_GPIO:
-        print("run-repl.py: %s runs only on the classic ESP32 (ai-thinker-esp32-cam)" % language, file=sys.stderr)
-        return 2
     interpreter = {"micropython": MICROPYTHON, "espruino": ESPRUINO}[language]
+    settings = board_settings(board)
+    if settings["CHIP"] not in interpreter.flash_parts:
+        print("run-repl.py: no %s firmware for %s (%s)" % (language, board, settings["CHIP"]), file=sys.stderr)
+        return 2
+    led = int(settings["LED_GPIO"])
     deadline = time.monotonic() + limit
     directory = tempfile.mkdtemp()
     image = directory + "/flash.bin"
-    subprocess.run([sys.executable, "/benchmark/pad-flash.py", image, "4"] + interpreter.flash_parts, check=True)
-    # The ESP32-CAM's 4 MiB PSRAM: Espruino's firmware panics without it.
-    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", "esp32", "-m", "4M", "-display", "none", "-monitor", "none",
-                             "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT,
-                             "-global", "driver=timer.esp32.timg,property=wdt_disable,value=true",
-                             "-drive", "file=%s,if=mtd,format=raw" % image])
+    subprocess.run([sys.executable, "/benchmark/pad-flash.py", image, settings["FLASH_MIB"]]
+                   + interpreter.flash_parts[settings["CHIP"]], check=True)
+    # The board's PSRAM (QEMU_ARGS): Espruino's ESP32 firmware panics without it.
+    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", settings["MACHINE"]] + settings["QEMU_ARGS"].split()
+                            + ["-display", "none", "-monitor", "none",
+                               "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT,
+                               "-global", "driver=%s,property=wdt_disable,value=true" % settings["TIMER"],
+                               "-drive", "file=%s,if=mtd,format=raw" % image])
     try:
         connection = connect(time.monotonic() + 30)
         read_until(connection, interpreter.prompt, time.monotonic() + 120)
         print("\n[run-repl] prompt reached", flush=True)
         if interpreter is MICROPYTHON:
-            run_micropython(connection, LED_GPIO[board], deadline)
+            run_micropython(connection, led, deadline)
         else:
-            run_espruino(connection, LED_GPIO[board], deadline)
+            run_espruino(connection, led, deadline)
         read_until(connection, b"\n", deadline)
         return 0
     except (TimeoutError, ConnectionError, RuntimeError) as failure:
