@@ -6,8 +6,9 @@ name: Benchmark
 #
 # Images: the Juno and C++ (Arduino) languages build ESP32 sketches in the juno-xtensa image maven.yaml publishes, and
 # juno-llvm takes esp-clang and avr-clang from its juno-llvm and juno-llvm-avr images; maven.yaml passes those
-# references when it calls this workflow, otherwise they are derived with maven-images.yml's digest formula. The other languages' toolchains are the docker/Dockerfile targets,
-# published here to ghcr with the same digest-tag pattern, so later runs pull them instead of rebuilding them.
+# references when it calls this workflow, otherwise they are derived with maven-images.yml's digest formula. The other
+# toolchains (and the UNO R3's Arduino core) are docker/Dockerfile targets, published to ghcr by the job that needs
+# each one with the same digest-tag pattern, so later runs pull them.
 on:
   workflow_call:
     inputs:
@@ -82,8 +83,8 @@ jobs:
             echo "llvm_avr=${LLVM_AVR_INPUT:-$llvm_avr}"
           } >> "$GITHUB_OUTPUT"
 
-  images:
-    name: Publish ${{ matrix.target }} image
+  run:
+    name: ${{ matrix.language }}
     needs: refs
     runs-on: ubuntu-latest
     permissions:
@@ -92,50 +93,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [avr, c-idf, rust, tinygo, micropython, espruino, nanoframework]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - id: image
-        env:
-          TEMPLATE: ${{ needs.refs.outputs.template }}
-          TARGET: ${{ matrix.target }}
-        run: |
-          # shellcheck disable=SC2059
-          ref="$(printf "$TEMPLATE" "$TARGET")"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          if docker manifest inspect "$ref" > /dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: docker/setup-buildx-action@v4
-        if: steps.image.outputs.exists != 'true'
-      - uses: docker/build-push-action@v7
-        if: steps.image.outputs.exists != 'true'
-        with:
-          context: juno-benchmark/docker
-          target: ${{ matrix.target }}
-          push: true
-          tags: ${{ steps.image.outputs.ref }}
-          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
-
-  run:
-    name: ${{ matrix.language }}
-    needs: [refs, images]
-    # A failed image publication falls back to building the image in the job.
-    if: always() && needs.refs.result == 'success'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
         # Each language runs on every board it supports (run-benchmarks.sh lists them): the five ESP32 boards on QEMU,
-        # the UNO R3 on simavr, and nanoclr for nanoFramework.
-        language: [juno-asm, juno-llvm, cpp-arduino, c-idf, rust, tinygo, micropython, espruino, nanoframework]
+        # the UNO R3 on simavr, and nanoclr for nanoFramework. Each job publishes only the docker/Dockerfile target it
+        # needs, so a language starts as soon as its own toolchain is ready instead of waiting for the slowest image.
+        include:
+          - { language: juno-asm, target: avr }
+          - { language: juno-llvm, target: avr }
+          - { language: cpp-arduino, target: avr }
+          - { language: c-idf, target: c-idf }
+          - { language: rust, target: rust }
+          - { language: tinygo, target: tinygo }
+          - { language: micropython, target: micropython }
+          - { language: espruino, target: espruino }
+          - { language: nanoframework, target: nanoframework }
     env:
       JUNO_XTENSA_IMAGE: ${{ needs.refs.outputs.xtensa }}
       BENCHMARK_IMAGE_TEMPLATE: ${{ needs.refs.outputs.template }}
@@ -148,6 +118,25 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          # shellcheck disable=SC2059
+          ref="$(printf "$BENCHMARK_IMAGE_TEMPLATE" "$TARGET")"
+          if docker manifest inspect "$ref" > /dev/null 2>&1; then exists=true; else exists=false; fi
+          { echo "ref=$ref"; echo "exists=$exists"; } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      # Published here, the image is pulled by later runs; run-benchmarks.sh pulls it from ghcr for this one.
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-benchmark/docker
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.image.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
       - uses: ./.github/actions/setup-maven
         if: startsWith(matrix.language, 'juno-')
         with:
