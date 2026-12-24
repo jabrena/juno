@@ -42,26 +42,29 @@ def connect(deadline):
     raise TimeoutError("QEMU serial socket never opened")
 
 
-def read_until(connection, marker, deadline, echo):
+def read_until(connection, marker, deadline):
+    """Reads and echoes the UART until marker arrives. In the raw REPL a program that ends or raises prints "\x04>"
+    after its output, so that fails at once instead of waiting for the deadline."""
     received = b""
     while marker not in received:
         if time.monotonic() > deadline:
-            raise TimeoutError("timed out waiting for %r; got %r" % (marker, received[-400:]))
+            raise TimeoutError("timed out waiting for %r" % marker)
         try:
             chunk = connection.recv(4096)
         except socket.timeout:
             continue
         if not chunk:
-            raise ConnectionError("QEMU closed the serial port; got %r" % received[-400:])
-        if echo:
-            sys.stdout.write(chunk.decode("utf-8", "replace"))
-            sys.stdout.flush()
+            raise ConnectionError("QEMU closed the serial port")
+        sys.stdout.write(chunk.decode("utf-8", "replace").replace("\x04", "<EOT>"))
+        sys.stdout.flush()
         received += chunk
+        if marker != b"OK" and b"\x04>" in received:
+            raise RuntimeError("the program ended before %r" % marker)
     return received
 
 
 def main():
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 3600
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 1800
     deadline = time.monotonic() + limit
     directory = tempfile.mkdtemp()
     qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", "esp32", "-display", "none", "-monitor", "none",
@@ -70,21 +73,24 @@ def main():
                              "-drive", "file=%s,if=mtd,format=raw" % flash_image(directory)])
     try:
         connection = connect(time.monotonic() + 30)
-        read_until(connection, b">>> ", time.monotonic() + 120, echo=True)
+        read_until(connection, b">>> ", time.monotonic() + 120)
+        print("\n[run-micropython] entering the raw REPL", flush=True)
         connection.sendall(b"\r\x03\x03\x01")
-        read_until(connection, b"raw REPL; CTRL-B to exit\r\n>", time.monotonic() + 30, echo=False)
+        read_until(connection, b"raw REPL; CTRL-B to exit\r\n>", time.monotonic() + 30)
         with open(SCRIPT, "rb") as source:
             code = source.read()
-        for offset in range(0, len(code), 256):
-            connection.sendall(code[offset:offset + 256])
-            time.sleep(0.01)
+        print("\n[run-micropython] sending main.py (%d bytes)" % len(code), flush=True)
+        # Small chunks with a pause: the raw REPL has no flow control, and a lost byte leaves it waiting silently.
+        for offset in range(0, len(code), 64):
+            connection.sendall(code[offset:offset + 64])
+            time.sleep(0.05)
         connection.sendall(b"\x04")
-        read_until(connection, b"OK", time.monotonic() + 30, echo=False)
-        print()
-        read_until(connection, b"gpio-frequency", deadline, echo=True)
-        read_until(connection, b"\n", deadline, echo=True)
+        read_until(connection, b"OK", time.monotonic() + 60)
+        print("\n[run-micropython] main.py accepted, running", flush=True)
+        read_until(connection, b"gpio-frequency", deadline)
+        read_until(connection, b"\n", deadline)
         return 0
-    except (TimeoutError, ConnectionError) as failure:
+    except (TimeoutError, ConnectionError, RuntimeError) as failure:
         print("run-micropython.py: %s" % failure, file=sys.stderr)
         return 1
     finally:
