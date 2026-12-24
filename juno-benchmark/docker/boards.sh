@@ -55,10 +55,11 @@ board_settings() {
             QEMU_ARGS="-m 8M -global driver=ssi_psram,property=is_octal,value=true"
             FLASH_MIB=16
             LED_GPIO=13
-            # No flash-mode menu on this board: DIO is set through the build properties (QEMU fails QIO's QIE bit).
+            # The core's own QIO boot with octal PSRAM (qio_opi), as the Nano ESP32 boots under QEMU: forcing DIO
+            # selects the dio_opi libraries, which crash QEMU itself right after the second-stage bootloader.
             FQBN=esp32:esp32:lilygo_t_display_s3
             SKETCH_EXTRA=/harness/emulator_adc.cpp
-            ARDUINO_PROPERTIES="$DIO_PROPERTIES $ADC_PROPERTIES"
+            ARDUINO_PROPERTIES="$ADC_PROPERTIES"
             NANOFRAMEWORK_FIRMWARE=ESP32_S3_OCTAL
             ;;
         m5stack-chain-captain)
