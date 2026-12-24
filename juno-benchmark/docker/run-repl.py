@@ -6,9 +6,8 @@ Usage (inside juno-benchmark/micropython or juno-benchmark/espruino, with the pr
 Boots the interpreter's firmware with its UART on a TCP socket, waits for the prompt, sends the program and copies
 the output to stdout until the round's last line ("gpio-frequency"). The board's LED GPIO is defined ahead of the
 program (LED_PIN, BENCHMARK_LED_PIN). The QEMU machine, PSRAM, flash size and LED come from boards.sh. MicroPython
-runs only on the classic ESP32: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not model. Espruino's
-ESP32-S3 firmware registers the USB serial/JTAG console too (QEMU models that port only on the ESP32-C3), so on those
-boards the run shows whether its console still reaches UART0.
+runs only on the classic ESP32: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not model. Espruino
+runs on every ESP32 board, from the Bluetooth-less builds of the espruino image (docker/Dockerfile), consoles on UART0.
 """
 import shutil
 import socket
@@ -32,9 +31,9 @@ class Interpreter:
 MICROPYTHON = Interpreter(b">>> ", "/src/main.py", {"esp32": ["0x1000=/opt/firmware/micropython.bin"]},
                           [b"\x04>", b"Traceback"])
 ESPRUINO = Interpreter(b"\n>", "/src/main.js",
-                       {"esp32": ["0x1000=/opt/firmware/bootloader.bin",
-                                  "0x8000=/opt/firmware/partitions_espruino.bin",
-                                  "0x10000=/opt/firmware/espruino_esp32.bin"],
+                       {"esp32": ["0x1000=/opt/firmware/esp32/bootloader.bin",
+                                  "0x8000=/opt/firmware/esp32/partition-table.bin",
+                                  "0x10000=/opt/firmware/esp32/espruino-esp32.bin"],
                         "esp32s3": ["0x0=/opt/firmware/esp32s3/bootloader.bin",
                                     "0x8000=/opt/firmware/esp32s3/partition-table.bin",
                                     "0x10000=/opt/firmware/esp32s3/espruino-esp32s3.bin"]},
@@ -129,7 +128,7 @@ def main():
     image = directory + "/flash.bin"
     subprocess.run([sys.executable, "/benchmark/pad-flash.py", image, settings["FLASH_MIB"]]
                    + interpreter.flash_parts[settings["CHIP"]], check=True)
-    # The board's PSRAM (QEMU_ARGS): Espruino's ESP32 firmware panics without it.
+    # The board's PSRAM, as QEMU_ARGS in boards.sh.
     qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", settings["MACHINE"]] + settings["QEMU_ARGS"].split()
                             + ["-display", "none", "-monitor", "none",
                                "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT,

@@ -243,7 +243,7 @@ board_table() {
     row "$directory/juno-asm.log" Java "Juno $juno_version, ASM backend"
     row "$directory/juno-llvm.log" Java "Juno $juno_version, LLVM backend"
     row "$directory/micropython.log" MicroPython "MicroPython v1.26.0"
-    row "$directory/espruino.log" JavaScript "Espruino 2v29"
+    row "$directory/espruino.log" JavaScript "Espruino 2v29 (no Bluetooth)"
     row "$directory/nanoframework.log" "C#" "nanoFramework 1.18 (ESP32 firmware)"
 }
 
