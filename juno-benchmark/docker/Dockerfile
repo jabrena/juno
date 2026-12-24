@@ -76,13 +76,14 @@ RUN curl -fsSL --compressed -o /tmp/nf.vsix \
     && mkdir -p /opt/nanoframework \
     && mv '/tmp/vsix/$MSBuild/nanoFramework/v1.0' /opt/nanoframework/v1.0 \
     && rm -rf /tmp/nf.vsix /tmp/vsix
-# The extension's metadata processor task targets .NET Framework; its .NET build comes from NuGet.
-ARG MDP_VERSION=4.0.0-preview.156
-ARG MDP_SHA256=1e2ba48e4fde1dd7b2129d57060cff17007cfdf2df5d213c396dff22660a454f
+# The extension's metadata processor task targets .NET Framework; its .NET build comes from NuGet, from the 3.x line the
+# extension's targets are written for (4.0 dropped parameters such as ExcludeClassByName).
+ARG MDP_VERSION=3.0.104
+ARG MDP_SHA256=6a8094471f345858fbbefe4fbae2e9cc2f84e1c80201879dde64873875c6337f
 RUN curl -fsSL -o /tmp/mdp.nupkg \
         "https://api.nuget.org/v3-flatcontainer/nanoframework.tools.metadataprocessor.msbuildtask/${MDP_VERSION}/nanoframework.tools.metadataprocessor.msbuildtask.${MDP_VERSION}.nupkg" \
     && echo "${MDP_SHA256}  /tmp/mdp.nupkg" | sha256sum -c - \
-    && unzip -q /tmp/mdp.nupkg 'tasks/net10.0/*' -d /opt/nanoframework/mdp \
+    && unzip -q /tmp/mdp.nupkg 'lib/net6.0/*' -d /opt/nanoframework/mdp \
     && rm /tmp/mdp.nupkg
 # The packages LoopAndGpioBenchmark.nfproj references (its packages.config), restored where its HintPaths point.
 COPY fetch-nuget.sh /harness/

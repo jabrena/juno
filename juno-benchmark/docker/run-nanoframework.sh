@@ -10,7 +10,7 @@ ln -s /opt/nanoframework/packages /tmp/solution/packages
 cd /tmp/solution/LoopAndGpioBenchmark
 dotnet msbuild LoopAndGpioBenchmark.nfproj -nologo -p:Configuration=Release \
     -p:NanoFrameworkProjectSystemPath=/opt/nanoframework/v1.0/ \
-    -p:NF_MDP_MSBUILDTASK_PATH=/opt/nanoframework/mdp/tasks/net10.0 >&2
+    -p:NF_MDP_MSBUILDTASK_PATH=/opt/nanoframework/mdp/lib/net6.0 >&2
 packages=/opt/nanoframework/packages
 timeout -k 5 "$limit" nanoclr run --assemblies \
     "$packages/nanoFramework.CoreLibrary.1.17.11/lib/mscorlib.pe" \
