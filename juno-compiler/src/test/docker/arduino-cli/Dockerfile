@@ -26,10 +26,12 @@ RUN case "$(dpkg --print-architecture)" in \
 ARG CORE=arduino:renesas_uno
 ARG AVR_CORE=arduino:avr
 ARG ESP32_CORE=arduino:esp32
-ARG M5STACK_ESP32_CORE=m5stack:esp32
+# The ESP32 cores are pinned to the versions the Xtensa image and core-drift-baselines.txt use: unpinned, esp32:esp32 4.0.0
+# arrived with a rebuild, without the BLE library the shims include.
+ARG M5STACK_ESP32_CORE=m5stack:esp32@3.3.10
 ARG M5STACK_PACKAGE_INDEX_URL=https://static-cdn.m5stack.com/resource/arduino/package_m5stack_index.json
 # The AI Thinker ESP32-CAM targets Espressif's own esp32:esp32 core, which Espressif publishes on its index.
-ARG ESPRESSIF_CORE=esp32:esp32
+ARG ESPRESSIF_CORE=esp32:esp32@3.3.12
 ARG ESPRESSIF_PACKAGE_INDEX_URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
 # The Raspberry Pi Pico 2 W targets Earle Philhower's arduino-pico rp2040:rp2040 core, published on its own index.
 ARG PICO_CORE=rp2040:rp2040@6.3.2
@@ -47,8 +49,8 @@ RUN arduino-cli core update-index \
 # see juno-site/src/main/resources/content/hid.md.
 RUN arduino-cli lib install Mouse
 
-# Libraries the generated shims include for the Servo and SdCard APIs.
-RUN arduino-cli lib install Servo SdFat
+# Libraries the generated shims include for the Servo, SdCard and Bluetooth LE APIs.
+RUN arduino-cli lib install Servo SdFat ArduinoBLE
 
 # The Cardputer facade uses its official library for the built-in display and keyboard. Pin M5GFX after resolving
 # dependencies because 0.2.34 does not compile with the current M5Stack ESP32 core, while 0.2.31 satisfies
