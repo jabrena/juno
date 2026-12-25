@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
@@ -1204,9 +1205,9 @@ class GeneratedAsmToolchainTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    @DisplayName("Nano IR uses physical analog pins and preserves its configured carrier duty")
-    void shouldMapNanoInfraredPinsAndPreserveCarrierDuty(boolean gpioNumbers) throws Exception {
+    @CsvSource({"false, 2", "true, 2", "false, 3", "true, 3"})
+    @DisplayName("Nano IR uses physical analog pins and preserves its configured carrier duty on either ESP32 core API")
+    void shouldMapNanoInfraredPinsAndPreserveCarrierDuty(boolean gpioNumbers, int coreMajor) throws Exception {
         String compiler = availableCppCompiler();
         Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
         String gpioHarness = Files.readString(Path.of("src/test/resources/harness/esp32-gpio-harness.cpp"));
@@ -1214,7 +1215,7 @@ class GeneratedAsmToolchainTest {
         String infrared = Files.readString(Path.of("src/main/resources/runtime/common/infrared.cpp"));
         String harness = Files.readString(Path.of("src/test/resources/harness/esp32-infrared-harness.cpp"));
         String source = "#define BOARD_HAS_PIN_REMAP\n#define ARDUINO_ARCH_ESP32\n#define GPIO_NUMBERS "
-                + (gpioNumbers ? 1 : 0) + "\n"
+                + (gpioNumbers ? 1 : 0) + "\n#define ESP_ARDUINO_VERSION_MAJOR " + coreMajor + "\n"
                 + gpioHarness.substring(0, gpioHarness.indexOf("int main()"))
                         .replace("// ESP32_CORE_GLUE", gpioRuntime)
                 + harness.replace("// INFRARED_RUNTIME", infrared);
