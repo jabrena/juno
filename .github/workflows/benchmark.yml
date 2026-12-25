@@ -1,10 +1,11 @@
 name: Benchmark
 
 # The cross-language loop and GPIO benchmark (juno-benchmark, issue #690): one job per language runs it on every
-# emulated Juno board that language supports (five ESP32 boards on QEMU, the UNO R3 on simavr), and the report job
-# publishes one results table per board as the run's summary.
+# emulated Juno board that language supports (five ESP32 and three Cortex-M boards on QEMU, the UNO R3 on simavr), and
+# the report job publishes one results table per board as the run's summary.
 #
-# Images: the Juno and C++ (Arduino) languages build ESP32 sketches in the juno-xtensa image maven.yaml publishes, and
+# Images: the Juno and C++ (Arduino) languages build ESP32 sketches in the juno-xtensa image maven.yaml publishes and
+# Cortex-M ones in its juno-qemu image, and
 # juno-llvm takes esp-clang and avr-clang from its juno-llvm and juno-llvm-avr images; maven.yaml passes those
 # references when it calls this workflow, otherwise they are derived with maven-images.yml's digest formula. The other
 # toolchains (and the UNO R3's Arduino core) are docker/Dockerfile targets, published to ghcr by the job that needs
@@ -13,6 +14,10 @@ on:
   workflow_call:
     inputs:
       xtensa_image:
+        required: false
+        type: string
+        default: ''
+      qemu_image:
         required: false
         type: string
         default: ''
@@ -56,6 +61,7 @@ jobs:
     outputs:
       template: ${{ steps.refs.outputs.template }}
       xtensa: ${{ steps.refs.outputs.xtensa }}
+      qemu: ${{ steps.refs.outputs.qemu }}
       llvm: ${{ steps.refs.outputs.llvm }}
       llvm_avr: ${{ steps.refs.outputs.llvm_avr }}
     steps:
@@ -63,6 +69,7 @@ jobs:
       - id: refs
         env:
           XTENSA_INPUT: ${{ inputs.xtensa_image }}
+          QEMU_INPUT: ${{ inputs.qemu_image }}
           LLVM_INPUT: ${{ inputs.llvm_image }}
           LLVM_AVR_INPUT: ${{ inputs.llvm_avr_image }}
         run: |
@@ -74,11 +81,13 @@ jobs:
           xtensa_dir=juno-compiler/src/test/docker/xtensa
           xtensa="ghcr.io/$owner/juno-xtensa:sha-$(digest "$xtensa_dir/Dockerfile" "$xtensa_dir/emulator_adc.cpp" \
             "$xtensa_dir/merge_flash.sh" "$xtensa_dir/run.sh" "$xtensa_dir/variant.cpp")"
+          qemu="ghcr.io/$owner/juno-qemu:sha-$(digest juno-compiler/src/test/docker/qemu)"
           llvm="ghcr.io/$owner/juno-llvm:sha-$(digest juno-compiler/src/test/docker/llvm)"
           llvm_avr="ghcr.io/$owner/juno-llvm-avr:sha-$(digest juno-compiler/src/test/docker/llvm-avr)"
           {
             echo "template=$template"
             echo "xtensa=${XTENSA_INPUT:-$xtensa}"
+            echo "qemu=${QEMU_INPUT:-$qemu}"
             echo "llvm=${LLVM_INPUT:-$llvm}"
             echo "llvm_avr=${LLVM_AVR_INPUT:-$llvm_avr}"
           } >> "$GITHUB_OUTPUT"
@@ -93,9 +102,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Each language runs on every board it supports (run-benchmarks.sh lists them): the five ESP32 boards on QEMU
-        # and the UNO R3 on simavr. Espruino and nanoFramework have no job: their firmware runs the program on none of
-        # them. Each job publishes only the docker/Dockerfile target it needs, so a language starts as soon as its own
+        # Each language runs on every board it supports (run-benchmarks.sh lists them): the ESP32 and Cortex-M
+        # boards on QEMU and the UNO R3 on simavr. Espruino and nanoFramework have no job: their firmware runs the
+        # program on none of them. Each job publishes only the docker/Dockerfile target it needs, so a language starts as soon as its own
         # toolchain is ready instead of waiting for the slowest image.
         include:
           - { language: juno-asm, target: avr }
@@ -108,6 +117,7 @@ jobs:
           - { language: micropython, target: micropython }
     env:
       JUNO_XTENSA_IMAGE: ${{ needs.refs.outputs.xtensa }}
+      JUNO_QEMU_IMAGE: ${{ needs.refs.outputs.qemu }}
       BENCHMARK_IMAGE_TEMPLATE: ${{ needs.refs.outputs.template }}
     steps:
       - uses: actions/checkout@v7

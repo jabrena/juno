@@ -1,18 +1,17 @@
 #!/bin/sh
-# The benchmark's boards: every Juno board that an emulator runs with a real clock. Sourced by the runners:
+# The benchmark's boards: every Juno board, each on the emulator that runs its CPU. Sourced by the runners:
 #   . /benchmark/boards.sh && board_settings <board id>
-# sets CHIP (esp32s3, esp32 or avr), LED_GPIO (Juno's builtin LED, Esp32CoreRuntime) and, for the ESP32 boards on
+# sets CHIP (esp32s3, esp32, avr or arm), LED_GPIO (Juno's builtin LED; not for arm) and, for the ESP32 boards on
 # Espressif's QEMU, MACHINE, QEMU_ARGS, TIMER, FLASH_MIB, BOOTLOADER_OFFSET; plus the Arduino core's FQBN,
 # ARDUINO_PROPERTIES, SKETCH_EXTRA (a file copied into the sketch), LIBRARIES (installed before the build) and
 # NANOFRAMEWORK_FIRMWARE (the nanoFramework image matching the board's chip and PSRAM). The ESP32 settings follow
 # juno-compiler/src/test/docker/xtensa/run.sh, the conformance harness. The UNO R3 runs on simavr, which simulates the
-# ATmega328P cycle by cycle at the board's 16 MHz. The UNO R4 WiFi, Portenta H7 and Pico 2 W have no emulator for
-# their board, so they are not here (run-benchmarks.sh still lists them in its coverage table).
-BOARDS="arduino-nano-esp32 m5stack-cardputer lilygo-t-display-s3 m5stack-chain-captain ai-thinker-esp32-cam
-    arduino-uno-r3"
-# Every Juno board, for the coverage table.
-JUNO_BOARDS="$BOARDS arduino-uno-r4-wifi arduino-portenta-h7 raspberry-pi-pico-2-w"
+# ATmega328P cycle by cycle at the board's 16 MHz. No emulator models the UNO R4 WiFi, Portenta H7 or Pico 2 W: MACHINE
+# is the QEMU machine with the board's Cortex-M CPU, and the FQBN the emulated Arduino platform of the Thumb-2
+# conformance harness (juno-compiler/src/test/docker/qemu), whose run.sh holds the same machines.
 ESP32_BOARDS="arduino-nano-esp32 m5stack-cardputer lilygo-t-display-s3 m5stack-chain-captain ai-thinker-esp32-cam"
+ARM_BOARDS="arduino-uno-r4-wifi arduino-portenta-h7 raspberry-pi-pico-2-w"
+BOARDS="$ESP32_BOARDS arduino-uno-r3 $ARM_BOARDS"
 
 # ESP-IDF 5 calibrates the ADC at start-up and waits for an event QEMU never raises: the sketch's SKETCH_EXTRA shim
 # replaces the calibration.
@@ -89,6 +88,21 @@ board_settings() {
             CHIP=avr
             LED_GPIO=13
             FQBN=arduino:avr:uno
+            ;;
+        arduino-uno-r4-wifi)
+            CHIP=arm
+            MACHINE=mps2-an386
+            FQBN=juno:emulated:arduino-uno-r4-wifi
+            ;;
+        arduino-portenta-h7)
+            CHIP=arm
+            MACHINE=mps2-an500
+            FQBN=juno:emulated:arduino-portenta-h7
+            ;;
+        raspberry-pi-pico-2-w)
+            CHIP=arm
+            MACHINE=mps2-an505
+            FQBN=juno:emulated:raspberry-pi-pico-2-w
             ;;
         *)
             echo "boards.sh: unsupported board '$1'" >&2

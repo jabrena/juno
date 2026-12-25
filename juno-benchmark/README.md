@@ -7,7 +7,7 @@ same workloads has its own folder:
 | Folder | Language | Platform |
 |---|---|---|
 | `Juno/` | Java | Juno (Maven module `juno-benchmark`), ASM and LLVM backends |
-| `CPP-Arduino/` | C++ | the Arduino core Juno's ESP32 programs build on |
+| `CPP-Arduino/` | C++ | the Arduino core Juno's programs build on |
 | `C-IDF/` | C | ESP-IDF v5.5 |
 | `Rust/` | Rust | esp-hal 1.2 (no_std) |
 | `TinyGo/` | Go | TinyGo 0.45 |
@@ -50,7 +50,7 @@ juno-benchmark/run-benchmarks.sh juno-asm juno-llvm cpp-arduino c-idf rust tinyg
 juno-benchmark/run-benchmarks.sh --boards "arduino-nano-esp32 arduino-uno-r3" juno-asm   # only some boards
 ```
 
-Each language runs on every Juno board it supports that an emulator runs with a real clock (`docker/boards.sh`):
+Each language runs on every Juno board it supports under emulation (`docker/boards.sh`):
 
 | Board | Emulator | Languages |
 |---|---|---|
@@ -60,13 +60,19 @@ Each language runs on every Juno board it supports that an emulator runs with a 
 | M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
 | AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
+| Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno (ASM), C++ |
+| Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno (ASM), C++ |
+| Raspberry Pi Pico 2 W (Cortex-M33) | QEMU `mps2-an505` | Juno (ASM), C++ |
 
-The UNO R4 WiFi, Portenta H7 and Pico 2 W have no emulator for their board (Juno's Cortex-M QEMU harness stubs the
-clock), so they are not benchmarked here. Each language drives the LED Juno uses on the board.
+On the ESP32 boards and the UNO R3, each language drives the LED Juno uses on the board. No emulator models the last
+three boards, so their sketches build for the small Arduino platform of Juno's Thumb-2 conformance harness
+(`juno-compiler/src/test/docker/qemu`), not for the board's own core. Its machines share only the board's CPU: the
+pins are kept in memory and the clock counts instructions.
 
 - **Juno and C++** build ESP32 sketches in the `juno-xtensa` image, the conformance harness that `maven.yaml`
   publishes (`JUNO_XTENSA_IMAGE`; built locally when unset), and UNO R3 sketches in the `avr` target of
-  `docker/Dockerfile`. `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and
+  `docker/Dockerfile`. The Cortex-M boards use the `juno-qemu` image (`JUNO_QEMU_IMAGE`; built locally when unset).
+  `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and
   `JUNO_AVR_LLVM_HOME` (avr-clang) for the UNO R3.
 - **C, Rust, TinyGo and MicroPython** run in the targets of `docker/Dockerfile`
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
@@ -89,15 +95,20 @@ clock), so they are not benchmarked here. Each language drives the LED Juno uses
   (`0x60033c00`), which QEMU does not model, and the ESP32-S3 firmware prints nothing on UART0 after the bootloader.
   `run-benchmarks.sh --boards "<id>" nanoframework` runs it again, to try another firmware.
 
-QEMU runs on the host CPU: those times compare the implementations with each other on one host, not with a real
+QEMU runs the ESP32 boards on the host CPU: those times compare the implementations with each other on one host, not with a real
 board, and QEMU does not model what tells boards of the same chip apart (clock, flash cache, PSRAM). simavr
 simulates the ATmega328P cycle by cycle at 16 MHz, so the UNO R3 times are the board's own.
 
+On the UNO R4 WiFi, Portenta H7 and Pico 2 W the clock advances 16 ns per executed instruction, so a time is an
+instruction count (milliseconds x 62,500) and is the same on every run and host. It compares implementations on one
+board. It says nothing about the board's speed: a 480 MHz Portenta H7 and a 48 MHz UNO R4 advance at the same rate, and
+the GPIO frequency is the cost of the call, not of a pin. Run the benchmark on the board for real timings.
+
 The `Benchmark` GitHub Actions workflow (`.github/workflows/benchmark.yml`) runs each language in its own job, on every
 board it supports, each board in its own folded section of the job log. The run's summary starts with a coverage table
-(every language against all nine Juno boards: passed, failed, not supported, or no emulator), then one results table
+(every language against all nine Juno boards: passed, failed or not supported), then one results table
 per board. It runs on pull requests that change this
-folder, on demand, and nightly from `maven.yaml`, which passes it the `juno-xtensa`, `juno-llvm` and `juno-llvm-avr`
+folder, on demand, and nightly from `maven.yaml`, which passes it the `juno-xtensa`, `juno-qemu`, `juno-llvm` and `juno-llvm-avr`
 images it has just published. The other toolchain images are published to ghcr under a tag derived from
 `docker/Dockerfile`, so later runs pull them.
 
