@@ -74,17 +74,21 @@ The following profiles are declared in this project. Activate them with `-P <pro
 | `site` (root `pom.xml`, `juno-site/pom.xml`) | `./mvnw clean verify -P site` | manual |
 | `arduino-cli` (`juno-compiler/pom.xml`, `juno-examples/pom.xml`) | `./mvnw -pl juno-compiler -am -Parduino-cli verify` | manual (needs Docker) |
 | `qemu` (`juno-compiler/pom.xml`) | `./mvnw -pl juno-compiler -am -Pqemu verify` | manual (needs Docker) |
+| `simavr` (`juno-compiler/pom.xml`) | `./mvnw -pl juno-compiler -am -Psimavr verify` | manual (needs Docker) |
+| `xtensa` (`juno-compiler/pom.xml`) | `./mvnw -pl juno-compiler -am -Pxtensa verify` | manual (needs Docker) |
 
 The Docker profiles run end-to-end tests with Testcontainers:
 
 - `arduino-cli` in `juno-compiler` compiles the small API and shield fixtures in `juno-compiler/src/test/arduino/programs`
-  for each board they declare (UNO R4 WiFi and UNO Q) with the real `arduino-cli`.
+  for each board they declare with the real `arduino-cli`.
 - `arduino-cli` in `juno-examples` compiles the Java, Kotlin, Scala and Clojure language examples for each board their
   `@Board` annotation declares (every supported board when none) with the real `arduino-cli`. To run only these, pass
   `-Dit.test=LanguageExamplesArduinoCliIT -Dfailsafe.failIfNoSpecifiedTests=false`, which skips the fixture tests. Add
   `-Djuno.language=java`, `kotlin`, `scala` or `clojure` to compile only that language; omitting it compiles all four.
-- `qemu` runs the language fixtures in `juno-compiler/src/test/qemu/programs` on QEMU (Cortex-M4) and compares their serial
-  output with a JVM run of the same source.
+- `qemu` runs the language fixtures in `juno-compiler/src/test/qemu/programs` on QEMU and compares their serial output with
+  a JVM run of the same source, for the UNO R4 WiFi (Cortex-M4), Portenta H7 (M7, no threaded programs) and Pico 2 W
+  (M33). `-Djuno.qemuBoard=<id>` runs one board.
+- `simavr` does the same for the UNO R3, and `xtensa` for the ESP32 board selected with `-Djuno.xtensaBoard=<id>`.
 
 The GitHub Actions workflow runs the emulator profiles as separate jobs when the change selector requests full
 coverage. A preceding image phase publishes immutable, content-hashed Arduino CLI and QEMU toolchains to GHCR,

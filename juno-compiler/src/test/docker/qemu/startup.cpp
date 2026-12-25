@@ -5,8 +5,8 @@
 
 extern "C" {
 extern uint32_t _sbss, _ebss, _estack;
-// mps2-an386's CPU clock; the R4 thread port programs SysTick from it.
-uint32_t SystemCoreClock = 25000000u;
+// The emulated machine's CPU clock; the R4 and Pico 2 W thread ports program SysTick from it.
+uint32_t SystemCoreClock = JUNO_CLOCK_HZ;
 void JUNO_ENTRY(void);
 void __libc_init_array(void);
 
@@ -48,7 +48,7 @@ __attribute__((weak)) void yield(void) {
 __attribute__((weak)) void SysTick_Handler(void) {}
 
 void Reset_Handler(void) {
-  // CP10/CP11 full access: the shim is built hard-float, exactly like the UNO R4 core.
+  // CP10/CP11 full access: every board's core builds its shim for the FPU.
   *reinterpret_cast<volatile uint32_t*>(0xE000ED88) |= 0xFu << 20;
   __asm__ volatile("dsb\n isb");
   for (uint32_t* word = &_sbss; word < &_ebss; ++word) *word = 0;

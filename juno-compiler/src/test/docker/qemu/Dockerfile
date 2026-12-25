@@ -1,4 +1,4 @@
-# Runs Juno-generated Thumb-2 under QEMU (Cortex-M4, mps2-an386), for QemuRunIT
+# Runs Juno-generated Thumb-2 under QEMU (an MPS2 machine with the board's Cortex-M4, M7 or M33), for QemuRunIT
 # (./mvnw -pl juno-compiler -am -Pqemu verify). The image carries a tiny bare-metal harness instead of
 # the Arduino core: see run.sh, startup.cpp and Arduino.h. QemuRunIT retains the named image so Docker can
 # reuse this toolchain layer across Maven JVMs; harness-only changes rebuild only the small COPY layer below.

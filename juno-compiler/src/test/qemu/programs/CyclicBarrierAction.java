@@ -2,6 +2,7 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 import java.util.concurrent.CyclicBarrier;
@@ -11,7 +12,7 @@ import java.util.concurrent.CyclicBarrier;
  * three trips, and the action runs exactly once per trip, on whichever thread arrives last. The count of trips is 3
  * whatever the order of arrivals.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
 public final class CyclicBarrierAction {
     static int trips;
     static final CyclicBarrier BARRIER = new CyclicBarrier(2, () -> trips++);

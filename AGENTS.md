@@ -163,9 +163,12 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # arduino-cli inside Docker (Testcontainers; needs Docker)
 ./mvnw -pl juno-compiler -am -Parduino-cli verify
 
-# Run core-feature programs under QEMU (Cortex-M4) in Docker and compare their
-# serial output with an OpenJDK run of the same source (Testcontainers; needs Docker; models no hardware)
+# Run core-feature programs in Docker and compare their serial output with an OpenJDK run of the same source
+# (Testcontainers; needs Docker): the Thumb-2 boards under QEMU, each on a machine with its CPU (-Djuno.qemuBoard=<id>
+# runs one; models no hardware), the UNO R3 on simavr, and one ESP32 board per run on Espressif's QEMU
 ./mvnw -pl juno-compiler -am -Pqemu verify
+./mvnw -pl juno-compiler -am -Psimavr verify
+./mvnw -pl juno-compiler -am -Pxtensa verify -Djuno.xtensaBoard=lilygo-t-display-s3
 
 # Flash the generated program; auto-detects one matching board, or accepts -Djuno.port=<PORT>
 ./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi

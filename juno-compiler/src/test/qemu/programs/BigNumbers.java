@@ -1,7 +1,9 @@
 package demo;
 
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -9,7 +11,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 
 /** BigInteger, BigDecimal and MathContext: arithmetic, rounding, text, comparisons and exceptions. */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class})
 public final class BigNumbers {
     private static final BigDecimal TWO_AND_A_HALF = new BigDecimal("2.5");
 

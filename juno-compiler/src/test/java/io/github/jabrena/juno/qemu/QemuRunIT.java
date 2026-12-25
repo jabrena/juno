@@ -1,8 +1,10 @@
 package io.github.jabrena.juno.qemu;
 
+import io.github.jabrena.juno.CompilationRequest;
 import io.github.jabrena.juno.CompilationResult;
 import io.github.jabrena.juno.CompilerTestSupport;
 import io.github.jabrena.juno.JunoCompiler;
+import io.github.jabrena.juno.RuntimeConfig;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.conformance.ConformanceWorkspace;
@@ -37,9 +39,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Runs Juno-generated Thumb-2 code instead of only compiling it: each program is compiled by Juno for a board,
- * assembled with the shim against a bare-metal harness, executed under QEMU (Cortex-M4, {@code mps2-an386}), and
- * its serial output compared with what the very same source prints on OpenJDK. This catches bugs that only exist
- * in the compiled code (calling convention, frame layout, garbage collection, exception unwinding), which neither
+ * assembled with the shim against a bare-metal harness, executed under QEMU on a machine with the board's CPU
+ * (Cortex-M4 for the UNO R4 WiFi, M7 for the Portenta H7, M33 for the Pico 2 W; see {@code run.sh}), and its serial
+ * output compared with what the very same source prints on OpenJDK. This catches bugs that only exist in the compiled
+ * code (calling convention, frame layout, garbage collection, exception unwinding), which neither
  * the IR tests nor an {@code arduino-cli} compile can see. QEMU runs with {@code -icount}, so the preemption tick of a
  * threaded program strikes at the same instructions every run and a failure under preemption reproduces exactly.
  *
@@ -49,7 +52,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>Programs live in {@code src/test/qemu/programs}; the OpenJDK side shadows {@code Serial} with
  * {@code src/test/qemu/openjdk}. The harness (stub {@code Arduino.h}, startup code, {@code run.sh}) is baked into
  * the image built from {@code src/test/docker/qemu/Dockerfile}. It models no hardware, so it covers language and
- * runtime behavior only. Opt-in: {@code ./mvnw -pl juno-compiler -am -Pqemu verify}. Skipped when Docker is not available.
+ * runtime behavior only. The dual-core boards run on one carrier, the machines having one core. The Portenta H7 runs no
+ * threaded program: its threads are Mbed OS threads, and the harness has no Mbed OS. Opt-in:
+ * {@code ./mvnw -pl juno-compiler -am -Pqemu verify}, for one board with {@code -Djuno.qemuBoard=<id>}. Skipped when Docker is not available.
  */
 @Tag("qemu")
 @Testcontainers(disabledWithoutDocker = true)
@@ -63,6 +68,11 @@ class QemuRunIT {
     private static final ProgramDirectory PROGRAMS = new ProgramDirectory(QEMU.resolve("programs"));
     /** Programs whose output differs from OpenJDK because of a known compiler bug, with the reason. */
     private static final Map<String, String> KNOWN_GAPS = Map.of();
+    /** The one board this run claims with {@code -Djuno.qemuBoard=<id>}, so CI runs each in its own job; none: all. */
+    private static final Optional<Board> ONLY = Optional.ofNullable(System.getProperty("juno.qemuBoard"))
+            .filter(id -> !id.isBlank()).map(Board::fromId);
+    private static final RuntimeConfig ONE_CARRIER =
+            RuntimeConfig.of(Optional.empty(), Optional.empty(), Optional.of("1"));
     private static final String PUBLISHED_IMAGE = System.getProperty("juno.qemuImage", "").trim();
 
     @Container
@@ -107,7 +117,8 @@ class QemuRunIT {
     }
 
     private static Stream<Board> thumb2Boards() {
-        return Stream.of(Board.values()).filter(board -> board.core().architecture() == Architecture.THUMB2);
+        return Stream.of(Board.values()).filter(board -> board.core().architecture() == Architecture.THUMB2)
+                .filter(board -> ONLY.map(board::equals).orElse(true));
     }
 
     @ParameterizedTest(name = "{0} ({1})")
@@ -141,8 +152,9 @@ class QemuRunIT {
         Path directory = WORKSPACE.generated(board, mainClass);
         Files.createDirectories(directory);
         long start = System.nanoTime();
-        CompilationResult result = new JunoCompiler().compileTo(classpath, mainClass,
-                directory.resolve("program.S"), directory.resolve("shim.cpp"), false, Optional.of(board.id()));
+        CompilationResult result = new JunoCompiler().compileTo(
+                new CompilationRequest(classpath, mainClass, false, Optional.of(board.id()), ONE_CARRIER),
+                directory.resolve("program.S"), directory.resolve("shim.cpp"));
         LOG.info("[{} / {}] Juno compile done in {} ms", mainClass, board.id(), millisSince(start));
         start = System.nanoTime();
         String work = "/work/" + board.id() + "/" + simpleName;
@@ -154,9 +166,10 @@ class QemuRunIT {
         LOG.info("[{} / {}] copied to container in {} ms; running run.sh (gcc build + QEMU)", mainClass,
                 board.id(), millisSince(start));
         start = System.nanoTime();
-        var run = QEMU_RUNNER.execInContainer("/harness/run.sh", work, result.entryPointSymbol());
+        var run = QEMU_RUNNER.execInContainer("/harness/run.sh", work, result.entryPointSymbol(), board.id());
         LOG.info("[{} / {}] run.sh exit {} in {} ms", mainClass, board.id(), run.getExitCode(), millisSince(start));
-        WORKSPACE.writeEmulatorLog(board, mainClass, "/harness/run.sh " + work + " " + result.entryPointSymbol(),
+        WORKSPACE.writeEmulatorLog(board, mainClass, "/harness/run.sh " + work + " " + result.entryPointSymbol()
+                        + " " + board.id(),
                 run.getStdout(), run.getStderr());
         assertThat(run.getExitCode()).as("build and run %s on %s:%n%s%s", mainClass, board.displayName(),
                 run.getStdout(), run.getStderr()).isZero();

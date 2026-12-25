@@ -10,12 +10,17 @@
 
 extern "C" void juno_harness_write(const char* text);
 extern "C" [[noreturn]] void juno_harness_exit(int code);
+extern "C" void yield(void);
 
-constexpr int LOW = 0;
-constexpr int HIGH = 1;
-constexpr int INPUT = 0;
-constexpr int OUTPUT = 1;
-constexpr int INPUT_PULLUP = 2;
+// The pin types of ArduinoCore-API, which the Mbed core's pinMode takes.
+typedef uint8_t pin_size_t;
+enum PinStatus { LOW = 0, HIGH = 1 };
+enum PinMode { INPUT = 0, OUTPUT = 1, INPUT_PULLUP = 2 };
+
+// The Pico SDK's system clock, which the Pico 2 W's thread port programs SysTick from.
+extern "C" uint32_t SystemCoreClock;
+enum clock_handle_t { clk_sys };
+inline uint32_t clock_get_hz(clock_handle_t) { return SystemCoreClock; }
 
 [[noreturn]] inline void noInterrupts() {
   juno_harness_write("[juno-panic]\n");

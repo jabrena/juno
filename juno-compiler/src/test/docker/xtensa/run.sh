@@ -2,8 +2,8 @@
 # Usage: run.sh <sketch directory> [board id]
 # The directory is an Arduino sketch named after its program: <Name>.ino, program.S and shim.cpp. arduino-cli builds
 # it for the board with USB CDC disabled, so Serial is UART0; the merged flash image then boots under Espressif's QEMU.
-# The board id selects the core, the QEMU machine and its memory settings: arduino-nano-esp32 (default), m5stack-cardputer
-# (both ESP32-S3) or ai-thinker-esp32-cam (classic ESP32, LX6). Stdout is the UART capture: boot log, [juno-begin], the
+# The board id selects the core, the QEMU machine and its memory settings: arduino-nano-esp32 (default),
+# m5stack-cardputer, m5stack-chain-captain, lilygo-t-display-s3 (all ESP32-S3) or ai-thinker-esp32-cam (classic ESP32). Stdout is the UART capture: boot log, [juno-begin], the
 # program's output and [juno-exit], at which QEMU stops.
 set -eu
 # Milliseconds since the epoch, for the "run.sh timing:" lines XtensaRunIT logs.
@@ -40,6 +40,32 @@ case "$board" in
         flash_mib=8
         bootloader_offset=0x0
         # ESP-IDF 5 calibrates the ADC at start-up and waits for an event QEMU never raises: see emulator_adc.cpp.
+        emulator_shim=emulator_adc.cpp
+        emulator_link_flags="-Wl,--wrap=adc_hal_self_calibration"
+        ;;
+    m5stack-chain-captain)
+        # The core's board has no FlashMode menu, so the image header and second-stage bootloader are set to DIO here.
+        fqbn="m5stack:esp32:m5stack_chain_captain"
+        variant_option="--build-property build.flash_mode=dio --build-property build.boot=dio"
+        machine=esp32s3
+        memory="-m 8M"
+        psram_options=""
+        timer_driver=timer.esp32s3.timg
+        flash_mib=8
+        bootloader_offset=0x0
+        emulator_shim=emulator_adc.cpp
+        emulator_link_flags="-Wl,--wrap=adc_hal_self_calibration"
+        ;;
+    lilygo-t-display-s3)
+        fqbn="esp32:esp32:lilygo_t_display_s3"
+        variant_option=""
+        machine=esp32s3
+        # No PSRAM: this core's octal-PSRAM start-up crashes QEMU itself. The core carries on without it.
+        memory=""
+        psram_options=""
+        timer_driver=timer.esp32s3.timg
+        flash_mib=16
+        bootloader_offset=0x0
         emulator_shim=emulator_adc.cpp
         emulator_link_flags="-Wl,--wrap=adc_hal_self_calibration"
         ;;

@@ -1,8 +1,11 @@
 package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /**
@@ -11,7 +14,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * round-trip digits, so every value here has at most 7 significant digits and prints the same on both. The values sit
  * in non-final statics, so javac cannot fold the concatenations into constants.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class})
+@Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class,
+        RaspberryPico2WifiBoard.class, ArduinoNanoEsp32Board.class})
 public final class FloatFormatting {
     static double zero = 0.0;
     static double big = 1.0e10;

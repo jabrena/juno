@@ -2,6 +2,7 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /**
@@ -13,7 +14,7 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * thread reads concurrently (a {@code volatile long} must never be seen half-written). Each result is fixed, so the
  * JVM and the board print the same lines whatever the interleaving.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
 public final class PreemptionStress {
     static volatile long wide;
     static volatile boolean writing;

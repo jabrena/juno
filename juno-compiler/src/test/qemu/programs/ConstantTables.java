@@ -1,14 +1,18 @@
 package demo;
 
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /**
  * static final lookup tables of every element type read from flash, a table indexed by another table, and one
  * passed to a method, which therefore stays in the arena.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class,
+        RaspberryPico2WifiBoard.class})
 public final class ConstantTables {
     static final boolean[] FLAGS = {true, false, true};
     static final byte[] BYTES = {-128, -1, 0, 127};
