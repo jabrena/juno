@@ -82,14 +82,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          digest="$(git ls-files -z -- \
-            juno-compiler/src/test/docker/qemu/Dockerfile \
-            juno-compiler/src/test/docker/qemu/Arduino.h \
-            juno-compiler/src/test/docker/qemu/Arduino_LED_Matrix.h \
-            juno-compiler/src/test/docker/qemu/link.ld \
-            juno-compiler/src/test/docker/qemu/run.sh \
-            juno-compiler/src/test/docker/qemu/startup.cpp \
-            | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          digest="$(git ls-files -z -- juno-compiler/src/test/docker/qemu | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
           echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-qemu:sha-$digest" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v4
         with:

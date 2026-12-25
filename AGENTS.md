@@ -165,7 +165,7 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 
 # Run core-feature programs in Docker and compare their serial output with an OpenJDK run of the same source
 # (Testcontainers; needs Docker): the Thumb-2 boards under QEMU, each on a machine with its CPU (-Djuno.qemuBoard=<id>
-# runs one; models no hardware), the UNO R3 on simavr, and one ESP32 board per run on Espressif's QEMU
+# runs one; arduino-cli builds for the emulated platform in src/test/docker/qemu/platform, not the board's own core), the UNO R3 on simavr, and one ESP32 board per run on Espressif's QEMU
 ./mvnw -pl juno-compiler -am -Pqemu verify
 ./mvnw -pl juno-compiler -am -Psimavr verify
 ./mvnw -pl juno-compiler -am -Pxtensa verify -Djuno.xtensaBoard=lilygo-t-display-s3

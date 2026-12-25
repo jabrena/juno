@@ -1,0 +1,20 @@
+# An Arduino platform for QEMU's MPS2 machines, so arduino-cli builds a Juno sketch for them as it does for a board. The
+# compiler, its flags and the ArduinoCore-API sources (cores/emulator/api, copied in by the Dockerfile) are those of
+# the UNO R4's arduino:renesas_uno core; only the hardware layer in cores/emulator is written for the emulated machine.
+name=Juno emulated boards
+version=1.0.0
+
+compiler.path={runtime.tools.arm-none-eabi-gcc-7-2017q4.path}/bin/
+compiler.machine=-mcpu={build.mcu} -mthumb {build.float-abi} {build.fpu}
+compiler.defines=-DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DF_CPU={build.clock}u -DJUNO_UART_BASE={build.uart}u -DJUNO_FPGAIO_BASE={build.fpgaio}u "-I{build.core.path}/api/deprecated" "-I{build.core.path}/api/deprecated-avr-comp"
+compiler.flags=-c -w -Os -g3 -MMD {compiler.machine} -fsigned-char -ffunction-sections -fdata-sections -fno-builtin {compiler.defines}
+
+recipe.c.o.pattern="{compiler.path}arm-none-eabi-gcc" {compiler.flags} -std=gnu11 {includes} "{source_file}" -o "{object_file}"
+recipe.cpp.o.pattern="{compiler.path}arm-none-eabi-g++" {compiler.flags} -std=gnu++17 -fno-use-cxa-atexit -fno-rtti -fno-exceptions {includes} "{source_file}" -o "{object_file}"
+recipe.S.o.pattern="{compiler.path}arm-none-eabi-g++" -c -g -x assembler-with-cpp {compiler.machine} {compiler.defines} {includes} "{source_file}" -o "{object_file}"
+recipe.preproc.macros="{compiler.path}arm-none-eabi-g++" -w -x c++ -E -CC {compiler.machine} {compiler.defines} -std=gnu++17 {includes} "{source_file}" -o "{preprocessed_file_path}"
+recipe.ar.pattern="{compiler.path}arm-none-eabi-ar" rcs "{archive_file_path}" "{object_file}"
+recipe.c.combine.pattern="{compiler.path}arm-none-eabi-g++" {compiler.machine} -nostartfiles --specs=nosys.specs -Wl,--gc-sections -Wl,--defsym=JUNO_CODE_ORIGIN={build.code_origin} -Wl,--defsym=JUNO_RAM_ORIGIN={build.ram_origin} "-T{build.variant.path}/link.ld" -o "{build.path}/{build.project_name}.elf" {object_files} -Wl,--start-group "{build.path}/{archive_file}" -lm -lc -lgcc -Wl,--end-group
+recipe.size.pattern="{compiler.path}arm-none-eabi-size" -A "{build.path}/{build.project_name}.elf"
+recipe.size.regex=^(?:\.text|\.data)\s+([0-9]+).*
+recipe.size.regex.data=^(?:\.data|\.bss)\s+([0-9]+).*

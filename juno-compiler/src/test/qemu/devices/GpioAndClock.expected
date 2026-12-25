@@ -1,0 +1,9 @@
+high: ok
+low: ok
+pull-up: ok
+input: ok
+50 ms in micros: ok
+50 ms in millis: ok
+300 us: ok
+work takes time: ok
+twice the work: ok
