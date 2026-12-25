@@ -7,7 +7,8 @@
 //   arduino-cli upload  --fqbn arduino:esp32:nano_nora -p <port> juno-benchmark/CPP-Arduino/LoopAndGpioBenchmark
 
 #ifndef LED_BUILTIN
-// The AI Thinker ESP32-CAM's variant defines no LED_BUILTIN: its red LED is GPIO33, as in Juno.
+// The AI Thinker ESP32-CAM's variant defines no LED_BUILTIN: its red LED is GPIO33, as in Juno. Neither does the
+// emulated Cortex-M platform, whose pins are only memory.
 #define LED_BUILTIN 33
 #endif
 

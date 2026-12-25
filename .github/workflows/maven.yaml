@@ -152,6 +152,7 @@ jobs:
     uses: ./.github/workflows/benchmark.yml
     with:
       xtensa_image: ${{ needs.images.outputs.xtensa_image }}
+      qemu_image: ${{ needs.images.outputs.qemu_image }}
       llvm_image: ${{ needs.images.outputs.llvm_image }}
       llvm_avr_image: ${{ needs.images.outputs.llvm_avr_image }}
     permissions:

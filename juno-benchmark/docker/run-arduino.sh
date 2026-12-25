@@ -2,7 +2,7 @@
 # Usage: run-arduino.sh <board id> <sketch directory> <time limit in seconds>
 # Builds an Arduino sketch (Juno-generated or the C++ reference) with the board's pinned core and Serial on UART0, then
 # runs it: an ESP32 board's merged flash image on QEMU (inside the juno-xtensa image), the UNO R3's on simavr (inside
-# the benchmark's avr image).
+# the benchmark's avr image), a Cortex-M board's on QEMU's machine with that CPU (inside the juno-qemu image).
 set -eu
 . /benchmark/boards.sh
 board_settings "$1"
@@ -23,6 +23,9 @@ arduino-cli compile --fqbn "$FQBN" --build-property build.cdc_on_boot=0 $ARDUINO
     --build-path "$build" "$sketch" >&2
 if [ "$CHIP" = avr ]; then
     exec /benchmark/run-simavr.sh "$build/$name.ino.elf" "$limit"
+fi
+if [ "$CHIP" = arm ]; then
+    exec /benchmark/run-qemu-arm.sh "$1" "$build/$name.ino.elf" "$limit"
 fi
 /harness/merge_flash.sh "$build" "$name" /tmp/arduino-flash.bin "$FLASH_MIB" "$BOOTLOADER_OFFSET"
 exec /benchmark/run-qemu.sh "$1" /tmp/arduino-flash.bin "$limit"

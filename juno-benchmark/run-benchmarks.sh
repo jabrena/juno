@@ -7,10 +7,11 @@
 #   juno-benchmark/run-benchmarks.sh --report
 #
 # Languages: juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework.
-# Boards (docker/boards.sh): the Juno boards an emulator runs with a real clock. The ESP32 boards (Nano ESP32,
-# Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by
-# cycle. Each language runs on every board it supports unless --boards narrows the list:
-#   juno-asm, juno-llvm, cpp-arduino, tinygo   all six
+# Boards (docker/boards.sh): the ESP32 boards (Nano ESP32, Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on
+# Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, Portenta H7, Pico 2 W)
+# run on the QEMU machine with their CPU, on a clock that counts instructions. Each language runs on every board it supports unless --boards narrows the list:
+#   juno-asm, cpp-arduino                       all nine
+#   juno-llvm, tinygo                           the ESP32 boards and the UNO R3
 #   c-idf, rust                                 the ESP32 boards
 #   micropython                                 the ESP32-CAM (its ESP32-S3 firmware keeps the REPL on native USB)
 #   espruino, nanoframework                     none: their firmware does not run the program on any of them under
@@ -18,9 +19,10 @@
 #
 # Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and JUNO_AVR_LLVM_HOME
 # (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
-# publishes), the rest BENCHMARK_IMAGE_TEMPLATE, a printf template with one %s for the docker/Dockerfile target; unset
+# publishes), the Cortex-M ones JUNO_QEMU_IMAGE (its juno-qemu image), the rest BENCHMARK_IMAGE_TEMPLATE, a printf template with one %s for the docker/Dockerfile target; unset
 # or not pullable, each image is built locally. QEMU runs on the host CPU: compare its rows with each other, not with a
-# real board. simavr counts the UNO R3's own cycles, so its times are the board's.
+# real board. simavr counts the UNO R3's own cycles, so its times are the board's. The Cortex-M clock advances 16 ns per
+# instruction: its times count instructions, whatever the host or the board's speed.
 #
 # Logs go to juno-benchmark/target/results/<board>/<language>.log and the tables to target/results/RESULTS.md; --report
 # only rebuilds the tables from the logs already there (the workflow runs each language in its own job, then reports).
@@ -49,7 +51,8 @@ done
 
 supported_boards() {
     case "$1" in
-        juno-asm | juno-llvm | cpp-arduino | tinygo) echo "$BOARDS" ;;
+        juno-asm | cpp-arduino) echo "$BOARDS" ;;
+        juno-llvm | tinygo) echo "$ESP32_BOARDS arduino-uno-r3" ;;
         c-idf | rust) echo "$ESP32_BOARDS" ;;
         espruino | nanoframework) echo "" ;;
         micropython) echo "ai-thinker-esp32-cam" ;;
@@ -67,6 +70,16 @@ xtensa_image() {
     echo juno-benchmark/xtensa
 }
 
+# The juno-qemu image, with the Cortex-M boards' emulated Arduino platform: the published one, else built locally.
+qemu_image() {
+    if [ -n "${JUNO_QEMU_IMAGE:-}" ] && docker pull -q "$JUNO_QEMU_IMAGE" >&2; then
+        echo "$JUNO_QEMU_IMAGE"
+        return
+    fi
+    docker build -q -t juno-benchmark/qemu "$root/juno-compiler/src/test/docker/qemu" >&2
+    echo juno-benchmark/qemu
+}
+
 # A docker/Dockerfile target's image: the published one, else built locally.
 benchmark_image() {
     local published
@@ -82,14 +95,15 @@ benchmark_image() {
     echo "juno-benchmark/$1"
 }
 
-# The image an Arduino sketch builds and runs in for a board: the AVR core and simavr, or the ESP32 cores and QEMU.
+# The image an Arduino sketch builds and runs in for a board: the AVR core and simavr, the emulated Cortex-M platform and
+# QEMU, or the ESP32 cores and Espressif's QEMU.
 arduino_image() {
     board_settings "$1"
-    if [ "$CHIP" = avr ]; then
-        benchmark_image avr
-    else
-        xtensa_image
-    fi
+    case "$CHIP" in
+        avr) benchmark_image avr ;;
+        arm) qemu_image ;;
+        *) xtensa_image ;;
+    esac
 }
 
 # Runs an image with the runner scripts at /benchmark and the given source folder at the given mount point.
@@ -104,8 +118,8 @@ run_juno() {
     local arena=()
     shift
     board_settings "$board"
-    # A 24 KiB arena on the ESP32 boards, as the Xtensa conformance runs use; the UNO R3 keeps its 1 KiB default.
-    [ "$CHIP" = avr ] || arena=(-Djuno.Xmx=24k)
+    # A 24 KiB arena on the ESP32 boards, as the Xtensa conformance runs use; the other boards keep their default.
+    case "$CHIP" in esp32*) arena=(-Djuno.Xmx=24k) ;; esac
     rm -rf "$benchmark/Juno/target/juno"
     "$root/mvnw" -q -f "$benchmark/Juno/pom.xml" compile juno:compile -Djuno.main="$main_class" \
         -Djuno.board="$board" ${arena[@]+"${arena[@]}"} "$@"
@@ -267,7 +281,7 @@ board_name() {
 # One row per language, one column per Juno board: whether that pair ran and printed a complete round.
 coverage_table() {
     local language board cell header="| Language |" rule="|---|"
-    for board in $JUNO_BOARDS; do
+    for board in $BOARDS; do
         header="$header $(board_name "$board") |"
         rule="$rule:-:|"
     done
@@ -278,11 +292,9 @@ coverage_table() {
     echo "$rule"
     for language in juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework; do
         printf '| %s |' "$language"
-        for board in $JUNO_BOARDS; do
+        for board in $BOARDS; do
             log="$results/$board/$language.log"
-            if ! printf ' %s ' $BOARDS | grep -q " $board "; then
-                cell="no emulator"
-            elif ! printf ' %s ' $(supported_boards "$language") | grep -q " $board "; then
+            if ! printf ' %s ' $(supported_boards "$language") | grep -q " $board "; then
                 cell="n/a"
             elif [ ! -f "$log" ]; then
                 cell="not run"
@@ -297,8 +309,7 @@ coverage_table() {
     done
     echo
     echo "✅ complete round · ❌ ran without a complete round (see the language's job log) ·"
-    echo "n/a: the language does not run on that board under emulation ·"
-    echo "no emulator: Juno supports the board, but no emulator runs it with a real clock."
+    echo "n/a: the language does not run on that board under emulation."
     echo
     echo "Espruino is n/a on every board: its prebuilt ESP32 firmware crashes in Bluetooth under QEMU, and a 2v29"
     echo "build without Bluetooth and Wi-Fi still asserts after the banner on the ESP32-S3 boards and runs out of"
@@ -321,9 +332,15 @@ coverage_table() {
     board_table m5stack-chain-captain "M5Stack Chain Captain (ESP32-S3, QEMU)"
     board_table ai-thinker-esp32-cam "AI Thinker ESP32-CAM (ESP32, QEMU)"
     board_table arduino-uno-r3 "Arduino UNO R3 (ATmega328P at 16 MHz, simavr: board timings)"
+    board_table arduino-uno-r4-wifi "Arduino UNO R4 WiFi (Cortex-M4, QEMU: instruction counts)"
+    board_table arduino-portenta-h7 "Arduino Portenta H7 (Cortex-M7, QEMU: instruction counts)"
+    board_table raspberry-pi-pico-2-w "Raspberry Pi Pico 2 W (Cortex-M33, QEMU: instruction counts)"
     echo
-    echo "QEMU runs on the CI host's CPU: compare those rows with each other, not with a real board."
+    echo "QEMU runs the ESP32 boards on the CI host's CPU: compare those rows with each other, not with a real board."
     echo "simavr counts the UNO R3's own cycles, so its rows are the board's timings."
+    echo "The UNO R4 WiFi, Portenta H7 and Pico 2 W run on QEMU machines that share only their CPU, with a clock that"
+    echo "advances 16 ns per instruction and pins kept in memory: compare the rows of one board as instruction counts,"
+    echo "never as the board's speed or its GPIO frequency."
 } | tee "$results/RESULTS.md"
 
 exit "$failed"
