@@ -1,0 +1,49 @@
+# The boards of the emulated Arduino platform, named by Juno board id. Each one is the QEMU machine that shares the
+# real board's CPU (see ../run.sh), built with the CPU and float ABI flags of that board's own core.
+arduino-uno-r4-wifi.name=UNO R4 WiFi CPU on MPS2 AN386
+arduino-uno-r4-wifi.build.board=UNOWIFIR4
+arduino-uno-r4-wifi.build.mcu=cortex-m4
+arduino-uno-r4-wifi.build.fpu=-mfpu=fpv4-sp-d16
+arduino-uno-r4-wifi.build.float-abi=-mfloat-abi=hard
+arduino-uno-r4-wifi.build.clock=25000000
+arduino-uno-r4-wifi.build.code_origin=0x00000000
+arduino-uno-r4-wifi.build.ram_origin=0x20000000
+arduino-uno-r4-wifi.build.uart=0x40004000
+arduino-uno-r4-wifi.build.fpgaio=0x40028000
+
+arduino-portenta-h7.name=Portenta H7 CPU on MPS2 AN500
+arduino-portenta-h7.build.board=PORTENTA_H7_M7
+arduino-portenta-h7.build.mcu=cortex-m7
+arduino-portenta-h7.build.fpu=-mfpu=fpv5-d16
+arduino-portenta-h7.build.float-abi=-mfloat-abi=softfp
+arduino-portenta-h7.build.clock=25000000
+arduino-portenta-h7.build.code_origin=0x00000000
+arduino-portenta-h7.build.ram_origin=0x20000000
+arduino-portenta-h7.build.uart=0x40004000
+arduino-portenta-h7.build.fpgaio=0x40028000
+
+# The Cortex-M33 starts in the secure state, so every address is the AN505's secure alias.
+raspberry-pi-pico-2-w.name=Pico 2 W CPU on MPS2 AN505
+raspberry-pi-pico-2-w.build.board=RASPBERRY_PI_PICO_2W
+raspberry-pi-pico-2-w.build.mcu=cortex-m33
+raspberry-pi-pico-2-w.build.fpu=-mfpu=fpv5-sp-d16
+raspberry-pi-pico-2-w.build.float-abi=-mfloat-abi=softfp
+raspberry-pi-pico-2-w.build.clock=20000000
+raspberry-pi-pico-2-w.build.code_origin=0x10000000
+raspberry-pi-pico-2-w.build.ram_origin=0x38000000
+raspberry-pi-pico-2-w.build.uart=0x50200000
+raspberry-pi-pico-2-w.build.fpgaio=0x50302000
+
+# The same for every board.
+arduino-uno-r4-wifi.build.core=emulator
+arduino-uno-r4-wifi.build.variant=mps2
+arduino-uno-r4-wifi.upload.maximum_size=2097152
+arduino-uno-r4-wifi.upload.maximum_data_size=2097152
+arduino-portenta-h7.build.core=emulator
+arduino-portenta-h7.build.variant=mps2
+arduino-portenta-h7.upload.maximum_size=2097152
+arduino-portenta-h7.upload.maximum_data_size=2097152
+raspberry-pi-pico-2-w.build.core=emulator
+raspberry-pi-pico-2-w.build.variant=mps2
+raspberry-pi-pico-2-w.upload.maximum_size=2097152
+raspberry-pi-pico-2-w.upload.maximum_data_size=2097152

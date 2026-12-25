@@ -87,7 +87,9 @@ The Docker profiles run end-to-end tests with Testcontainers:
   `-Djuno.language=java`, `kotlin`, `scala` or `clojure` to compile only that language; omitting it compiles all four.
 - `qemu` runs the language fixtures in `juno-compiler/src/test/qemu/programs` on QEMU and compares their serial output with
   a JVM run of the same source, for the UNO R4 WiFi (Cortex-M4), Portenta H7 (M7, no threaded programs) and Pico 2 W
-  (M33). `-Djuno.qemuBoard=<id>` runs one board.
+  (M33). `-Djuno.qemuBoard=<id>` runs one board. QEMU models none of these boards, so `arduino-cli` builds the sketches
+  for the emulated Arduino platform in `juno-compiler/src/test/docker/qemu/platform`: real clock, UART and `Print`, with
+  pin state kept in software. Its clock counts emulated instructions, not the board's speed.
 - `simavr` does the same for the UNO R3, and `xtensa` for the ESP32 board selected with `-Djuno.xtensaBoard=<id>`.
 
 The GitHub Actions workflow runs the emulator profiles as separate jobs when the change selector requests full

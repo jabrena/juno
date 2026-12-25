@@ -1,5 +1,5 @@
 /*
- * The emulated machine's code RAM and data RAM, whose origins run.sh passes per board (JUNO_CODE_ORIGIN and
+ * The emulated machine's code RAM and data RAM, whose origins boards.txt sets per board (JUNO_CODE_ORIGIN and
  * JUNO_RAM_ORIGIN). QEMU's -kernel loader places both at their addresses.
  */
 MEMORY
@@ -17,6 +17,17 @@ SECTIONS
     *(.text*)
     *(.rodata*)
     . = ALIGN(4);
+  } > CODE
+
+  /* C++ constructors, which Reset_Handler runs through __libc_init_array. */
+  .init_array : {
+    __preinit_array_start = .;
+    KEEP(*(.preinit_array*))
+    __preinit_array_end = .;
+    __init_array_start = .;
+    KEEP(*(SORT(.init_array.*)))
+    KEEP(*(.init_array))
+    __init_array_end = .;
   } > CODE
 
   .ARM.exidx : { *(.ARM.exidx*) } > CODE
