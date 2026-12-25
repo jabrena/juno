@@ -34,8 +34,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The UNO R3 counterpart of {@code QemuRunIT}: every program that declares the board is built by {@code arduino-cli}
  * with the real {@code arduino:avr} core, run on simavr, which simulates the ATmega328P cycle by cycle at 16 MHz, and
- * its serial output compared with what the same source prints on OpenJDK. A program declares the board when it fits its
- * 32 KB of flash and 2 KB of SRAM and uses only what the board supports.
+ * its serial output compared with what the same source prints on OpenJDK. A program declares the board when it uses only
+ * what the board supports and fits its 32 KB of flash and 2 KB of SRAM, stack included: nothing stops the main stack from
+ * growing into the program's data, so one that links but is short of SRAM hangs or crashes here.
  *
  * <p>Opt-in: {@code ./mvnw -pl juno-compiler -am -Psimavr verify}. Skipped when Docker is not available. The image is
  * built from {@code src/test/docker/simavr/Dockerfile}; {@code -Djuno.simavrImage=<image>} uses a prebuilt one.

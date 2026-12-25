@@ -16,8 +16,10 @@ static double ledcSetup(uint8_t channel, double hz, uint8_t bits) {
   timerResolution[channel / 2] = bits;
   return hz;
 }
+#if ESP_ARDUINO_VERSION_MAJOR < 3
 static void ledcAttachPin(int pin, uint8_t) { attachedPin = toGpio(pin); }
 static void ledcDetachPin(int pin) { detachedPin = toGpio(pin); attachedPin = -1; }
+#endif
 static void ledcWrite(uint8_t channel, uint32_t value) {
   duty = value;
   channelDuty[channel] = value;
@@ -29,6 +31,19 @@ static uint32_t ledcWriteTone(uint8_t channel, uint32_t hz) {
   ledcWrite(channel, 511);
   return hz;
 }
+
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+// The 3.x core has no ledcSetup or ledcAttachPin, and its ledcWrite takes a pin: the renames make a use of them fail.
+static bool ledcAttachChannel(uint8_t pin, uint32_t hz, uint8_t bits, uint8_t channel) {
+  ledcSetup(channel, hz, bits);
+  attachedPin = toGpio(pin);
+  return true;
+}
+static bool ledcWriteChannel(uint8_t channel, uint32_t value) { ledcWrite(channel, value); return true; }
+static bool ledcDetach(uint8_t pin) { detachedPin = toGpio(pin); attachedPin = -1; return true; }
+#define ledcSetup removed_in_3_x
+#define ledcWrite takes_a_pin_in_3_x
+#endif
 
 // INFRARED_RUNTIME
 
