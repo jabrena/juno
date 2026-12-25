@@ -9,6 +9,9 @@ on:
       qemu_image:
         description: Published image reference for qemu-image
         value: ${{ jobs.qemu-image.outputs.ref }}
+      simavr_image:
+        description: Published image reference for simavr-image
+        value: ${{ jobs.simavr-image.outputs.ref }}
       xtensa_image:
         description: Published image reference for xtensa-image
         value: ${{ jobs.xtensa-image.outputs.ref }}
@@ -114,6 +117,49 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=qemu-image
           cache-to: type=gha,mode=max,scope=qemu-image
+
+  simavr-image:
+    name: Publish simavr image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ref: ${{ steps.reference.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(git ls-files -z -- juno-compiler/src/test/docker/simavr | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/juno-simavr:sha-$digest" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        env:
+          IMAGE: ${{ steps.reference.outputs.ref }}
+        shell: bash
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.image.outputs.exists != 'true'
+      - uses: docker/build-push-action@v7
+        if: steps.image.outputs.exists != 'true'
+        with:
+          context: juno-compiler/src/test/docker/simavr
+          push: true
+          tags: ${{ steps.reference.outputs.ref }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=simavr-image
+          cache-to: type=gha,mode=max,scope=simavr-image
 
   xtensa-image:
     name: Publish Xtensa image

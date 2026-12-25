@@ -365,17 +365,8 @@ jobs:
       - uses: ./.github/actions/restore-integration-build
         with:
           artifact-name: integration-build-${{ github.sha }}
-      - name: Compile API and shield fixtures
-        timeout-minutes: 30
-        if: matrix.language == 'full'
-        run: >-
-          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler -Parduino-cli
-          failsafe:integration-test failsafe:verify -Dit.test=ArduinoCliIT
-          -Dfailsafe.failIfNoSpecifiedTests=false
-          -Djuno.arduinoCliImage=${{ inputs.arduino_cli_image }}
       - name: Compile language examples
         timeout-minutes: 30
-        if: matrix.language != 'full'
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -pl juno-examples -Parduino-cli
           failsafe:integration-test failsafe:verify -Dit.test=LanguageExamplesArduinoCliIT
