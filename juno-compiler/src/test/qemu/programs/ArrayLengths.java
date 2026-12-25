@@ -1,8 +1,10 @@
 package demo;
 
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /**
@@ -10,7 +12,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * the rows of a two-dimensional array and an enum's {@code values()}, plus arrays that keep their length
  * across collections.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoR3Board.class})
+@Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class,
+        RaspberryPico2WifiBoard.class})
 public final class ArrayLengths {
     enum Color { RED, GREEN, BLUE }
 

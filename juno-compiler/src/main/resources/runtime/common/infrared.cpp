@@ -10,12 +10,39 @@ static const uint8_t juno_ir_ledc_channel = 2;
 static const uint8_t juno_ir_grove_carrier_duty = 128;
 static bool juno_ir_ledc_carrier = false;
 
+// The arduino-esp32 3.x cores attach a pin and its channel in one call and address the pin's PWM by channel through
+// ledcWriteChannel; the Nano ESP32's 2.x core sets the channel up first.
+static void juno_ir_ledc_attach() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttachChannel(juno_ir_tx_pin, 38000, 8, juno_ir_ledc_channel);
+#else
+  ledcSetup(juno_ir_ledc_channel, 38000, 8);
+  ledcAttachPin(juno_ir_tx_pin, juno_ir_ledc_channel);
+#endif
+}
+
+static void juno_ir_ledc_detach() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcDetach(juno_ir_tx_pin);
+#else
+  ledcDetachPin(juno_ir_tx_pin);
+#endif
+}
+
+static void juno_ir_ledc_duty(uint32_t duty) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWriteChannel(juno_ir_ledc_channel, duty);
+#else
+  ledcWrite(juno_ir_ledc_channel, duty);
+#endif
+}
+
 static void juno_ir_release_ledc_carrier() {
   if (!juno_ir_ledc_carrier) {
     return;
   }
-  ledcWrite(juno_ir_ledc_channel, 0);
-  ledcDetachPin(juno_ir_tx_pin);
+  juno_ir_ledc_duty(0);
+  juno_ir_ledc_detach();
   juno_ir_ledc_carrier = false;
 }
 #endif
@@ -147,9 +174,8 @@ extern "C" void juno_ir_begin_grove(int32_t receivePin, int32_t transmitPin, int
   }
 #if defined(ARDUINO_ARCH_ESP32)
   if (transmitPin >= 0) {
-    ledcSetup(juno_ir_ledc_channel, 38000, 8);
-    ledcAttachPin(juno_ir_tx_pin, juno_ir_ledc_channel);
-    ledcWrite(juno_ir_ledc_channel, 0);
+    juno_ir_ledc_attach();
+    juno_ir_ledc_duty(0);
     juno_ir_ledc_carrier = true;
   }
 #endif
@@ -169,9 +195,9 @@ static void juno_ir_wait_until(uint32_t at) {
 static void juno_ir_carrier_until(uint32_t at) {
 #if defined(ARDUINO_ARCH_ESP32)
   if (juno_ir_ledc_carrier) {
-    ledcWrite(juno_ir_ledc_channel, juno_ir_grove_carrier_duty);
+    juno_ir_ledc_duty(juno_ir_grove_carrier_duty);
     juno_ir_wait_until(at);
-    ledcWrite(juno_ir_ledc_channel, 0);
+    juno_ir_ledc_duty(0);
     return;
   }
 #endif
@@ -192,7 +218,7 @@ static void juno_ir_carrier_until(uint32_t at) {
 static void juno_ir_hold_bit_until(int bit, uint32_t at) {
 #if defined(ARDUINO_ARCH_ESP32)
   if (juno_ir_ledc_carrier) {
-    ledcWrite(juno_ir_ledc_channel, bit == 0 ? juno_ir_grove_carrier_duty : 0);
+    juno_ir_ledc_duty(bit == 0 ? juno_ir_grove_carrier_duty : 0);
     juno_ir_wait_until(at);
     return;
   }
@@ -248,7 +274,7 @@ static void juno_ir_send_bit(int bit, uint32_t end) {
   if (bit != 0) {
 #if defined(ARDUINO_ARCH_ESP32)
     if (juno_ir_ledc_carrier) {
-      ledcWrite(juno_ir_ledc_channel, 0);
+      juno_ir_ledc_duty(0);
       juno_ir_wait_until(end);
       return;
     }
@@ -312,7 +338,7 @@ extern "C" int32_t juno_ir_echo_byte(int32_t value, int32_t latencyMicros) {
 #endif
 #if defined(ARDUINO_ARCH_ESP32)
   if (juno_ir_ledc_carrier) {
-    ledcWrite(juno_ir_ledc_channel, 0);
+    juno_ir_ledc_duty(0);
   } else
 #endif
   {
@@ -348,7 +374,7 @@ extern "C" void juno_ir_space(int32_t durationMicros) {
   }
 #if defined(ARDUINO_ARCH_ESP32)
   if (juno_ir_ledc_carrier) {
-    ledcWrite(juno_ir_ledc_channel, 0);
+    juno_ir_ledc_duty(0);
   } else
 #endif
   {

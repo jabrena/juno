@@ -117,6 +117,7 @@ jobs:
     with:
       full: ${{ needs.changes.outputs.full }}
       qemu_image: ${{ needs.images.outputs.qemu_image }}
+      simavr_image: ${{ needs.images.outputs.simavr_image }}
       xtensa_image: ${{ needs.images.outputs.xtensa_image }}
       arduino_cli_image: ${{ needs.images.outputs.arduino_cli_image }}
     permissions:

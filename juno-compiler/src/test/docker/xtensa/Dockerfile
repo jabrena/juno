@@ -1,4 +1,4 @@
-# Runs Juno-generated Xtensa code (Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM) under Espressif's QEMU for XtensaRunIT
+# Runs Juno-generated Xtensa code for the five ESP32 boards under Espressif's QEMU for XtensaRunIT
 # (./mvnw -pl juno-compiler -am -Pxtensa verify). The image carries the pinned arduino:esp32 core, which builds the
 # sketch, and the pinned Espressif QEMU build, which boots the merged flash image: see run.sh, merge_flash.sh and
 # variant.cpp.
@@ -39,7 +39,7 @@ RUN case "$(dpkg --print-architecture)" in \
     && arduino-cli core update-index \
     && arduino-cli core install "${ESP32_CORE}"
 
-# The cores for the other two boards, pinned to the versions the core-drift baselines record, and their board-manager indexes.
+# The cores for the other boards, pinned to the versions the core-drift baselines record, and their board-manager indexes.
 # They carry toolchains for every ESP32 chip and take over 10 GB while installing, so a test that runs only the Nano ESP32
 # builds with --build-arg EXTRA_CORES=false (LanguageModelQemuIT does).
 ARG EXTRA_CORES=true
@@ -52,6 +52,11 @@ RUN if [ "${EXTRA_CORES}" = "true" ]; then \
         && arduino-cli config add board_manager.additional_urls "${ESPRESSIF_PACKAGE_INDEX_URL}" \
         && arduino-cli core update-index \
         && arduino-cli core install "${M5STACK_CORE}" "${ESPRESSIF_CORE}"; \
+    fi
+
+# The Chain Captain's runtime starts M5Unified; the same pins as the juno-arduino-cli image.
+RUN if [ "${EXTRA_CORES}" = "true" ]; then \
+        arduino-cli lib install M5Cardputer@1.1.1 && arduino-cli lib install M5GFX@0.2.31; \
     fi
 
 # The emulator variant: the core's Nano ESP32 variant with variant.cpp replaced (see that file).

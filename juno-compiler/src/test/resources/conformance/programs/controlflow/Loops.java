@@ -1,12 +1,16 @@
 package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /** while with zero iterations, do that runs once, basic for with comma-separated headers, and enhanced for over arrays. */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class})
+@Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class,
+        RaspberryPico2WifiBoard.class, ArduinoNanoEsp32Board.class})
 public final class Loops {
     private Loops() {
     }

@@ -2,10 +2,11 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import java.util.concurrent.StructuredTaskScope;
 
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
 public final class NestedCancellation {
     private static final class Guard {
     }

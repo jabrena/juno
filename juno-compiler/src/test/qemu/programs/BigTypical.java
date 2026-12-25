@@ -1,7 +1,9 @@
 package demo;
 
+import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -11,7 +13,7 @@ import java.math.RoundingMode;
  * java.math as a small board uses it: exact counters past long, and money-style decimals. Sized to run in the UNO
  * R3's default 1 KB arena, so every board must give the JVM's answers within it.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class})
 public final class BigTypical {
     static BigInteger factorial(int n) {
         BigInteger result = BigInteger.ONE;

@@ -42,7 +42,7 @@ if [[ "$full" == true ]]; then
   groovy=true
   board_scope=all
   other_arduino=true
-  arduino_languages='["full","kotlin","scala","clojure","groovy"]'
+  arduino_languages='["kotlin","scala","clojure","groovy"]'
 else
   board_scope=representative
   arduino_languages='['

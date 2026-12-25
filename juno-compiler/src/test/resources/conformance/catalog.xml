@@ -35,8 +35,8 @@
         a <backend ref="..." status="..."/>, and states its status (REQUIRED, OPTIONAL, or UNSUPPORTED) for each.
     -->
     <backends>
-        <backend id="thumb2" title="Thumb-2 under QEMU (Cortex-M4)"/>
-        <backend id="xtensa" title="Xtensa under Espressif QEMU (Nano ESP32)"/>
+        <backend id="thumb2" title="Thumb-2 under QEMU (Cortex-M4, M7 and M33)"/>
+        <backend id="xtensa" title="Xtensa under Espressif QEMU (ESP32-S3 and ESP32)"/>
     </backends>
     <!--
         scopes: one <scope> per category (primitives, controlflow). Each lists every JLS section that category

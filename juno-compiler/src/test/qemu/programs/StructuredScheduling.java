@@ -2,6 +2,7 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import java.util.concurrent.Callable;
 import java.util.concurrent.StructuredTaskScope;
@@ -12,7 +13,7 @@ import java.util.concurrent.StructuredTaskScope;
  * sibling subtask runs one (a cooperative subtask would keep the CPU there and print "sibling starved"); two computing
  * subtasks interleave through their loops, and a fail-fast scope cancels a sibling that is spinning.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
 public final class StructuredScheduling {
     static volatile boolean stop;
     static volatile int progress;
