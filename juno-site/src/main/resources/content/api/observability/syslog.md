@@ -84,13 +84,16 @@ Start the network monitor on the computer before or after flashing the board:
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.syslog=5514
 ```
 
-No board or serial port is needed for this mode. The monitor prints the arrival time, severity, sender and message:
+No board or serial port is needed for this mode. The monitor prints the arrival time, severity, sender, app and message:
 
 ```text
 [INFO] Listening for syslog on UDP port 5514; press Ctrl+C to stop
-[INFO] 12:04:07.218 NOTICE    nano-rcx drive: program started
-[INFO] 12:04:07.412 DEBUG     nano-rcx drive: elapsed=400 left=118 right=-121
+[INFO] 12:04:07.218 NOTICE    nano-rcx@192.168.1.47 drive: program started
+[INFO] 12:04:07.412 DEBUG     nano-rcx@192.168.1.47 drive: elapsed=400 left=118 right=-121
 ```
+
+The sender is `hostName@address`, so two boards that run the same program, and so send the same `hostName`, can still be
+told apart. A program that passes `"-"` as its `hostName` shows only the address.
 
 If the monitor receives nothing, first confirm that both devices are on the same network, that the receiver port is
 `5514`, and that the computer firewall allows inbound UDP. Use the computer's address instead of broadcast when the

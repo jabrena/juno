@@ -134,7 +134,7 @@ class MonitorMojoTest extends AbstractMojoTestCase {
 
         // Then
         assertThat(log.infos()).contains("Listening for syslog on UDP port " + port + "; press Ctrl+C to stop");
-        assertThat(log.infos()).anyMatch(line -> line.endsWith(" INFO      nano-rcx drive: travel started"));
+        assertThat(log.infos()).anyMatch(line -> line.endsWith(" INFO      nano-rcx@127.0.0.1 drive: travel started"));
         assertThat(executor.invocations()).isEmpty();
     }
 

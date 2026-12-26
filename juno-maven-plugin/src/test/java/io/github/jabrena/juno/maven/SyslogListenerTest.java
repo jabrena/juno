@@ -10,11 +10,13 @@ import java.io.UncheckedIOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +45,7 @@ class SyslogListenerTest {
     }
 
     @Test
-    @DisplayName("Writes one line per message with the arrival time, severity, host and app")
+    @DisplayName("Writes one line per message with the arrival time, severity, host, address and app")
     void shouldWriteOneLinePerMessage() throws IOException {
         // Given
         send("<134>1 - nano-rcx drive - - - t=200 left=3 right=-3\n");
@@ -54,8 +56,30 @@ class SyslogListenerTest {
 
         // Then
         assertThat(lines).containsExactly(
-                "12:04:07.218 INFO      nano-rcx drive: t=200 left=3 right=-3",
-                "12:04:07.218 WARNING   nano-rcx drive: travel ended");
+                "12:04:07.218 INFO      nano-rcx@127.0.0.1 drive: t=200 left=3 right=-3",
+                "12:04:07.218 WARNING   nano-rcx@127.0.0.1 drive: travel ended");
+    }
+
+    @Test
+    @DisplayName("Tells apart two boards that send the same host name by their addresses")
+    void shouldTellApartBoardsWithTheSameHostName() throws IOException {
+        // Given: a stubbed socket, since loopback datagrams all come from one address
+        Iterator<String> addresses = List.of("192.168.1.47", "192.168.1.48").iterator();
+        try (DatagramSocket boards = new DatagramSocket((SocketAddress) null) {
+            @Override
+            public void receive(DatagramPacket packet) throws IOException {
+                packet.setData("<134>1 - doom-tdisplay doom - - - ready".getBytes(StandardCharsets.UTF_8));
+                packet.setAddress(InetAddress.getByName(addresses.next()));
+            }
+        }) {
+            // When
+            new SyslogListener(boards, lines::add, CLOCK).listen(2);
+        }
+
+        // Then
+        assertThat(lines).containsExactly(
+                "12:04:07.218 INFO      doom-tdisplay@192.168.1.47 doom: ready",
+                "12:04:07.218 INFO      doom-tdisplay@192.168.1.48 doom: ready");
     }
 
     @Test
