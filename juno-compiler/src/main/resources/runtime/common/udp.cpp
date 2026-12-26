@@ -66,7 +66,10 @@ extern "C" int32_t juno_udp_receive(uint8_t* payload, int32_t capacity, int32_t*
   int32_t wanted = packetLength < capacity ? packetLength : capacity;
   int32_t copied = static_cast<int32_t>(juno_udp.read(payload, wanted));
   if (copied < 0) return -1;
-  while (juno_udp.available() > 0) juno_udp.read();
+  // Drops what did not fit, so the next receive starts at a datagram. Counted, not until available() is zero: the Mbed
+  // core's available() keeps the last datagram's length after it was read, and that loop would never end.
+  for (int32_t left = packetLength - copied; left > 0 && juno_udp.read() >= 0; left--) {
+  }
   return copied;
 }
 
