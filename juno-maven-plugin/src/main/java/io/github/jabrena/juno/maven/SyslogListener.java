@@ -13,8 +13,10 @@ import java.util.function.Consumer;
 
 /**
  * Receives syslog datagrams on a bound UDP socket and writes one line per message: the arrival time, the severity, the
- * sender's host and app names, and the message. Boards send the nil timestamp, so the arrival time is the listener's.
- * A frame that is not RFC 5424 is written raw, with its sender's address, rather than dropped.
+ * sender as {@code host@address}, its app name, and the message. The address tells apart boards that run the same program
+ * and so send the same host name; a frame with the nil host name shows only the address. Boards send the nil timestamp,
+ * so the arrival time is the listener's. A frame that is not RFC 5424 is written raw, with its sender's address, rather
+ * than dropped.
  */
 final class SyslogListener {
     /** Larger than any frame a board sends; RFC 5426 receivers must accept at least 480 bytes, and should 2048. */
@@ -56,8 +58,12 @@ final class SyslogListener {
         String arrival = LocalTime.now(clock).format(ARRIVAL);
         return SyslogMessage.parse(frame)
                 .map(message -> "%s %-9s %s %s: %s".formatted(arrival, message.severityName(),
-                        NIL.equals(message.hostName()) ? sender.getHostAddress() : message.hostName(),
-                        message.appName(), message.message()))
+                        source(message.hostName(), sender), message.appName(), message.message()))
                 .orElseGet(() -> "%s %-9s %s: %s".formatted(arrival, "RAW", sender.getHostAddress(), frame));
+    }
+
+    private static String source(String hostName, InetAddress sender) {
+        String address = sender.getHostAddress();
+        return NIL.equals(hostName) ? address : hostName + "@" + address;
     }
 }
