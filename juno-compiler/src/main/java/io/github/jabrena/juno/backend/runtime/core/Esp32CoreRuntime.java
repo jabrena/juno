@@ -384,12 +384,14 @@ final class Esp32CoreRuntime implements CoreRuntime {
     /**
      * The clock the TLS client checks certificate dates against: set over SNTP when it still reads near 1970, and false
      * when no time arrives, so the connection fails instead of checking dates against a wrong clock. The HTTPS client
-     * and the SMTP STARTTLS path both call it before their handshake.
+     * and the SMTP STARTTLS path both call it before their handshake, so it also points the TLS library's allocator at
+     * {@code esp32/tls-memory.cpp}, which keeps the record buffers out of the scarce internal memory.
      */
     @Override
     public String tlsClockHelpers() {
-        return runtimeSource.load("common/tls-state.cpp") + """
+        return runtimeSource.load("common/tls-state.cpp") + runtimeSource.load("esp32/tls-memory.cpp") + """
                 static bool juno_esp_tls_clock() {
+                  juno_esp_tls_memory();
                   if (juno_tls_accept_time(time(nullptr))) return true;
                   if (time(nullptr) < JUNO_TLS_MIN_VALID_TIME) {
                     configTime(0, 0, "pool.ntp.org", "time.google.com");

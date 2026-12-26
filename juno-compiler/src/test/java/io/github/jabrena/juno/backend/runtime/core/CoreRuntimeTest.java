@@ -522,6 +522,16 @@ class CoreRuntimeTest {
     }
 
     @Test
+    @DisplayName("The ESP32 TLS library takes its large buffers from PSRAM before the first handshake")
+    void shouldKeepEsp32TlsBuffersOutOfInternalMemory() {
+        assertThat(coreRuntimes.of(ArduinoCore.ESP32).tlsClockHelpers()).containsSubsequence(
+                "large ? JUNO_TLS_EXTERNAL_CAPS : JUNO_TLS_INTERNAL_CAPS",
+                "large ? JUNO_TLS_INTERNAL_CAPS : JUNO_TLS_EXTERNAL_CAPS",
+                "mbedtls_platform_set_calloc_free(juno_esp_tls_calloc, heap_caps_free)",
+                "static bool juno_esp_tls_clock() {", "juno_esp_tls_memory();", "juno_tls_accept_time(");
+    }
+
+    @Test
     @DisplayName("TLS clock helpers reject rollback and expose stable native error categories")
     void shouldHardenTlsClockAndExposeErrorCategories() {
         for (ArduinoCore core : new ArduinoCore[] {ArduinoCore.ESP32, ArduinoCore.RP2350}) {

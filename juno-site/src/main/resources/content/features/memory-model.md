@@ -112,6 +112,7 @@ external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, `Camera.begin()` asks the
 camera driver to place its frame buffers in PSRAM and `Camera.capture()` copies a frame into the caller's Java array.
+TLS connections on an ESP32 board with PSRAM keep their record buffers, 16 KB each way, there too.
 Those driver-owned buffers are not handles and are not visible to application code.
 
 For caller-owned bulk data, the static `ExternalMemory` API provides an explicit, primitive-only handle.
