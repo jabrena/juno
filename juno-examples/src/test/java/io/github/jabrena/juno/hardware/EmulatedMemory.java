@@ -67,4 +67,15 @@ public final class EmulatedMemory implements BoardMemory {
     public int externalLargestFreeBlockBytes() {
         return 0;
     }
+
+    /** The UNO R4 WiFi does not report its native heap. */
+    @Override
+    public int internalFreeBytes() {
+        return 0;
+    }
+
+    @Override
+    public int internalLargestFreeBlockBytes() {
+        return 0;
+    }
 }

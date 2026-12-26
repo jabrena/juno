@@ -5172,6 +5172,8 @@ class JunoCompilerTest {
                             Serial.println(memory.externalCapacityBytes());
                             Serial.println(memory.externalFreeBytes());
                             Serial.println(memory.externalLargestFreeBlockBytes());
+                            Serial.println(memory.internalFreeBytes());
+                            Serial.println(memory.internalLargestFreeBlockBytes());
                         }
                     }
                     """;
@@ -5183,7 +5185,9 @@ class JunoCompilerTest {
             // Then
             assertThat(result.runtimeShim())
                     .contains("return juno_psram_total_bytes();", "return juno_psram_free_bytes();",
-                            "return juno_psram_largest_free_block();", "heap_caps_get_total_size(JUNO_PSRAM_CAPS)");
+                            "return juno_psram_largest_free_block();", "heap_caps_get_total_size(JUNO_PSRAM_CAPS)",
+                            "heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)",
+                            "heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)");
             assertThat(result.runtimeShim().split("extern \"C\" int32_t juno_psram_total_bytes\\(", -1)).hasSize(2);
         }
 

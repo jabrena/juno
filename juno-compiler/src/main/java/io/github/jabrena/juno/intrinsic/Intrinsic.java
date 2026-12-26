@@ -356,6 +356,10 @@ public enum Intrinsic {
     MEMORY_EXTERNAL_FREE,
     /** {@code BoardMemory.externalLargestFreeBlockBytes}: the largest allocatable external block, or zero. */
     MEMORY_EXTERNAL_LARGEST_FREE_BLOCK,
+    /** {@code BoardMemory.internalFreeBytes}: the native heap's free internal memory, or zero where unknown. */
+    MEMORY_INTERNAL_FREE,
+    /** {@code BoardMemory.internalLargestFreeBlockBytes}: its largest contiguous block, or zero. */
+    MEMORY_INTERNAL_LARGEST_FREE_BLOCK,
     PSRAM_ALLOCATE,
     PSRAM_CAPACITY,
     PSRAM_READ_BYTE,

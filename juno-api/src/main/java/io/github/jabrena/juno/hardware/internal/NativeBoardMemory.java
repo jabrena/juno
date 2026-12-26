@@ -63,4 +63,10 @@ public final class NativeBoardMemory implements BoardMemory {
 
     @Override
     public native int externalLargestFreeBlockBytes();
+
+    @Override
+    public native int internalFreeBytes();
+
+    @Override
+    public native int internalLargestFreeBlockBytes();
 }

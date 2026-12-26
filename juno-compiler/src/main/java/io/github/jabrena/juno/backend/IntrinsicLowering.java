@@ -406,6 +406,10 @@ public final class IntrinsicLowering {
                 ShimFeature.MEMORY_EXTERNAL);
         shim(Intrinsic.MEMORY_EXTERNAL_LARGEST_FREE_BLOCK, "juno_memory_external_largest_free_block", Result.WORD,
                 List.of(), ShimFeature.MEMORY_EXTERNAL);
+        shim(Intrinsic.MEMORY_INTERNAL_FREE, "juno_memory_internal_free", Result.WORD, List.of(),
+                ShimFeature.MEMORY_EXTERNAL);
+        shim(Intrinsic.MEMORY_INTERNAL_LARGEST_FREE_BLOCK, "juno_memory_internal_largest_free_block", Result.WORD,
+                List.of(), ShimFeature.MEMORY_EXTERNAL);
         shim(Intrinsic.PSRAM_ALLOCATE, "juno_psram_allocate", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_CAPACITY, "juno_psram_capacity", Result.WORD, List.of(arg(0)), ShimFeature.PSRAM);
         shim(Intrinsic.PSRAM_READ_BYTE, "juno_psram_read_byte", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.PSRAM);
