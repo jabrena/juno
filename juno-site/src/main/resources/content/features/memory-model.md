@@ -123,6 +123,8 @@ falls back to internal SRAM. The implementation has a fixed 16-live-handle regis
 
 `MCU.getBoardMemory()` reports the external memory alongside the arena and flash: `externalCapacityBytes()`,
 `externalFreeBytes()` and `externalLargestFreeBlockBytes()`, all zero on a board without external memory.
+On the ESP32 boards `internalFreeBytes()` and `internalLargestFreeBlockBytes()` report the internal memory outside the
+arena, which Wi-Fi, sockets and TLS allocate from; they are zero on the other boards.
 Treat these as runtime observations: fragmentation can make a request fail even when total free bytes appear sufficient.
 Negative result
 constants distinguish invalid arguments, unavailable or exhausted PSRAM, invalid handles, out-of-bounds ranges and the

@@ -56,4 +56,16 @@ public interface BoardMemory {
 
     /** The largest contiguous external-memory block {@link ExternalMemory} can allocate now. Zero without one. */
     int externalLargestFreeBlockBytes();
+
+    /**
+     * Bytes still free in the chip's internal memory outside Juno's arena, which the board's Wi-Fi, sockets and TLS
+     * library allocate from. Reported on the ESP32 boards; zero on the others, whose cores do not tell.
+     */
+    int internalFreeBytes();
+
+    /**
+     * The largest contiguous block of that internal memory. A native allocation can fail with plenty of bytes free when
+     * this is small. Zero where {@link #internalFreeBytes()} is not reported.
+     */
+    int internalLargestFreeBlockBytes();
 }
