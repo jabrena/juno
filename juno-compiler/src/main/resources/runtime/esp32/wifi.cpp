@@ -117,6 +117,11 @@ extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {
   }
 }
 
+// Turns the softAP off and leaves the station as it is, connected or not.
+extern "C" void juno_wifi_end_ap() {
+  WiFi.softAPdisconnect(true);
+}
+
 // 7 is Wifi.STATUS_AP_LISTENING: the station is not connected but the access point is up.
 extern "C" int32_t juno_wifi_status() {
   if (WiFi.status() != WL_CONNECTED && juno_wifi_ssid_missing) {

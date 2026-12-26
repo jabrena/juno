@@ -27,6 +27,10 @@ public final class EmulatedWifi implements Wifi {
     }
 
     @Override
+    public void endAP() {
+    }
+
+    @Override
     public int status() {
         return STATUS_CONNECTED;
     }

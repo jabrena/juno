@@ -246,6 +246,8 @@ public final class WifiProvisioner {
             Serial.println("Connection failed, reopening the setup network");
             return false;
         }
+        // ESP32 boards keep the setup network up beside the station until it is ended.
+        wifi.endAP();
         printLocalIP(address);
         joinedSsid = ssid.toString();
         joinedPassword = password.toString();

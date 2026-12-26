@@ -92,6 +92,25 @@ class CoreRuntimeTest {
     }
 
     @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiterString = "=>", value = {
+        "RENESAS_UNO   => if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) WiFi.end();",
+        "MBED_PORTENTA => if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) WiFi.disconnect();",
+        "RP2350        => WiFi.disconnectAP();",
+        "ESP32         => WiFi.softAPdisconnect(true);",
+        "ESP32_CAM     => WiFi.softAPdisconnect(true);",
+        "M5STACK_ESP32 => WiFi.softAPdisconnect(true);",
+        "ESP32_S3      => WiFi.softAPdisconnect(true);"})
+    @DisplayName("Each Wi-Fi core ends the access point with its own library's call")
+    void shouldEndTheAccessPointWithTheCoreLibrary(ArduinoCore core, String endAccessPoint) {
+        // When
+        String helpers = coreRuntimes.of(core).wifiHelpers();
+
+        // Then
+        assertThat(helpers).contains("extern \"C\" void juno_wifi_end_ap() {\n  " + endAccessPoint + "\n}")
+                .doesNotContain("${JUNO_WIFI_END_AP}");
+    }
+
+    @ParameterizedTest(name = "{0}")
     @EnumSource(value = ArduinoCore.class, names = {"RENESAS_UNO", "RP2350", "ESP32", "ESP32_CAM", "M5STACK_ESP32",
             "ESP32_S3", "MBED_PORTENTA"})
     @DisplayName("Each Wi-Fi core scans networks and reports a network begin() did not hear on 2.4 GHz")

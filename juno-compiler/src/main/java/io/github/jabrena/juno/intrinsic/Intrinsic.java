@@ -217,6 +217,7 @@ public enum Intrinsic {
     USB_HOST_BULK_OUT,
     WIFI_BEGIN,
     WIFI_BEGIN_AP,
+    WIFI_END_AP,
     WIFI_STATUS,
     WIFI_LOCAL_IP,
     WIFI_GATEWAY_IP,
@@ -677,7 +678,7 @@ public enum Intrinsic {
      * The Wi-Fi calls behind {@code Wifi}, declared on the stateless {@code NativeWifi}: they never read the radio object
      * they are called on, but they wait on the network, so unlike the port operations they do not inline.
      */
-    private static final Set<Intrinsic> WIFI_OPERATIONS = EnumSet.of(WIFI_BEGIN, WIFI_BEGIN_AP, WIFI_STATUS,
+    private static final Set<Intrinsic> WIFI_OPERATIONS = EnumSet.of(WIFI_BEGIN, WIFI_BEGIN_AP, WIFI_END_AP, WIFI_STATUS,
             WIFI_LOCAL_IP, WIFI_GATEWAY_IP, WIFI_MAC_ADDRESS, WIFI_SCAN_NETWORKS, WIFI_SCANNED_RSSI, WIFI_SCANNED_CHANNEL,
             WIFI_SCANNED_BAND, WIFI_SCANNED_SECURITY, WIFI_SCANNED_JOINABLE);
 

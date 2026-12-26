@@ -1725,6 +1725,7 @@ class GeneratedAsmToolchainTest {
                         if (NativeHttpServer.accept(body, body.length) >= 0) {
                             NativeHttpServer.respond(200, "text/html", "<form></form>");
                         }
+                        MCU.getWifi().endAP();
                     }
                 }
                 """.formatted(board, name);
@@ -1736,7 +1737,7 @@ class GeneratedAsmToolchainTest {
         Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
 
         // Then
-        assertThat(result.runtimeShim()).contains("juno_wifi_begin_ap");
+        assertThat(result.runtimeShim()).contains("juno_wifi_begin_ap", "juno_wifi_end_ap");
         syntaxCheckCpp(compiler, shim);
     }
 
