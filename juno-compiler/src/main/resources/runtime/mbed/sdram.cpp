@@ -17,8 +17,25 @@ static uint32_t juno_psram_next_token = 1u;
 static uint32_t juno_psram_allocated = 0u;
 static bool juno_sdram_started = false;
 
+static void juno_sdram_fast_pins(GPIO_TypeDef* port, uint32_t pins) {
+  for (uint32_t pin = 0u; pin < 16u; pin++) {
+    if ((pins & (1u << pin)) != 0u) port->OSPEEDR |= 3u << (2u * pin);
+  }
+}
+
+// The Arduino library clocks the SDRAM at 100 MHz over pins it leaves at medium speed. On some boards every second
+// 16-bit half then reads back wrong, which corrupts arrays and the allocator's own list. The pins go to the highest
+// speed before the allocator writes its first block. They are the ones the library's sdram_init() sets up.
 static bool juno_sdram_init() {
-  if (!juno_sdram_started) juno_sdram_started = SDRAM.begin() != 0;
+  if (juno_sdram_started) return true;
+  if (SDRAM.begin(0u) == 0) return false;  // 0: the memory alone, no allocator block yet.
+  juno_sdram_fast_pins(GPIOD, 0xC703u);
+  juno_sdram_fast_pins(GPIOE, 0xFF83u);
+  juno_sdram_fast_pins(GPIOF, 0xF83Fu);
+  juno_sdram_fast_pins(GPIOG, 0x8137u);
+  juno_sdram_fast_pins(GPIOH, 0x002Cu);
+  __DSB();
+  juno_sdram_started = SDRAM.begin() != 0;
   return juno_sdram_started;
 }
 

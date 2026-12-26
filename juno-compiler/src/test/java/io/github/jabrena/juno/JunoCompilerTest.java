@@ -290,6 +290,9 @@ class JunoCompilerTest {
 
             assertThat(result.runtimeShim()).contains("#include <SDRAM.h>", "juno_psram_new_array",
                     "SDRAM.malloc(static_cast<size_t>(bytes))");
+            // The library leaves the SDRAM's pins too slow for its clock: they are raised before the allocator writes.
+            assertThat(result.runtimeShim()).containsSubsequence("SDRAM.begin(0u)", "juno_sdram_fast_pins(GPIOD",
+                    "juno_sdram_fast_pins(GPIOH", "juno_sdram_started = SDRAM.begin() != 0;");
         }
 
         @Test
