@@ -133,7 +133,23 @@ public enum Board {
                     Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
                     Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM,
-                    Capability.EXTERNAL_ARRAYS, Capability.OTA));
+                    Capability.EXTERNAL_ARRAYS, Capability.OTA)),
+    /**
+     * The UNO Q's STM32U585 (Cortex-M33) under Zephyr, beside a Linux processor Juno does not run on: GPIO, delays, USB
+     * serial, the 13-column LED matrix, SPI SD cards, {@code java.math}, double-precision math, the hardware
+     * random-number generator and structured concurrency. Wi-Fi, sockets, HTTP and Bluetooth LE live on the Linux side,
+     * behind {@code Arduino_RouterBridge}, and are not wired yet.
+     *
+     * <p>The sketch is linked statically, so its code runs from flash as on every other board. The core's default,
+     * dynamic linking, loads the code into the same 256 KB of RAM as the arena, and a program that leaves too little
+     * RAM free there hangs at boot without a message.
+     */
+    UNO_Q("io/github/jabrena/juno/annotations/ArduinoUnoQBoard", "arduino-uno-q", "UNO Q",
+            "arduino:zephyr:unoq:link_mode=static", ArduinoCore.ZEPHYR, UnoGeneration.Q,
+            new BoardMemoryProfile(262144, 65536, 226928, 4096, 16384, MemoryAuthority.LINKER, OptionalInt.empty()),
+            EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
+                    Capability.LED_MATRIX, Capability.DISPLAY, Capability.JSON, Capability.STRUCTURED_CONCURRENCY,
+                    Capability.BIG_NUMBERS, Capability.DOUBLE_MATH));
 
     private final String apiClassName;
     private final String id;
@@ -220,7 +236,7 @@ public enum Board {
     /** The compiler's current, explicitly classified TLS properties for this board. */
     public TlsCapabilities tlsCapabilities() {
         return switch (this) {
-            case UNO_R3 -> TlsCapabilities.unavailable();
+            case UNO_R3, UNO_Q -> TlsCapabilities.unavailable();
             case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,

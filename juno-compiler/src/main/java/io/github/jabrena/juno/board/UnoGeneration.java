@@ -8,5 +8,7 @@ public enum UnoGeneration implements BoardFamily {
     /** The R3-format boards: the classic UNO R3 (ATmega328P). */
     R3,
     /** The UNO R4 boards. */
-    R4
+    R4,
+    /** The UNO Q. */
+    Q
 }

@@ -41,5 +41,7 @@ public enum BoardModel {
     /** Arduino Portenta H7: a Cortex-M7 with an onboard NXP SE050C2 secure element. */
     PORTENTA_H7,
     /** LILYGO T-Display-S3: an ESP32-S3 with a 320x170 ST7789 display and two buttons. */
-    LILYGO_T_DISPLAY_S3
+    LILYGO_T_DISPLAY_S3,
+    /** Arduino UNO Q: an STM32U585 under Zephyr beside a Linux processor, with a 13-column LED matrix. */
+    UNO_Q
 }

@@ -36,13 +36,14 @@ class CoreRuntimeTest {
         assertThat(coreRuntimes.of(ArduinoCore.RENESAS_UNO).carrierCount()).isEqualTo(1);
         assertThat(coreRuntimes.of(ArduinoCore.MBED_PORTENTA).carrierCount()).isEqualTo(2);
         assertThat(coreRuntimes.of(ArduinoCore.CLASSIC_AVR).carrierCount()).isEqualTo(1);
+        assertThat(coreRuntimes.of(ArduinoCore.ZEPHYR).carrierCount()).isEqualTo(1);
     }
 
     @Test
     @DisplayName("Single-carrier core port selection remains byte-identical")
     void shouldKeepTheOriginalPortForSingleCarrierCores() {
         for (ArduinoCore core : new ArduinoCore[] {
-                ArduinoCore.RENESAS_UNO, ArduinoCore.MBED_PORTENTA, ArduinoCore.CLASSIC_AVR
+                ArduinoCore.RENESAS_UNO, ArduinoCore.MBED_PORTENTA, ArduinoCore.CLASSIC_AVR, ArduinoCore.ZEPHYR
         }) {
             CoreRuntime runtime = coreRuntimes.of(core);
             assertThat(runtime.threadPort(resolvedFor(core), 1)).isEqualTo(runtime.threadPort(resolvedFor(core)));
@@ -342,6 +343,108 @@ class CoreRuntimeTest {
 
         // Then
         assertThat(renesas).contains("JUNO_THREAD_STACK_BYTES = 1536u");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core keeps its own delay wrappers")
+    void shouldKeepItsOwnDelayWrappersOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(new String[] {runtime.delayMillisFunction(), runtime.delayMicrosFunction()})
+                .containsExactly("juno_delay", "juno_delay_microseconds");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core wraps its delays in the yield function")
+    void shouldWrapTheZephyrDelaysInItsYieldFunction() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.yieldFunction())
+                .contains("extern \"C\" void " + runtime.delayMillisFunction() + "(uint32_t ms)",
+                        "extern \"C\" void " + runtime.delayMicrosFunction() + "(uint32_t us)")
+                .doesNotContain("void yield()");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core restores an SD chip select after SPI pin multiplexing")
+    void shouldRestoreTheSdChipSelectOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.sdHelpers(2, 8, 32, 64, 96))
+                .contains("SPI.begin(), pinMode(chipSelectPin, OUTPUT), digitalWrite(chipSelectPin, HIGH)",
+                        "SHARED_SPI | USER_SPI_BEGIN", "SD_SCK_MHZ(25), &SPI");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core rejects a watchdog because its subsystem is not enabled")
+    void shouldRejectAWatchdogOnZephyr() {
+        // When & Then
+        assertThatThrownBy(() -> coreRuntimes.of(ArduinoCore.ZEPHYR).watchdog(3000))
+                .isInstanceOf(UnsupportedOperationException.class)
+                .hasMessageContaining("Zephyr firmware does not enable its watchdog subsystem");
+    }
+
+    @Test
+    @DisplayName("The Zephyr thread port runs one carrier sized from the defaults")
+    void shouldSizeTheZephyrThreadPortFromTheDefaults() {
+        // When
+        String zephyr = coreRuntimes.of(ArduinoCore.ZEPHYR).threadPort(resolvedFor(ArduinoCore.ZEPHYR));
+
+        // Then
+        assertThat(zephyr).contains("JUNO_SLOT_LIMIT = 0x7FFFFFFFu", "juno_zephyr_carrier_stack",
+                "JUNO_THREAD_STACK_BYTES = 4096u").doesNotContain("JUNO_MAX_THREADS");
+    }
+
+    @Test
+    @DisplayName("The Zephyr thread port takes the configured carrier stack")
+    void shouldApplyTheConfiguredStackToTheZephyrThreadPort() {
+        // Given
+        ResolvedRuntimeConfig config = new RuntimeConfig(8192, OptionalInt.of(1536)).resolveFor(boardOf(ArduinoCore.ZEPHYR));
+
+        // When
+        String zephyr = coreRuntimes.of(ArduinoCore.ZEPHYR).threadPort(config);
+
+        // Then
+        assertThat(zephyr).contains("JUNO_THREAD_STACK_BYTES = 1536u");
+    }
+
+    static Stream<Consumer<CoreRuntime>> networkFeatures() {
+        return Stream.of(runtime -> runtime.wifiIncludes(true), CoreRuntime::wifiHelpers,
+                CoreRuntime::httpServerTransport, CoreRuntime::udpDeclaration, CoreRuntime::httpsInclude,
+                CoreRuntime::httpsHelpers, CoreRuntime::httpsClientDeclaration);
+    }
+
+    @ParameterizedTest
+    @MethodSource("networkFeatures")
+    @DisplayName("The Zephyr core generates no network code, which the linker rejects first")
+    void shouldGenerateNoNetworkCodeOnZephyr(Consumer<CoreRuntime> use) {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThatThrownBy(() -> use.accept(runtime))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("The Zephyr core has no network support");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core drives the UNO Q's own LED, 13-column matrix, flash header and entropy source")
+    void shouldDescribeTheUnoQHardwareOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.builtinLedPin()).isEqualTo(50);
+        assertThat(runtime.ledMatrixType()).isEqualTo("Arduino_LED_Matrix");
+        assertThat(runtime.ledMatrixColumns()).isEqualTo(13);
+        assertThat(runtime.flashHelpers()).contains("juno_memory_flash_used", "juno_memory_flash_capacity");
+        assertThat(runtime.uuidRandomHelpers()).contains("juno_uuid_random_bytes", "z_impl_sys_csrand_get");
     }
 
     static Stream<Arguments> unsupportedEsp32Features() {

@@ -80,6 +80,25 @@ class MCUTest {
     }
 
     @Test
+    @DisplayName("On the UNO Q the display is the LED matrix, one shared instance")
+    void shouldHandOutTheLedMatrixAsTheDisplayOnTheUnoQ() {
+        // Given
+        BoardModel previous = NativeBoardModel.boardModel();
+        Display matrix = mock(Display.class);
+        when(matrix.width()).thenReturn(13);
+        NativeLedMatrix.setDisplay(matrix);
+        NativeBoardModel.setBoardModel(BoardModel.UNO_Q);
+
+        // When & Then
+        try {
+            assertThat(MCU.getDisplay()).isSameAs(matrix).isSameAs(MCU.getDisplay());
+            assertThat(MCU.getDisplay().width()).isEqualTo(13);
+        } finally {
+            NativeBoardModel.setBoardModel(previous);
+        }
+    }
+
+    @Test
     @DisplayName("RGB channels are packed as RGB565")
     void shouldPackDisplayColorsAsRgb565() {
         assertThat(Display.color(255, 255, 255)).isEqualTo(Display.WHITE);

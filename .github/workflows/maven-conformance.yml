@@ -210,6 +210,7 @@ jobs:
         board:
           - arduino-uno-r3
           - arduino-uno-r4-wifi
+          - arduino-uno-q
           - arduino-nano-esp32
           - arduino-portenta-h7
           - raspberry-pi-pico-2-w

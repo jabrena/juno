@@ -98,6 +98,15 @@ class JunoSiteTest {
     }
 
     @Test
+    void unoQPageSaysWhatTheBoardSupportsAndIsListedWithItsFamily() {
+        RestAssured.given().when().get("/boards/arduino/arduino-uno-q/").then().statusCode(200)
+                .body(containsString("arduino:zephyr:unoq:link_mode=static"))
+                .body(containsString("arduino-uno-q.png"));
+        RestAssured.given().when().get("/boards/arduino/").then().statusCode(200)
+                .body(containsString("arduino-uno-q"));
+    }
+
+    @Test
     void boardFamilyPageLinksItsBoards() {
         RestAssured.given().when().get("/boards/esp32/").then().statusCode(200)
                 .body(containsString("Hardware at a glance"))

@@ -115,6 +115,7 @@ The backing store depends on the board:
 | Portenta H7 | NXP SE050C2 | Hardware secure element |
 | Pico 2 W | Juno TrustZone store | Access fenced by secure firmware; values are not encrypted |
 | Nano ESP32, Cardputer, ESP32-CAM, UNO R4 WiFi | ESP32 NVS | Outside the firmware image, but readable from a flash dump unless flash encryption is enabled |
+| UNO Q | None | `MCU.getSecretStore()` is not available |
 | UNO R3 | EEPROM | Plain-text device storage; suitable only for low-risk credentials |
 
 Provision values over USB with `juno:secret`; do not put credentials in Java source, command-line arguments, SD cards or

@@ -86,6 +86,7 @@ The board ids you pass as `-Djuno.board` are:
 |---|---|
 | Arduino UNO R3 | `arduino-uno-r3` |
 | Arduino UNO R4 WiFi | `arduino-uno-r4-wifi` |
+| Arduino UNO Q | `arduino-uno-q` |
 | Arduino Nano ESP32 | `arduino-nano-esp32` |
 | AI Thinker ESP32-CAM | `ai-thinker-esp32-cam` |
 | M5Stack Cardputer | `m5stack-cardputer` |
@@ -146,7 +147,7 @@ them with `-D`:
 | Flag | Default | What it sets |
 |---|---|---|
 | `juno.Xmx` | 8 KB on most boards; 1 KB on the UNO R3 | The size of the garbage-collected arena, where every `new`, array, string and object lives. Each board has a maximum; see the [Memory Model](../memory-model#board-memory-profiles). |
-| `juno.Xss` | 512 bytes on the AVR boards; 2048 on the UNO R4 WiFi; 4096 on the Pico 2 W; 8192 on the ESP32 boards and the Portenta H7 | The stack of each carrier (on AVR, of each extra task). Each board has a maximum. |
+| `juno.Xss` | 512 bytes on the AVR boards; 2048 on the UNO R4 WiFi; 4096 on the Pico 2 W and the UNO Q; 8192 on the ESP32 boards and the Portenta H7 | The stack of each carrier (on AVR, of each extra task). Each board has a maximum. |
 | `juno.carriers` | 2 on the ESP32 boards, the Pico 2 W and the Portenta H7; 1 elsewhere | How many carriers run threads: `1` or `2`, at most the board's carriers. Use `1` only in test environments that cannot run both cores. On the Portenta H7, two carriers build and flash a second image, for the Cortex-M4. |
 | `juno.gcLog` | `false` | When `true`, the garbage collector prints one `Serial` line per collection with the arena bytes used before and after. |
 

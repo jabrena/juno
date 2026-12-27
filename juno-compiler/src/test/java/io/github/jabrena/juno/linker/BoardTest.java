@@ -38,9 +38,10 @@ class BoardTest {
     @Test
     @DisplayName("Keeps UNO generations separate from other board families")
     void shouldClassifyBoardsByTheirOwnFamily() {
-        assertThat(UnoGeneration.values()).containsExactly(UnoGeneration.R3, UnoGeneration.R4);
+        assertThat(UnoGeneration.values()).containsExactly(UnoGeneration.R3, UnoGeneration.R4, UnoGeneration.Q);
         assertThat(Board.UNO_R3.family()).isEqualTo(UnoGeneration.R3);
         assertThat(Board.UNO_R4_WIFI.family()).isEqualTo(UnoGeneration.R4);
+        assertThat(Board.UNO_Q.family()).isEqualTo(UnoGeneration.Q);
         assertThat(Board.NANO_ESP32.family()).isEqualTo(NanoFamily.NANO_ESP32);
         assertThat(Board.AI_THINKER_ESP32_CAM.family()).isEqualTo(Esp32Family.AI_THINKER_ESP32_CAM);
         assertThat(Board.M5_CARDPUTER.family()).isEqualTo(M5StackFamily.CARDPUTER_ADV);
@@ -183,6 +184,18 @@ class BoardTest {
                 arguments(Board.PICO_2_W, Capability.USB_HID, true),
                 arguments(Board.PICO_2_W, Capability.STRUCTURED_CONCURRENCY, true),
                 arguments(Board.PICO_2_W, Capability.DOUBLE_MATH, true),
+                arguments(Board.UNO_Q, Capability.LED_MATRIX, true),
+                arguments(Board.UNO_Q, Capability.DISPLAY, true),
+                arguments(Board.UNO_Q, Capability.UUID_RANDOM, true),
+                arguments(Board.UNO_Q, Capability.STRUCTURED_CONCURRENCY, true),
+                arguments(Board.UNO_Q, Capability.DOUBLE_MATH, true),
+                arguments(Board.UNO_Q, Capability.BIG_NUMBERS, true),
+                arguments(Board.UNO_Q, Capability.JSON, true),
+                arguments(Board.UNO_Q, Capability.WIFI, false),
+                arguments(Board.UNO_Q, Capability.JDK_HTTP_CLIENT, false),
+                arguments(Board.UNO_Q, Capability.BLUETOOTH_LE, false),
+                arguments(Board.UNO_Q, Capability.USB_HID, false),
+                arguments(Board.UNO_Q, Capability.WATCHDOG, false),
                 arguments(Board.NANO_ESP32, Capability.M5_AUDIO, false),
                 arguments(Board.NANO_ESP32, Capability.M5_BATTERY, false));
     }
@@ -210,6 +223,20 @@ class BoardTest {
         assertThatThrownBy(() -> Board.fromId("arduino-one-q"))
                 .isInstanceOf(CompileException.class)
                 .hasMessageContaining("arduino-one-q");
+    }
+
+    @Test
+    @DisplayName("The UNO Q resolves to its statically linked Zephyr target")
+    void shouldResolveUnoQTarget() {
+        // Given
+        Board board = Board.fromId("ARDUINO-UNO-Q");
+
+        // When & Then
+        assertThat(board).isEqualTo(Board.UNO_Q);
+        assertThat(board.annotationArgument()).isEqualTo("ArduinoUnoQBoard.class");
+        assertThat(board.fqbn()).isEqualTo("arduino:zephyr:unoq:link_mode=static");
+        assertThat(board.core()).isEqualTo(ArduinoCore.ZEPHYR);
+        assertThat(Board.fromApiClassName("io/github/jabrena/juno/annotations/ArduinoUnoQBoard")).isEqualTo(board);
     }
 
     @Test

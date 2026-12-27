@@ -391,6 +391,8 @@ jobs:
             board_id: arduino-uno-r3
           - board: UNO R4 WiFi
             board_id: arduino-uno-r4-wifi
+          - board: UNO Q
+            board_id: arduino-uno-q
           - board: Nano ESP32
             board_id: arduino-nano-esp32
           - board: AI Thinker ESP32-CAM

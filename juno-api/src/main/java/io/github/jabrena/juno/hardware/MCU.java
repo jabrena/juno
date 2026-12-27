@@ -151,7 +151,7 @@ public final class MCU {
      */
     public static Display getDisplay() {
         return switch (getBoardModel()) {
-            case UNO_R4_WIFI -> NativeLedMatrix.display();
+            case UNO_R4_WIFI, UNO_Q -> NativeLedMatrix.display();
             default -> NativeDisplay.display();
         };
     }

@@ -69,7 +69,7 @@ class ThreadsTest {
             """;
 
     static Stream<String> boards() {
-        return Stream.of("ArduinoUnoR4WiFiBoard");
+        return Stream.of("ArduinoUnoR4WiFiBoard", "ArduinoUnoQBoard");
     }
 
     static Stream<String> userLevelThreadBodies() {
@@ -128,7 +128,7 @@ class ThreadsTest {
         String shim = compile("ArduinoUnoR4WiFiBoard", START_AND_JOIN).runtimeShim();
 
         // When & Then
-        assertThat(shim).contains("juno_context_switch:", "UNO R4 port");
+        assertThat(shim).contains("juno_context_switch:", "UNO R4 port").doesNotContain("zephyr/kernel.h");
     }
 
     @Test
@@ -141,6 +141,31 @@ class ThreadsTest {
         assertThat(shim).as("an overflow is caught by the stack pointer too, and reported from a stack of its own")
                 .contains("bool below = reinterpret_cast<uintptr_t>(&marker) < reinterpret_cast<uintptr_t>(canary + 2);",
                         "__asm__ volatile(\"mov sp, %0\"");
+    }
+
+    @Test
+    @DisplayName("The UNO Q runs its virtual threads on one carrier Zephyr thread passing a baton with main")
+    void shouldRunVirtualThreadsOnOneCarrierZephyrThreadPassingABaton() throws Exception {
+        // Given
+        String shim = compile("ArduinoUnoQBoard", START_AND_JOIN).runtimeShim();
+
+        // When & Then
+        assertThat(shim).contains("#include <zephyr/kernel.h>", "UNO Q port", "k_thread_create", "k_sem_give",
+                "juno_context_switch", "juno_switcher_run", "juno_freeze", "juno_thaw")
+                .doesNotContain("K_THREAD_STACK_ARRAY_DEFINE");
+    }
+
+    @Test
+    @DisplayName("The UNO Q preempts from a Zephyr timer reading the process stack")
+    void shouldPreemptFromAZephyrTimerReadingTheProcessStackOnTheUnoQ() throws Exception {
+        // Given
+        String shim = compile("ArduinoUnoQBoard", START_AND_JOIN).runtimeShim();
+
+        // When & Then
+        assertThat(shim).contains("k_timer_init(&juno_preempt_timer, juno_preempt_expiry, nullptr);",
+                        "k_timer_start(&juno_preempt_timer, K_MSEC(JUNO_TIME_SLICE_MILLIS)",
+                        "__asm__ volatile(\"mrs %0, psp\" : \"=r\"(frame));", "juno_preempt_trampoline:\\n")
+                .doesNotContain("SysTick_Handler", "juno_thread_safepoint");
     }
 
     @Test
@@ -193,6 +218,7 @@ class ThreadsTest {
         String safepoints = "static void juno_thread_slice_over() {";
         return Stream.of(
                 arguments("ArduinoUnoR4WiFiBoard", tick),
+                arguments("ArduinoUnoQBoard", tick),
                 arguments("ArduinoNanoEsp32Board", safepoints));
     }
 

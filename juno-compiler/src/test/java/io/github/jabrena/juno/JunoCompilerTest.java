@@ -6200,6 +6200,55 @@ class JunoCompilerTest {
             assertThat(plainResult.runtimeShim()).doesNotContain("Mouse.h", "juno_mouse_begin", "juno_parallel_bus");
         }
 
+        @Test
+        @DisplayName("Rejects Mouse on the UNO Q, whose core has no HID.h")
+        void shouldRejectMouseOnTheUnoQ() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(ArduinoUnoQBoard.class)
+                    public final class UnoQMouse {
+                        public static void main(String[] args) {
+                            MCU.getMouse().begin();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoQMouse", source);
+
+            // When & Then
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoQMouse"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("Mouse")
+                    .hasMessageContaining("Zephyr core has no HID.h");
+        }
+
+        @Test
+        @DisplayName("Rejects Wi-Fi on the UNO Q, whose network belongs to its Linux side")
+        void shouldRejectWifiOnTheUnoQ() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(ArduinoUnoQBoard.class)
+                    public final class UnoQWifi {
+                        public static void main(String[] args) {
+                            MCU.getWifi().begin("juno", "secret");
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoQWifi", source);
+
+            // When & Then
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoQWifi"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("Wifi");
+        }
+
     }
 
     @Nested

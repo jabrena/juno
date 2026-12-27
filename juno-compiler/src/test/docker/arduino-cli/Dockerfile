@@ -18,11 +18,12 @@ RUN case "$(dpkg --print-architecture)" in \
     && curl -fsSL "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_${asset}.tar.gz" \
         | tar -xz -C /usr/local/bin arduino-cli
 
-# The platforms of every @Board target (UNO R3, UNO R4 WiFi, Nano ESP32, M5Stack
+# The platforms of every @Board target (UNO R3, UNO R4 WiFi, UNO Q, Nano ESP32, M5Stack
 # Cardputer, AI Thinker ESP32-CAM, Raspberry Pi Pico 2 W and Portenta H7); pin any with
 # --build-arg CORE=arduino:renesas_uno@<version> /
 # AVR_CORE=arduino:avr@<version> / ESP32_CORE=arduino:esp32@<version> /
-# M5STACK_ESP32_CORE=m5stack:esp32@<version> / PORTENTA_CORE=arduino:mbed_portenta@<version>.
+# M5STACK_ESP32_CORE=m5stack:esp32@<version> / PORTENTA_CORE=arduino:mbed_portenta@<version> /
+# ZEPHYR_CORE=arduino:zephyr@<version>.
 ARG CORE=arduino:renesas_uno
 ARG AVR_CORE=arduino:avr
 ARG ESP32_CORE=arduino:esp32
@@ -37,13 +38,18 @@ ARG ESPRESSIF_PACKAGE_INDEX_URL=https://espressif.github.io/arduino-esp32/packag
 ARG PICO_CORE=rp2040:rp2040@6.3.2
 ARG PICO_PACKAGE_INDEX_URL=https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
 ARG PORTENTA_CORE=arduino:mbed_portenta
+# Pinned: the UNO Q is linked statically (link_mode=static), which was checked on the board with this version.
+ARG ZEPHYR_CORE=arduino:zephyr@1.1.0
 RUN arduino-cli core update-index \
         --additional-urls "${M5STACK_PACKAGE_INDEX_URL},${ESPRESSIF_PACKAGE_INDEX_URL},${PICO_PACKAGE_INDEX_URL}" \
     && arduino-cli core install "${CORE}" "${AVR_CORE}" "${ESP32_CORE}" \
     && arduino-cli core install "${M5STACK_ESP32_CORE}" --additional-urls "${M5STACK_PACKAGE_INDEX_URL}" \
     && arduino-cli core install "${ESPRESSIF_CORE}" --additional-urls "${ESPRESSIF_PACKAGE_INDEX_URL}" \
     && arduino-cli core install "${PICO_CORE}" --additional-urls "${PICO_PACKAGE_INDEX_URL}" \
-    && arduino-cli core install "${PORTENTA_CORE}"
+    && arduino-cli core install "${PORTENTA_CORE}" "${ZEPHYR_CORE}"
+
+# Every UNO Q sketch needs it: without it the zephyr core's Arduino.h stops the build with an #error.
+RUN arduino-cli lib install Arduino_RouterBridge
 
 # Optional library some TFT programs (e.g. RatonLocoTFT) need; not bundled with either core above,
 # see juno-site/src/main/resources/content/hid.md.
