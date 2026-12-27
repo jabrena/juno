@@ -227,6 +227,9 @@ public enum Capability {
     WATCHDOG("@Watchdog") {
         @Override
         public String unsupportedReason(Board board) {
+            if (board == Board.UNO_Q) {
+                return "UNO Q's Zephyr firmware does not enable its watchdog subsystem";
+            }
             return board.displayName() + "'s " + board.core().displayName() + " core has no WDT library";
         }
     },
@@ -240,6 +243,9 @@ public enum Capability {
     USB_HID("Mouse") {
         @Override
         public String unsupportedReason(Board board) {
+            if (board == Board.UNO_Q) {
+                return "UNO Q's Zephyr core has no HID.h, which the Mouse library needs";
+            }
             return board.displayName() + " has no native USB port to act as a HID device";
         }
     },

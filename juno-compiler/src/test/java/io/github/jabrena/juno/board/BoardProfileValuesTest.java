@@ -25,7 +25,8 @@ class BoardProfileValuesTest {
                 arguments(Board.M5_CARDPUTER, 327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, 2),
                 arguments(Board.PICO_2_W, 524288, 65536, 436176, 4096, 16384, MemoryAuthority.RUNTIME_HEAP, 2),
                 arguments(Board.PORTENTA_H7, 1024 * 1024, 65536, 917504, 8192, 32768,
-                        MemoryAuthority.RUNTIME_HEAP, 2));
+                        MemoryAuthority.RUNTIME_HEAP, 2),
+                arguments(Board.UNO_Q, 262144, 65536, 226928, 4096, 16384, MemoryAuthority.LINKER, 1));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -54,6 +55,7 @@ class BoardProfileValuesTest {
         assertThat(Board.UNO_R3.memoryProfile().externalMemoryBytes()).isEmpty();
         assertThat(Board.UNO_R4_WIFI.memoryProfile().externalMemoryBytes()).isEmpty();
         assertThat(Board.PICO_2_W.memoryProfile().externalMemoryBytes()).isEmpty();
+        assertThat(Board.UNO_Q.memoryProfile().externalMemoryBytes()).isEmpty();
     }
 
     @DisplayName("Only the ESP32-CAM's adapter resets the chip through the serial DTR and RTS lines")

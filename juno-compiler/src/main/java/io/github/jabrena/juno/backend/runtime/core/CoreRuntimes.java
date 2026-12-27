@@ -17,6 +17,7 @@ public final class CoreRuntimes {
             case ESP32_S3 -> new Esp32CoreRuntime(ArduinoCore.ESP32_S3);
             case RP2350 -> new Rp2350CoreRuntime();
             case MBED_PORTENTA -> new MbedPortentaCoreRuntime();
+            case ZEPHYR -> new ZephyrCoreRuntime();
         };
     }
 }

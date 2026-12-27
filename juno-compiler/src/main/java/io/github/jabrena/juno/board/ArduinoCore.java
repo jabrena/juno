@@ -40,7 +40,12 @@ public enum ArduinoCore {
      */
     RP2350("RP2350", Architecture.THUMB2),
     /** {@code arduino:mbed_portenta}: Arduino's Mbed-based Portenta H7 M7 core. */
-    MBED_PORTENTA("Mbed Portenta", Architecture.THUMB2);
+    MBED_PORTENTA("Mbed Portenta", Architecture.THUMB2),
+    /**
+     * {@code arduino:zephyr}: the UNO Q's core. It provides its own {@code yield()} and inlines {@code delay()}/
+     * {@code delayMicroseconds()}, so generated code must reach those through shim functions.
+     */
+    ZEPHYR("Zephyr", Architecture.THUMB2);
 
     private final String displayName;
     private final Architecture architecture;

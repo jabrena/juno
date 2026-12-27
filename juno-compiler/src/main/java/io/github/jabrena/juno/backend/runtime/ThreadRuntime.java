@@ -100,6 +100,18 @@ public final class ThreadRuntime {
     }
 
     /**
+     * The UNO Q's port: main keeps its Zephyr thread and every other Juno thread is a continuation on one carrier, a
+     * second Zephyr thread whose stack holds the continuations' {@code stackBytes} below the switcher. main and the
+     * carrier hand a baton to each other, so only one runs Java code and the runtime needs no other locking. The
+     * preemption tick is a Zephyr {@code k_timer}, whose expiry runs in the system clock's interrupt: Zephyr threads
+     * run on the process stack, so {@code psp} holds the interrupted thread's exception frame.
+     */
+    public String zephyrPort(int stackBytes) {
+        return runtimeSource.load("zephyr/thread-port.cpp")
+                .replace("${JUNO_THREAD_STACK_BYTES}", Integer.toString(stackBytes));
+    }
+
+    /**
      * The Portenta H7's Mbed OS port: every Juno thread is an Mbed RTOS thread with a caller-owned stack from the
      * Juno arena. A semaphore baton keeps exactly one Mbed thread inside the Juno scheduler at a time, while the
      * stack ranges remain available to the collector even when a thread is parked by the RTOS.

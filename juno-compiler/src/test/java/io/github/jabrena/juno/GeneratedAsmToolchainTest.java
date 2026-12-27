@@ -260,7 +260,7 @@ class GeneratedAsmToolchainTest {
     }
 
     @ParameterizedTest(name = "a UUID program's shim is valid for {0}")
-    @ValueSource(strings = {"ArduinoUnoR3Board", "ArduinoUnoR4WiFiBoard"})
+    @ValueSource(strings = {"ArduinoUnoR3Board", "ArduinoUnoR4WiFiBoard", "ArduinoUnoQBoard"})
     @DisplayName("A UUID program's shim is valid C++ on every board")
     void shouldCompileAUuidProgramsShimWithACppCompiler(String board) throws Exception {
         // Given
@@ -304,7 +304,7 @@ class GeneratedAsmToolchainTest {
     }
 
     @ParameterizedTest(name = "random UUID shim is valid for {0}")
-    @ValueSource(strings = {"ArduinoUnoR4WiFiBoard"})
+    @ValueSource(strings = {"ArduinoUnoR4WiFiBoard", "ArduinoUnoQBoard"})
     @DisplayName("Random UUID shims compile for boards with native entropy")
     void shouldCompileRandomUuidShimsForBoardsWithNativeEntropy(String board) throws Exception {
         // Given
@@ -1107,6 +1107,46 @@ class GeneratedAsmToolchainTest {
     @DisplayName("A ParallelBus program's shim writes the R4 GPIO port registers and is valid C++")
     void shouldCompileAParallelBusProgramsShimWithACppCompiler() throws Exception {
         assertParallelBusShimCompiles("", "AsmParallelBus", "PCNTR3");
+    }
+
+    @Test
+    @DisplayName("An UNO Q LED matrix shim is valid C++")
+    void shouldCompileAnUnoQLedMatrixShimWithACppCompiler() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.display.Display;
+                @Board(ArduinoUnoQBoard.class)
+                public final class AsmUnoQLedMatrix {
+                    public static void main(String[] args) {
+                        Display display = MCU.getDisplay();
+                        display.fillRect(1, 1, 3, 3, Display.WHITE);
+                        display.flush();
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmUnoQLedMatrix", source);
+
+        // When
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.AsmUnoQLedMatrix");
+        Path shim = temporaryDirectory.resolve("AsmUnoQLedMatrixShim.cpp");
+        Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
+
+        // Then
+        syntaxCheckCpp(compiler, shim);
+    }
+
+    /** On the UNO Q the same helpers write ports through Zephyr's raw GPIO port API, over the devicetree pin table. */
+    @Test
+    @DisplayName("A ParallelBus program's shim writes the UNO Q GPIO port API and is valid C++")
+    void shouldCompileAnUnoQParallelBusProgramsShimWithACppCompiler() throws Exception {
+        assertParallelBusShimCompiles("@io.github.jabrena.juno.annotations.Board(io.github.jabrena.juno.annotations.ArduinoUnoQBoard.class)",
+                "AsmUnoQParallelBus", "gpio_port_set_clr_bits_raw");
     }
 
     private void assertParallelBusShimCompiles(String board, String name, String portWrite) throws Exception {

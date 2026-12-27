@@ -1,5 +1,6 @@
 package demo;
 
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -7,7 +8,7 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import java.util.UUID;
 
 /** Board-native UUID-v4 generation: SCE5 on R4 and the STM32 RNG on UNO Q. */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class UuidRandom {
     private UuidRandom() {
     }
