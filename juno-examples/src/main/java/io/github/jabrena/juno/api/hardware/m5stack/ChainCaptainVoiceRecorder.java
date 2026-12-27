@@ -69,7 +69,7 @@ public final class ChainCaptainVoiceRecorder {
 
         display = MCU.getDisplay();
         audio = MCU.getAudio();
-        microphone = MCU.getMicrophone();
+        microphone = MCU.getMicrophones()[0];
         clock = MCU.getClock();
         Button button = MCU.getButtons()[0];
         audio.setVolume(200);

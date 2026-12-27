@@ -4,20 +4,20 @@ import io.github.jabrena.juno.hardware.audio.Microphone;
 
 /** The Chain Captain microphone, implemented by the M5Unified microphone intrinsics. */
 public final class NativeMicrophone implements Microphone {
-    private static final NativeMicrophone INSTANCE = new NativeMicrophone();
-    private static Microphone microphone = INSTANCE;
+    /** What {@link io.github.jabrena.juno.hardware.MCU#getMicrophones()} returns: the Chain Captain has one. */
+    private static Microphone[] microphones = {new NativeMicrophone()};
 
     private NativeMicrophone() {
     }
 
-    /** The microphone the MCU facade hands out. */
-    public static Microphone microphone() {
-        return microphone;
+    /** The microphones the MCU facade hands out. */
+    public static Microphone[] microphones() {
+        return microphones;
     }
 
-    /** Replaces the microphone for a whole-program emulator or unit test. */
-    public static void setMicrophone(Microphone replacement) {
-        microphone = replacement;
+    /** Makes MCU hand out {@code replacement}: for a whole-program emulator in a test, never on the board. */
+    public static void setMicrophones(Microphone[] replacement) {
+        microphones = replacement;
     }
 
     @Override
