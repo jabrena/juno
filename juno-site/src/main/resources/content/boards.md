@@ -4,8 +4,8 @@ description: "The boards Juno compiles for, side by side: hardware, memory and b
 layout: page
 ---
 
-Juno compiles the same Java program for nine boards through four backends: **AVR** for the 8-bit
-UNO R3, **Thumb-2** for the Arm Cortex-M UNO R4 WiFi, Raspberry Pi Pico 2 W and Portenta H7,
+Juno compiles the same Java program for ten boards through four backends: **AVR** for the 8-bit
+UNO R3, **Thumb-2** for the Arm Cortex-M UNO R4 WiFi, UNO Q, Raspberry Pi Pico 2 W and Portenta H7,
 and **Xtensa** for the M5Stack Chain Captain, LILYGO T-Display-S3, Nano ESP32, M5Stack Cardputer and AI Thinker ESP32-CAM. Pick the target with the entry point's
 `@Board` annotation or with `-Djuno.board=<id>`.
 
@@ -21,6 +21,7 @@ and **Xtensa** for the M5Stack Chain Captain, LILYGO T-Display-S3, Nano ESP32, M
 | [ESP32](esp32) | [AI Thinker ESP32-CAM](esp32/ai-thinker-esp32-cam) |
 | [Arduino](arduino) | [Arduino Portenta H7](arduino/arduino-portenta-h7) |
 | [Arduino](arduino) | [Arduino Nano ESP32](arduino/arduino-nano-esp32) |
+| [Arduino](arduino) | [Arduino UNO Q](arduino/arduino-uno-q) |
 | [Arduino](arduino) | [Arduino UNO R4 WiFi](arduino/arduino-uno-r4-wifi) |
 | [Arduino](arduino) | [Arduino UNO R3](arduino/arduino-uno-r3) |
 | [Others](others) | [Raspberry Pi Pico 2 W](others/raspberry-pi-pico-2-w) |

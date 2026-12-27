@@ -56,6 +56,9 @@ items:
       - title: "Portenta H7"
         path: "/boards/arduino/arduino-portenta-h7"
         hidden: true
+      - title: "UNO Q"
+        path: "/boards/arduino/arduino-uno-q"
+        hidden: true
       - title: "UNO R4 WiFi"
         path: "/boards/arduino/arduino-uno-r4-wifi"
         hidden: true

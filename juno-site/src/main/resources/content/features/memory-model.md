@@ -179,6 +179,7 @@ upper limits. Every board uses its default arena unless `juno.Xmx` says otherwis
 | Nano ESP32 | 64 KB | 160 | 65 |
 | AI Thinker ESP32-CAM | 64 KB | 160 | 65 |
 | M5Stack Cardputer | 64 KB | 160 | 65 |
+| UNO Q | 64 KB | 160 | 65 |
 | Raspberry Pi Pico 2 W | 64 KB | 160 | 65 |
 
 Flash holds the program's code as well as its constant tables, so the room left for `static final` tables is smaller than
@@ -193,6 +194,7 @@ with, and the largest sizes it accepts. The build checks every explicit `juno.Xm
 |---|---|---|---|---|---|---|
 | UNO R3 | 2 KB | 1024 / 1024 bytes | 512 / 512 bytes | 1 | The linker | None |
 | UNO R4 WiFi | 32 KB | 8192 / 25736 bytes | 2048 / 8192 bytes | 1 | The linker | None |
+| UNO Q | 256 KB | 65536 / 226928 bytes | 4096 / 16384 bytes | 1 | The linker | None |
 | Nano ESP32 | 320 KB | 65536 / 296840 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 8 MB, explicit `ExternalMemory` buffers only |
 | AI Thinker ESP32-CAM | 320 KB | 65536 / 305216 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 4 MB; camera driver buffers plus explicit `ExternalMemory` buffers |
 | M5Stack Cardputer | 320 KB | 65536 / 273408 bytes | 8192 / 32768 bytes | 2 | The run-time heap | Not recorded; explicit API unavailable |
@@ -260,7 +262,7 @@ internal RAM and the default. For example, `-Djuno.Xmx=1g` on the UNO R4 WiFi fa
    raise `juno.Xmx` in steps while the arena stays nearly full after each collection. The program can also read
    `MCU.getBoardMemory()` (or `MCU.getBoardMemory()` on the Nano ESP32): `arenaUsedBytes()` and `arenaCapacityBytes()` give the same figures from inside the
    program.
-4. **Confirm the build runs.** On the UNO R3 and UNO R4, a link that succeeds is a reliable sign the sizes fit. On the
+4. **Confirm the build runs.** On the UNO R3, UNO R4 and UNO Q, a link that succeeds is a reliable sign the sizes fit. On the
    Nano ESP32, ESP32-CAM, Cardputer, Pico 2 W and Portenta H7, the run-time heap decides, so upload the
    program and watch its output with `juno:monitor` before relying on the size.
 
@@ -273,6 +275,7 @@ gives the limit each board applies.
 |---|---|---|---|
 | UNO R3 | Four slots, including `main` | 512 / 512 bytes | No: use `synchronized` and atomics |
 | UNO R4 WiFi | No slot count: the arena bounds the threads | 2048 / 8192 bytes | Yes |
+| UNO Q | No slot count: the arena bounds the threads | 4096 / 16384 bytes | Yes |
 | Nano ESP32 | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
 | AI Thinker ESP32-CAM | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
 | M5Stack Cardputer | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |

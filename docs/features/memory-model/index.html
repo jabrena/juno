@@ -467,6 +467,7 @@ external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, <code>Camera.begin()</code> asks the
 camera driver to place its frame buffers in PSRAM and <code>Camera.capture()</code> copies a frame into the caller's Java array.
+TLS connections on an ESP32 board with PSRAM keep their record buffers, 16 KB each way, there too.
 Those driver-owned buffers are not handles and are not visible to application code.</p>
 <p>For caller-owned bulk data, the static <code>ExternalMemory</code> API provides an explicit, primitive-only handle.
 <code>ExternalMemory.allocate(bytes)</code> returns a positive opaque handle; <code>ExternalMemory.write</code> and <code>ExternalMemory.read</code> move
@@ -475,6 +476,8 @@ not keep a Java object alive. Allocation is zero-initialized, at least four-byte
 falls back to internal SRAM. The implementation has a fixed 16-live-handle registry, so release each handle exactly once.</p>
 <p><code>MCU.getBoardMemory()</code> reports the external memory alongside the arena and flash: <code>externalCapacityBytes()</code>,
 <code>externalFreeBytes()</code> and <code>externalLargestFreeBlockBytes()</code>, all zero on a board without external memory.
+On the ESP32 boards <code>internalFreeBytes()</code> and <code>internalLargestFreeBlockBytes()</code> report the internal memory outside the
+arena, which Wi-Fi, sockets and TLS allocate from; they are zero on the other boards.
 Treat these as runtime observations: fragmentation can make a request fail even when total free bytes appear sufficient.
 Negative result
 constants distinguish invalid arguments, unavailable or exhausted PSRAM, invalid handles, out-of-bounds ranges and the
@@ -554,6 +557,12 @@ upper limits. Every board uses its default arena unless <code>juno.Xmx</code> sa
 <td>65</td>
 </tr>
 <tr>
+<td>UNO Q</td>
+<td>64 KB</td>
+<td>160</td>
+<td>65</td>
+</tr>
+<tr>
 <td>Raspberry Pi Pico 2 W</td>
 <td>64 KB</td>
 <td>160</td>
@@ -593,6 +602,15 @@ with, and the largest sizes it accepts. The build checks every explicit <code>ju
 <td>32 KB</td>
 <td>8192 / 25736 bytes</td>
 <td>2048 / 8192 bytes</td>
+<td>1</td>
+<td>The linker</td>
+<td>None</td>
+</tr>
+<tr>
+<td>UNO Q</td>
+<td>256 KB</td>
+<td>65536 / 226928 bytes</td>
+<td>4096 / 16384 bytes</td>
 <td>1</td>
 <td>The linker</td>
 <td>None</td>
@@ -732,7 +750,7 @@ capacity, the compiler's suggestion gives a size to try.</li>
 raise <code>juno.Xmx</code> in steps while the arena stays nearly full after each collection. The program can also read
 <code>MCU.getBoardMemory()</code> (or <code>MCU.getBoardMemory()</code> on the Nano ESP32): <code>arenaUsedBytes()</code> and <code>arenaCapacityBytes()</code> give the same figures from inside the
 program.</li>
-<li><strong>Confirm the build runs.</strong> On the UNO R3 and UNO R4, a link that succeeds is a reliable sign the sizes fit. On the
+<li><strong>Confirm the build runs.</strong> On the UNO R3, UNO R4 and UNO Q, a link that succeeds is a reliable sign the sizes fit. On the
 Nano ESP32, ESP32-CAM, Cardputer, Pico 2 W and Portenta H7, the run-time heap decides, so upload the
 program and watch its output with <code>juno:monitor</code> before relying on the size.</li>
 </ol>
@@ -759,6 +777,12 @@ gives the limit each board applies.</p>
 <td>UNO R4 WiFi</td>
 <td>No slot count: the arena bounds the threads</td>
 <td>2048 / 8192 bytes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>UNO Q</td>
+<td>No slot count: the arena bounds the threads</td>
+<td>4096 / 16384 bytes</td>
 <td>Yes</td>
 </tr>
 <tr>

@@ -10,32 +10,32 @@ language itself, see the [Java subset](../java-subset) page.
 
 ## API support
 
-| Juno API or feature | Portenta H7 | Nano ESP32 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| GPIO and board-context pin resolution | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `BigInteger`, `BigDecimal`, `MathContext` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Explicit external-memory byte buffers (`ExternalMemory`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
-| Primitive arrays in external memory (`ExternalMemory.newShortArray` and friends) | ✓ | ✓ | — | — | — | — | — |
-| Double-precision `Math` functions | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
-| Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| Wi-Fi station | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| Wi-Fi access point | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
-| HTTP client | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| HTTPS client | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| HTTP server | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| HTTPS server | ✓ | ✓ | ✓ | — | ✓ | — | — |
-| Onboard microSD (`MCU.getSdCard()`) | — | — | ✓ | ✓ | — | — | — |
-| Email over TLS (`Smtp.sendTls`, `Pop3Client`) | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
-| Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | — | ✓ | — | ✓ | — |
-| Bluetooth LE | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| USB HID mouse | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
-| Bluetooth LE HID keyboard (`MCU.getBluetoothKeyboard()`) | — | ✓ | ✓ | ✓ | — | — | — |
-| Onboard LED matrix | — | — | — | — | — | ✓ | — |
-| Camera (`MCU.getCamera()`) | — | — | — | ✓ | — | — | — |
-| `@Watchdog` | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ |
-| `UUID.randomUUID()` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `SecretStore` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Display, keyboard, speaker, battery | — | — | ✓ | — | — | — | — |
+| Juno API or feature | Portenta H7 | Nano ESP32 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO Q | UNO R4 WiFi | UNO R3 |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| GPIO and board-context pin resolution | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `BigInteger`, `BigDecimal`, `MathContext` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Explicit external-memory byte buffers (`ExternalMemory`) | ✓ | ✓ | — | ✓ | — | — | ✓ | — |
+| Primitive arrays in external memory (`ExternalMemory.newShortArray` and friends) | ✓ | ✓ | — | — | — | — | — | — |
+| Double-precision `Math` functions | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | — |
+| Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Wi-Fi station | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| Wi-Fi access point | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | — |
+| HTTP client | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| HTTPS client | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| HTTP server | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| HTTPS server | ✓ | ✓ | ✓ | — | ✓ | — | — | — |
+| Onboard microSD (`MCU.getSdCard()`) | — | — | ✓ | ✓ | — | — | — | — |
+| Email over TLS (`Smtp.sendTls`, `Pop3Client`) | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | — |
+| Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | — | ✓ | — | — | ✓ | — |
+| Bluetooth LE | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — |
+| USB HID mouse | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | — |
+| Bluetooth LE HID keyboard (`MCU.getBluetoothKeyboard()`) | — | ✓ | ✓ | ✓ | — | — | — | — |
+| Onboard LED matrix | — | — | — | — | — | ✓ | ✓ | — |
+| Camera (`MCU.getCamera()`) | — | — | — | ✓ | — | — | — | — |
+| `@Watchdog` | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ |
+| `UUID.randomUUID()` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `SecretStore` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ |
+| Display, keyboard, speaker, battery | — | — | ✓ | — | — | — | — | — |
 
 Legend: ✓ supported · — not available
 
@@ -50,6 +50,9 @@ best-effort identities, never for secrets, tokens or authentication values.
 The UNO R4 WiFi serves HTTP but not HTTPS: its ESP32-S3 coprocessor's firmware offers TLS only to clients, and the
 RA4M1 has no room for a software TLS server.
 
+The UNO Q has no network features yet: its Wi-Fi and Bluetooth belong to the board's Linux side, which Juno does not reach
+for now. It also has no secret store, USB HID or watchdog support.
+
 The compiler checks this table for you: a program that uses an API its target board does not support fails with a
 `CompileException` naming the board and the missing capability. Some cells are compiled support that has not yet been run
 on every physical board; each board's page notes what is confirmed on hardware.
@@ -58,7 +61,7 @@ on every physical board; each board's page notes what is confirmed on hardware.
 
 Juno's [`SecretStore`](../../api/secrets) API reads named Wi-Fi, API and email credentials from the
 board's built-in store: the Portenta H7's NXP SE050C2, ESP32 boards' NVS partitions, the Pico 2 W's TrustZone store,
-or the UNO R3's EEPROM. Secrets stay outside the firmware image and the SD card, although the NVS and EEPROM stores
+or the UNO R3's EEPROM. The UNO Q has no store Juno can use. Secrets stay outside the firmware image and the SD card, although the NVS and EEPROM stores
 are not secure elements and can be exposed by flash or EEPROM readout.
 
 | Setup | Boards | Notes |
@@ -74,17 +77,17 @@ status.
 
 ## Physical expansions
 
-| Expansion | Portenta H7 | Nano ESP32 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO R4 WiFi | UNO R3 |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| SD card | — | Carrier | Built-in | Built-in | — | Shield | Shield |
-| Grove sockets | — | Carrier | — | — | Shield | Shield | Shield |
-| Portenta Hat Carrier | Carrier | — | — | — | — | — | — |
-| 9 Axis Motion Shield | — | — | — | — | — | Shield | Shield |
-| LCD Keypad Shield | — | — | — | — | — | Shield | Shield |
-| Data Logger Shield | — | — | — | — | — | Shield | Shield |
-| TFT Touch Shield | — | — | — | — | — | Shield | — |
-| USB Host Shield | — | — | — | — | — | Shield | — |
-| PCA9685 PWM and Servo Shield | — | — | — | — | — | Shield | — |
+| Expansion | Portenta H7 | Nano ESP32 | M5Stack Cardputer | AI Thinker ESP32-CAM | Raspberry Pi Pico 2 W | UNO Q | UNO R4 WiFi | UNO R3 |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| SD card | — | Carrier | Built-in | Built-in | — | Shield | Shield | Shield |
+| Grove sockets | — | Carrier | — | — | Shield | — | Shield | Shield |
+| Portenta Hat Carrier | Carrier | — | — | — | — | — | — | — |
+| 9 Axis Motion Shield | — | — | — | — | — | — | Shield | Shield |
+| LCD Keypad Shield | — | — | — | — | — | — | Shield | Shield |
+| Data Logger Shield | — | — | — | — | — | — | Shield | Shield |
+| TFT Touch Shield | — | — | — | — | — | Shield | Shield | — |
+| USB Host Shield | — | — | — | — | — | — | Shield | — |
+| PCA9685 PWM and Servo Shield | — | — | — | — | — | — | Shield | — |
 
 Legend: ✓ supported · — not available
 
@@ -107,16 +110,16 @@ mocks.
 | `getClock()` | `Clock` | Every board |
 | `getBoardModel()` | `BoardModel` | Every board |
 | `getBoardMemory()` | `BoardMemory` | Every board |
-| `getWifi()` | `Wifi` | Every board except UNO R3 |
-| `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3 |
+| `getWifi()` | `Wifi` | Every board except UNO R3 and UNO Q |
+| `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3 and UNO Q |
 | `getMouse()` | `Mouse` | Portenta H7, Nano ESP32, M5Stack Cardputer, Raspberry Pi Pico 2 W and UNO R4 WiFi |
 | `getBluetoothKeyboard()` | `BluetoothKeyboard` | Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM and LILYGO T-Display-S3 |
 | `getCamera()` | `Camera` | AI Thinker ESP32-CAM |
 | `getSdCard()` | `SdCard` | M5Stack Cardputer and AI Thinker ESP32-CAM; shields and carriers expose their own card getters |
-| `getDisplay()` | `Display` | M5Stack Cardputer and UNO R4 WiFi |
+| `getDisplay()` | `Display` | M5Stack Cardputer, UNO R4 WiFi and UNO Q |
 | `getKeyboard()` | `Keyboard` | M5Stack Cardputer |
 | `getAudio()` | `Audio` | M5Stack Cardputer |
 | `getBattery()` | `Battery` | M5Stack Cardputer |
-| `getSecretStore()` | `SecretStore` | Every board; the backing store differs by board |
+| `getSecretStore()` | `SecretStore` | Every board except UNO Q; the backing store differs by board |
 | `getLanguageModel()` | `LanguageModel` | When a compatible JLM1 model is linked for the target board |
 | `getDecisionModel()` | `DecisionModel` | When a compatible JEV1 model is linked for the target board |

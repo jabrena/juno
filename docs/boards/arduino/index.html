@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Arduino boards</h1>
 </header>
     <div class="content-prose">
-<p>Juno compiles for four Arduino boards: the Portenta H7 and the UNO R4 WiFi through its <strong>Thumb-2</strong> backend for Arm Cortex-M, the Nano ESP32 through its <strong>Xtensa</strong> backend, and the 8-bit UNO R3 through its <strong>AVR</strong> backend. The Nano ESP32 is also listed with the <a href="../esp32">ESP32 boards</a>.</p>
+<p>Juno compiles for five Arduino boards: the Portenta H7, the UNO Q and the UNO R4 WiFi through its <strong>Thumb-2</strong> backend for Arm Cortex-M, the Nano ESP32 through its <strong>Xtensa</strong> backend, and the 8-bit UNO R3 through its <strong>AVR</strong> backend. The Nano ESP32 is also listed with the <a href="../esp32">ESP32 boards</a>.</p>
 <h2 id="hardware-at-a-glance">Hardware at a glance</h2>
 <table>
 <thead>
@@ -321,6 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <th></th>
 <th><a href="arduino-portenta-h7">Arduino Portenta H7</a></th>
 <th><a href="arduino-nano-esp32">Arduino Nano ESP32</a></th>
+<th><a href="arduino-uno-q">Arduino UNO Q</a></th>
 <th><a href="arduino-uno-r4-wifi">Arduino UNO R4 WiFi</a></th>
 <th><a href="arduino-uno-r3">Arduino UNO R3</a></th>
 </tr>
@@ -330,6 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Microcontroller</td>
 <td>STM32H7</td>
 <td>ESP32-S3</td>
+<td>STM32U5</td>
 <td>Renesas RA4M1</td>
 <td>ATmega328P</td>
 </tr>
@@ -337,6 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>SoC</td>
 <td>STM32H747XIH6</td>
 <td>ESP32-S3R8 (u-blox NORA-W106 module)</td>
+<td>STM32U585AIGT6, next to a Qualcomm QRB2210 running Linux</td>
 <td>R7FA4M1AB3CFM</td>
 <td>ATmega328P-PU</td>
 </tr>
@@ -344,6 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>CPU</td>
 <td>Cortex-M7 at 480 MHz; M4 at 240 MHz</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
+<td>32-bit Cortex-M33 with FPU</td>
 <td>32-bit Cortex-M4F</td>
 <td>8-bit AVR</td>
 </tr>
@@ -351,6 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Clock</td>
 <td>480 MHz (M7)</td>
 <td>240 MHz</td>
+<td>160 MHz</td>
 <td>48 MHz</td>
 <td>16 MHz</td>
 </tr>
@@ -358,6 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Flash</td>
 <td>2 MB internal + 16 MB NOR</td>
 <td>16 MB</td>
+<td>2 MB</td>
 <td>256 kB</td>
 <td>32 kB</td>
 </tr>
@@ -365,12 +371,14 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>SRAM</td>
 <td>1 MB</td>
 <td>512 kB</td>
+<td>786 kB</td>
 <td>32 kB</td>
 <td>2 kB</td>
 </tr>
 <tr>
 <td>SDRAM</td>
 <td>8 MB</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -381,11 +389,13 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>8 MB</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 </tr>
 <tr>
 <td>Logic level</td>
 <td>3.3 V</td>
 <td>3.3 V</td>
+<td>3.3 V</td>
 <td>5 V</td>
 <td>5 V</td>
 </tr>
@@ -393,6 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
+<td>On the Linux side; not used by Juno yet</td>
 <td>ESP32-S3 Wi-Fi</td>
 <td>None</td>
 </tr>
@@ -400,6 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Bluetooth</td>
 <td>BLE</td>
 <td>BLE</td>
+<td>On the Linux side; not used by Juno yet</td>
 <td>ESP32-S3 BLE</td>
 <td>None</td>
 </tr>
@@ -407,11 +419,13 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>Display</td>
 <td>—</td>
 <td>—</td>
+<td>13×8 LED matrix display</td>
 <td>12×8 LED matrix display</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Keyboard</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -423,9 +437,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>—</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 </tr>
 <tr>
 <td>Speaker</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -437,6 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>—</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 </tr>
 <tr>
 <td>MicroSD reader</td>
@@ -444,9 +461,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>—</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 </tr>
 <tr>
 <td>Camera</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>

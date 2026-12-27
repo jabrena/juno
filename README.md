@@ -61,7 +61,10 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
       <strong>Arduino UNO R3</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3">
     </td>
-    <td width="50%"></td>
+    <td align="center" width="50%">
+      <strong>Arduino UNO Q</strong><br>
+      <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-q.png" alt="Arduino UNO Q">
+    </td>
   </tr>
 </table>
 
@@ -131,6 +134,7 @@ The project provides a `Maven plugin` to help the user with the common operation
 # -Djuno.board=m5stack-cardputer
 # -Djuno.board=raspberry-pi-pico-2-w
 # -Djuno.board=arduino-portenta-h7
+# -Djuno.board=arduino-uno-q
 ```
 
 Select another supported board with `-Djuno.board`. The plugin auto-detects the port when exactly one matching board is
@@ -335,6 +339,7 @@ single instruction. That is also why there is no dynamic class loading, reflecti
 - https://github.com/openjdk
 - https://docs.arduino.cc/hardware/uno-r4-wifi/
 - https://docs.arduino.cc/hardware/uno-wifi-rev2/
+- https://docs.arduino.cc/hardware/uno-q/
 - https://docs.arduino.cc/hardware/uno-rev3/
 - https://docs.arduino.cc/hardware/portenta-h7/
 - https://docs.arduino.cc/hardware/nano-esp32/

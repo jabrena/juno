@@ -22,7 +22,7 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   Enforcer (JDK/Maven versions, dependency convergence) and `dependency:analyze-only` (no undeclared or unused
   dependencies) run on every `verify`; documented exceptions live in the poms.
 - **External toolchain:** Arduino CLI with the `arduino:renesas_uno` (UNO R4 WiFi), `arduino:mbed_portenta`
-  (Portenta H7) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
+  (Portenta H7), `arduino:zephyr` (UNO Q, linked with `link_mode=static`) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
   The experimental LLVM backend uses installed binaries for local development, never Docker: Espressif's `esp-clang`
   is the toolchain for Xtensa ESP32 boards, while UNO R4 and Portenta H7 require a separate installed ARM-capable
   clang (upstream LLVM 22.1.4) selected with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`; CPU `cortex-m4`
@@ -83,7 +83,7 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   detailed guidance.
 - **`juno-api`, the generated `RcxFirmwareImage`, and `juno-examples` run on the board: write them for zero
   allocation.** The board has one fixed
-  arena (8 KiB on the UNO R4, 1 KiB on AVR, 64 KiB on the ESP32, Pico 2 W and Portenta boards) and no `OutOfMemoryError`, so the API stays `final` classes of static intrinsics over
+  arena (8 KiB on the UNO R4, 1 KiB on AVR, 64 KiB on the ESP32, Pico 2 W, UNO Q and Portenta boards) and no `OutOfMemoryError`, so the API stays `final` classes of static intrinsics over
   primitives and caller-owned buffers (`Gpio`, `I2c`, `Mouse`, `LedMatrix`, `Wifi`, `Clock`, `BoardModel` and `BoardMemory` are the exception: interfaces whose
   board instances come from `Arduino.getGpio()`/`Arduino.getI2c()`/`Arduino.getMouse()`/`Arduino.getLedMatrix()`/`Arduino.getWifi()`/`Arduino.getClock()`/`Arduino.getBoardModel()`/`Arduino.getBoardMemory()`, and `SdCard`, whose
   instances come from the `getSdCard()` of the shield holding the socket (`DataLoggerShield`, `TftTouchShield`,

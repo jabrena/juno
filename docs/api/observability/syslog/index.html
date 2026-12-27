@@ -406,11 +406,13 @@ ASCII are sent as <code>?</code>.</p>
 <p>Start the network monitor on the computer before or after flashing the board:</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.syslog=5514
 </code></pre>
-<p>No board or serial port is needed for this mode. The monitor prints the arrival time, severity, sender and message:</p>
+<p>No board or serial port is needed for this mode. The monitor prints the arrival time, severity, sender, app and message:</p>
 <pre><code class="language-text">[INFO] Listening for syslog on UDP port 5514; press Ctrl+C to stop
-[INFO] 12:04:07.218 NOTICE    nano-rcx drive: program started
-[INFO] 12:04:07.412 DEBUG     nano-rcx drive: elapsed=400 left=118 right=-121
+[INFO] 12:04:07.218 NOTICE    nano-rcx@192.168.1.47 drive: program started
+[INFO] 12:04:07.412 DEBUG     nano-rcx@192.168.1.47 drive: elapsed=400 left=118 right=-121
 </code></pre>
+<p>The sender is <code>hostName@address</code>, so two boards that run the same program, and so send the same <code>hostName</code>, can still be
+told apart. A program that passes <code>&quot;-&quot;</code> as its <code>hostName</code> shows only the address.</p>
 <p>If the monitor receives nothing, first confirm that both devices are on the same network, that the receiver port is
 <code>5514</code>, and that the computer firewall allows inbound UDP. Use the computer's address instead of broadcast when the
 network blocks broadcast datagrams.</p>
