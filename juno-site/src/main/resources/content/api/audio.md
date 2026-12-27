@@ -1,6 +1,6 @@
 ---
 title: "Audio"
-description: "Audio: the M5Stack speakers through MCU.getAudio() and the Chain Captain's microphone through MCU.getMicrophone()."
+description: "Audio: the M5Stack speakers through MCU.getAudio() and the Chain Captain's microphone through MCU.getMicrophones()."
 layout: page
 ---
 
@@ -10,4 +10,4 @@ Captain's microphone into a caller-owned buffer. Neither allocates a Java object
 | API | What it provides | Complete example |
 |---|---|---|
 | [Speaker](speaker) | `MCU.getAudio()`: `tone`, `setVolume`, `stop`, and `play` for mono 16-bit PCM. | [`ChainCaptainButtonsSpeaker`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainButtonsSpeaker.java) |
-| [Microphone](microphone) | `MCU.getMicrophone()`: mono 16-bit capture into a caller-owned buffer. | [`ChainCaptainVoiceRecorder`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainVoiceRecorder.java) |
+| [Microphone](microphone) | `MCU.getMicrophones()`: the board's microphones as an array, each with mono 16-bit capture into a caller-owned buffer. | [`ChainCaptainVoiceRecorder`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainVoiceRecorder.java) |

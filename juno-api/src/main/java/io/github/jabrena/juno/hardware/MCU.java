@@ -174,9 +174,12 @@ public final class MCU {
         return NativeAudio.audio();
     }
 
-    /** The selected board's onboard microphone. */
-    public static Microphone getMicrophone() {
-        return NativeMicrophone.microphone();
+    /**
+     * The selected board's onboard microphones: the only one at index 0, or on a board with two, the left one at index
+     * 0 and the right one at index 1. The array and its microphones are created once; every call returns the same one.
+     */
+    public static Microphone[] getMicrophones() {
+        return NativeMicrophone.microphones();
     }
 
     /**

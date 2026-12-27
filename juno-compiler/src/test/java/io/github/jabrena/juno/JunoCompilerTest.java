@@ -832,7 +832,7 @@ class JunoCompilerTest {
                     public final class ChainCaptainPeripherals {
                         public static void main(String[] args) {
                             Button[] buttons = MCU.getButtons();
-                            Microphone microphone = MCU.getMicrophone();
+                            Microphone microphone = MCU.getMicrophones()[0];
                             short[] samples = new short[16];
                             buttons[2].wasPressed();
                             microphone.begin();
@@ -1005,6 +1005,28 @@ class JunoCompilerTest {
             assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CardputerRtc"))
                     .isInstanceOf(CompileException.class)
                     .hasMessageContaining("has no onboard real-time clock");
+        }
+
+        @Test
+        @DisplayName("Rejects MCU.getMicrophones on a board without an onboard microphone, even when only its length is read")
+        void shouldRejectMicrophoneWithoutOne() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CardputerMicrophone", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    @Board(M5StackCardputerBoard.class)
+                    public final class CardputerMicrophone {
+                        public static void main(String[] args) {
+                            Serial.println(MCU.getMicrophones().length);
+                        }
+                    }
+                    """);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CardputerMicrophone"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("has no onboard microphone");
         }
 
         @Test

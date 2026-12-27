@@ -1,9 +1,10 @@
 package io.github.jabrena.juno.hardware.audio;
 
 /**
- * The Chain Captain's onboard microphone. Samples are written into caller-owned buffers. The microphone and the speaker
- * share one codec: starting a capture stops the speaker, and {@link Audio#play(short[], int, int)} or
- * {@link Audio#tone(int, int)} stops the microphone.
+ * One onboard microphone, from {@link io.github.jabrena.juno.hardware.MCU#getMicrophones()}: index 0 is a board's only
+ * microphone, or the left one of two, with the right one at index 1. Samples are written into caller-owned buffers. On
+ * the Chain Captain, which has one, the microphone and the speaker share one codec: starting a capture stops the
+ * speaker, and {@link Audio#play(short[], int, int)} or {@link Audio#tone(int, int)} stops the microphone.
  */
 public interface Microphone {
     /** Starts the microphone capture task. */

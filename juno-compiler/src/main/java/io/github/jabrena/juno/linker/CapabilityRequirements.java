@@ -32,7 +32,7 @@ final class CapabilityRequirements {
             Map.entry("Lio/github/jabrena/juno/hardware/display/Display;", Capability.DISPLAY),
             Map.entry("Lio/github/jabrena/juno/hardware/keyboard/Keyboard;", Capability.M5_KEYBOARD),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Audio;", Capability.M5_AUDIO),
-            Map.entry("Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
+            Map.entry("[Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
             Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY),
             Map.entry("Lio/github/jabrena/juno/robotics/Accelerometer;", Capability.ONBOARD_IMU),
             Map.entry("Lio/github/jabrena/juno/robotics/Gyroscope;", Capability.ONBOARD_IMU),
