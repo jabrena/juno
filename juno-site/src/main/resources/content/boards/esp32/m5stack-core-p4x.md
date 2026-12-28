@@ -12,6 +12,8 @@ The ESP32-P4 has no radio. Wi-Fi comes from M5Stack's
 [Stamp-AddOn C6 For P4](https://docs.m5stack.com/en/stamp/Stamp-AddOn_C6_For_P4), which is sold separately: see
 [Wi-Fi with the Stamp-AddOn C6](#wi-fi-with-the-stamp-addon-c6).
 
+<img src="../../../images/boards/m5stack-core-p4x.png" alt="M5Stack CoreP4X" width="280">
+
 ## Core specification
 
 | Characteristic | M5Stack CoreP4X |
