@@ -1,0 +1,65 @@
+---
+layout: main
+asciidoc-attributes:
+  notitle@: ""
+---
+
+{! Overrides the roq-default post layout: tags are labels, not links, because the site generates no tag pages. !}
+{@io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage page}
+
+{#insert before-article /}
+
+<article class="article-page" xmlns="http://www.w3.org/1999/html">
+  {#insert article-start /}
+  <section class="page-content">
+    {#if page.image}
+    <div class="page-cover-image">
+      <figure>
+        <img class="page-image" src="{page.image}" alt="{page.title}">
+        {#if page.data.figCaption??}
+        <figcaption>{page.data.figCaption}</figcaption>
+        {/if}
+      </figure>
+    </div> <!-- End Page Cover Image -->
+    {/if}
+    <section class="wrap-content">
+      {#include partials/roq-default/page-header.html /}
+      <section class="{page.source.markup is 'asciidoc' ? 'asciidoc-prose' : 'content-prose'}">
+        {#insert /}
+      </section>
+      <div class="page-footer">
+        <div class="footer-links">
+          {#include partials/roq-default/share-links.html /}
+          <div class="page-tag">
+            {#for tag in page.data.tags.asStrings}
+            <span class="tag">&#35; {tag.slugify}</span>
+            {/for}
+          </div>
+
+        </div>
+        {#if page.data.author??}
+        {#let author=cdi:authors.get(page.data.author)}
+        {#if author}
+        <div class="author">
+  {#if author.avatar??}
+    <img src="{site.image(author.avatar)}" alt="author-{page.data.author}" />
+  {#else}
+    <img src="{site.image('roq-default/default-avatar.svg')}" alt="author-{page.data.author}" />
+  {/if}
+
+  <div class="author-data">
+    <a target="_blank" rel="noopener noreferrer" href="{author.profile}" class="author-name">{author.name}</a>
+    <span class="author-job-title">{author.job}</span>
+  </div>
+</div>
+
+        {/if}
+        {/let}
+        {/if}
+      </div>
+    </section> <!-- End Wrap Content -->
+  </section> <!-- End Page Content -->
+  {#insert article-end /}
+</article> <!-- End Article Page -->
+
+{#insert after-article /}

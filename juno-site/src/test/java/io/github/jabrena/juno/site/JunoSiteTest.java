@@ -261,5 +261,10 @@ class JunoSiteTest {
                 .body(containsString("usecases/mailbox"));
     }
 
-
+    @Test
+    void postTagsAreLabelsBecauseTheSiteHasNoTagPages() {
+        RestAssured.given().when().get("/blog/2026-11-14-gladiator/").then().statusCode(200)
+                .body(containsString("<span class=\"tag\">&#35; games</span>"))
+                .body(not(containsString("/posts/tag/")));
+    }
 }

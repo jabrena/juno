@@ -410,7 +410,7 @@ through an explicit API or a subsystem that owns the buffers.</p>
 </tbody>
 </table>
 <p>PSRAM is pseudo-static RAM on the ESP32 boards; SDRAM is synchronous DRAM on the Portenta H7. Both are slower than
-internal SRAM and are outside garbage-collector management. See <a href="#psram-and-runtime-owned-buffers">PSRAM and runtime-owned buffers</a>
+internal SRAM and are outside garbage-collector management. See <a href="#external-memory-and-runtime-owned-buffers">External memory and runtime-owned buffers</a>
 for the <code>ExternalMemory</code> handle API and its ownership rules.</p>
 <h2 id="startup">Startup</h2>
 <p>When the board starts, the runtime sets up the stack and the static data, and then runs the static initializers

@@ -76,5 +76,5 @@ public final class GroveDht22Example {
 }
 ```
 
-This example reads a DHT22 in socket D4. The formatted version is [`GroveDht22Monitor`]({ex}api/hardware/device/grove/sensors/GroveDht22Monitor.java).
+This example reads a DHT22 in socket D4. The formatted version is [`GroveDht22Monitor`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/grove/sensors/GroveDht22Monitor.java).
 |}
