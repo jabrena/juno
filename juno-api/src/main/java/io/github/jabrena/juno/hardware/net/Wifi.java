@@ -78,8 +78,8 @@ public interface Wifi {
     /**
      * Stops the access point started by {@link #beginAP}, typically once provisioning has joined a network. On ESP32
      * boards and the Raspberry Pi Pico 2 W the access point can run alongside the station, so a network joined with
-     * {@link #begin} meanwhile stays connected. On UNO R4 WiFi and Portenta H7 the radio serves one mode at a time and
-     * {@link #begin} already ended the access point; there this only stops an access point that is still listening.
+     * {@link #begin} meanwhile stays connected. On UNO R4 WiFi and Portenta H7 {@link #begin} already
+     * ended the access point; there this only stops an access point that is still listening.
      */
     void endAP();
 

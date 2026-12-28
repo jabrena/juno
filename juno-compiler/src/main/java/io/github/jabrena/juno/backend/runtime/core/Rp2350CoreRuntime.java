@@ -171,8 +171,13 @@ final class Rp2350CoreRuntime implements CoreRuntime {
     /** The shared station and access-point helpers: the core's {@code WiFi} has WiFiS3's {@code begin}/{@code beginAP}. */
     @Override
     public String wifiHelpers() {
-        // arduino-pico runs the access point beside the station; disconnectAP() stops only the access point.
-        return shimLibraries.wifiHelpers("WiFi.disconnectAP();");
+        // arduino-pico runs the access point beside the station; disconnectAP() stops only the access point. While only the
+        // access point is up, its begin() would open another one under the network's name, unless it is told to do both.
+        // It also refuses to open one that is still up, so a reopened setup network starts again from nothing.
+        return shimLibraries.wifiHelpers(new ShimLibraries.AccessPointCalls(
+                "WiFi.disconnectAP();\n  if (WiFi.status() != WL_CONNECTED) WiFi.disconnect();",
+                "if (WiFi.getMode() == WIFI_AP) WiFi.mode(WIFI_AP_STA);",
+                "WiFi.disconnectAP();"));
     }
 
     @Override

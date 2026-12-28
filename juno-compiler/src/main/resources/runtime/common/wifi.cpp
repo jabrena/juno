@@ -85,14 +85,16 @@ static void juno_wifi_listen_for(const char* ssid) {
 }
 
 
+extern "C" void juno_wifi_end_ap();
+
 extern "C" void juno_wifi_begin(const char* ssid, const char* password) {
   juno_wifi_listen_for(ssid);
-  WiFi.begin(ssid, password);
+${JUNO_WIFI_BEFORE_JOIN}  WiFi.begin(ssid, password);
 }
 
 extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {
   juno_wifi_ssid_missing = false;
-  // WiFiS3 only accepts a WPA2 passphrase of 8+ characters; an empty one opens the network.
+${JUNO_WIFI_BEFORE_AP}  // WiFiS3 only accepts a WPA2 passphrase of 8+ characters; an empty one opens the network.
   if (password != nullptr && password[0] != '\0') {
     WiFi.beginAP(ssid, password);
   } else {

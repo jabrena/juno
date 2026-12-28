@@ -117,9 +117,10 @@ extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {
   }
 }
 
-// Turns the softAP off and leaves the station as it is, connected or not.
+// Turns the softAP off and leaves the station as it is, connected or not. softAPdisconnect() starts a softAP that is
+// not running to clear its settings, so it is only called on one that is.
 extern "C" void juno_wifi_end_ap() {
-  WiFi.softAPdisconnect(true);
+  if ((WiFi.getMode() & WIFI_MODE_AP) != 0) WiFi.softAPdisconnect(true);
 }
 
 // 7 is Wifi.STATUS_AP_LISTENING: the station is not connected but the access point is up.

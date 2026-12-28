@@ -19,6 +19,8 @@ final class FakeWifi implements Wifi {
     /** How many {@link #status} reads report idle before the real status is reported. */
     int warmupReads;
     String accessPointSsid;
+    /** How many times {@link #endAP} was called. */
+    int accessPointsEnded;
     int status;
     final int[] accessPointAddress = {192, 168, 4, 1};
     final int[] stationAddress = {192, 168, 1, 42};
@@ -41,6 +43,7 @@ final class FakeWifi implements Wifi {
 
     @Override
     public void endAP() {
+        accessPointsEnded++;
         if (status == STATUS_AP_LISTENING) {
             status = 0;
         }

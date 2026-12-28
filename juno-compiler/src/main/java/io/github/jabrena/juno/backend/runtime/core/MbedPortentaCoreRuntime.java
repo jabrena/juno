@@ -39,9 +39,14 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
     @Override
     public String wifiHelpers() {
         // The Mbed Portenta WiFi library requires the password argument even for an open AP.
-        // Its WiFi.end() forgets the access point without stopping it; disconnect() stops it while it is the active mode.
-        return shimLibraries.wifiHelpers(
-                        "if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) WiFi.disconnect();")
+        // Its WiFi.begin() leaves the access point up and keeps routing the network calls through it, so the access point
+        // ends before a join: disconnect() stops it, then end() forgets it, which hands the calls to the station.
+        return shimLibraries.wifiHelpers(new ShimLibraries.AccessPointCalls("", "juno_wifi_end_ap();",
+                        """
+                        if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) {
+                            WiFi.disconnect();
+                            WiFi.end();
+                          }"""))
                 .replace("WiFi.beginAP(ssid);", "WiFi.beginAP(ssid, \"\");");
     }
 

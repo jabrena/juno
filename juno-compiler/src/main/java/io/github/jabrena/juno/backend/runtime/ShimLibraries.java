@@ -199,11 +199,29 @@ public final class ShimLibraries {
     }
 
     /**
-     * {@code WiFiS3} station-mode bindings, shared by the cores whose {@code WiFi} has its {@code begin}/{@code beginAP}.
-     * {@code endAccessPoint} is the C++ that stops the access point, which each core's library does differently.
+     * What a core's {@code WiFi} library needs around its access point, as C++ statements: before it starts and before
+     * the board joins a network (either may be empty), and to stop it.
      */
-    public String wifiHelpers(String endAccessPoint) {
-        return runtimeSource.load("common/wifi.cpp").replace("${JUNO_WIFI_END_AP}", endAccessPoint);
+    public record AccessPointCalls(String beforeStart, String beforeJoin, String end) {
+
+        /** For a library whose {@code beginAP} and {@code begin} need nothing before them. */
+        public static AccessPointCalls endedBy(String end) {
+            return new AccessPointCalls("", "", end);
+        }
+    }
+
+    /**
+     * {@code WiFiS3} station-mode bindings, shared by the cores whose {@code WiFi} has its {@code begin}/{@code beginAP}.
+     */
+    public String wifiHelpers(AccessPointCalls accessPoint) {
+        return runtimeSource.load("common/wifi.cpp")
+                .replace("${JUNO_WIFI_BEFORE_AP}", statement(accessPoint.beforeStart()))
+                .replace("${JUNO_WIFI_BEFORE_JOIN}", statement(accessPoint.beforeJoin()))
+                .replace("${JUNO_WIFI_END_AP}", accessPoint.end());
+    }
+
+    private static String statement(String code) {
+        return code.isEmpty() ? "" : "  " + code + "\n";
     }
 
     /** Arduino SD read/append bindings plus a bounded, arena-backed {@code key=value} parser. */
