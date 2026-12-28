@@ -55,6 +55,15 @@ class BoardTest {
     static Stream<Arguments> capabilities() {
         return Stream.of(
                 arguments(Board.M5_CORE_P4X, Capability.PSRAM, true),
+                arguments(Board.M5_CORE_P4X, Capability.DISPLAY, true),
+                arguments(Board.M5_CORE_P4X, Capability.TOUCH_SCREEN, true),
+                arguments(Board.M5_CORE_P4X, Capability.M5_AUDIO, true),
+                arguments(Board.M5_CORE_P4X, Capability.M5_MICROPHONE, true),
+                arguments(Board.M5_CORE_P4X, Capability.M5_BATTERY, true),
+                arguments(Board.M5_CORE_P4X, Capability.ONBOARD_IMU, true),
+                arguments(Board.M5_CORE_P4X, Capability.ONBOARD_RTC, true),
+                arguments(Board.M5_CORE_P4X, Capability.ONBOARD_SD_CARD, true),
+                arguments(Board.M5_CORE_P4X, Capability.M5_KEYBOARD, false),
                 arguments(Board.M5_CORE_P4X, Capability.EXTERNAL_ARRAYS, true),
                 arguments(Board.M5_CORE_P4X, Capability.STRUCTURED_CONCURRENCY, true),
                 arguments(Board.M5_CORE_P4X, Capability.WIFI, false),
@@ -969,6 +978,7 @@ class BoardTest {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
                         && capability != Capability.M5_KEYBOARD && capability != Capability.M5_AUDIO
+                        && capability != Capability.TOUCH_SCREEN
                         && capability != Capability.M5_BATTERY && capability != Capability.M5_MICROPHONE
                         && capability != Capability.M5_INTERNAL_I2C
                         && capability != Capability.ONBOARD_IMU && capability != Capability.ONBOARD_RTC

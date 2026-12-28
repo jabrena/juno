@@ -200,7 +200,7 @@ public final class RuntimeShim {
         if (uses(ShimFeature.MOUSE)) {
             shim.append(core.mouseIncludes());
         }
-        if (uses(ShimFeature.M5_DEVICE)) {
+        if (usesM5Device()) {
             shim.append(core.usesM5Unified() ? "#include <M5Unified.h>\n"
                     : core.displayPanelIncludes().orElse("#include <M5Cardputer.h>\n"));
         }
@@ -348,7 +348,7 @@ public final class RuntimeShim {
                 shim.append(displayPanel.get());
             }
         } else {
-            if (uses(ShimFeature.M5_DEVICE)) {
+            if (usesM5Device()) {
                 String device = runtimeSource.load("common/m5-device.cpp");
                 if (core.usesM5Unified()) {
                     device = device.replace("M5Cardputer", "M5")
@@ -371,8 +371,16 @@ public final class RuntimeShim {
         if (uses(ShimFeature.M5_KEYBOARD)) {
             shim.append(runtimeSource.load("common/m5-keyboard.cpp"));
         }
+        if (uses(ShimFeature.M5_STEREO_MICROPHONE)) {
+            shim.append(runtimeSource.load("common/m5-stereo-microphone.cpp"));
+        }
         if (uses(ShimFeature.M5_AUDIO)) {
-            shim.append(m5Helper("common/m5-audio.cpp"));
+            String audio = m5Helper("common/m5-audio.cpp");
+            shim.append(uses(ShimFeature.M5_STEREO_MICROPHONE)
+                    ? audio.replace("M5.Mic.end();", "juno_m5_stereo_microphone_stop();") : audio);
+        }
+        if (uses(ShimFeature.M5_TOUCH)) {
+            shim.append(runtimeSource.load("common/m5-touch.cpp"));
         }
         if (usesAny(ShimFeature.M5_MICROPHONE, ShimFeature.M5_BUTTON)) {
             shim.append(m5Helper("common/m5-microphone.cpp"));
@@ -486,6 +494,10 @@ public final class RuntimeShim {
         if (uses(ShimFeature.SPI)) {
             shim.append(shimLibraries.spiHelpers(core));
         }
+    }
+
+    private boolean usesM5Device() {
+        return uses(ShimFeature.M5_DEVICE) || (uses(ShimFeature.SD) && core.sdCardNeedsM5Device());
     }
 
     private String m5Helper(String resource) {

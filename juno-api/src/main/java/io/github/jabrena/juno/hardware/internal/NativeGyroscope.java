@@ -12,10 +12,14 @@ public final class NativeGyroscope {
     private NativeGyroscope() {
     }
 
-    /** The gyroscope of the board the program was built for: on the Chain Captain, its BMI270. */
+    /**
+     * The gyroscope of the board the program was built for: the Chain Captain's BMI270 or the CoreP4X's
+     * LSM6DS3TR-C.
+     */
     public static Gyroscope gyroscope() {
         return switch (MCU.getBoardModel()) {
             case M5_CHAIN_CAPTAIN -> M5Bmi270Imu.imu();
+            case M5_CORE_P4X -> M5Lsm6ds3Imu.imu();
             default -> throw new IllegalStateException("This board has no onboard gyroscope");
         };
     }
