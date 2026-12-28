@@ -106,21 +106,25 @@ public final class AsmEmitter {
         emitStore(output, highRegister, frame.valueOffset(value) + WORD);
     }
 
+    private void loadValue(StringBuilder output, FrameLayout frame, Value value, String register, int extraSpOffset) {
+        Integer constant = frame.constant(value);
+        if (constant != null) {
+            emitLoadImmediate(output, register, constant);
+        } else {
+            emitLoad(output, register, frame.valueOffset(value) + extraSpOffset);
+        }
+    }
+
     void loadWord(StringBuilder output, FrameLayout frame, WordSource source, String register, int extraSpOffset) {
         switch (source) {
-            case WordSource.FromValue from -> {
-                Integer constant = frame.constant(from.value());
-                if (constant != null) {
-                    emitLoadImmediate(output, register, constant);
-                } else {
-                    emitLoad(output, register, frame.valueOffset(from.value()) + extraSpOffset);
-                }
-            }
+            case WordSource.FromValue from -> loadValue(output, frame, from.value(), register, extraSpOffset);
+            case WordSource.FloatBits from -> loadValue(output, frame, from.value(), register, extraSpOffset);
             case WordSource.FromValueLow from -> emitLoad(output, register, frame.valueOffset(from.value()) + extraSpOffset);
             case WordSource.FromValueHigh from ->
                     emitLoad(output, register, frame.valueOffset(from.value()) + WORD + extraSpOffset);
             case WordSource.StringAddress address -> emitStringAddress(output, register, address.literal());
             case WordSource.Immediate immediate -> emitLoadImmediate(output, register, immediate.value());
+            case WordSource.Padding ignored -> emitLoadImmediate(output, register, 0);
         }
     }
 

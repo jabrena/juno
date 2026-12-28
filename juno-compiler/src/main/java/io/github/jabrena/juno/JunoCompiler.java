@@ -5,6 +5,7 @@ import io.github.jabrena.juno.backend.GeneratedCode;
 import io.github.jabrena.juno.backend.avr.AvrAsmBackend;
 import io.github.jabrena.juno.backend.llvm.LlvmBackend;
 import io.github.jabrena.juno.backend.llvm.LlvmToolchain;
+import io.github.jabrena.juno.backend.riscv.RiscvAsmBackend;
 import io.github.jabrena.juno.backend.runtime.LinkedDecisionModel;
 import io.github.jabrena.juno.backend.runtime.LinkedLanguageModel;
 import io.github.jabrena.juno.backend.runtime.LinkedResources;
@@ -118,6 +119,7 @@ public final class JunoCompiler {
             case THUMB2 -> new Thumb2AsmBackend(gcLoggingEnabled, board, runtimeConfig);
             case AVR -> new AvrAsmBackend(gcLoggingEnabled, board, runtimeConfig);
             case XTENSA -> new XtensaAsmBackend(gcLoggingEnabled, board, runtimeConfig);
+            case RISCV32 -> new RiscvAsmBackend(gcLoggingEnabled, board, runtimeConfig);
         };
     }
 }

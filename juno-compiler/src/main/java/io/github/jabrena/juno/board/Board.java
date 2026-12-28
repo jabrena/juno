@@ -149,7 +149,21 @@ public enum Board {
             new BoardMemoryProfile(262144, 65536, 226928, 4096, 16384, MemoryAuthority.LINKER, OptionalInt.empty()),
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
                     Capability.LED_MATRIX, Capability.DISPLAY, Capability.JSON, Capability.STRUCTURED_CONCURRENCY,
-                    Capability.BIG_NUMBERS, Capability.DOUBLE_MATH));
+                    Capability.BIG_NUMBERS, Capability.DOUBLE_MATH)),
+    /**
+     * M5Stack CoreP4X: an ESP32-P4, whose two cores are RISC-V, with 32 MB of PSRAM. It runs GPIO, delays, USB serial,
+     * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured
+     * concurrency on both cores. The ESP32-P4 has no radio, so the board alone has no network; its display, audio,
+     * sensors and SD card are not wired yet.
+     */
+    M5_CORE_P4X("io/github/jabrena/juno/annotations/M5StackCoreP4xBoard", "m5stack-core-p4x", "M5Stack CoreP4X",
+            "m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB", ArduinoCore.M5STACK_ESP32_P4,
+            M5StackFamily.CORE_P4X,
+            new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP,
+                    OptionalInt.of(32 * 1024 * 1024)),
+            EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
+                    Capability.JSON, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS,
+                    Capability.DOUBLE_MATH, Capability.WATCHDOG, Capability.PSRAM, Capability.EXTERNAL_ARRAYS));
 
     private final String apiClassName;
     private final String id;
@@ -236,7 +250,7 @@ public enum Board {
     /** The compiler's current, explicitly classified TLS properties for this board. */
     public TlsCapabilities tlsCapabilities() {
         return switch (this) {
-            case UNO_R3, UNO_Q -> TlsCapabilities.unavailable();
+            case UNO_R3, UNO_Q, M5_CORE_P4X -> TlsCapabilities.unavailable();
             case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,

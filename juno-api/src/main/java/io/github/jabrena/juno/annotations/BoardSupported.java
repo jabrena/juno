@@ -11,5 +11,6 @@ public sealed interface BoardSupported permits
         RaspberryPico2WifiBoard,
         ArduinoPortentaH7Board,
         LilygoTDisplayS3Board,
-        ArduinoUnoQBoard {
+        ArduinoUnoQBoard,
+        M5StackCoreP4xBoard {
 }

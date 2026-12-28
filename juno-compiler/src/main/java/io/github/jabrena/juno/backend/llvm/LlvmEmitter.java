@@ -182,7 +182,9 @@ final class LlvmEmitter {
     String word(StringBuilder output, WordSource source) {
         return switch (source) {
             case WordSource.FromValue fromValue -> load(output, fromValue.value());
+            case WordSource.FloatBits bits -> load(output, bits.value());
             case WordSource.Immediate immediate -> Integer.toString(immediate.value());
+            case WordSource.Padding ignored -> "0";
             case WordSource.StringAddress address -> stringAddress(output, address.literal());
             case WordSource.FromValueLow low -> half(output, loadWide(output, low.value()), 0);
             case WordSource.FromValueHigh high -> half(output, loadWide(output, high.value()), 32);

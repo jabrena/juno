@@ -30,6 +30,11 @@ public enum ArduinoCore {
     /** {@code m5stack:esp32}: the M5Stack Chain Captain's ESP32-S3 core and M5Unified device library. */
     M5STACK_CHAIN_CAPTAIN("M5Stack Chain Captain", Architecture.XTENSA),
     /**
+     * {@code m5stack:esp32} built for the M5Stack CoreP4X: the same ESP-IDF 5 core on the ESP32-P4, whose two cores are
+     * RISC-V and which has no radio of its own.
+     */
+    M5STACK_ESP32_P4("M5Stack ESP32-P4", Architecture.RISCV32),
+    /**
      * {@code esp32:esp32} built for an ESP32-S3 board (the LILYGO T-Display-S3): Espressif's ESP-IDF 5 core, like the
      * ESP32-CAM's, with plain GPIO numbering and the S3's native USB serial.
      */
@@ -114,7 +119,7 @@ public enum ArduinoCore {
     /** Number of physical carriers available to a runtime built for this core: the most {@code juno.carriers} accepts. */
     public int carrierCount() {
         return switch (this) {
-            case ESP32, ESP32_CAM, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, ESP32_S3, RP2350, MBED_PORTENTA -> 2;
+            case ESP32, ESP32_CAM, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, M5STACK_ESP32_P4, ESP32_S3, RP2350, MBED_PORTENTA -> 2;
             default -> 1;
         };
     }

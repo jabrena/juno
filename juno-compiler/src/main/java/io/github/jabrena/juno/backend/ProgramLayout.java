@@ -187,6 +187,7 @@ public final class ProgramLayout {
         public static final DataDirectives THUMB2 = new DataDirectives(".word", ".align 2", ".bss", ".word");
         public static final DataDirectives AVR = new DataDirectives(".long", ".balign 4", ".section .bss", ".short");
         public static final DataDirectives XTENSA = new DataDirectives(".long", ".balign 4", ".section .bss", ".long");
+        public static final DataDirectives RISCV32 = new DataDirectives(".word", ".balign 4", ".section .bss", ".word");
     }
 
     private DataDirectives directives = DataDirectives.THUMB2;

@@ -163,11 +163,13 @@ final class XtensaEmitter {
     void loadWord(StringBuilder output, FrameLayout frame, WordSource word, String register) {
         switch (word) {
             case WordSource.FromValue source -> load(output, frame, register, source.value());
+            case WordSource.FloatBits source -> load(output, frame, register, source.value());
             case WordSource.FromValueLow source -> loadSlot(output, register, frame.valueOffset(source.value()));
             case WordSource.FromValueHigh source ->
                     loadSlot(output, register, frame.valueOffset(source.value()) + WORD);
             case WordSource.StringAddress address -> loadStringAddress(output, register, address.literal());
             case WordSource.Immediate immediate -> loadImmediate(output, register, immediate.value());
+            case WordSource.Padding ignored -> loadImmediate(output, register, 0);
         }
     }
 

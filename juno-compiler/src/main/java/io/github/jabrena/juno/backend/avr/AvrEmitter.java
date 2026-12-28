@@ -191,11 +191,13 @@ final class AvrEmitter {
     void loadWord(StringBuilder output, FrameLayout frame, WordSource source, int quad) {
         switch (source) {
             case WordSource.FromValue from -> load(output, frame, quad, from.value());
+            case WordSource.FloatBits from -> load(output, frame, quad, from.value());
             case WordSource.FromValueLow from -> loadSlot(output, quad, frame.valueOffset(from.value()), WORD);
             case WordSource.FromValueHigh from ->
                     loadSlot(output, quad, frame.valueOffset(from.value()) + WORD, WORD);
             case WordSource.StringAddress address -> loadStringAddress(output, quad, address.literal());
             case WordSource.Immediate immediate -> loadImmediate(output, quad, immediate.value());
+            case WordSource.Padding ignored -> loadImmediate(output, quad, 0);
         }
     }
 

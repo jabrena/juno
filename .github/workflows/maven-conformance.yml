@@ -216,6 +216,7 @@ jobs:
           - raspberry-pi-pico-2-w
           - m5stack-cardputer
           - m5stack-chain-captain
+          - m5stack-core-p4x
           - lilygo-t-display-s3
           - ai-thinker-esp32-cam
     steps:

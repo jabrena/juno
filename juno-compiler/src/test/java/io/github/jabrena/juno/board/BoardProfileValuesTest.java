@@ -23,6 +23,7 @@ class BoardProfileValuesTest {
                 arguments(Board.AI_THINKER_ESP32_CAM, 327680, 65536, 305216, 8192, 32768, MemoryAuthority.RUNTIME_HEAP,
                         2),
                 arguments(Board.M5_CARDPUTER, 327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, 2),
+                arguments(Board.M5_CORE_P4X, 327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, 2),
                 arguments(Board.PICO_2_W, 524288, 65536, 436176, 4096, 16384, MemoryAuthority.RUNTIME_HEAP, 2),
                 arguments(Board.PORTENTA_H7, 1024 * 1024, 65536, 917504, 8192, 32768,
                         MemoryAuthority.RUNTIME_HEAP, 2),
@@ -51,6 +52,7 @@ class BoardProfileValuesTest {
         assertThat(Board.NANO_ESP32.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(8 * 1024 * 1024));
         assertThat(Board.AI_THINKER_ESP32_CAM.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(4 * 1024 * 1024));
         assertThat(Board.PORTENTA_H7.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(8 * 1024 * 1024));
+        assertThat(Board.M5_CORE_P4X.memoryProfile().externalMemoryBytes()).isEqualTo(OptionalInt.of(32 * 1024 * 1024));
         assertThat(Board.M5_CARDPUTER.memoryProfile().externalMemoryBytes()).isEmpty();
         assertThat(Board.UNO_R3.memoryProfile().externalMemoryBytes()).isEmpty();
         assertThat(Board.UNO_R4_WIFI.memoryProfile().externalMemoryBytes()).isEmpty();
