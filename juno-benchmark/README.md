@@ -130,6 +130,8 @@ sleep 30 | script -q benchmark.log ./mvnw -f juno-benchmark/Juno/pom.xml juno:mo
 
 Add `-Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>` for the LLVM backend.
 
+On the CoreP4X, which has no built-in LED, the main class is `CoreP4xLoopAndGpioBenchmark`.
+
 - **C++:** `arduino-cli compile --fqbn arduino:esp32:nano_nora CPP-Arduino/LoopAndGpioBenchmark`, then upload.
 - **C-IDF:** `idf.py set-target esp32s3 && idf.py build flash monitor` from `C-IDF/`.
 - **Rust:** `cargo run --release --target xtensa-esp32s3-none-elf --features esp32s3` from `Rust/` (with espup and

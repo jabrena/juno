@@ -31,9 +31,10 @@ class LoopAndGpioBenchmarkCompilationTest {
     }
 
     private static CompilationResult compile(Board board) throws URISyntaxException {
+        Class<?> main = board == Board.M5_CORE_P4X ? CoreP4xLoopAndGpioBenchmark.class : LoopAndGpioBenchmark.class;
         return new JunoCompiler().compile(new CompilationRequest(
                 List.of(classesRoot(LoopAndGpioBenchmark.class), classesRoot(MCU.class)),
-                LoopAndGpioBenchmark.class.getName(), false, Optional.of(board.id())));
+                main.getName(), false, Optional.of(board.id())));
     }
 
     private static Path classesRoot(Class<?> type) throws URISyntaxException {

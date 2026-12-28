@@ -116,16 +116,18 @@ run_in() {
 }
 
 run_juno() {
-    local board="$1" sketch name
+    local board="$1" sketch name main="$main_class"
     local arena=()
     shift
     board_settings "$board"
     # A 24 KiB arena on the ESP32 boards, as the Xtensa conformance runs use; the other boards keep their default.
     case "$CHIP" in esp32*) arena=(-Djuno.Xmx=24k) ;; esac
+    # The CoreP4X has no built-in LED: its entry point toggles a free pin.
+    [ "$board" != m5stack-core-p4x ] || main=io.github.jabrena.juno.benchmark.CoreP4xLoopAndGpioBenchmark
     rm -rf "$benchmark/Juno/target/juno"
-    "$root/mvnw" -q -f "$benchmark/Juno/pom.xml" compile juno:compile -Djuno.main="$main_class" \
+    "$root/mvnw" -q -f "$benchmark/Juno/pom.xml" compile juno:compile -Djuno.main="$main" \
         -Djuno.board="$board" ${arena[@]+"${arena[@]}"} "$@"
-    sketch="$(dirname "$(find "$benchmark/Juno/target/juno" -maxdepth 2 -name 'LoopAndGpioBenchmark*.ino' | head -1)")"
+    sketch="$(dirname "$(find "$benchmark/Juno/target/juno" -maxdepth 2 -name '*LoopAndGpioBenchmark*.ino' | head -1)")"
     name="$(basename "$sketch")"
     # The sketch keeps its folder name: arduino-cli wants the .ino named after its folder.
     run_in "$(arduino_image "$board")" "$sketch" "/sketch/$name" \
