@@ -49,12 +49,12 @@ extern "C" uint32_t juno_port_carrier_id() {
 // Whether this carrier's time slice is over, asked at every safepoint before the runtime lock: each carrier keeps its
 // own mark and only it reads or writes that mark, so the check needs no lock and no barrier. Taking a yes starts the
 // next slice.
-// The slice clock: the core's own cycle counter (xtensa/hal.h, from the core's thread includes), one instruction to
+// The slice clock: the core's own cycle counter (${JUNO_CYCLE_COUNT_HEADER}, from the core's thread includes), one instruction to
 // read. Each carrier compares only against the counter of the core it runs on, so two cores' counters are never mixed.
 static uint32_t juno_slice_ticks_per_slice = 0u;
 
 static inline uint32_t juno_slice_clock() {
-  return xthal_get_ccount();
+  return ${JUNO_CYCLE_COUNT};
 }
 
 static inline uint32_t juno_slice_length() {

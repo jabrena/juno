@@ -7,7 +7,7 @@ static uint32_t juno_backedge_ticks = 0u;
 
 extern "C" void juno_backedge_yield() {
   uint32_t now;
-  __asm__ __volatile__("rsr %0, ccount" : "=a"(now));
+  ${JUNO_READ_CYCLE_COUNT}
   if (juno_backedge_ticks == 0u) juno_backedge_ticks = static_cast<uint32_t>(getCpuFrequencyMhz()) * 1000u;
   if (now - juno_backedge_mark < juno_backedge_ticks) return;
   juno_backedge_mark = now;

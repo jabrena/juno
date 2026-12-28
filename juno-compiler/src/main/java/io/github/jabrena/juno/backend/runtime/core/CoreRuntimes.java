@@ -14,6 +14,7 @@ public final class CoreRuntimes {
             case ESP32_CAM -> new Esp32CoreRuntime(ArduinoCore.ESP32_CAM);
             case M5STACK_ESP32 -> new Esp32CoreRuntime(ArduinoCore.M5STACK_ESP32);
             case M5STACK_CHAIN_CAPTAIN -> new Esp32CoreRuntime(ArduinoCore.M5STACK_CHAIN_CAPTAIN);
+            case M5STACK_ESP32_P4 -> new Esp32CoreRuntime(ArduinoCore.M5STACK_ESP32_P4);
             case ESP32_S3 -> new Esp32CoreRuntime(ArduinoCore.ESP32_S3);
             case RP2350 -> new Rp2350CoreRuntime();
             case MBED_PORTENTA -> new MbedPortentaCoreRuntime();

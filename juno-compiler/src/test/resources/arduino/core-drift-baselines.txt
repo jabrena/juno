@@ -7,6 +7,7 @@
 # derived from the host linker's .data + .bss output for the same core version while Docker was unavailable.
 # The LILYGO T-Display-S3 was measured 2026-12-08 the same way (its ESP32-CAM control reproduced 22172 bytes).
 # The UNO Q, linked statically, was measured 2026-12-27 the same way.
+# The M5Stack CoreP4X was measured 2026-12-28 the same way (its Cardputer control reproduced 53988 bytes).
 # CoreDriftIT must confirm these; a difference larger than the margin is re-recorded here, not hidden.
 #
 # board                        core                          baseline  margin
@@ -16,6 +17,7 @@ arduino-nano-esp32             arduino:esp32@2.0.18-arduino.5   30560    3276
 ai-thinker-esp32-cam           esp32:esp32@3.3.12               22172    3276
 m5stack-cardputer              m5stack:esp32@3.3.10             53988    3276
 m5stack-chain-captain          m5stack:esp32@3.3.10             53988    3276
+m5stack-core-p4x               m5stack:esp32@3.3.10             24092    3276
 raspberry-pi-pico-2-w          rp2040:rp2040@6.3.2              87792    5242
 arduino-portenta-h7            arduino:mbed_portenta@4.6.0     341864     655
 lilygo-t-display-s3            esp32:esp32@3.3.12               22492    3276

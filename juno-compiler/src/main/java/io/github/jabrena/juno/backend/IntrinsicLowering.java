@@ -60,6 +60,14 @@ public final class IntrinsicLowering {
         }
     }
 
+    /** A {@code float} argument the runtime function takes as its raw bits in an {@code int}. */
+    private record ArgumentBits(int index) implements Operand {
+        @Override
+        public WordSource resolve(IrInstruction.IntrinsicCall call) {
+            return new WordSource.FloatBits(call.arguments().get(index));
+        }
+    }
+
     private record ArgumentLow(int index) implements Operand {
         @Override
         public WordSource resolve(IrInstruction.IntrinsicCall call) {
@@ -101,6 +109,14 @@ public final class IntrinsicLowering {
         }
     }
 
+    /** The word that keeps a 64-bit argument at an even word, as AAPCS requires. */
+    private record Padding() implements Operand {
+        @Override
+        public WordSource resolve(IrInstruction.IntrinsicCall call) {
+            return new WordSource.Padding();
+        }
+    }
+
     /** The first string argument, whether the front end kept it as a literal or a runtime value. */
     private record StringArgument() implements Operand {
         @Override
@@ -130,6 +146,7 @@ public final class IntrinsicLowering {
     /** The {@code BoardModel} queries, each true only on boards of its generation. */
     private static final Operand RECEIVER = new Receiver();
     private static final Operand STRING_ARGUMENT = new StringArgument();
+    private static final Operand PADDING = new Padding();
 
     private final Map<Intrinsic, Lowering> lowerings = new EnumMap<>(Intrinsic.class);
     private final IntrinsicTarget target;
@@ -435,14 +452,15 @@ public final class IntrinsicLowering {
                 List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8)),
                 ShimFeature.LANGUAGE_MODEL);
         shim(Intrinsic.LANGUAGE_MODEL_ACCUMULATE_ROWS, "juno_lm_accumulate_rows", Result.WORD,
-                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9)),
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), new ArgumentBits(7), arg(8), arg(9)),
                 ShimFeature.LANGUAGE_MODEL);
         shim(Intrinsic.LANGUAGE_MODEL_QUANTIZE_ROW, "juno_lm_quantize_row", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.LANGUAGE_MODEL);
         shim(Intrinsic.LANGUAGE_MODEL_EXPONENTIALS, "juno_lm_exponentials", Result.WORD,
-                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.LANGUAGE_MODEL);
+                List.of(arg(0), arg(1), new ArgumentBits(2), new ArgumentBits(3)), ShimFeature.LANGUAGE_MODEL);
         shim(Intrinsic.LANGUAGE_MODEL_ATTEND, "juno_lm_attend", Result.WORD,
-                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), arg(9), arg(10)),
+                List.of(arg(0), arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), arg(7), arg(8), new ArgumentBits(9),
+                        arg(10)),
                 ShimFeature.LANGUAGE_MODEL);
         shim(Intrinsic.LANGUAGE_MODEL_RMS_NORM, "juno_lm_rms_norm", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3), arg(4)), ShimFeature.LANGUAGE_MODEL);
@@ -728,12 +746,12 @@ public final class IntrinsicLowering {
         shim(Intrinsic.STRING_CONCAT_MEASURE_INT, "juno_string_concat_measure_int", Result.WORD,
                 List.of(RECEIVER, arg(0)), ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_MEASURE_LONG, "juno_string_concat_measure_long", Result.WORD,
-                List.of(RECEIVER, immediate(0), new ArgumentLow(0), new ArgumentHigh(0)),
+                List.of(RECEIVER, PADDING, new ArgumentLow(0), new ArgumentHigh(0)),
                 ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_MEASURE_FLOAT, "juno_string_concat_measure_float", Result.WORD,
                 List.of(RECEIVER, arg(0)), ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_MEASURE_DOUBLE, "juno_string_concat_measure_double", Result.WORD,
-                List.of(RECEIVER, immediate(0), new ArgumentLow(0), new ArgumentHigh(0)),
+                List.of(RECEIVER, PADDING, new ArgumentLow(0), new ArgumentHigh(0)),
                 ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_NEW_SIZED, "juno_string_concat_new_sized", Result.WORD, List.of(arg(0)),
                 ShimFeature.RUNTIME_STRINGS);
@@ -746,12 +764,12 @@ public final class IntrinsicLowering {
         shim(Intrinsic.STRING_CONCAT_APPEND_INT, "juno_string_concat_append_int", Result.NONE,
                 List.of(RECEIVER, arg(0)), ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_APPEND_LONG, "juno_string_concat_append_long", Result.NONE,
-                List.of(RECEIVER, immediate(0), new ArgumentLow(0), new ArgumentHigh(0)),
+                List.of(RECEIVER, PADDING, new ArgumentLow(0), new ArgumentHigh(0)),
                 ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_APPEND_FLOAT, "juno_string_concat_append_float", Result.NONE,
                 List.of(RECEIVER, arg(0)), ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.STRING_CONCAT_APPEND_DOUBLE, "juno_string_concat_append_double", Result.NONE,
-                List.of(RECEIVER, immediate(0), new ArgumentLow(0), new ArgumentHigh(0)),
+                List.of(RECEIVER, PADDING, new ArgumentLow(0), new ArgumentHigh(0)),
                 ShimFeature.RUNTIME_STRINGS);
         shim(Intrinsic.FLOAT_COMPARE, "juno_float_compare", Result.WORD, List.of(arg(0), arg(1)),
                 ShimFeature.FLOAT);
@@ -1277,7 +1295,7 @@ public final class IntrinsicLowering {
         for (Value argument : call.arguments()) {
             if (argument.type().isWide()) {
                 if (words.size() % 2 != 0) {
-                    words.add(new WordSource.Immediate(0));
+                    words.add(new WordSource.Padding());
                 }
                 words.add(new WordSource.FromValueLow(argument));
                 words.add(new WordSource.FromValueHigh(argument));
@@ -1306,7 +1324,7 @@ public final class IntrinsicLowering {
         for (Value argument : call.arguments()) {
             if (argument.type().isWide()) {
                 if (words.size() % 2 != 0) {
-                    words.add(new WordSource.Immediate(0));
+                    words.add(new WordSource.Padding());
                 }
                 words.add(new WordSource.FromValueLow(argument));
                 words.add(new WordSource.FromValueHigh(argument));

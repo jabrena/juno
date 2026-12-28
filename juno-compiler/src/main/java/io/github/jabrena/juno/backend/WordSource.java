@@ -27,6 +27,10 @@ public sealed interface WordSource {
     record FromValue(Value value) implements WordSource {
     }
 
+    /** A {@code float}'s raw bits for a runtime function that declares the parameter as an {@code int}. */
+    record FloatBits(Value value) implements WordSource {
+    }
+
     record FromValueLow(Value value) implements WordSource {
     }
 
@@ -37,5 +41,12 @@ public sealed interface WordSource {
     }
 
     record Immediate(int value) implements WordSource {
+    }
+
+    /**
+     * The unused word ahead of a {@code long}/{@code double} that would otherwise start at an odd word. ABIs that align
+     * 64-bit arguments pass it as 0; one that packs argument words (RISC-V's) leaves it out.
+     */
+    record Padding() implements WordSource {
     }
 }

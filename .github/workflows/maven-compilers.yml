@@ -401,6 +401,8 @@ jobs:
             board_id: m5stack-cardputer
           - board: M5Stack Chain Captain
             board_id: m5stack-chain-captain
+          - board: M5Stack CoreP4X
+            board_id: m5stack-core-p4x
           - board: Raspberry Pi Pico 2 W
             board_id: raspberry-pi-pico-2-w
           - board: Portenta H7

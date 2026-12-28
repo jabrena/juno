@@ -8,6 +8,7 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -28,7 +29,7 @@ import java.util.concurrent.StructuredTaskScope;
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class,
         RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class,
-        LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
+        LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
 public final class VirtualThreadsSelfTest {
     private static final int ROUND_PAUSE_MILLIS = 3_000;
     private static final int CHECKS = 5;

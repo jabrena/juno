@@ -43,5 +43,7 @@ public enum BoardModel {
     /** LILYGO T-Display-S3: an ESP32-S3 with a 320x170 ST7789 display and two buttons. */
     LILYGO_T_DISPLAY_S3,
     /** Arduino UNO Q: an STM32U585 under Zephyr beside a Linux processor, with a 13-column LED matrix. */
-    UNO_Q
+    UNO_Q,
+    /** M5Stack CoreP4X: an ESP32-P4 with 32 MB of PSRAM and no radio of its own. */
+    M5_CORE_P4X
 }

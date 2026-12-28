@@ -45,6 +45,7 @@ class BoardTest {
         assertThat(Board.NANO_ESP32.family()).isEqualTo(NanoFamily.NANO_ESP32);
         assertThat(Board.AI_THINKER_ESP32_CAM.family()).isEqualTo(Esp32Family.AI_THINKER_ESP32_CAM);
         assertThat(Board.M5_CARDPUTER.family()).isEqualTo(M5StackFamily.CARDPUTER_ADV);
+        assertThat(Board.M5_CORE_P4X.family()).isEqualTo(M5StackFamily.CORE_P4X);
         assertThat(Board.PICO_2_W.family()).isEqualTo(PicoFamily.PICO_2);
         assertThat(Board.PORTENTA_H7.family()).isEqualTo(MbedFamily.PORTENTA_H7);
         assertThat(Board.PICO_2_W.unoGeneration()).isEmpty();
@@ -53,6 +54,12 @@ class BoardTest {
 
     static Stream<Arguments> capabilities() {
         return Stream.of(
+                arguments(Board.M5_CORE_P4X, Capability.PSRAM, true),
+                arguments(Board.M5_CORE_P4X, Capability.EXTERNAL_ARRAYS, true),
+                arguments(Board.M5_CORE_P4X, Capability.STRUCTURED_CONCURRENCY, true),
+                arguments(Board.M5_CORE_P4X, Capability.WIFI, false),
+                arguments(Board.M5_CORE_P4X, Capability.ONBOARD_WIFI, false),
+                arguments(Board.M5_CORE_P4X, Capability.BLUETOOTH_LE, false),
                 arguments(Board.M5_CARDPUTER, Capability.ONBOARD_SD_CARD, true),
                 arguments(Board.AI_THINKER_ESP32_CAM, Capability.ONBOARD_SD_CARD, true),
                 arguments(Board.UNO_R4_WIFI, Capability.ONBOARD_SD_CARD, false),
@@ -198,6 +205,21 @@ class BoardTest {
                 arguments(Board.UNO_Q, Capability.WATCHDOG, false),
                 arguments(Board.NANO_ESP32, Capability.M5_AUDIO, false),
                 arguments(Board.NANO_ESP32, Capability.M5_BATTERY, false));
+    }
+
+    @Test
+    @DisplayName("The M5Stack CoreP4X resolves to its ESP32-P4 target")
+    void shouldResolveM5StackCoreP4xTarget() {
+        // Given
+        Board board = Board.fromId("M5STACK-CORE-P4X");
+
+        // When & Then
+        assertThat(board).isEqualTo(Board.M5_CORE_P4X);
+        assertThat(board.annotationArgument()).isEqualTo("M5StackCoreP4xBoard.class");
+        assertThat(board.fqbn())
+                .isEqualTo("m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB");
+        assertThat(board.core()).isEqualTo(ArduinoCore.M5STACK_ESP32_P4);
+        assertThat(Board.fromApiClassName("io/github/jabrena/juno/annotations/M5StackCoreP4xBoard")).isEqualTo(board);
     }
 
     @Test
