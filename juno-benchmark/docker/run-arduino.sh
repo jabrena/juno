@@ -12,7 +12,9 @@ name="$(basename "$2")"
 sketch="/tmp/sketch/$name"
 mkdir -p /tmp/sketch
 cp -r "$2" "$sketch"
-[ -z "$SKETCH_EXTRA" ] || cp "$SKETCH_EXTRA" "$sketch/"
+for extra in $SKETCH_EXTRA; do
+    cp "$extra" "$sketch/"
+done
 for library in $LIBRARIES; do
     arduino-cli lib install "$library" >&2
 done

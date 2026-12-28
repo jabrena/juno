@@ -7,22 +7,23 @@
 #   juno-benchmark/run-benchmarks.sh --report
 #
 # Languages: juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework.
-# Boards (docker/boards.sh): the ESP32 boards (Nano ESP32, Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) boot on
-# Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, Portenta H7, Pico 2 W)
+# Boards (docker/boards.sh): the ESP32 boards (Nano ESP32, Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) and the
+# RISC-V CoreP4X boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, Portenta H7, Pico 2 W)
 # run on the QEMU machine with their CPU, on a clock that counts instructions. Each language runs on every board it supports unless --boards narrows the list:
-#   juno-asm, cpp-arduino                       all nine
-#   juno-llvm, tinygo                           the ESP32 boards and the UNO R3
+#   juno-asm, cpp-arduino                       all ten
+#   juno-llvm                                   the ESP32 boards, the CoreP4X and the UNO R3
+#   tinygo                                      the ESP32 boards and the UNO R3
 #   c-idf, rust                                 the ESP32 boards
 #   micropython                                 the ESP32-CAM (its ESP32-S3 firmware keeps the REPL on native USB)
 #   espruino, nanoframework                     none: their firmware does not run the program on any of them under
 #                                               QEMU (see the README); --boards still runs them, to retry a new build
 #
-# Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and JUNO_AVR_LLVM_HOME
+# Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and the CoreP4X, and JUNO_AVR_LLVM_HOME
 # (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
 # publishes), the Cortex-M ones JUNO_QEMU_IMAGE (its juno-qemu image), the rest BENCHMARK_IMAGE_TEMPLATE, a printf template with one %s for the docker/Dockerfile target; unset
 # or not pullable, each image is built locally. QEMU runs on the host CPU: compare its rows with each other, not with a
 # real board. simavr counts the UNO R3's own cycles, so its times are the board's. The Cortex-M clock advances 16 ns per
-# instruction: its times count instructions, whatever the host or the board's speed.
+# instruction, the CoreP4X's 8 ns: their times count instructions, whatever the host or the board's speed.
 #
 # Logs go to juno-benchmark/target/results/<board>/<language>.log and the tables to target/results/RESULTS.md; --report
 # only rebuilds the tables from the logs already there (the workflow runs each language in its own job, then reports).
@@ -52,7 +53,8 @@ done
 supported_boards() {
     case "$1" in
         juno-asm | cpp-arduino) echo "$BOARDS" ;;
-        juno-llvm | tinygo) echo "$ESP32_BOARDS arduino-uno-r3" ;;
+        juno-llvm) echo "$ESP32_BOARDS $RISCV_BOARDS arduino-uno-r3" ;;
+        tinygo) echo "$ESP32_BOARDS arduino-uno-r3" ;;
         c-idf | rust) echo "$ESP32_BOARDS" ;;
         espruino | nanoframework) echo "" ;;
         micropython) echo "ai-thinker-esp32-cam" ;;
@@ -270,6 +272,7 @@ board_name() {
         lilygo-t-display-s3) echo "T-Display-S3" ;;
         m5stack-chain-captain) echo "Chain Captain" ;;
         ai-thinker-esp32-cam) echo "ESP32-CAM" ;;
+        m5stack-core-p4x) echo "CoreP4X" ;;
         arduino-uno-r3) echo "UNO R3" ;;
         arduino-uno-r4-wifi) echo "UNO R4 WiFi" ;;
         arduino-portenta-h7) echo "Portenta H7" ;;
@@ -331,6 +334,7 @@ coverage_table() {
     board_table lilygo-t-display-s3 "LILYGO T-Display-S3 (ESP32-S3, QEMU)"
     board_table m5stack-chain-captain "M5Stack Chain Captain (ESP32-S3, QEMU)"
     board_table ai-thinker-esp32-cam "AI Thinker ESP32-CAM (ESP32, QEMU)"
+    board_table m5stack-core-p4x "M5Stack CoreP4X (ESP32-P4, QEMU: instruction counts)"
     board_table arduino-uno-r3 "Arduino UNO R3 (ATmega328P at 16 MHz, simavr: board timings)"
     board_table arduino-uno-r4-wifi "Arduino UNO R4 WiFi (Cortex-M4, QEMU: instruction counts)"
     board_table arduino-portenta-h7 "Arduino Portenta H7 (Cortex-M7, QEMU: instruction counts)"
@@ -340,7 +344,7 @@ coverage_table() {
     echo "simavr counts the UNO R3's own cycles, so its rows are the board's timings."
     echo "The UNO R4 WiFi, Portenta H7 and Pico 2 W run on QEMU machines that share only their CPU, with a clock that"
     echo "advances 16 ns per instruction and pins kept in memory: compare the rows of one board as instruction counts,"
-    echo "never as the board's speed or its GPIO frequency."
+    echo "never as the board's speed or its GPIO frequency. The CoreP4X's clock counts instructions too, 8 ns each."
 } | tee "$results/RESULTS.md"
 
 exit "$failed"

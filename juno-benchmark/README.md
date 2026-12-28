@@ -23,7 +23,7 @@ FlintJVM, which the original also compares, is not included.
 |---|---|---|
 | `for-loop` | 10,000,000 iterations of a counted `for` loop | milliseconds |
 | `while-loop` | 10,000,000 iterations of a `while` loop | milliseconds |
-| `gpio-toggle` | the built-in LED (Nano ESP32: D13, GPIO48) driven high and low by the CPU, 4 times per pass, 1,000,000 cycles | microseconds and Hz |
+| `gpio-toggle` | the built-in LED (Nano ESP32: D13, GPIO48; the CoreP4X has none, so G39 of its M5-Bus) driven high and low by the CPU, 4 times per pass, 1,000,000 cycles | microseconds and Hz |
 
 The original loops have empty bodies. Only an interpreter runs an empty loop; an optimizing compiler (Juno's
 optimizer, `clang -O2`, `gcc -O2`) deletes it. So every iteration here writes a `volatile` field (Java), a
@@ -59,6 +59,7 @@ Each language runs on every Juno board it supports under emulation (`docker/boar
 | LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
 | M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
 | AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
+| M5Stack CoreP4X (ESP32-P4, RISC-V) | Espressif QEMU | Juno, C++ |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
 | Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno (ASM), C++ |
 | Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno (ASM), C++ |
@@ -72,7 +73,7 @@ pins are kept in memory and the clock counts instructions.
 - **Juno and C++** build ESP32 sketches in the `juno-xtensa` image, the conformance harness that `maven.yaml`
   publishes (`JUNO_XTENSA_IMAGE`; built locally when unset), and UNO R3 sketches in the `avr` target of
   `docker/Dockerfile`. The Cortex-M boards use the `juno-qemu` image (`JUNO_QEMU_IMAGE`; built locally when unset).
-  `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and
+  `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and the CoreP4X, and
   `JUNO_AVR_LLVM_HOME` (avr-clang) for the UNO R3.
 - **C, Rust, TinyGo and MicroPython** run in the targets of `docker/Dockerfile`
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
@@ -104,9 +105,13 @@ instruction count (milliseconds x 62,500) and is the same on every run and host.
 board. It says nothing about the board's speed: a 480 MHz Portenta H7 and a 48 MHz UNO R4 advance at the same rate, and
 the GPIO frequency is the cost of the call, not of a pin. Run the benchmark on the board for real timings.
 
+The CoreP4X runs on Espressif's QEMU like the other ESP32 boards, but its clock also counts instructions, 8 ns each
+(milliseconds x 125,000): on the host's clock, the interrupt watchdog fires while the second core starts. C, Rust and
+TinyGo do not run on it here: their images hold no emulator for the ESP32-P4.
+
 The `Benchmark` GitHub Actions workflow (`.github/workflows/benchmark.yml`) runs each language in its own job, on every
 board it supports, each board in its own folded section of the job log. The run's summary starts with a coverage table
-(every language against all nine Juno boards: passed, failed or not supported), then one results table
+(every language against all ten Juno boards: passed, failed or not supported), then one results table
 per board. It runs on pull requests that change this
 folder, on demand, and nightly from `maven.yaml`, which passes it the `juno-xtensa`, `juno-qemu`, `juno-llvm` and `juno-llvm-avr`
 images it has just published. The other toolchain images are published to ghcr under a tag derived from

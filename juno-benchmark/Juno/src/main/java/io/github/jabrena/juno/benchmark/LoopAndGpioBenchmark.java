@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.benchmark;
 
+import io.github.jabrena.juno.hardware.BoardModel;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.gpio.DigitalOutput;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -14,7 +15,7 @@ import io.github.jabrena.juno.util.Delay;
  * <ul>
  *   <li><b>for loop</b>: 10,000,000 iterations of a counted {@code for} loop;</li>
  *   <li><b>while loop</b>: 10,000,000 iterations of a {@code while} loop;</li>
- *   <li><b>GPIO toggle</b>: the built-in LED driven high and low by the CPU, four times per pass, reported as the
+ *   <li><b>GPIO toggle</b>: the built-in LED (on the CoreP4X, which has none, G39 of its M5-Bus) driven high and low by the CPU, four times per pass, reported as the
  *       toggle frequency (complete high-low cycles per second).</li>
  * </ul>
  *
@@ -32,6 +33,8 @@ public final class LoopAndGpioBenchmark {
     private static final int TOGGLE_PASSES = 250_000;
     private static final int TOGGLES_PER_PASS = 4;
     private static final int TOGGLE_CYCLES = TOGGLE_PASSES * TOGGLES_PER_PASS;
+    /** G39 on the M5-Bus, which nothing on the board uses. */
+    private static final int CORE_P4X_FREE_PIN = 39;
     private static final long MICROS_PER_SECOND = 1_000_000L;
 
     // volatile: the loops below must not be removed or collapsed by an optimizing code generator.
@@ -44,7 +47,7 @@ public final class LoopAndGpioBenchmark {
     public static void main(String[] args) {
         Serial.begin(115_200);
         Clock clock = MCU.getClock();
-        DigitalOutput pin = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
+        DigitalOutput pin = DigitalOutput.of(togglePin());
         for (int round = 1; ; round++) {
             Delay.millis(5_000);
             Serial.print("Juno loop and GPIO benchmark round ");
@@ -66,6 +69,10 @@ public final class LoopAndGpioBenchmark {
             Serial.print(TOGGLE_CYCLES * MICROS_PER_SECOND / Math.max(elapsed, 1));
             Serial.println("Hz");
         }
+    }
+
+    private static int togglePin() {
+        return MCU.getBoardModel() == BoardModel.M5_CORE_P4X ? CORE_P4X_FREE_PIN : MCU.getGpio().getBuiltinLed();
     }
 
     private static void forLoop() {
