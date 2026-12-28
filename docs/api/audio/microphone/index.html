@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Microphone">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophone(), recording into caller-owned buffers.">
-  <meta property="og:description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophone(), recording into caller-owned buffers." />
-  <meta name="twitter:description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophone(), recording into caller-owned buffers.">
+  <meta name="description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophones(), recording into caller-owned buffers.">
+  <meta property="og:description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophones(), recording into caller-owned buffers." />
+  <meta name="twitter:description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophones(), recording into caller-owned buffers.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/api/audio/microphone/" />
@@ -321,14 +321,16 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Microphone</h1>
 </header>
     <div class="content-prose">
-<p><code>MCU.getMicrophone()</code> returns the M5Stack Chain Captain's microphone; the compiler rejects it on every other board.
+<p><code>MCU.getMicrophones()</code> returns an array with the board's microphones. Index 0 is the only microphone, or the left one on
+a board with two; index 1 is then the right one. The M5Stack Chain Captain has one; the compiler rejects the call on
+every other board. On a <code>Microphone</code>,
 <code>begin()</code> starts it, and <code>record(samples, sampleCount, sampleRate)</code> queues a mono 16-bit capture into a caller-owned
 <code>short[]</code>. The capture runs in the background: keep the buffer until <code>isRecording()</code> returns <code>false</code>, or call
 <code>end()</code> to stop early, which keeps the samples already written. Allocate the buffer once, at startup:</p>
 <pre><code class="language-java">private static final int SAMPLE_RATE = 8000;
 private static final short[] RECORDING = new short[3 * SAMPLE_RATE];
 
-Microphone microphone = MCU.getMicrophone();
+Microphone microphone = MCU.getMicrophones()[0];
 if (microphone.begin() &amp;&amp; microphone.record(RECORDING, RECORDING.length, SAMPLE_RATE)) {
     while (microphone.isRecording()) {
         Delay.millis(10);

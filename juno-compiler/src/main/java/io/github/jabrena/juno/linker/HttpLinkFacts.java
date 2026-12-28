@@ -35,7 +35,11 @@ record HttpLinkFacts(Set<Fact> facts) {
         /** The program sets a request or connect timeout. */
         TIMEOUTS,
         /** The program gives a client trust anchors of its own, with {@code HttpClient.Builder.sslContext}. */
-        CUSTOM_TRUST
+        CUSTOM_TRUST,
+        /** The program creates trust managers for certificates of its own, with a {@code TrustManagerFactory}. */
+        TRUSTED_CERTIFICATES,
+        /** The program creates an {@code SpkiPinningTrustManager}. */
+        SPKI_PINS
     }
 
     HttpLinkFacts {
@@ -75,6 +79,9 @@ record HttpLinkFacts(Set<Fact> facts) {
                 case CUSTOM_METHODS -> features.add(HttpReachability.Feature.CUSTOM_METHODS);
                 case TIMEOUTS -> features.add(HttpReachability.Feature.TIMEOUTS);
                 case CUSTOM_TRUST -> features.add(HttpReachability.Feature.CUSTOM_TRUST);
+                case TRUSTED_CERTIFICATES, SPKI_PINS -> {
+                    // Both reach a client only through sslContext, which CUSTOM_TRUST reports.
+                }
             }
         }
         return new HttpReachability(schemes, features);

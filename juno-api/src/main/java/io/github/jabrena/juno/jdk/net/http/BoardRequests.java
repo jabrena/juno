@@ -34,12 +34,24 @@ final class BoardRequests {
         if (!NativeHttpFeatures.customTrust()) {
             return;
         }
-        String pem = context == null ? null : context.trustedCertificates();
+        SSLContext trust = context == null ? SSLContext.boardDefault() : context;
+        String pem = trust.trustedCertificates();
+        if (NativeHttpFeatures.trustedCertificates()) {
+            installCertificates(pem);
+        }
+        if (NativeHttpFeatures.spkiPins()) {
+            installPins(trust);
+        }
+    }
+
+    private static void installCertificates(@Nullable String pem) throws IOException {
         if (!NativeHttpRequests.setTrustedCertificate(pem, pem == null ? 0 : pem.length())) {
             throw new IOException("This board cannot change its trusted certificates at runtime");
         }
-        // Always set, so a client without pins clears those of an earlier pinned client.
-        SSLContext pins = context == null ? SSLContext.boardDefault() : context;
+    }
+
+    /** Always sets them, so a client without pins clears those of an earlier pinned client. */
+    private static void installPins(SSLContext pins) throws IOException {
         if (!NativeHttpRequests.setSpkiPins(pins.primarySpkiPin(), pins.primarySpkiPinLength(), pins.backupSpkiPin(),
                 pins.backupSpkiPinLength()) && pins.hasSpkiPins()) {
             throw new IOException("This board cannot inspect peer certificates for SPKI pinning");

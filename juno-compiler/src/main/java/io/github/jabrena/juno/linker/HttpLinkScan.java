@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 import static io.github.jabrena.juno.bytecode.Opcodes.GETSTATIC;
@@ -36,6 +37,7 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
  *       ({@code HttpClient.Builder.sslContext(...)}). Only the program's own calls count: the board-side
  *       {@code java.*} and {@code javax.*} classes never decide this for it.</li>
  *   <li>Whether it names {@code HttpClient.Redirect.ALWAYS}, the one redirect policy that can leave {@code https}.</li>
+ *   <li>Whether it creates trust managers holding certificates, or SPKI pins, wherever it creates them.</li>
  * </ul>
  */
 final class HttpLinkScan {
@@ -51,6 +53,10 @@ final class HttpLinkScan {
             "(Ljava/lang/String;)Ljava/net/URI;");
     private static final String CLIENT_BUILDER = "java/net/http/HttpClient$Builder";
     private static final String REQUEST_BUILDER = "java/net/http/HttpRequest$Builder";
+    /** The board-side trust managers a program may create, and what each brings. */
+    private static final Map<String, HttpLinkFacts> TRUST_MANAGERS = Map.of(
+            "javax/net/ssl/PemTrustManager", HttpLinkFacts.of(Fact.TRUSTED_CERTIFICATES),
+            "javax/net/ssl/SpkiPinningTrustManager", HttpLinkFacts.of(Fact.SPKI_PINS));
     private static final String REDIRECT = "java/net/http/HttpClient$Redirect";
     /** The program calls that ask for optional client code, and what each asks for. */
     private static final Map<MethodRef, HttpLinkFacts> FEATURE_CALLS = Map.of(
@@ -81,7 +87,7 @@ final class HttpLinkScan {
         if (!asksQuery(first.methods())) {
             return new Result(first, HttpLinkFacts.NONE);
         }
-        HttpLinkFacts facts = factsOf(first.methods());
+        HttpLinkFacts facts = factsOf(first.methods()).with(trustOf(first.instantiatedClasses()));
         return new Result(pass.apply(facts), facts);
     }
 
@@ -121,6 +127,17 @@ final class HttpLinkScan {
                     facts = facts.with(FEATURE_CALLS.getOrDefault(pool.methodRef(instruction.operandA()),
                             HttpLinkFacts.NONE));
                 }
+            }
+        }
+        return facts;
+    }
+
+    /** The trust managers among {@code instantiatedClasses}. */
+    private HttpLinkFacts trustOf(Set<String> instantiatedClasses) {
+        HttpLinkFacts facts = HttpLinkFacts.NONE;
+        for (Map.Entry<String, HttpLinkFacts> manager : TRUST_MANAGERS.entrySet()) {
+            if (instantiatedClasses.contains(manager.getKey())) {
+                facts = facts.with(manager.getValue());
             }
         }
         return facts;
