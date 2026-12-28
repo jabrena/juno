@@ -47,13 +47,29 @@ sealed interface SchedulerCarriers {
                     .replace("${JUNO_SLOT_CARRIER_ACCESSOR}", "")
                     .replace("${JUNO_RUNTIME_UNLOCK}", "")
                     .replace("${JUNO_RUNTIME_RELOCK}", "")
-                    .replace("${JUNO_FINISHED_SIGNAL}", "")
+                    .replace("${JUNO_HANDOFF}", """
+                            if (finished) {
+                                juno_port_exit(from, to);
+                              } else {
+                                juno_port_switch(from, to);
+                              }""")
+                    .replace("${JUNO_PICK_ENTER}", "")
+                    .replace("${JUNO_BLOCK_HANDOFF}",
+                            "if (next != juno_current_slot) juno_sched_handoff(next, false);")
+                    .replace("${JUNO_PICK_EXIT}", "")
                     .replace("${JUNO_SLOT_REUSABLE}", "")
-                    .replace("${JUNO_BLOCK_IDLE}", "")
                     .replace("${JUNO_CARRIER_FUNCTIONS}", "")
-                    .replace("${JUNO_CARRIER_ADOPT}", "")
+                    .replace("${JUNO_THREAD_ADOPT}", "  JunoThreadObject* thread = juno_slots[slot].thread;")
                     .replace("${JUNO_FINISH_ENTER}", "")
-                    .replace("${JUNO_FINISH_EXIT}", "")
+                    .replace("${JUNO_FINISH_HANDOFF}", """
+                              for (;;) {
+                                uint32_t next = juno_sched_pick(false);
+                                if (next != JUNO_NO_SLOT) {
+                                  juno_sched_handoff(next, true);
+                                  return;
+                                }
+                                ${JUNO_CORE_DELAY}(1u);
+                              }""".indent(2).stripTrailing().replace("${JUNO_CORE_DELAY}", delayFunction))
                     .replace("${JUNO_START_IDLE_CARRIER}", "")
                     .replace("${JUNO_MAIN_EXIT}", """
                             extern "C" void juno_thread_main_exit() {
@@ -194,31 +210,37 @@ sealed interface SchedulerCarriers {
                                     juno_runtime_enter();
                                     juno_scheduler_depth--;
                                   }
+                                  juno_runtime_exit();
                             \s\s\s\s\s\s""")
-                    .replace("${JUNO_FINISHED_SIGNAL}", """
-                            juno_runtime_enter();
-                                uint32_t juno_resume = juno_sched_pick(true);
-                                if (juno_resume == slot) {
-                                  juno_runtime_exit();
-                                  juno_port_start(slot);
-                                  return;
-                                }
-                                if (juno_resume == JUNO_NO_SLOT && juno_carrier_empty(juno_current_carrier())) {
-                                  juno_current_slot = JUNO_NO_SLOT;
-                                  juno_runtime_exit();
-                                  return;
-                                }
-                                juno_runtime_exit();
-                            """ + "    ")
+                    // Which thread a carrier runs changes only under the runtime lock, so a cancel on the other carrier
+                    // comes entirely before or after it. The lock is free before that thread is woken: on some ports it
+                    // belongs to the core, which both threads share.
+                    .replace("${JUNO_HANDOFF}", """
+                            while (juno_runtime_owned()) juno_runtime_exit();
+                              juno_port_start(to);
+                              if (!finished) juno_port_park(from);""")
+                    .replace("${JUNO_PICK_ENTER}", "juno_runtime_enter();\n    juno_port_check_killed();\n    ")
+                    .replace("${JUNO_BLOCK_HANDOFF}", """
+                            if (next != juno_current_slot) {
+                                    juno_sched_handoff(next, false);
+                                    juno_runtime_enter();
+                                    juno_port_check_killed();
+                                  }""")
+                    .replace("${JUNO_PICK_EXIT}", "juno_runtime_exit();\n    ")
                     .replace("${JUNO_SLOT_REUSABLE}", " || !juno_port_reusable(slot) || !juno_slot_suits(slot)")
-                    .replace("${JUNO_BLOCK_IDLE}", "juno_port_check_killed();\n    ")
                     .replace("${JUNO_CARRIER_FUNCTIONS}", """
                             // Loads a thread's own state into its carrier's per-carrier state.
                             static void juno_carrier_load(uint32_t slot) {${JUNO_CARRIER_LOAD_BODY}
                             }
 
-                            // A cancelled thread's task stopped: if its carrier was running it, hand the carrier to
-                            // the next runnable thread there, or leave the carrier idle once no thread is left on it.
+                            // Whether the caller's carrier runs this thread now.
+                            static bool juno_carrier_runs(uint32_t slot) {
+                              return juno_current_slot == slot;
+                            }
+
+                            // A thread finished, or a cancelled thread's task stopped: if its carrier was running it,
+                            // hand the carrier to the next runnable thread there (which may be a new thread in the same
+                            // slot), or leave the carrier idle once no thread is left on it.
                             static void juno_carrier_vacate(uint32_t slot) {
                               juno_runtime_enter();
                               if (juno_current_slot != slot) {
@@ -246,9 +268,19 @@ sealed interface SchedulerCarriers {
                             }
 
                             """)
-                    .replace("${JUNO_CARRIER_ADOPT}", "\n  juno_carrier_load(slot);\n  juno_java_resume();")
-                    .replace("${JUNO_FINISH_ENTER}", "  juno_java_pause();\n  juno_runtime_enter();\n")
-                    .replace("${JUNO_FINISH_EXIT}", "  juno_runtime_exit();\n")
+                    // A thread cancelled before it ran has no thread object left. Marked in Java before the lock is
+                    // released, the thread keeps the object: no collection starts until its next safepoint.
+                    .replace("${JUNO_THREAD_ADOPT}", """
+                              juno_runtime_enter();
+                              juno_port_check_killed();
+                              juno_carrier_load(slot);
+                              JunoThreadObject* thread = juno_slots[slot].thread;
+                              juno_java_resume();
+                              juno_runtime_exit();""".indent(2).stripTrailing())
+                    // A cancelled thread that ran to its end stops as cancelled: the cancel freed its slot already.
+                    .replace("${JUNO_FINISH_ENTER}",
+                            "  juno_java_pause();\n  juno_runtime_enter();\n  juno_port_check_killed();\n")
+                    .replace("${JUNO_FINISH_HANDOFF}", "  juno_runtime_exit();\n  juno_carrier_vacate(slot);")
                     .replace("${JUNO_START_IDLE_CARRIER}", "\n" + """
                             // An idle carrier has no thread to hand it over: the new thread starts there at once.
                             if (juno_current_slots[juno_slots[slot].carrier] == JUNO_NO_SLOT) {
@@ -273,9 +305,9 @@ sealed interface SchedulerCarriers {
 
         private static String lockTaskCompletion(String template) {
             return template.replace("juno_task_complete(thread, 0);",
-                            "juno_runtime_enter();\n  juno_task_complete(thread, 0);\n  juno_runtime_exit();")
+                            "juno_runtime_enter();\n  juno_port_check_killed();\n  juno_task_complete(thread, 0);\n  juno_runtime_exit();")
                     .replace("juno_task_complete(thread, result);",
-                            "juno_runtime_enter();\n  juno_task_complete(thread, result);\n  juno_runtime_exit();");
+                            "juno_runtime_enter();\n  juno_port_check_killed();\n  juno_task_complete(thread, result);\n  juno_runtime_exit();");
         }
 
         private String counted(String text) {

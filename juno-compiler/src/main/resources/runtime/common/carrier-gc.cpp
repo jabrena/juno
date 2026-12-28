@@ -10,18 +10,24 @@ extern "C" void juno_runtime_enter();
 extern "C" void juno_runtime_exit();
 extern "C" bool juno_runtime_owned();
 extern "C" volatile uint8_t juno_safepoint_armed[4];
+static void juno_port_check_killed();
 
 ${JUNO_CARRIER_GC_STATE}
 
 static void juno_carrier_park() {
   ${JUNO_REGISTER_SPILL}
   uint32_t carrier = juno_port_carrier_id();
-  juno_carrier_parked[carrier] = 1u;
-  __sync_synchronize();
-  while (juno_gc_stopping) {
-  }
-  __sync_synchronize();
-  juno_carrier_parked[carrier] = 0u;
+  // The next collection may start before this carrier says it is running again, and would then take it for parked:
+  // it looks once more after saying so.
+  do {
+    juno_carrier_parked[carrier] = 1u;
+    __sync_synchronize();
+    while (juno_gc_stopping) {
+    }
+    __sync_synchronize();
+    juno_carrier_parked[carrier] = 0u;
+    __sync_synchronize();
+  } while (juno_gc_stopping);
 }
 
 // This carrier is about to run Java: it waits for a collection in progress to finish first.
@@ -45,10 +51,12 @@ ${JUNO_JAVA_PAUSE_SPILL}  __sync_synchronize();
   juno_carrier_in_java[juno_port_carrier_id()] = 0u;
 }
 
-// Generated code's lock bracket around a runtime call.
+// Generated code's lock bracket around a runtime call. A thread cancelled while it waited for the lock stops here:
+// what it owned was released already, so it must not take a monitor or change its freed slot any more.
 extern "C" void juno_java_leave() {
   juno_java_pause();
   juno_runtime_enter();
+  juno_port_check_killed();
 }
 
 extern "C" void juno_java_return() {

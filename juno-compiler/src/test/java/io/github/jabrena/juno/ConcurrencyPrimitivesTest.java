@@ -182,10 +182,21 @@ class ConcurrencyPrimitivesTest {
                                 + "  while (juno_runtime_owned()) {\n    juno_runtime_exit();\n"
                                 + "    juno_scheduler_depth++;\n  }\n  for (;;) {",
                         "      while (juno_scheduler_depth > 0u) {\n        juno_runtime_enter();\n"
-                                + "        juno_scheduler_depth--;\n      }\n      return;",
+                                + "        juno_scheduler_depth--;\n      }\n      juno_runtime_exit();\n      return;",
                         "    while (juno_runtime_owned()) juno_runtime_exit();\n"
                                 + "    xSemaphoreTake(juno_dual_batons[slot], portMAX_DELAY);")
                 .doesNotContain("xPortGetCoreID() + 1", "juno_scheduler_locked");
+    }
+
+    @Test
+    @DisplayName("On the ESP32 a waiter reserves the runtime lock, so a thread that polls in a loop cannot keep it out")
+    void shouldReserveTheEsp32RuntimeLockForAWaiter() throws Exception {
+        CompilationResult result = compile("ArduinoNanoEsp32Board", "Thread.startVirtualThread(new Job()).join();");
+
+        assertThat(result.runtimeShim()).contains(
+                "&& (juno_runtime_reserved == 0u || juno_runtime_reserved == owner))) {\n"
+                        + "      if (juno_runtime_reserved == owner) juno_runtime_reserved = 0u;",
+                "if (++tries >= JUNO_RUNTIME_PATIENCE && juno_runtime_reserved == 0u) juno_runtime_reserved = owner;");
     }
 
     @Test
@@ -210,8 +221,40 @@ class ConcurrencyPrimitivesTest {
                 "xthal_window_spill();",
                 "juno_gc_lock_wait();",
                 "juno_gc_safepoint();",
-                "juno_carrier_load(slot);\n  juno_java_resume();",
+                "  juno_java_resume();\n  juno_runtime_exit();",
                 "juno_java_pause();\n  juno_runtime_enter();");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"ArduinoNanoEsp32Board", "RaspberryPico2WifiBoard", "ArduinoPortentaH7Board"})
+    @DisplayName("On two carriers a cancel comes entirely before or after a thread's start, park, runtime call and end")
+    void shouldChangeWhatACarrierRunsUnderTheRuntimeLock(String board) throws Exception {
+        CompilationResult result = compile(board, "Thread.startVirtualThread(new Job()).join();");
+
+        assertThat(result.runtimeShim())
+                .as("the next thread is chosen and given the CPU under the lock, which is free while the thread parks")
+                .contains("    juno_runtime_enter();\n    juno_port_check_killed();\n"
+                                + "    uint32_t next = juno_sched_pick(true);",
+                        "  while (juno_runtime_owned()) juno_runtime_exit();\n  juno_port_start(to);\n"
+                                + "  if (!finished) juno_port_park(from);",
+                        "      juno_runtime_exit();\n      juno_port_start(next);\n      return;")
+                .as("a woken thread goes on only when it is its turn")
+                .contains("  } while (!juno_carrier_runs(from));",
+                        "    if (!juno_carrier_runs(slot)) continue;\n    juno_thread_body();")
+                .as("a thread cancelled before it ran is not started")
+                .contains("  juno_runtime_enter();\n  juno_port_check_killed();\n  juno_carrier_load(slot);\n"
+                        + "  JunoThreadObject* thread = juno_slots[slot].thread;\n  juno_java_resume();\n"
+                        + "  juno_runtime_exit();")
+                .as("a cancelled thread that reaches its end is not counted as finished a second time")
+                .contains("  juno_java_pause();\n  juno_runtime_enter();\n  juno_port_check_killed();\n"
+                        + "  thread->flags |= JUNO_THREAD_FINISHED;")
+                .as("a cancelled thread takes no monitor once its own were released")
+                .contains("void juno_java_leave() {\n  juno_java_pause();\n  juno_runtime_enter();\n"
+                        + "  juno_port_check_killed();\n}")
+                .as("a carrier leaving one collection is not taken for parked by the next")
+                .contains("    juno_carrier_parked[carrier] = 0u;\n    __sync_synchronize();\n"
+                        + "  } while (juno_gc_stopping);")
+                .doesNotContain("juno_port_switch", "juno_port_exit");
     }
 
     @Test

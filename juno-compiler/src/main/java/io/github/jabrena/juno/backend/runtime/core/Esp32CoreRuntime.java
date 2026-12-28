@@ -79,21 +79,31 @@ final class Esp32CoreRuntime implements CoreRuntime {
                   return juno_runtime_owner == juno_runtime_self();
                 }
 
+                // The task the lock is kept for, or 0: a thread that polls in a loop (a monitor another thread holds)
+                // takes the lock again right after releasing it, and would keep the monitor's owner, which has to
+                // take it too, waiting for good.
+                static volatile uintptr_t juno_runtime_reserved = 0u;
+                static constexpr uint32_t JUNO_RUNTIME_PATIENCE = 32u;
+
                 // A waiter yields to the tasks of its own priority on its core, and once it has waited a tick it
                 // sleeps a tick at a time instead, so a lock held for long never starves the core's idle task into a
-                // watchdog reset.
+                // watchdog reset. After some failed tries it reserves the lock, unless another waiter has already.
                 extern "C" void juno_runtime_enter() {
                   uintptr_t owner = juno_runtime_self();
                   TickType_t waitStart = 0u;
                   bool waiting = false;
+                  uint32_t tries = 0u;
                   for (;;) {
                     portENTER_CRITICAL(&juno_runtime_mux);
-                    if (juno_runtime_owner == 0u || juno_runtime_owner == owner) {
+                    if (juno_runtime_owner == owner || (juno_runtime_owner == 0u
+                        && (juno_runtime_reserved == 0u || juno_runtime_reserved == owner))) {
+                      if (juno_runtime_reserved == owner) juno_runtime_reserved = 0u;
                       juno_runtime_owner = owner;
                       juno_runtime_depth++;
                       portEXIT_CRITICAL(&juno_runtime_mux);
                       return;
                     }
+                    if (++tries >= JUNO_RUNTIME_PATIENCE && juno_runtime_reserved == 0u) juno_runtime_reserved = owner;
                     portEXIT_CRITICAL(&juno_runtime_mux);
                     juno_gc_lock_wait();
                     if (!waiting) {

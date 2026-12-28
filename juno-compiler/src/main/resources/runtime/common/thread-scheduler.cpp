@@ -203,30 +203,26 @@ static void juno_sched_handoff(uint32_t to, bool finished) {
   ${JUNO_BINDINGS_SWAP}
   juno_current_slot = to;
   juno_slice_start = static_cast<uint32_t>(millis());
-  if (finished) {
-    juno_port_exit(from, to);
-  } else {
-    juno_port_switch(from, to);
-  }
+  ${JUNO_HANDOFF}
 }
 
 // The caller has set its own slot's state; returns once this thread is runnable and has the CPU
 // again. With nothing runnable (every thread sleeping or joining) the core's delay idles.
 static void juno_sched_block() {
   ${JUNO_RUNTIME_UNLOCK}for (;;) {
-    uint32_t next = juno_sched_pick(true);
+    ${JUNO_PICK_ENTER}uint32_t next = juno_sched_pick(true);
     if (next != JUNO_NO_SLOT) {
-      if (next != juno_current_slot) juno_sched_handoff(next, false);
+      ${JUNO_BLOCK_HANDOFF}
       juno_slots[juno_current_slot].state = JUNO_SLOT_READY;
       ${JUNO_RUNTIME_RELOCK}return;
     }
-    ${JUNO_BLOCK_IDLE}${JUNO_CORE_DELAY}(1u);
+    ${JUNO_PICK_EXIT}${JUNO_CORE_DELAY}(1u);
   }
 }
 
 ${JUNO_CARRIER_FUNCTIONS}static void juno_thread_body() {
-  uint32_t slot = juno_current_slot;${JUNO_CARRIER_ADOPT}
-  JunoThreadObject* thread = juno_slots[slot].thread;
+  uint32_t slot = juno_current_slot;
+${JUNO_THREAD_ADOPT}
 ${JUNO_TASK_BODY}
 ${JUNO_FINISH_ENTER}  thread->flags |= JUNO_THREAD_FINISHED;
   juno_slots[slot].state = JUNO_SLOT_FREE;
@@ -235,14 +231,7 @@ ${JUNO_FINISH_ENTER}  thread->flags |= JUNO_THREAD_FINISHED;
   juno_slots[slot].scope = nullptr;
   juno_live_threads--;
   juno_live_threads_changed();
-${JUNO_FINISH_EXIT}  for (;;) {
-    uint32_t next = juno_sched_pick(false);
-    if (next != JUNO_NO_SLOT) {
-      juno_sched_handoff(next, true);
-      return;
-    }
-    ${JUNO_FINISHED_SIGNAL}${JUNO_CORE_DELAY}(1u);
-  }
+${JUNO_FINISH_HANDOFF}
 }
 
 // Every thread's frames are a root: the running thread's from the collector's own frame up, the rest from
