@@ -42,9 +42,14 @@ public final class LoopAndGpioBenchmark {
     }
 
     public static void main(String[] args) {
+        run(MCU.getGpio().getBuiltinLed());
+    }
+
+    /** Runs the benchmark for good, toggling {@code pinNumber}. */
+    static void run(int pinNumber) {
         Serial.begin(115_200);
         Clock clock = MCU.getClock();
-        DigitalOutput pin = DigitalOutput.of(MCU.getGpio().getBuiltinLed());
+        DigitalOutput pin = DigitalOutput.of(pinNumber);
         for (int round = 1; ; round++) {
             Delay.millis(5_000);
             Serial.print("Juno loop and GPIO benchmark round ");

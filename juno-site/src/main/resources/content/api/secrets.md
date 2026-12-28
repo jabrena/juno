@@ -10,7 +10,7 @@ image or in build output. Three implementations sit behind that one interface:
 | Implementation | Boards | Strength |
 |---|---|---|
 | `Se050C2` | Portenta H7 (onboard NXP SE050C2) | The value lives in a secure element; the processor asks it for the value. |
-| `Esp32Nvs` | Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM, UNO R4 WiFi | Weaker: an ESP32's own flash. See the warning below. |
+| `Esp32Nvs` | The ESP32 boards, UNO R4 WiFi | Weaker: an ESP32's own flash. See the warning below. |
 | `Pico2WTrustZoneStore` | Raspberry Pi Pico 2 W | Fenced flash behind Juno's TrustZone secure firmware. See below. |
 | `AvrEeprom` | UNO R3 | Weakest: plain text in the microcontroller's EEPROM. See the warning below. |
 
@@ -134,7 +134,7 @@ anything, which is the first thing to run on a board whose store has never answe
 ## Wiring
 
 - **Portenta H7:** the SE050C2 is on the board; no extra hardware and no I2C bus of your own.
-- **Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM:** nothing to wire — the store is the board's own NVS
+- **ESP32 boards:** nothing to wire — the store is the board's own NVS
   partition.
 - **UNO R4 WiFi:** nothing to wire — the store is the onboard ESP32-S3's NVS.
 - **Raspberry Pi Pico 2 W:** nothing to wire or flash separately — `juno:flash` installs the secure firmware.

@@ -327,6 +327,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <th>Juno API or feature</th>
 <th align="center">Portenta H7</th>
 <th align="center">Nano ESP32</th>
+<th align="center">M5Stack CoreP4X</th>
 <th align="center">M5Stack Cardputer</th>
 <th align="center">AI Thinker ESP32-CAM</th>
 <th align="center">Raspberry Pi Pico 2 W</th>
@@ -346,9 +347,11 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">✓</td>
 </tr>
 <tr>
 <td><code>BigInteger</code>, <code>BigDecimal</code>, <code>MathContext</code></td>
+<td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -362,6 +365,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Explicit external-memory byte buffers (<code>ExternalMemory</code>)</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">—</td>
@@ -373,6 +377,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Primitive arrays in external memory (<code>ExternalMemory.newShortArray</code> and friends)</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -382,6 +387,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 </tr>
 <tr>
 <td>Double-precision <code>Math</code> functions</td>
+<td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -400,12 +406,14 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">✓</td>
 <td align="center">—</td>
 </tr>
 <tr>
 <td>Wi-Fi station</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -417,6 +425,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Wi-Fi access point</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">✓</td>
@@ -428,6 +437,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>HTTP client</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -439,6 +449,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>HTTPS client</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -450,6 +461,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>HTTP server</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -461,6 +473,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>HTTPS server</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">✓</td>
@@ -474,6 +487,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -483,6 +497,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Email over TLS (<code>Smtp.sendTls</code>, <code>Pop3Client</code>)</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">✓</td>
@@ -494,6 +509,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Email over STARTTLS (<code>Smtp.send</code>)</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">Add-on</td>
 <td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">—</td>
@@ -505,6 +521,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Bluetooth LE</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -516,6 +533,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>USB HID mouse</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">✓</td>
@@ -527,6 +545,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Bluetooth LE HID keyboard (<code>MCU.getBluetoothKeyboard()</code>)</td>
 <td align="center">—</td>
 <td align="center">✓</td>
+<td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">—</td>
@@ -541,12 +560,14 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
+<td align="center">—</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 </tr>
 <tr>
 <td>Camera (<code>MCU.getCamera()</code>)</td>
+<td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -558,6 +579,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 </tr>
 <tr>
 <td><code>@Watchdog</code></td>
+<td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -577,9 +599,11 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
+<td align="center">✓</td>
 </tr>
 <tr>
 <td><code>SecretStore</code></td>
+<td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
@@ -593,6 +617,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td>Display, keyboard, speaker, battery</td>
 <td align="center">—</td>
 <td align="center">—</td>
+<td align="center">✓ (no keyboard)</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -607,6 +632,8 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 STARTTLS email, the onboard microSD socket, Bluetooth LE for LEGO Powered Up, the OV2640 camera, HTTP response
 streaming, explicit external-memory buffers, the task watchdog, hardware-random UUIDs and double-precision <code>Math</code>. It has no
 native USB HID controller, onboard LED matrix or onboard IMU.</p>
+<p><strong>Add-on</strong> means the feature needs the <a href="../../boards/esp32/m5stack-core-p4x#wi-fi-with-the-stamp-addon-c6">Stamp-AddOn C6</a>: the M5Stack
+CoreP4X has no radio of its own.</p>
 <p>The UNO R3 also supports <code>UUID.randomUUID()</code>, but its AVR implementation is non-cryptographic and suitable only for
 best-effort identities, never for secrets, tokens or authentication values.</p>
 <p>The UNO R4 WiFi serves HTTP but not HTTPS: its ESP32-S3 coprocessor's firmware offers TLS only to clients, and the
@@ -637,7 +664,7 @@ are not secure elements and can be exposed by flash or EEPROM readout.</p>
 </tr>
 <tr>
 <td>Built in, in flash</td>
-<td>Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM and UNO R4 WiFi</td>
+<td>The ESP32 boards and UNO R4 WiFi</td>
 <td>No crypto chip: <code>MCU.getSecretStore()</code> uses the board's NVS partition, which keeps the value out of the program but not out of flash.</td>
 </tr>
 <tr>
@@ -662,6 +689,7 @@ status.</p>
 <th>Expansion</th>
 <th align="center">Portenta H7</th>
 <th align="center">Nano ESP32</th>
+<th align="center">M5Stack CoreP4X</th>
 <th align="center">M5Stack Cardputer</th>
 <th align="center">AI Thinker ESP32-CAM</th>
 <th align="center">Raspberry Pi Pico 2 W</th>
@@ -677,6 +705,7 @@ status.</p>
 <td align="center">Carrier</td>
 <td align="center">Built-in</td>
 <td align="center">Built-in</td>
+<td align="center">Built-in</td>
 <td align="center">—</td>
 <td align="center">Shield</td>
 <td align="center">Shield</td>
@@ -686,6 +715,7 @@ status.</p>
 <td>Grove sockets</td>
 <td align="center">—</td>
 <td align="center">Carrier</td>
+<td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">Shield</td>
@@ -703,9 +733,11 @@ status.</p>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
+<td align="center">—</td>
 </tr>
 <tr>
 <td>9 Axis Motion Shield</td>
+<td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -723,6 +755,7 @@ status.</p>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
+<td align="center">—</td>
 <td align="center">Shield</td>
 <td align="center">Shield</td>
 </tr>
@@ -734,11 +767,13 @@ status.</p>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
+<td align="center">—</td>
 <td align="center">Shield</td>
 <td align="center">Shield</td>
 </tr>
 <tr>
 <td>TFT Touch Shield</td>
+<td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -756,11 +791,13 @@ status.</p>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
+<td align="center">—</td>
 <td align="center">Shield</td>
 <td align="center">—</td>
 </tr>
 <tr>
 <td>PCA9685 PWM and Servo Shield</td>
+<td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
@@ -823,12 +860,12 @@ mocks.</p>
 <tr>
 <td><code>getWifi()</code></td>
 <td><code>Wifi</code></td>
-<td>Every board except UNO R3 and UNO Q</td>
+<td>Every board except UNO R3, UNO Q and M5Stack CoreP4X, which gets it from <code>StampAddOnC6</code></td>
 </tr>
 <tr>
 <td><code>getBluetoothLe()</code></td>
 <td><code>BluetoothLe</code></td>
-<td>Every board except UNO R3 and UNO Q</td>
+<td>Every board except UNO R3, UNO Q and M5Stack CoreP4X</td>
 </tr>
 <tr>
 <td><code>getMouse()</code></td>
@@ -848,12 +885,17 @@ mocks.</p>
 <tr>
 <td><code>getSdCard()</code></td>
 <td><code>SdCard</code></td>
-<td>M5Stack Cardputer and AI Thinker ESP32-CAM; shields and carriers expose their own card getters</td>
+<td>M5Stack Cardputer, M5Stack CoreP4X and AI Thinker ESP32-CAM; shields and carriers expose their own card getters</td>
 </tr>
 <tr>
 <td><code>getDisplay()</code></td>
 <td><code>Display</code></td>
-<td>M5Stack Cardputer, UNO R4 WiFi and UNO Q</td>
+<td>The M5Stack boards, LILYGO T-Display-S3, UNO R4 WiFi and UNO Q</td>
+</tr>
+<tr>
+<td><code>getTouchScreen()</code></td>
+<td><code>MultiTouchScreen</code></td>
+<td>M5Stack CoreP4X</td>
 </tr>
 <tr>
 <td><code>getKeyboard()</code></td>
@@ -863,12 +905,12 @@ mocks.</p>
 <tr>
 <td><code>getAudio()</code></td>
 <td><code>Audio</code></td>
-<td>M5Stack Cardputer</td>
+<td>The M5Stack boards</td>
 </tr>
 <tr>
 <td><code>getBattery()</code></td>
 <td><code>Battery</code></td>
-<td>M5Stack Cardputer</td>
+<td>The M5Stack boards</td>
 </tr>
 <tr>
 <td><code>getSecretStore()</code></td>

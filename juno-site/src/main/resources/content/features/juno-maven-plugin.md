@@ -49,7 +49,7 @@ many programs, so every `compile`, `verify` or `flash` names one, for example
 | `juno.main` | `compile`, `verify`, `flash` | *(required)* | Fully qualified entry-point class. |
 | `juno.outputDirectory` | `compile`, `verify`, `flash` | `${project.build.directory}/juno` | Where generated sketch directories are written.
 | `juno.gcLog` | `compile`, `verify`, `flash` | `false` | Emit one `Serial` line per garbage collection (see [docs/FEATURES.md](../)). |
-| `juno.board` | `compile`, `verify`, `flash`, `monitor` | *(required without a single-board `@Board` declaration)* | Which board to build for (`arduino-uno-r4-wifi`, `arduino-uno-r3`, `arduino-nano-esp32`, `m5stack-cardputer`, `lilygo-t-display-s3`). |
+| `juno.board` | `compile`, `verify`, `flash`, `monitor` | *(required without a single-board `@Board` declaration)* | Which board to build for (`arduino-uno-r4-wifi`, `arduino-uno-r3`, `arduino-nano-esp32`, `m5stack-cardputer`, `m5stack-core-p4x`, `lilygo-t-display-s3`, …). |
 | `juno.arduinoCli` | `verify`, `flash`, `boards`, `monitor`, `install-deps` | `arduino-cli` | Executable name or path. |
 | `juno.fqbn` | `compile`, `verify`, `flash`, `monitor` | derived from `@Board` | Overrides the target FQBN. |
 | `juno.port` | `flash`, `monitor` | auto-detected | Serial port, when more than one matching board is connected. |
@@ -90,6 +90,7 @@ The board ids you pass as `-Djuno.board` are:
 | Arduino Nano ESP32 | `arduino-nano-esp32` |
 | AI Thinker ESP32-CAM | `ai-thinker-esp32-cam` |
 | M5Stack Cardputer | `m5stack-cardputer` |
+| M5Stack CoreP4X | `m5stack-core-p4x` |
 | LILYGO T-Display-S3 | `lilygo-t-display-s3` |
 | Raspberry Pi Pico 2 W | `raspberry-pi-pico-2-w` |
 
@@ -173,9 +174,9 @@ caller-owned Java array.
 ## Experimental LLVM backend
 
 With `-Djuno.backend=llvm`, Juno writes LLVM IR instead of assembly and has `clang -O2` turn it into the board's code.
-It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3), the
+It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3 and the RISC-V M5Stack CoreP4X), the
 Arduino UNO R3, the Arduino UNO R4 WiFi and the Arduino Portenta H7. CPU-bound code runs about 1.4 to 2.3 times as fast
-as with the assembly backend on the ESP32 boards.
+as with the assembly backend on the Xtensa ESP32 boards, and up to 3 times as fast on the [CoreP4X](../../boards/esp32/m5stack-core-p4x#asm-and-llvm-speed).
 
 On the Portenta H7, threads run on both cores by default (`juno.carriers=2`). The Cortex-M4 runs the same code as the
 Cortex-M7 but has no double-precision FPU, so with two carriers the backend generates code for the Cortex-M4, and

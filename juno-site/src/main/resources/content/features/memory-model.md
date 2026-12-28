@@ -108,7 +108,8 @@ When the arena is full even after a collection, the program stops with a diagnos
 PSRAM is a separate byte store. It is never part of the Java arena, so the garbage collector does not scan, move or
 reclaim it. Ordinary Java objects, arrays, strings and thread stacks therefore remain in internal SRAM; the only
 exception is the pinned primitive arrays described [below](#primitive-arrays-in-external-memory). Juno's explicit
-external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO T-Display-S3 and Portenta H7; using it for another board is rejected during
+external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO T-Display-S3, M5Stack
+CoreP4X and Portenta H7; using it for another board is rejected during
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, `Camera.begin()` asks the
 camera driver to place its frame buffers in PSRAM and `Camera.capture()` copies a frame into the caller's Java array.
@@ -140,8 +141,8 @@ A handle suits data a program copies in and out. A large table that the program 
 lookup tables, model weights) is better kept as an ordinary array. `ExternalMemory.newByteArray(length)`,
 `ExternalMemory.newShortArray(length)` and `ExternalMemory.newIntArray(length)` return such arrays with their elements in
 PSRAM or SDRAM: `table[i]`, `table.length` and the bounds checks work exactly as for an arena array, so the arena keeps
-its size and does not count the bytes. They are available on the Nano ESP32, the LILYGO T-Display-S3 and the Portenta
-H7. The AI Thinker ESP32-CAM is left out: its original ESP32 needs a PSRAM cache workaround that Juno's generated
+its size and does not count the bytes. They are available on the Nano ESP32, the LILYGO T-Display-S3, the M5Stack
+CoreP4X and the Portenta H7. The AI Thinker ESP32-CAM is left out: its original ESP32 needs a PSRAM cache workaround that Juno's generated
 assembly does not apply.
 
 These arrays are pinned for the whole run. The collector never scans, moves or frees them, there is no release call, and
@@ -179,6 +180,7 @@ upper limits. Every board uses its default arena unless `juno.Xmx` says otherwis
 | Nano ESP32 | 64 KB | 160 | 65 |
 | AI Thinker ESP32-CAM | 64 KB | 160 | 65 |
 | M5Stack Cardputer | 64 KB | 160 | 65 |
+| M5Stack CoreP4X | 64 KB | 160 | 65 |
 | UNO Q | 64 KB | 160 | 65 |
 | Raspberry Pi Pico 2 W | 64 KB | 160 | 65 |
 
@@ -198,6 +200,7 @@ with, and the largest sizes it accepts. The build checks every explicit `juno.Xm
 | Nano ESP32 | 320 KB | 65536 / 296840 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 8 MB, explicit `ExternalMemory` buffers only |
 | AI Thinker ESP32-CAM | 320 KB | 65536 / 305216 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 4 MB; camera driver buffers plus explicit `ExternalMemory` buffers |
 | M5Stack Cardputer | 320 KB | 65536 / 273408 bytes | 8192 / 32768 bytes | 2 | The run-time heap | Not recorded; explicit API unavailable |
+| M5Stack CoreP4X | 320 KB | 65536 / 273408 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 32 MB, explicit `ExternalMemory` buffers only |
 | Raspberry Pi Pico 2 W | 512 KB | 65536 / 436176 bytes | 4096 / 16384 bytes | 2 | The run-time heap | None |
 | Portenta H7 | 1 MB | 65536 / 917504 bytes | 8192 / 32768 bytes | 2 | The run-time heap | 8 MB SDRAM for JLM1 model memory |
 
@@ -263,7 +266,7 @@ internal RAM and the default. For example, `-Djuno.Xmx=1g` on the UNO R4 WiFi fa
    `MCU.getBoardMemory()` (or `MCU.getBoardMemory()` on the Nano ESP32): `arenaUsedBytes()` and `arenaCapacityBytes()` give the same figures from inside the
    program.
 4. **Confirm the build runs.** On the UNO R3, UNO R4 and UNO Q, a link that succeeds is a reliable sign the sizes fit. On the
-   Nano ESP32, ESP32-CAM, Cardputer, Pico 2 W and Portenta H7, the run-time heap decides, so upload the
+   Nano ESP32, ESP32-CAM, Cardputer, CoreP4X, Pico 2 W and Portenta H7, the run-time heap decides, so upload the
    program and watch its output with `juno:monitor` before relying on the size.
 
 ## Concurrency by board
@@ -279,6 +282,7 @@ gives the limit each board applies.
 | Nano ESP32 | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
 | AI Thinker ESP32-CAM | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
 | M5Stack Cardputer | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
+| M5Stack CoreP4X | 16 slots on two carriers (the default); arena-bounded with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
 | Raspberry Pi Pico 2 W | 16 slots on two carriers (the default); no slot count with `juno.carriers=1` | 4096 / 16384 bytes | Yes |
 | Portenta H7 | 16 slots on two carriers, the Cortex-M7 and the Cortex-M4 (the default); no slot count with `juno.carriers=1` | 8192 / 32768 bytes | Yes |
 
