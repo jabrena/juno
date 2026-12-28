@@ -119,7 +119,7 @@ The benchmarks are
 [`ObjectModelBenchmark`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/ObjectModelBenchmark.java),
 [`NQueensBenchmark`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/NQueensBenchmark.java)
 and
-[`LoopAndGpioBenchmark`](https://github.com/jabrena/juno/blob/main/juno-benchmark/Juno/src/main/java/io/github/jabrena/juno/benchmark/LoopAndGpioBenchmark.java).
+[`CoreP4xLoopAndGpioBenchmark`](https://github.com/jabrena/juno/blob/main/juno-benchmark/Juno/src/main/java/io/github/jabrena/juno/benchmark/CoreP4xLoopAndGpioBenchmark.java).
 
 ## Building and flashing
 
