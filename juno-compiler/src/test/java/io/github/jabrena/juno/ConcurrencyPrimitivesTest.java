@@ -309,6 +309,17 @@ class ConcurrencyPrimitivesTest {
                 """);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"ArduinoNanoEsp32Board", "ArduinoPortentaH7Board"})
+    @DisplayName("Every two-carrier board that polls safepoints defines the short check before it is used")
+    void shouldDefineTheIdleSafepointCheckOnEveryPollingBoard(String board) throws Exception {
+        String shim = compile(board, "Thread.startVirtualThread(new Job()).join();").runtimeShim();
+
+        assertThat(shim).containsSubsequence("static inline bool juno_port_safepoint_idle() {",
+                "return !juno_gc_stopping && juno_port_safepoint_idle();", "if (juno_safepoint_idle()) return;");
+        assertThat(shim).contains("return juno_dual_kills_pending == 0u");
+    }
+
     @Test
     @DisplayName("An ESP32 thread program includes xtensa/hal.h exactly once, on one carrier and on two")
     void shouldIncludeTheXtensaHalOnce() throws Exception {
