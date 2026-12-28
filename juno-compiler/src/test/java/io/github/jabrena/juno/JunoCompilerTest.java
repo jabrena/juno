@@ -941,6 +941,153 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Starts the CoreP4X radio only after the Stamp-AddOn C6 has answered")
+        void shouldCompileStampAddOnWifi() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreWifi {
+                        public static void main(String[] args) {
+                            var addOn = new StampAddOnC6();
+                            if (addOn.begin()) {
+                                addOn.getWifi().scanNetworks();
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreWifi", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreWifi");
+
+            assertThat(result.assembly()).contains("juno_stamp_add_on_c6_begin");
+            // ESP-Hosted restarts the board when the add-on is missing, so the probe has to come first.
+            assertThat(result.runtimeShim()).containsSubsequence("static bool juno_add_on_begin()",
+                    "while (!juno_add_on_answers())", "juno_add_on_running = hostedInitWiFi();",
+                    "WiFi.scanNetworks(").doesNotContain("${JUNO_");
+        }
+
+        @Test
+        @DisplayName("Rejects MCU.getWifi on the CoreP4X and names the add-on that provides it")
+        void shouldPointToTheStampAddOnForWifi() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreOnboardWifi {
+                        public static void main(String[] args) {
+                            MCU.getWifi().scanNetworks();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreOnboardWifi", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreOnboardWifi"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("new StampAddOnC6().getWifi()");
+        }
+
+        @Test
+        @DisplayName("Rejects the HTTP client on the CoreP4X in a program without the Stamp-AddOn C6")
+        void shouldRejectHttpWithoutTheStampAddOn() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreHttp {
+                        public static void main(String[] args) throws Exception {
+                            HttpClient.newHttpClient().send(
+                                    HttpRequest.newBuilder(URI.create("http://example.com/")).build(),
+                                    HttpResponse.BodyHandlers.ofString());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreHttp", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreHttp"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("new StampAddOnC6().getWifi()");
+        }
+
+        @Test
+        @DisplayName("Rejects the Stamp-AddOn C6 on every other board")
+        void shouldRejectStampAddOnOnOtherBoards() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class CaptainAddOn {
+                        public static void main(String[] args) {
+                            new StampAddOnC6().begin();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CaptainAddOn", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CaptainAddOn"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("Stamp-AddOn C6");
+        }
+
+        @Test
+        @DisplayName("Rejects Bluetooth LE on the CoreP4X even with the Stamp-AddOn C6")
+        void shouldRejectBluetoothThroughTheStampAddOn() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreBle {
+                        public static void main(String[] args) {
+                            new StampAddOnC6().begin();
+                            MCU.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreBle", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreBle"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("Juno only uses the Stamp-AddOn C6 for Wi-Fi");
+        }
+
+        @Test
+        @DisplayName("Leaves no add-on code or placeholder in an onboard radio's runtime")
+        void shouldKeepOnboardWifiFreeOfTheAddOn() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class CaptainWifi {
+                        public static void main(String[] args) {
+                            MCU.getWifi().scanNetworks();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CaptainWifi", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CaptainWifi");
+
+            assertThat(result.runtimeShim()).contains("WiFi.scanNetworks(")
+                    .doesNotContain("juno_add_on", "hostedInitWiFi", "${JUNO_");
+        }
+
+        @Test
         @DisplayName("Rejects MCU.getTouchScreen on a board without a touch panel")
         void shouldRejectTouchWithoutAPanel() throws Exception {
             String source = """

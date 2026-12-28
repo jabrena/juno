@@ -296,6 +296,8 @@ public final class IntrinsicRegistry {
                     Intrinsic.M5_STEREO_MICROPHONE_IS_RECORDING),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeStereoMicrophone", "recordChannel", "(I[SII)Z"),
                     Intrinsic.M5_STEREO_MICROPHONE_RECORD),
+            Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeStampAddOnC6", "begin", "()Z"),
+                    Intrinsic.STAMP_ADD_ON_C6_BEGIN),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeTouchScreen", "sample", "()I"),
                     Intrinsic.M5_TOUCH_SAMPLE),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeTouchScreen", "pointX", "(I)I"),

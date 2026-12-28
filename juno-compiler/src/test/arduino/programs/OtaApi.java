@@ -3,11 +3,12 @@ package demo;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.ota.Ota;
 
-/** Over-the-air firmware update API on the ESP32-S3 boards with two application slots. */
-@Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class})
+/** Over-the-air firmware update API on the ESP32 boards with two application slots. */
+@Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackCoreP4xBoard.class})
 public final class OtaApi {
     public static void main(String[] args) {
         Ota ota = MCU.getOta();
