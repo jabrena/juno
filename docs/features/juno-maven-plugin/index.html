@@ -412,7 +412,7 @@ many programs, so every <code>compile</code>, <code>verify</code> or <code>flash
 <td><code>juno.board</code></td>
 <td><code>compile</code>, <code>verify</code>, <code>flash</code>, <code>monitor</code></td>
 <td><em>(required without a single-board <code>@Board</code> declaration)</em></td>
-<td>Which board to build for (<code>arduino-uno-r4-wifi</code>, <code>arduino-uno-r3</code>, <code>arduino-nano-esp32</code>, <code>m5stack-cardputer</code>, <code>lilygo-t-display-s3</code>).</td>
+<td>Which board to build for (<code>arduino-uno-r4-wifi</code>, <code>arduino-uno-r3</code>, <code>arduino-nano-esp32</code>, <code>m5stack-cardputer</code>, <code>m5stack-core-p4x</code>, <code>lilygo-t-display-s3</code>, …).</td>
 </tr>
 <tr>
 <td><code>juno.arduinoCli</code></td>
@@ -516,6 +516,10 @@ Use it to confirm the board is detected and to find the <code>&lt;PORT&gt;</code
 <td><code>m5stack-cardputer</code></td>
 </tr>
 <tr>
+<td>M5Stack CoreP4X</td>
+<td><code>m5stack-core-p4x</code></td>
+</tr>
+<tr>
 <td>LILYGO T-Display-S3</td>
 <td><code>lilygo-t-display-s3</code></td>
 </tr>
@@ -604,9 +608,9 @@ exactly once; the collector only manages ordinary Java objects and arrays in the
 caller-owned Java array.</p>
 <h2 id="experimental-llvm-backend">Experimental LLVM backend</h2>
 <p>With <code>-Djuno.backend=llvm</code>, Juno writes LLVM IR instead of assembly and has <code>clang -O2</code> turn it into the board's code.
-It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3), the
+It covers the ESP32 boards (Arduino Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, LILYGO T-Display-S3 and the RISC-V M5Stack CoreP4X), the
 Arduino UNO R3, the Arduino UNO R4 WiFi and the Arduino Portenta H7. CPU-bound code runs about 1.4 to 2.3 times as fast
-as with the assembly backend on the ESP32 boards.</p>
+as with the assembly backend on the Xtensa ESP32 boards, and up to 3 times as fast on the <a href="../../boards/esp32/m5stack-core-p4x#asm-and-llvm-speed">CoreP4X</a>.</p>
 <p>On the Portenta H7, threads run on both cores by default (<code>juno.carriers=2</code>). The Cortex-M4 runs the same code as the
 Cortex-M7 but has no double-precision FPU, so with two carriers the backend generates code for the Cortex-M4, and
 <code>double</code> arithmetic goes through software routines on both cores. With <code>-Djuno.carriers=1</code>, or in a program without

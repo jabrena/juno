@@ -325,7 +325,8 @@ document.addEventListener('DOMContentLoaded', function () {
 and password, and wait until <code>status</code> reports that the connection is up.</p>
 <h2 id="connecting-to-wi-fi">Connecting to Wi-Fi</h2>
 <p>Get the board's radio once, at startup. <code>MCU.getWifi()</code> returns it on the boards with onboard Wi-Fi. The UNO R3 has no radio and no network support, so the compiler rejects
-<code>MCU.getWifi()</code> there. A unit test passes <code>mock(Wifi.class)</code>.</p>
+<code>MCU.getWifi()</code> there. The M5Stack CoreP4X has no radio either, but takes its <code>Wifi</code> from an add-on, with
+<a href="../../../boards/esp32/m5stack-core-p4x#wi-fi-with-the-stamp-addon-c6"><code>new StampAddOnC6().getWifi()</code></a>. A unit test passes <code>mock(Wifi.class)</code>.</p>
 <p>The credentials stay on the microSD card (see <a href="../../sdcard">SD Card</a>), so they are not written in the source. <code>Wifi.begin</code>
 starts the connection; poll <code>Wifi.status()</code> until it equals <code>Wifi.STATUS_CONNECTED</code> before using the network:</p>
 <pre><code class="language-java">SdCard sd = new DataLoggerShield().getSdCard();

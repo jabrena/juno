@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Microphone">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophone(), recording into caller-owned buffers.">
-  <meta property="og:description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophone(), recording into caller-owned buffers." />
-  <meta name="twitter:description" content="Microphone: the Chain Captain&#39;s microphone through MCU.getMicrophone(), recording into caller-owned buffers.">
+  <meta name="description" content="Microphone: the microphones of the M5Stack Chain Captain and CoreP4X through MCU.getMicrophones(), recording into caller-owned buffers.">
+  <meta property="og:description" content="Microphone: the microphones of the M5Stack Chain Captain and CoreP4X through MCU.getMicrophones(), recording into caller-owned buffers." />
+  <meta name="twitter:description" content="Microphone: the microphones of the M5Stack Chain Captain and CoreP4X through MCU.getMicrophones(), recording into caller-owned buffers.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/api/audio/microphone/" />
@@ -321,25 +321,28 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Microphone</h1>
 </header>
     <div class="content-prose">
-<p><code>MCU.getMicrophone()</code> returns the M5Stack Chain Captain's microphone; the compiler rejects it on every other board.
+<p><code>MCU.getMicrophones()</code> returns an array with the board's microphones. Index 0 is the only microphone, or the left one on
+a board with two; index 1 is then the right one. The M5Stack Chain Captain has one and the CoreP4X two; the compiler
+rejects the call on every other board. On a <code>Microphone</code>,
 <code>begin()</code> starts it, and <code>record(samples, sampleCount, sampleRate)</code> queues a mono 16-bit capture into a caller-owned
 <code>short[]</code>. The capture runs in the background: keep the buffer until <code>isRecording()</code> returns <code>false</code>, or call
 <code>end()</code> to stop early, which keeps the samples already written. Allocate the buffer once, at startup:</p>
 <pre><code class="language-java">private static final int SAMPLE_RATE = 8000;
 private static final short[] RECORDING = new short[3 * SAMPLE_RATE];
 
-Microphone microphone = MCU.getMicrophone();
+Microphone microphone = MCU.getMicrophones()[0];
 if (microphone.begin() &amp;&amp; microphone.record(RECORDING, RECORDING.length, SAMPLE_RATE)) {
     while (microphone.isRecording()) {
         Delay.millis(10);
     }
 }
 </code></pre>
-<p>The microphone and the <a href="../speaker">Speaker</a> share one codec: starting a capture stops the speaker, and a tone or a
+<p>On the Chain Captain, the microphone and the <a href="../speaker">Speaker</a> share one codec: starting a capture stops the speaker, and a tone or a
 sample stops the microphone.
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/ChainCaptainVoiceRecorder.java"><code>ChainCaptainVoiceRecorder</code></a>
 records up to three seconds with button A, draws the wave on the display while it captures, and plays it back on the
-speaker. Unit tests pass a <code>mock(Microphone.class)</code>.</p>
+speaker. <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xVoiceRecorder.java"><code>CoreP4xVoiceRecorder</code></a>
+records both of the CoreP4X's microphones at the same time. Unit tests pass a <code>mock(Microphone.class)</code>.</p>
     </div>
   </section>
 </article>
