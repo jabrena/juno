@@ -25,7 +25,7 @@ public final class Interfaces {
 
         Gpio gpio = MCU.getGpio();
         Interfaces interfaces = new Interfaces();
-        Scale scale = interfaces.choose(gpio.analogRead(0) > 512);
+        Scale scale = interfaces.choose(gpio.analogRead(gpio.analogPin("A0")) > 512);
         int result = scale.apply(100);
         int factor = scale.factor();
         while (true) {
