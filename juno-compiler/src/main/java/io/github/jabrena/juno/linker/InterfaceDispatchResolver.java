@@ -20,9 +20,12 @@ final class InterfaceDispatchResolver {
 
     private final StructuredTaskSupport structuredTaskSupport = new StructuredTaskSupport();
 
+    private final ConcurrencySupport concurrencySupport = new ConcurrencySupport();
 
     void validateCall(LinkedMethod linked, Instruction instruction, MethodRef called,
                       Map<String, JavaClass> classes, java.util.Collection<LambdaSite> lambdaSites) {
+        // Names the supported subset for an unsupported method of Lock, Condition or BlockingQueue.
+        concurrencySupport.validateCall(called);
         JavaClass interfaceClass = classes.get(called.owner());
         boolean lambdaInterface = lambdaSites.stream()
                 .anyMatch(site -> site.interfaceMethod().equals(called));

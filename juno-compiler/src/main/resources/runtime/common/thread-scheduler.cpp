@@ -1160,6 +1160,149 @@ extern "C" int32_t juno_phaser_get_unarrived_parties(int32_t handle) {
   return juno_phaser_of(handle)[1];
 }
 
+// Exchanger: three arena words {state, waiting slot, item}. The first thread leaves its item and waits; its partner takes
+// that item and leaves its own in its place. Until the first thread has collected it, a third one waits for the cell.
+// The waiting slot's waitKey tells whether that thread still waits: cancelling a subtask clears its slot, so a cancelled
+// thread's cell is free again. The key is the cell's second word, which no monitor or condition uses as its key.
+static constexpr int32_t JUNO_EXCHANGER_EMPTY = 0;
+static constexpr int32_t JUNO_EXCHANGER_OFFERED = 1;
+static constexpr int32_t JUNO_EXCHANGER_ANSWERED = 2;
+
+extern "C" int32_t juno_exchanger_new() {
+  auto* cell = static_cast<int32_t*>(juno_alloc(3u * sizeof(int32_t), sizeof(int32_t)));
+  cell[0] = JUNO_EXCHANGER_EMPTY;
+  cell[1] = 0;
+  cell[2] = 0;
+  return static_cast<int32_t>(reinterpret_cast<intptr_t>(cell));
+}
+
+static void juno_exchanger_leave(int32_t* cell, uint32_t slot) {
+  cell[0] = JUNO_EXCHANGER_EMPTY;
+  cell[2] = 0;
+  juno_slots[slot].waitKey = 0u;
+}
+
+extern "C" int32_t juno_exchanger_exchange(int32_t handle, int32_t item) {
+  int32_t* cell = juno_counter_cell(handle);
+  uintptr_t key = reinterpret_cast<uintptr_t>(&cell[1]);
+  if (juno_interrupt_pending()) {
+    juno_raise_interrupted();
+    return 0;
+  }
+  while (cell[0] != JUNO_EXCHANGER_EMPTY && juno_slots[cell[1]].waitKey == key) {
+    if (cell[0] == JUNO_EXCHANGER_OFFERED) {
+      int32_t received = cell[2];
+      cell[2] = item;
+      cell[0] = JUNO_EXCHANGER_ANSWERED;
+      return received;
+    }
+    juno_thread_yield();
+    if (juno_interrupt_pending()) {
+      juno_raise_interrupted();
+      return 0;
+    }
+  }
+  uint32_t self = juno_current_slot;
+  cell[0] = JUNO_EXCHANGER_OFFERED;
+  cell[1] = static_cast<int32_t>(self);
+  cell[2] = item;
+  juno_slots[self].waitKey = key;
+  while (cell[0] == JUNO_EXCHANGER_OFFERED) {
+    juno_thread_yield();
+    // Once a partner took the item the exchange is done: an interrupt then stays pending, as on the JDK.
+    if (cell[0] == JUNO_EXCHANGER_OFFERED && juno_interrupt_pending()) {
+      juno_exchanger_leave(cell, self);
+      juno_raise_interrupted();
+      return 0;
+    }
+  }
+  int32_t received = cell[2];
+  juno_exchanger_leave(cell, self);
+  return received;
+}
+
+// ArrayBlockingQueue: a ring in one arena block, {capacity, size, head, elements...}. An element is a reference and
+// never null, so 0 is poll's null; a removed element is cleared so the collector does not keep it.
+static constexpr uint32_t JUNO_QUEUE_HEADER_WORDS = 3u;
+
+extern "C" int32_t juno_blocking_queue_new(int32_t capacity) {
+  if (capacity <= 0) {
+    Serial.println("[juno-queue] IllegalArgumentException: capacity must be positive");
+    juno_panic();
+  }
+  // More elements than any arena holds: cap the word count so the byte size cannot wrap, and let the allocation fail.
+  uint32_t words = JUNO_QUEUE_HEADER_WORDS
+      + (capacity > 0x0FFFFFFF ? 0x0FFFFFFFu : static_cast<uint32_t>(capacity));
+  auto* queue = static_cast<int32_t*>(juno_alloc(words * sizeof(int32_t), sizeof(int32_t)));
+  for (uint32_t index = 0u; index < words; index++) queue[index] = 0;
+  queue[0] = capacity;
+  return static_cast<int32_t>(reinterpret_cast<intptr_t>(queue));
+}
+
+extern "C" int32_t juno_blocking_queue_offer(int32_t handle, int32_t element) {
+  int32_t* queue = juno_counter_cell(handle);
+  if (element == 0) {
+    Serial.println("[juno-queue] NullPointerException: a queue holds no null");
+    juno_panic();
+  }
+  if (queue[1] == queue[0]) return 0;
+  int32_t untilWrap = queue[0] - queue[2];
+  int32_t tail = queue[1] < untilWrap ? queue[2] + queue[1] : queue[1] - untilWrap;
+  queue[JUNO_QUEUE_HEADER_WORDS + static_cast<uint32_t>(tail)] = element;
+  queue[1]++;
+  return 1;
+}
+
+extern "C" int32_t juno_blocking_queue_poll(int32_t handle) {
+  int32_t* queue = juno_counter_cell(handle);
+  if (queue[1] == 0) return 0;
+  int32_t* head = &queue[JUNO_QUEUE_HEADER_WORDS + static_cast<uint32_t>(queue[2])];
+  int32_t element = *head;
+  *head = 0;
+  queue[2] = queue[2] + 1 == queue[0] ? 0 : queue[2] + 1;
+  queue[1]--;
+  return element;
+}
+
+extern "C" void juno_blocking_queue_put(int32_t handle, int32_t element) {
+  if (juno_interrupt_pending()) {
+    juno_raise_interrupted();
+    return;
+  }
+  while (juno_blocking_queue_offer(handle, element) == 0) {
+    juno_thread_yield();
+    if (juno_interrupt_pending()) {
+      juno_raise_interrupted();
+      return;
+    }
+  }
+}
+
+extern "C" int32_t juno_blocking_queue_take(int32_t handle) {
+  if (juno_interrupt_pending()) {
+    juno_raise_interrupted();
+    return 0;
+  }
+  for (;;) {
+    int32_t element = juno_blocking_queue_poll(handle);
+    if (element != 0) return element;
+    juno_thread_yield();
+    if (juno_interrupt_pending()) {
+      juno_raise_interrupted();
+      return 0;
+    }
+  }
+}
+
+extern "C" int32_t juno_blocking_queue_size(int32_t handle) {
+  return juno_counter_cell(handle)[1];
+}
+
+extern "C" int32_t juno_blocking_queue_remaining_capacity(int32_t handle) {
+  int32_t* queue = juno_counter_cell(handle);
+  return queue[0] - queue[1];
+}
+
 ${JUNO_PREEMPTION}
 
 // Where main() returns: like the JVM, wait for every other (non-daemon) thread to finish.

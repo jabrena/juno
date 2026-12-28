@@ -237,6 +237,14 @@ blink.run();
   `arriveAndAwaitAdvance()`, `awaitAdvance(int)`, `awaitAdvanceInterruptibly(int)`, `getPhase()`,
   `getRegisteredParties()` and `getUnarrivedParties()`. The uninterruptible waits ignore interrupts, as on the JDK. A
   subclass with `onAdvance`, the timed `awaitAdvanceInterruptibly`, tiered phasers and termination are not supported.
+- `Exchanger<T>` with `exchange(value)`. The first caller waits for its partner; an interrupt while it waits takes its
+  value back and throws `InterruptedException`. The timed `exchange` is not supported.
+- `ArrayBlockingQueue<E>(int)`, also through a `BlockingQueue<E>` variable, with `put`, `take`, `offer(value)`, `poll()`,
+  `size()` and `remainingCapacity()`. Elements leave in arrival order. The timed `offer` and `poll`, a fair queue,
+  iteration and the other collection methods are not supported. A null element or a capacity below 1 stops the program
+  with a message, where the JDK throws `NullPointerException` or `IllegalArgumentException`.
+- An `int` stored in an `Exchanger<Integer>` or a `BlockingQueue<Integer>` is boxed, and every box is a new arena object:
+  there is no cache of small values, so compare boxes by value and never with `==`.
 
 ## Concurrency behaviour
 
@@ -250,7 +258,8 @@ ESP32-CAM, M5Stack Cardputer, M5Stack CoreP4X and Raspberry Pi Pico 2 W can run 
   UNO R3 and ESP32-family boards, a task is switched at loop back-edges and method entries instead,
   so a loop with no calls is still switched.
 - **Tasks give up the processor when they block.** That happens on `Delay.millis`, `Thread.sleep`, `Thread.yield`,
-  `join`, entering a monitor that another task holds, or waiting on a latch, semaphore, barrier, condition or phaser.
+  `join`, entering a monitor that another task holds, or waiting on a latch, semaphore, barrier, condition,
+  phaser, exchanger or queue.
   Juno-controlled waits in HTTP/HTTPS, the HTTP server's accept, the retries of `SdCard.begin`, and Powered Up scans or
   replies also let other tasks run. A wait inside a vendor library can still hold up the other tasks. Each device is used by one task at a time, so a second
   task that needs it waits its turn.

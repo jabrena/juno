@@ -38,8 +38,11 @@ class ConcurrencyPrimitivesTest {
                 import io.github.jabrena.juno.annotations.Board;
                 import io.github.jabrena.juno.hardware.memory.ExternalMemory;
                 import io.github.jabrena.juno.hardware.serial.Serial;
+                import java.util.concurrent.ArrayBlockingQueue;
+                import java.util.concurrent.BlockingQueue;
                 import java.util.concurrent.CountDownLatch;
                 import java.util.concurrent.CyclicBarrier;
+                import java.util.concurrent.Exchanger;
                 import java.util.concurrent.Phaser;
                 import java.util.concurrent.Semaphore;
                 import java.util.concurrent.locks.Condition;
@@ -113,6 +116,25 @@ class ConcurrencyPrimitivesTest {
             phaser.awaitAdvance(0);
             phaser.awaitAdvanceInterruptibly(phaser.getPhase());
             Serial.println(phaser.bulkRegister(2) + phaser.getRegisteredParties() + phaser.getUnarrivedParties());
+            Exchanger<String> exchanger = new Exchanger<>();
+            Thread partner = Thread.startVirtualThread(() -> {
+                try {
+                    exchanger.exchange("left");
+                } catch (InterruptedException e) {
+                    Serial.println(0);
+                }
+            });
+            Serial.println(exchanger.exchange("right"));
+            partner.join();
+            BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(2);
+            queue.put(1);
+            Serial.println(queue.offer(2) ? 1 : 0);
+            int taken = queue.take();
+            Serial.println(taken + queue.size() + queue.remainingCapacity());
+            Serial.println(queue.poll() == null ? 1 : 0);
+            ArrayBlockingQueue<String> names = new ArrayBlockingQueue<>(1);
+            names.put("name");
+            Serial.println(names.take());
             """;
 
     static Stream<Arguments> unsupportedCalls() {
@@ -121,7 +143,12 @@ class ConcurrencyPrimitivesTest {
                 arguments("Phaser timed awaitAdvanceInterruptibly",
                         "new Phaser(1).awaitAdvanceInterruptibly(0, 1, java.util.concurrent.TimeUnit.SECONDS);\n"),
                 arguments("Phaser tiered constructor", "new Phaser(new Phaser(1));\n"),
-                arguments("ReentrantReadWriteLock fair", "new ReentrantReadWriteLock(true);\n"));
+                arguments("ReentrantReadWriteLock fair", "new ReentrantReadWriteLock(true);\n"),
+                arguments("Exchanger timed exchange",
+                        "new Exchanger<String>().exchange(\"a\", 1, java.util.concurrent.TimeUnit.SECONDS);\n"),
+                arguments("ArrayBlockingQueue fair", "new ArrayBlockingQueue<String>(1, true);\n"),
+                arguments("BlockingQueue timed poll", "BlockingQueue<String> queue = new ArrayBlockingQueue<>(1);\n"
+                        + "queue.poll(1, java.util.concurrent.TimeUnit.SECONDS);\n"));
     }
 
     private CompilationResult compile(String board, String body) throws Exception {
@@ -153,7 +180,22 @@ class ConcurrencyPrimitivesTest {
                 "bl juno_phaser_bulk_register", "bl juno_phaser_get_phase",
                 "bl juno_rw_lock_new", "bl juno_rw_read_lock", "bl juno_rw_write_lock", "bl juno_lock_lock",
                 "bl juno_lock_unlock", "bl juno_lock_try_lock",
-                "bl juno_condition_await");
+                "bl juno_condition_await",
+                "bl juno_exchanger_new", "bl juno_exchanger_exchange", "bl juno_blocking_queue_new",
+                "bl juno_blocking_queue_put", "bl juno_blocking_queue_take", "bl juno_blocking_queue_offer",
+                "bl juno_blocking_queue_poll", "bl juno_blocking_queue_size",
+                "bl juno_blocking_queue_remaining_capacity");
+    }
+
+    @Test
+    @DisplayName("An int put in a queue is boxed in a new object, not replaced by a null handle")
+    void shouldAllocateTheBoxOfAnIntPutInAQueue() throws Exception {
+        CompilationResult result = compile("ArduinoUnoR4WiFiBoard", """
+                BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(1);
+                queue.put(7);
+                """);
+
+        assertThat(result.assembly()).contains("bl juno_alloc").doesNotContain("movs r1, #0\n    bl juno_blocking_queue_put");
     }
 
     @Test

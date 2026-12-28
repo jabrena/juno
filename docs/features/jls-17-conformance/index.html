@@ -388,21 +388,22 @@ visible:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ExchangerExample.java"><code>ExchangerExample</code></a></td>
-<td>Two-party value exchange</td>
-<td>JVM-only; no Juno lowering</td>
+<td><code>Exchanger</code>: two threads meet and each receives the other's value</td>
+<td>Compiler-supported subset; the timed <code>exchange</code> is rejected</td>
 </tr>
 <tr>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/BlockingQueueExample.java"><code>BlockingQueueExample</code></a></td>
-<td>Blocking producer/consumer queue</td>
-<td>JVM-only; no Juno lowering</td>
+<td><code>ArrayBlockingQueue</code> through <code>BlockingQueue</code>: blocking <code>put</code> and <code>take</code> in arrival order</td>
+<td>Compiler-supported subset; timed, fair and collection forms are rejected</td>
 </tr>
 </tbody>
 </table>
 <p>The same board capability also includes the JDK 27 preview <code>ScopedValue</code> API used by structured-task programs. It is
 lexically scoped and is not a substitute for a shared mutable field or a synchronization primitive.</p>
 <p>The board-safe <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/BoundedBuffer.java"><code>BoundedBuffer</code></a>
-shows the replacement pattern for a queue: a concrete <code>ReentrantLock</code>, a non-blocking <code>offer</code>/<code>poll</code>, and
-<code>Thread.yield()</code> while the caller retries. The compiler rejects unsupported classes and unsupported overloads instead
+shows how such a queue is built from a concrete <code>ReentrantLock</code>: a non-blocking <code>offer</code>/<code>poll</code>, and <code>Thread.yield()</code>
+while the caller retries. It stores <code>int</code> values, so unlike a <code>BlockingQueue&lt;Integer&gt;</code> it allocates nothing per
+element. The compiler rejects unsupported classes and unsupported overloads instead
 of silently changing their blocking or fairness semantics. The JUnit examples still run on OpenJDK, so each object has
 a focused executable example and a deterministic assertion.</p>
 <h2 id="clause-to-example-matrix">Clause-to-example matrix</h2>

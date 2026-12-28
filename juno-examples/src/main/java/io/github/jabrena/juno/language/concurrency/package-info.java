@@ -36,13 +36,12 @@
  *   <li>{@link io.github.jabrena.juno.language.concurrency.Semaphores},
  *       {@link io.github.jabrena.juno.language.concurrency.CountDownLatchExample},
  *       {@link io.github.jabrena.juno.language.concurrency.PhaserExample},
- *       {@link io.github.jabrena.juno.language.concurrency.CyclicBarrierExample} and
- *       {@link io.github.jabrena.juno.language.concurrency.ReadWriteLockExample} — higher-level
- *       {@code java.util.concurrent} coordination objects, each a {@code run()} that returns its total, called by
+ *       {@link io.github.jabrena.juno.language.concurrency.CyclicBarrierExample},
+ *       {@link io.github.jabrena.juno.language.concurrency.ReadWriteLockExample},
+ *       {@link io.github.jabrena.juno.language.concurrency.ExchangerExample} and
+ *       {@link io.github.jabrena.juno.language.concurrency.BlockingQueueExample} — higher-level
+ *       {@code java.util.concurrent} coordination objects, each a {@code run()} that returns its result, called by
  *       {@code Jls17ExamplesTest} on the JVM and by a board program alike.</li>
- *   <li>{@link io.github.jabrena.juno.language.concurrency.ExchangerExample} and
- *       {@link io.github.jabrena.juno.language.concurrency.BlockingQueueExample} — JVM-only: Juno does not lower
- *       {@code Exchanger} or {@code BlockingQueue}.</li>
  * </ul>
  *
  * <p>Each board entry point writes its results to USB serial at 115200 baud, and each total can be checked against the

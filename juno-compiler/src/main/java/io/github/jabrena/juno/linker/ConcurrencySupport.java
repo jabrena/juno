@@ -7,8 +7,9 @@ import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 import java.util.Set;
 
 /**
- * The deliberately small {@code java.util.concurrent} subset lowered by Juno beside virtual threads: a
- * {@code CountDownLatch} and a {@code Semaphore}, each an arena counter that the scheduler's waits poll.
+ * The deliberately small {@code java.util.concurrent} subset lowered by Juno beside virtual threads:
+ * latches, semaphores, barriers, phasers, locks, exchangers and bounded queues, each an arena cell that the scheduler's
+ * waits poll.
  */
 public final class ConcurrencySupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
@@ -18,7 +19,8 @@ public final class ConcurrencySupport {
             PACKAGE + "CyclicBarrier", "java/util/concurrent/locks/Condition", "java/util/concurrent/locks/Lock",
             "java/util/concurrent/locks/ReadWriteLock", "java/util/concurrent/locks/ReentrantReadWriteLock",
             "java/util/concurrent/locks/ReentrantReadWriteLock$ReadLock",
-            "java/util/concurrent/locks/ReentrantReadWriteLock$WriteLock", "java/util/concurrent/Phaser");
+            "java/util/concurrent/locks/ReentrantReadWriteLock$WriteLock", "java/util/concurrent/Phaser",
+            PACKAGE + "Exchanger", PACKAGE + "BlockingQueue", PACKAGE + "ArrayBlockingQueue");
 
 
     public boolean isConcurrencyClass(String className) {
@@ -41,7 +43,8 @@ public final class ConcurrencySupport {
                     + "availablePermits, CyclicBarrier(int) with await and getParties, and Condition with await, "
                     + "signal and signalAll (from ReentrantLock.newCondition), and ReentrantReadWriteLock with "
                     + "readLock and writeLock, whose Lock supports lock, tryLock and unlock, and Phaser without "
-                    + "timed or tiered forms: "
+                    + "timed or tiered forms, and Exchanger with exchange(value), and ArrayBlockingQueue(int), also as a "
+                    + "BlockingQueue, with put, take, offer(value), poll(), size and remainingCapacity: "
                     + method.displayName());
         }
     }

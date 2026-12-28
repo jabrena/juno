@@ -31,7 +31,8 @@ final class ThrowingMethods {
             Intrinsic.LATCH_AWAIT, Intrinsic.SEMAPHORE_ACQUIRE, Intrinsic.BARRIER_AWAIT, Intrinsic.CONDITION_AWAIT,
             Intrinsic.LOCK_LOCK_INTERRUPTIBLY, Intrinsic.LOCK_TRY_LOCK_TIMED, Intrinsic.LATCH_AWAIT_TIMED,
             Intrinsic.SEMAPHORE_TRY_ACQUIRE_TIMED, Intrinsic.CONDITION_AWAIT_TIMED,
-            Intrinsic.PHASER_AWAIT_ADVANCE_INTERRUPTIBLY);
+            Intrinsic.PHASER_AWAIT_ADVANCE_INTERRUPTIBLY, Intrinsic.EXCHANGER_EXCHANGE,
+            Intrinsic.BLOCKING_QUEUE_PUT, Intrinsic.BLOCKING_QUEUE_TAKE);
 
     private final Set<MethodRef> methods;
 

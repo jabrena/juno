@@ -34,15 +34,16 @@ visible:
 | [`CyclicBarrierExample`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/CyclicBarrierExample.java) | Reusable barrier, barrier action and interrupt-driven breakage | Compiler-supported subset; this example remains a JVM-oriented executable reference |
 | [`ReadWriteLockExample`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ReadWriteLockExample.java) | Separate read and write locks | Compiler-supported subset; fair `ReentrantReadWriteLock` is rejected |
 | `Condition` | `ReentrantLock.newCondition()`, await, signal and signal-all | Compiler-supported subset; the write lock can also create a condition |
-| [`ExchangerExample`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ExchangerExample.java) | Two-party value exchange | JVM-only; no Juno lowering |
-| [`BlockingQueueExample`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/BlockingQueueExample.java) | Blocking producer/consumer queue | JVM-only; no Juno lowering |
+| [`ExchangerExample`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/ExchangerExample.java) | `Exchanger`: two threads meet and each receives the other's value | Compiler-supported subset; the timed `exchange` is rejected |
+| [`BlockingQueueExample`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/BlockingQueueExample.java) | `ArrayBlockingQueue` through `BlockingQueue`: blocking `put` and `take` in arrival order | Compiler-supported subset; timed, fair and collection forms are rejected |
 
 The same board capability also includes the JDK 27 preview `ScopedValue` API used by structured-task programs. It is
 lexically scoped and is not a substitute for a shared mutable field or a synchronization primitive.
 
 The board-safe [`BoundedBuffer`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/concurrency/BoundedBuffer.java)
-shows the replacement pattern for a queue: a concrete `ReentrantLock`, a non-blocking `offer`/`poll`, and
-`Thread.yield()` while the caller retries. The compiler rejects unsupported classes and unsupported overloads instead
+shows how such a queue is built from a concrete `ReentrantLock`: a non-blocking `offer`/`poll`, and `Thread.yield()`
+while the caller retries. It stores `int` values, so unlike a `BlockingQueue<Integer>` it allocates nothing per
+element. The compiler rejects unsupported classes and unsupported overloads instead
 of silently changing their blocking or fairness semantics. The JUnit examples still run on OpenJDK, so each object has
 a focused executable example and a deterministic assertion.
 
