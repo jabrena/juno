@@ -19,6 +19,7 @@ a board without a display.
 |---|---|---|
 | M5Stack Cardputer | 240 × 135 | RGB565 |
 | M5Stack Chain Captain | 240 × 240 | RGB565 |
+| M5Stack CoreP4X | 480 × 480 | RGB565 |
 | LILYGO T-Display-S3 | 320 × 170 | RGB565 |
 | UNO R4 WiFi: the [LED matrix](#led-matrix) | 12 × 8 | One color |
 

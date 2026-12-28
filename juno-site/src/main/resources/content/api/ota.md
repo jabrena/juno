@@ -10,7 +10,7 @@ must `confirm()` itself, or the bootloader boots the previous one again at the n
 
 | Board | Where the image goes | Rollback |
 |---|---|---|
-| LILYGO T-Display-S3, M5Stack Cardputer, M5Stack Chain Captain | The second application slot of the default partition table | ✓ |
+| LILYGO T-Display-S3, M5Stack Cardputer, M5Stack Chain Captain, M5Stack CoreP4X | The second application slot of the default partition table | ✓ |
 | Portenta H7 | `UPDATE.BIN` on the QSPI flash; the bootloader (version 22 or later) copies it at the next restart | — |
 
 The compiler rejects `getOta()` on every other board. The program brings the image itself, usually by streaming an

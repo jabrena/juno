@@ -20,6 +20,7 @@ the board core, Wi-Fi coprocessor or Mbed TLS supplies it, so the protocol ceili
 | Nano ESP32 | ESP32 TLS client | Current stock Arduino/Espressif stacks tested by Juno do not negotiate TLS 1.3-only endpoints |
 | M5Stack Cardputer | ESP32 TLS client | Current hardware probe: TLS 1.3-only request failed after Wi-Fi and SNTP succeeded |
 | AI Thinker ESP32-CAM | ESP32 TLS client | Current hardware probe: TLS 1.3-only request failed after Wi-Fi and SNTP succeeded |
+| M5Stack CoreP4X with the Stamp-AddOn C6 | ESP32 TLS client | Hardware probe: the TLS 1.2 request succeeded and the TLS 1.3-only request failed |
 | Raspberry Pi Pico 2 W | Arduino-Pico secure client | Verify with the board probe; the standard secure client currently exposes TLS 1.2 as its maximum |
 | Portenta H7 | Mbed TLS | The bundled configuration enables TLS 1.2; TLS 1.3 is not enabled in the standard core |
 
@@ -114,7 +115,7 @@ The backing store depends on the board:
 |---|---|---|
 | Portenta H7 | NXP SE050C2 | Hardware secure element |
 | Pico 2 W | Juno TrustZone store | Access fenced by secure firmware; values are not encrypted |
-| Nano ESP32, Cardputer, ESP32-CAM, UNO R4 WiFi | ESP32 NVS | Outside the firmware image, but readable from a flash dump unless flash encryption is enabled |
+| The ESP32 boards, UNO R4 WiFi | ESP32 NVS | Outside the firmware image, but readable from a flash dump unless flash encryption is enabled |
 | UNO Q | None | `MCU.getSecretStore()` is not available |
 | UNO R3 | EEPROM | Plain-text device storage; suitable only for low-risk credentials |
 

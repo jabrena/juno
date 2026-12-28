@@ -107,6 +107,15 @@ class JunoSiteTest {
     }
 
     @Test
+    void coreP4xPageExplainsItsWifiAddOnAndIsListedWithItsFamily() {
+        RestAssured.given().when().get("/boards/esp32/m5stack-core-p4x/").then().statusCode(200)
+                .body(containsString("m5stack:esp32:m5stack_corep4x"))
+                .body(containsString("id=\"wi-fi-with-the-stamp-addon-c6\""));
+        RestAssured.given().when().get("/boards/esp32/").then().statusCode(200)
+                .body(containsString("m5stack-core-p4x"));
+    }
+
+    @Test
     void boardFamilyPageLinksItsBoards() {
         RestAssured.given().when().get("/boards/esp32/").then().statusCode(200)
                 .body(containsString("Hardware at a glance"))

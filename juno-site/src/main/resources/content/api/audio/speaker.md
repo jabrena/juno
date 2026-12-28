@@ -1,11 +1,11 @@
 ---
 title: "Speaker"
-description: "Speaker: tones and 16-bit samples on the M5Stack Cardputer and Chain Captain through MCU.getAudio()."
+description: "Speaker: tones and 16-bit samples on the M5Stack Cardputer, Chain Captain and CoreP4X through MCU.getAudio()."
 layout: page
 ---
 
-`MCU.getAudio()` returns the built-in speaker of the M5Stack Cardputer and Chain Captain; the compiler rejects it on
-every other board. Take it once at startup and reuse it. `setVolume` takes 0 (mute) to 255, `tone(frequencyHz,
+`MCU.getAudio()` returns the built-in speaker of the M5Stack Cardputer, Chain Captain and CoreP4X; the compiler
+rejects it on every other board. Take it once at startup and reuse it. `setVolume` takes 0 (mute) to 255, `tone(frequencyHz,
 durationMillis)` plays a tone and `stop()` ends it early:
 
 ```java

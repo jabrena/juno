@@ -83,6 +83,7 @@ a focused executable example and a deterministic assertion.
 | Nano ESP32 | Supported; two carriers by default | Physical board; Xtensa toolchain coverage, no QEMU stand-in |
 | AI Thinker ESP32-CAM | Supported; two carriers by default | Physical board; Xtensa toolchain coverage, no QEMU stand-in |
 | M5Stack Cardputer | Supported; two carriers by default | Physical board; Xtensa toolchain coverage, no QEMU stand-in |
+| M5Stack CoreP4X | Supported; two carriers by default | Physical board, or ESP32-P4 QEMU for the language/runtime layer |
 | Raspberry Pi Pico 2 W | Supported; two carriers by default | Physical board; RP2350 toolchain coverage, no QEMU stand-in |
 | Classic UNO R3 | Not applicable | The board has only 2 KiB SRAM and intentionally exposes no task scheduler; Juno rejects monitor/lock concurrency for it instead of silently weakening the semantics |
 
