@@ -1019,6 +1019,57 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Keeps the CoreP4X's TLS client off the ECDSA unit, which wipes the other core's hash")
+        void shouldVerifySignaturesInSoftwareOnTheCoreP4x() throws Exception {
+            String coreHttps = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreHttps {
+                        public static void main(String[] args) throws Exception {
+                            new StampAddOnC6().begin();
+                            HttpClient.newHttpClient().send(
+                                    HttpRequest.newBuilder(URI.create("https://example.com/")).build(),
+                                    HttpResponse.BodyHandlers.ofString());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreHttps", coreHttps);
+            String captainHttps = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class CaptainHttps {
+                        public static void main(String[] args) throws Exception {
+                            HttpClient.newHttpClient().send(
+                                    HttpRequest.newBuilder(URI.create("https://example.com/")).build(),
+                                    HttpResponse.BodyHandlers.ofString());
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CaptainHttps", captainHttps);
+
+            // All four, or the core's own versions are linked beside these.
+            assertThat(CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreHttps").runtimeShim())
+                    .contains("int __wrap_mbedtls_ecdsa_verify(", "int __wrap_mbedtls_ecdsa_verify_restartable(",
+                            "int __wrap_mbedtls_ecdsa_read_signature(",
+                            "int __wrap_mbedtls_ecdsa_read_signature_restartable(");
+            assertThat(CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CaptainHttps").runtimeShim())
+                    .doesNotContain("__wrap_mbedtls_ecdsa");
+        }
+
+        @Test
         @DisplayName("Rejects the Stamp-AddOn C6 on every other board")
         void shouldRejectStampAddOnOnOtherBoards() throws Exception {
             String source = """

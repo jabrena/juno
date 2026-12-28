@@ -437,7 +437,8 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     @Override
     public String tlsClockHelpers() {
-        return runtimeSource.load("common/tls-state.cpp") + runtimeSource.load("esp32/tls-memory.cpp") + """
+        String signatures = core == ArduinoCore.M5STACK_ESP32_P4 ? runtimeSource.load("esp32/core-p4x-ecdsa.cpp") : "";
+        return runtimeSource.load("common/tls-state.cpp") + runtimeSource.load("esp32/tls-memory.cpp") + signatures + """
                 static bool juno_esp_tls_clock() {
                   juno_esp_tls_memory();
                   if (juno_tls_accept_time(time(nullptr))) return true;
