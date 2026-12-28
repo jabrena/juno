@@ -600,6 +600,30 @@ public final class IntrinsicLowering {
     }
 
     /**
+     * {@code Exchanger} and {@code ArrayBlockingQueue}: arena cells that hand references between threads. The waits
+     * that can block leave {@code InterruptedException} pending; {@code offer} and {@code poll} never wait.
+     */
+    private void registerHandoffs() {
+        shim(Intrinsic.EXCHANGER_NEW, "juno_exchanger_new", Result.WORD, List.of(), ShimFeature.THREADS);
+        shim(Intrinsic.EXCHANGER_EXCHANGE, "juno_exchanger_exchange", Result.WORD, List.of(RECEIVER, arg(0)),
+                ShimFeature.THREADS, ShimFeature.EXCEPTIONS);
+        shim(Intrinsic.BLOCKING_QUEUE_NEW, "juno_blocking_queue_new", Result.WORD, List.of(arg(0)),
+                ShimFeature.THREADS);
+        shim(Intrinsic.BLOCKING_QUEUE_PUT, "juno_blocking_queue_put", Result.NONE, List.of(RECEIVER, arg(0)),
+                ShimFeature.THREADS, ShimFeature.EXCEPTIONS);
+        shim(Intrinsic.BLOCKING_QUEUE_TAKE, "juno_blocking_queue_take", Result.WORD, List.of(RECEIVER),
+                ShimFeature.THREADS, ShimFeature.EXCEPTIONS);
+        shim(Intrinsic.BLOCKING_QUEUE_OFFER, "juno_blocking_queue_offer", Result.WORD, List.of(RECEIVER, arg(0)),
+                ShimFeature.THREADS);
+        shim(Intrinsic.BLOCKING_QUEUE_POLL, "juno_blocking_queue_poll", Result.WORD, List.of(RECEIVER),
+                ShimFeature.THREADS);
+        shim(Intrinsic.BLOCKING_QUEUE_SIZE, "juno_blocking_queue_size", Result.WORD, List.of(RECEIVER),
+                ShimFeature.THREADS);
+        shim(Intrinsic.BLOCKING_QUEUE_REMAINING_CAPACITY, "juno_blocking_queue_remaining_capacity", Result.WORD,
+                List.of(RECEIVER), ShimFeature.THREADS);
+    }
+
+    /**
      * {@code CountDownLatch} and {@code Semaphore}: an arena counter each, waited on by polling with yield. Only the
      * blocking waits can leave {@code InterruptedException} pending.
      */
@@ -622,6 +646,7 @@ public final class IntrinsicLowering {
         shim(Intrinsic.BARRIER_NEW_ACTION, "juno_barrier_new_action", Result.WORD, List.of(arg(0), arg(1)),
                 ShimFeature.THREADS, ShimFeature.THREAD_ENTRY);
         registerPhaser();
+        registerHandoffs();
         shim(Intrinsic.BARRIER_AWAIT, "juno_barrier_await", Result.WORD, List.of(RECEIVER), ShimFeature.THREADS,
                 ShimFeature.EXCEPTIONS);
         shim(Intrinsic.BARRIER_GET_PARTIES, "juno_barrier_parties", Result.WORD, List.of(RECEIVER),

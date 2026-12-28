@@ -24,7 +24,7 @@ final class ReachableBodySupport {
     boolean hasReachableBody(MethodRef called, Map<String, JavaClass> classes) {
         return !intrinsicRegistry.isIntrinsic(called)
                 && !ClojureSupport.isLowered(called)
-                && !isRuntimeBaseConstructor(called)
+                && !isRuntimeBaseConstructor(called, classes)
                 && !throwableTypes.isBuiltInConstructor(called)
                 && !throwableTypes.isGetMessage(called, classes)
                 && !throwableTypes.isAddSuppressed(called, classes)
@@ -38,8 +38,10 @@ final class ReachableBodySupport {
                 && called.descriptor().equals("(Ljava/lang/String;)Ljava/lang/String;");
     }
 
-    private boolean isRuntimeBaseConstructor(MethodRef called) {
+    /** A JDK constructor with nothing to run; a board-side class such as {@code Integer} is linked and has a body. */
+    private boolean isRuntimeBaseConstructor(MethodRef called, Map<String, JavaClass> classes) {
         return called.name().equals("<init>") && called.descriptor().endsWith(")V")
+                && !classes.containsKey(called.owner())
                 && (called.owner().startsWith("java/lang/")
                         || called.owner().equals("java/lang/Enum"));
     }

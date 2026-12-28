@@ -1,9 +1,28 @@
 package io.github.jabrena.juno.jdk.lang;
 
-/** Board-side subset of {@code java.lang.Integer} required by primitive collections. */
+/**
+ * Board-side subset of {@code java.lang.Integer}: the box javac creates for an {@code int} stored as a reference, such as
+ * an element of a {@code BlockingQueue<Integer>}, and the bit operations primitive collections use.
+ *
+ * <p>Every {@code valueOf} allocates. Unlike the JDK there is no cache of small values, which would cost the arena
+ * 256 objects, so compare boxes by their {@code int} values, never with {@code ==}.
+ */
 @SuppressWarnings("AvoidCommonTypeNames")
 public final class Integer {
-    private Integer() {
+    private final int value;
+
+    private Integer(int value) {
+        this.value = value;
+    }
+
+    /** Returns a box holding {@code value}. */
+    public static Integer valueOf(int value) {
+        return new Integer(value);
+    }
+
+    /** Returns the value this box holds. */
+    public int intValue() {
+        return value;
     }
 
     /** Returns the highest one-bit mask at or below {@code value}. */

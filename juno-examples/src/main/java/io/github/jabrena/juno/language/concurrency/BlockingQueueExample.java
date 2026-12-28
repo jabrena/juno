@@ -3,7 +3,7 @@ package io.github.jabrena.juno.language.concurrency;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
-/** JVM-only producer/consumer example using a blocking queue; Juno does not lower {@link BlockingQueue}. */
+/** A producer and a consumer sharing a bounded {@link BlockingQueue}, run on the JVM and on the board alike. */
 public final class BlockingQueueExample {
     private static final int ITEMS = 4;
 
@@ -26,7 +26,8 @@ public final class BlockingQueueExample {
                 queue.put(item);
             }
         } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
+            // Nothing interrupts the producer; one that were interrupted would stop producing.
+            return;
         }
     }
 
@@ -36,7 +37,8 @@ public final class BlockingQueueExample {
                 sum[0] += queue.take();
             }
         } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
+            // Nothing interrupts the consumer; one that were interrupted would stop consuming.
+            return;
         }
     }
 }

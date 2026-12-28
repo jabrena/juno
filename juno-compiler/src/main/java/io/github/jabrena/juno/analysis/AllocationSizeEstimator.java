@@ -97,6 +97,13 @@ final class AllocationSizeEstimator {
         if (intrinsic == Intrinsic.PHASER_NEW || intrinsic == Intrinsic.PHASER_NEW_PARTIES) {
             return allocationUpperBound(3 * Integer.BYTES, Integer.BYTES);
         }
+        if (intrinsic == Intrinsic.EXCHANGER_NEW) {
+            return allocationUpperBound(3 * Integer.BYTES, Integer.BYTES);
+        }
+        if (intrinsic == Intrinsic.BLOCKING_QUEUE_NEW) {
+            // The capacity is an argument, unknown here: the header and the one element every queue has room for.
+            return allocationUpperBound(4 * Integer.BYTES, Integer.BYTES);
+        }
         if (intrinsic == Intrinsic.REENTRANT_LOCK_NEW_CONDITION) {
             return allocationUpperBound(Integer.BYTES, Integer.BYTES);
         }

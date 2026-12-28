@@ -2,26 +2,38 @@ package io.github.jabrena.juno.language.concurrency;
 
 import java.util.concurrent.Exchanger;
 
-/** JVM-only rendezvous that swaps one value between exactly two participants; Juno does not lower {@link Exchanger}. */
+/** A rendezvous that swaps one value between two participants with an {@link Exchanger}, on the JVM and on the board alike. */
 public final class ExchangerExample {
     private ExchangerExample() {}
 
     /** Returns the two values observed after exchanging {@code left} and {@code right}. */
     public static String run() throws InterruptedException {
         Exchanger<String> exchanger = new Exchanger<>();
-        String[] observed = new String[2];
-        Thread left = Thread.startVirtualThread(() -> exchange(exchanger, observed, 0, "left"));
-        Thread right = Thread.startVirtualThread(() -> exchange(exchanger, observed, 1, "right"));
-        left.join();
-        right.join();
-        return observed[0] + ":" + observed[1];
+        // One object per participant, not a String[]: Juno lambdas cannot capture an array of references to JDK classes.
+        Participant left = new Participant("left");
+        Participant right = new Participant("right");
+        Thread first = Thread.startVirtualThread(() -> left.exchange(exchanger));
+        Thread second = Thread.startVirtualThread(() -> right.exchange(exchanger));
+        first.join();
+        second.join();
+        return left.observed + ":" + right.observed;
     }
 
-    private static void exchange(Exchanger<String> exchanger, String[] observed, int index, String value) {
-        try {
-            observed[index] = exchanger.exchange(value);
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
+    private static final class Participant {
+        private final String offered;
+        private String observed = "";
+
+        Participant(String offered) {
+            this.offered = offered;
+        }
+
+        void exchange(Exchanger<String> exchanger) {
+            try {
+                observed = exchanger.exchange(offered);
+            } catch (InterruptedException interrupted) {
+                // Nothing interrupts the participants; one that were interrupted would observe nothing.
+                return;
+            }
         }
     }
 }

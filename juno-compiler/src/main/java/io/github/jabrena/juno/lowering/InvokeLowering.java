@@ -114,7 +114,8 @@ final class InvokeLowering implements InstructionLowering {
             objects.construct(instruction, called);
         } else if (throwableTypes.isBuiltInConstructor(called)) {
             objects.constructThrowable(instruction, called);
-        } else if (called.name().equals("<init>") && called.owner().startsWith("java/lang/")) {
+        } else if (called.name().equals("<init>") && called.owner().startsWith("java/lang/")
+                && !context.classes().containsKey(called.owner())) {
             // A JDK base constructor such as Object.<init> has nothing to initialize in Juno's runtime.
             discardCall(called);
         } else {

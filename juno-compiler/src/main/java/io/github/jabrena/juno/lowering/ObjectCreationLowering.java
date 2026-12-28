@@ -165,7 +165,9 @@ final class ObjectCreationLowering implements InstructionLowering {
     }
 
     private boolean isRuntimeHandleClass(String className) {
-        return className.startsWith("java/lang/") || className.equals("java/util/Properties")
+        // A board-side java.lang class, such as Integer, is linked like any other class and allocated as one.
+        return (className.startsWith("java/lang/") && !context.classes().containsKey(className))
+                || className.equals("java/util/Properties")
                 || randomAccessFileMethods.isOwner(className)
                 || lockSupport.isReentrantLockClass(className)
                 || atomicSupport.isAtomicClass(className) || concurrencySupport.isConcurrencyClass(className)

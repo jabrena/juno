@@ -548,6 +548,14 @@ write lock) supports <code>lock()</code>, <code>lockInterruptibly()</code>, <cod
 <code>arriveAndAwaitAdvance()</code>, <code>awaitAdvance(int)</code>, <code>awaitAdvanceInterruptibly(int)</code>, <code>getPhase()</code>,
 <code>getRegisteredParties()</code> and <code>getUnarrivedParties()</code>. The uninterruptible waits ignore interrupts, as on the JDK. A
 subclass with <code>onAdvance</code>, the timed <code>awaitAdvanceInterruptibly</code>, tiered phasers and termination are not supported.</li>
+<li><code>Exchanger&lt;T&gt;</code> with <code>exchange(value)</code>. The first caller waits for its partner; an interrupt while it waits takes its
+value back and throws <code>InterruptedException</code>. The timed <code>exchange</code> is not supported.</li>
+<li><code>ArrayBlockingQueue&lt;E&gt;(int)</code>, also through a <code>BlockingQueue&lt;E&gt;</code> variable, with <code>put</code>, <code>take</code>, <code>offer(value)</code>, <code>poll()</code>,
+<code>size()</code> and <code>remainingCapacity()</code>. Elements leave in arrival order. The timed <code>offer</code> and <code>poll</code>, a fair queue,
+iteration and the other collection methods are not supported. A null element or a capacity below 1 stops the program
+with a message, where the JDK throws <code>NullPointerException</code> or <code>IllegalArgumentException</code>.</li>
+<li>An <code>int</code> stored in an <code>Exchanger&lt;Integer&gt;</code> or a <code>BlockingQueue&lt;Integer&gt;</code> is boxed, and every box is a new arena object:
+there is no cache of small values, so compare boxes by value and never with <code>==</code>.</li>
 </ul>
 <h2 id="concurrency-behaviour">Concurrency behaviour</h2>
 <p>Virtual threads, structured subtasks and <code>main</code> share one preemptive scheduler, which gives each carrier a 1 ms time
@@ -560,7 +568,8 @@ WiFi, the UNO Q and the Raspberry Pi Pico 2 W, a periodic tick can switch genera
 UNO R3 and ESP32-family boards, a task is switched at loop back-edges and method entries instead,
 so a loop with no calls is still switched.</li>
 <li><strong>Tasks give up the processor when they block.</strong> That happens on <code>Delay.millis</code>, <code>Thread.sleep</code>, <code>Thread.yield</code>,
-<code>join</code>, entering a monitor that another task holds, or waiting on a latch, semaphore, barrier, condition or phaser.
+<code>join</code>, entering a monitor that another task holds, or waiting on a latch, semaphore, barrier, condition,
+phaser, exchanger or queue.
 Juno-controlled waits in HTTP/HTTPS, the HTTP server's accept, the retries of <code>SdCard.begin</code>, and Powered Up scans or
 replies also let other tasks run. A wait inside a vendor library can still hold up the other tasks. Each device is used by one task at a time, so a second
 task that needs it waits its turn.</li>

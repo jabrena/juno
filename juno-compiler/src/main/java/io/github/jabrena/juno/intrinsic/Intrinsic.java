@@ -635,6 +635,15 @@ public enum Intrinsic {
     PHASER_GET_PHASE,
     PHASER_GET_REGISTERED_PARTIES,
     PHASER_GET_UNARRIVED_PARTIES,
+    EXCHANGER_NEW,
+    EXCHANGER_EXCHANGE,
+    BLOCKING_QUEUE_NEW,
+    BLOCKING_QUEUE_PUT,
+    BLOCKING_QUEUE_TAKE,
+    BLOCKING_QUEUE_OFFER,
+    BLOCKING_QUEUE_POLL,
+    BLOCKING_QUEUE_SIZE,
+    BLOCKING_QUEUE_REMAINING_CAPACITY,
     ATOMIC_INT_NEW_DEFAULT,
     ATOMIC_INT_NEW,
     ATOMIC_INT_GET,
@@ -743,8 +752,8 @@ public enum Intrinsic {
      * floating point.
      */
     private static final List<String> RUNTIME_FAMILIES = List.of("MONITOR_", "REENTRANT_", "READ_WRITE_LOCK_",
-            "LOCK_", "CONDITION_", "LATCH_", "SEMAPHORE_", "BARRIER_", "PHASER_", "ATOMIC_", "THREAD_", "TASK_",
-            "SCOPED_", "THROW_", "THROWABLE_", "DURATION_", "STRING_");
+            "LOCK_", "CONDITION_", "LATCH_", "SEMAPHORE_", "BARRIER_", "PHASER_", "EXCHANGER_", "BLOCKING_QUEUE_",
+            "ATOMIC_", "THREAD_", "TASK_", "SCOPED_", "THROW_", "THROWABLE_", "DURATION_", "STRING_");
 
     private static final Set<Intrinsic> RUNTIME_OPERATIONS = runtimeOperations();
 
