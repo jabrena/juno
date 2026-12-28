@@ -4,6 +4,7 @@ import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.RuntimeConfig;
 import io.github.jabrena.juno.RuntimeLimits;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.board.ArduinoCore;
 import io.github.jabrena.juno.board.Board;
 import org.junit.jupiter.api.DisplayName;
@@ -290,7 +291,7 @@ class CoreRuntimeTest {
     @DisplayName("The ESP32 runtime-trust HTTPS helper does not embed the default CA bundle")
     void shouldOmitTheDefaultCaBundleWhenTrustIsLoadedAtRuntime() {
         CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ESP32);
-        String helpers = runtime.httpsHelpers(true);
+        String helpers = runtime.httpsHelpers(HttpsTrust.PROGRAM);
 
         assertThat(runtime.httpsTrustHelpers()).contains("juno_https_pem_certificate_chain");
         assertThat(helpers).contains("setCACert(juno_runtime_trusted_ca);")
@@ -298,11 +299,28 @@ class CoreRuntimeTest {
     }
 
     @Test
+    @DisplayName("A pinning program keeps the board's roots, and its certificate variable is declared only once")
+    void shouldKeepTheRootsNextToProgramTrust() {
+        for (ArduinoCore core : new ArduinoCore[] {
+                ArduinoCore.ESP32, ArduinoCore.ESP32_S3, ArduinoCore.ESP32_CAM, ArduinoCore.M5STACK_ESP32,
+                ArduinoCore.RP2350
+        }) {
+            CoreRuntime runtime = coreRuntimes.of(core);
+            String roots = core == ArduinoCore.RP2350 ? "setTrustAnchors(juno_pico_anchors)" : "setCACertBundle(";
+
+            assertThat(runtime.httpsHelpers(HttpsTrust.BOARD_AND_PROGRAM)).as(core.name()).contains(roots)
+                    .doesNotContain("static const char* juno_runtime_trusted_ca");
+            assertThat(runtime.httpsHelpers(HttpsTrust.BOARD)).as(core.name()).contains(roots)
+                    .containsOnlyOnce("static const char* juno_runtime_trusted_ca");
+        }
+    }
+
+    @Test
     @DisplayName("The Renesas runtime installs a caller-provided CA through WiFiS3")
     void shouldInstallRuntimeTrustOnRenesas() {
         CoreRuntime runtime = coreRuntimes.of(ArduinoCore.RENESAS_UNO);
 
-        assertThat(runtime.httpsHelpers(true)).contains("WiFiSSLClient", "setCACert(juno_runtime_trusted_ca)");
+        assertThat(runtime.httpsHelpers(HttpsTrust.PROGRAM)).contains("WiFiSSLClient", "setCACert(juno_runtime_trusted_ca)");
         assertThat(runtime.httpsTrustHelpers()).contains("juno_https_pem_certificate_chain",
                 "juno_runtime_trusted_ca");
         assertThat(runtime.httpsClientDeclaration()).isEqualTo("WiFiSSLClient client;");
@@ -610,7 +628,7 @@ class CoreRuntimeTest {
         CoreRuntime runtime = coreRuntimes.of(ArduinoCore.RP2350);
 
         // When
-        String helpers = runtime.httpsHelpers(false);
+        String helpers = runtime.httpsHelpers(HttpsTrust.BOARD);
 
         // Then
         assertThat(runtime.tlsClockHelpers()).contains("static bool juno_pico_tls_clock()",

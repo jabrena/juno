@@ -268,8 +268,8 @@ public interface CoreRuntime {
     /** Optional core-specific HTTPS adapter emitted before the HTTP codec. */
     String httpsHelpers();
 
-    /** Optional variant of the HTTPS adapter for a program that installs its trust anchor at runtime. */
-    default String httpsHelpers(boolean runtimeTrustAnchor) {
+    /** The HTTPS adapter for a program that checks servers against {@code trust}. */
+    default String httpsHelpers(HttpsTrust trust) {
         return httpsHelpers();
     }
 

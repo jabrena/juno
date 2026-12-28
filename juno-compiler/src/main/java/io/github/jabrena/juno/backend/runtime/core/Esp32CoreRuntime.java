@@ -6,6 +6,7 @@ import io.github.jabrena.juno.backend.runtime.RuntimeSource;
 import io.github.jabrena.juno.backend.runtime.ShimLibraries;
 import io.github.jabrena.juno.backend.runtime.ThreadRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
@@ -336,12 +337,12 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     @Override
     public String httpsHelpers() {
-        return httpsHelpers(false);
+        return httpsHelpers(HttpsTrust.BOARD);
     }
 
     @Override
-    public String httpsHelpers(boolean runtimeTrustAnchor) {
-        if (runtimeTrustAnchor) {
+    public String httpsHelpers(HttpsTrust trust) {
+        if (!trust.usesBoardRoots()) {
             return """
                     struct JunoEspTlsClient : WiFiClientSecure {
                       JunoEspTlsClient() {
@@ -390,10 +391,10 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     ? "setCACertBundle(juno_ca_bundle);"
                     : "setCACertBundle(juno_ca_bundle, sizeof(juno_ca_bundle));";
         }
-        // The default client also checks this runtime anchor, which only programs using HttpClient.setTrustedCertificate
-        // define; without them it stays null and the bundle is used.
-        return defaultTrust + """
-                static const char* juno_runtime_trusted_ca = nullptr;
+        // The client also checks the program's own certificate, which httpsTrustHelpers declares and sets; without one it
+        // stays null and the board's roots are used.
+        String programTrust = trust.usesProgramTrust() ? "" : "static const char* juno_runtime_trusted_ca = nullptr;\n";
+        return defaultTrust + programTrust + """
                 struct JunoEspTlsClient : WiFiClientSecure {
                   JunoEspTlsClient() {
                     if (juno_runtime_trusted_ca != nullptr) {

@@ -312,8 +312,8 @@ HttpClient client = HttpClient.newBuilder().sslContext(context).build();
 ```
 
 The context carries only trust anchors. The board's TLS client does the handshake, and client certificates are not
-supported. A program that calls `sslContext(...)` uses its own anchors only: on the ESP32 boards, the bundled Mozilla
-roots are then left out of the program. On a board that cannot change its trust at runtime, a request through such a
+supported. A program that creates such trust managers and sets no SPKI pin uses its own anchors only: on the ESP32 boards
+and the Pico 2 W, the bundled Mozilla roots are then left out of the program. On a board that cannot change its trust at runtime, a request through such a
 client fails with an `IOException`.
 
 Juno validates the custom material at the native boundary before replacing the active trust store. It must contain at

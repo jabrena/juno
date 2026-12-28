@@ -2958,6 +2958,9 @@ class JunoCompilerTest {
             assertThat(custom.assembly()).contains("juno_http_set_trusted_certificate");
             assertThat(custom.runtimeShim()).contains("juno_https_pem_certificate_chain",
                     "juno_runtime_trusted_ca = nullptr;\n    return 1;");
+            // its own CA replaces the board's roots, so they cost no flash
+            assertThat(custom.runtimeShim()).doesNotContain("juno_ca_bundle");
+            assertThat(custom.assembly()).doesNotContain("juno_http_set_spki_pins");
             assertThat(board.assembly()).doesNotContain("juno_http_set_trusted_certificate");
             assertThat(board.runtimeShim()).contains("setCACertBundle(juno_ca_bundle)");
             assertThat(board.runtimeShim()).contains(
@@ -2966,6 +2969,60 @@ class JunoCompilerTest {
                     "configTime(0, 0, \"pool.ntp.org\", \"time.google.com\");",
                     "if (!juno_esp_tls_clock()) {",
                     "int result = WiFiClientSecure::connect(host, port);");
+        }
+
+        @ParameterizedTest(name = "{0}, own CA: {1}")
+        @CsvSource({"ArduinoNanoEsp32Board, false", "ArduinoNanoEsp32Board, true", "AiThinkerEsp32CamBoard, false",
+                "LilygoTDisplayS3Board, false", "M5StackCardputerBoard, false", "M5StackChainCaptainBoard, false"})
+        @DisplayName("An ESP32 program that pins a key keeps the board's roots, which check the chain before the pin")
+        void shouldKeepTheBoardRootsForPinnedHttps(String board, boolean ownCertificates) throws Exception {
+            // Given
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.PinnedHttps", """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.%1$s;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.hardware.serial.Serial;
+                    import io.github.jabrena.juno.javax.net.ssl.SpkiPinningTrustManager;
+                    import java.net.URI;
+                    import java.net.http.HttpClient;
+                    import java.net.http.HttpRequest;
+                    import java.net.http.HttpResponse;
+                    import java.security.KeyStore;
+                    import javax.net.ssl.KeyManager;
+                    import javax.net.ssl.SSLContext;
+                    import javax.net.ssl.TrustManager;
+                    import javax.net.ssl.TrustManagerFactory;
+                    @Board(%1$s.class)
+                    public final class PinnedHttps {
+                        public static void main(String[] args) throws Exception {
+                            TrustManager[] managers = new TrustManager[2];
+                            managers[0] = new SpkiPinningTrustManager(
+                                    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", null);
+                            %2$s
+                            SSLContext context = SSLContext.getInstance("TLS");
+                            context.init(new KeyManager[0], managers, null);
+                            HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+                            HttpRequest request = HttpRequest.newBuilder(URI.create("https://example.com/")).build();
+                            Serial.println(client.send(request, HttpResponse.BodyHandlers.ofByteArray()).statusCode());
+                        }
+                    }
+                    """.formatted(board, ownCertificates ? """
+                            KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
+                            store.load(null, null);
+                            TrustManagerFactory trust = TrustManagerFactory.getInstance(
+                                    TrustManagerFactory.getDefaultAlgorithm());
+                            trust.init(store);
+                            managers[1] = trust.getTrustManagers()[0];
+                            """ : ""));
+
+            // When
+            CompilationResult pinned = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.PinnedHttps");
+
+            // Then
+            assertThat(pinned.assembly()).contains("juno_http_set_spki_pins");
+            assertThat(pinned.assembly().contains("juno_http_set_trusted_certificate")).isEqualTo(ownCertificates);
+            assertThat(pinned.runtimeShim()).contains("setCACertBundle(juno_ca_bundle", "!juno_tls_spki_matches(digest)")
+                    .containsOnlyOnce("static const char* juno_runtime_trusted_ca");
         }
 
         @Test
