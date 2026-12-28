@@ -6,6 +6,7 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 import java.util.concurrent.ExecutionException;
@@ -17,7 +18,7 @@ import java.util.concurrent.StructuredTaskScope;
  * runtime lock while it waits, or the subtasks never finish.
  */
 @Board({ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class,
-        LilygoTDisplayS3Board.class, AiThinkerEsp32CamBoard.class})
+        LilygoTDisplayS3Board.class, AiThinkerEsp32CamBoard.class, M5StackCoreP4xBoard.class})
 public final class DualCarrierScopedRun {
     private static final ScopedValue<int[]> FACTOR = ScopedValue.newInstance();
     static final int[] RESULTS = new int[2];

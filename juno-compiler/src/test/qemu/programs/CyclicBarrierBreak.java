@@ -2,6 +2,7 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
@@ -14,7 +15,7 @@ import java.util.concurrent.CyclicBarrier;
  * and main (which calls await afterwards) get BrokenBarrierException. Whether the interrupt lands before or during the
  * wait, the outcome is the same.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class, M5StackCoreP4xBoard.class})
 public final class CyclicBarrierBreak {
     static final CyclicBarrier BARRIER = new CyclicBarrier(3);
     static volatile int interruptedOutcome;

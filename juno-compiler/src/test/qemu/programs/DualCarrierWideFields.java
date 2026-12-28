@@ -6,6 +6,7 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /**
@@ -13,7 +14,7 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * int, so a wide access that missed the field's offset would also show up: it would tear the value and clobber the int.
  */
 @Board({ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class,
-        LilygoTDisplayS3Board.class, AiThinkerEsp32CamBoard.class})
+        LilygoTDisplayS3Board.class, AiThinkerEsp32CamBoard.class, M5StackCoreP4xBoard.class})
 public final class DualCarrierWideFields {
     private static final int READS = 20_000;
 

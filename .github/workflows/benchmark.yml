@@ -80,6 +80,7 @@ jobs:
           # The same formulas as maven-images.yml.
           xtensa_dir=juno-compiler/src/test/docker/xtensa
           xtensa="ghcr.io/$owner/juno-xtensa:sha-$(digest "$xtensa_dir/Dockerfile" "$xtensa_dir/emulator_adc.cpp" \
+            "$xtensa_dir/emulator_fpu.cpp" \
             "$xtensa_dir/merge_flash.sh" "$xtensa_dir/run.sh" "$xtensa_dir/variant.cpp")"
           qemu="ghcr.io/$owner/juno-qemu:sha-$(digest juno-compiler/src/test/docker/qemu)"
           llvm="ghcr.io/$owner/juno-llvm:sha-$(digest juno-compiler/src/test/docker/llvm)"

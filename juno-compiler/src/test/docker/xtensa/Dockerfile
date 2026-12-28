@@ -1,4 +1,4 @@
-# Runs Juno-generated Xtensa code for the five ESP32 boards under Espressif's QEMU for XtensaRunIT
+# Runs Juno-generated code for the six ESP32 boards (five Xtensa, one RISC-V) under Espressif's QEMU for XtensaRunIT
 # (./mvnw -pl juno-compiler -am -Pxtensa verify). The image carries the pinned arduino:esp32 core, which builds the
 # sketch, and the pinned Espressif QEMU build, which boots the merged flash image: see run.sh, merge_flash.sh and
 # variant.cpp.
@@ -25,6 +25,22 @@ RUN case "$(dpkg --print-architecture)" in \
     && tar -xJf /tmp/qemu.tar.xz -C /opt \
     && rm /tmp/qemu.tar.xz
 ENV PATH=/opt/qemu/bin:$PATH
+
+# The RISC-V build of a later release, the first with an ESP32-P4 machine, for the M5Stack CoreP4X. It is installed
+# beside the Xtensa build, so the Xtensa boards keep the release their runs were validated on.
+ARG QEMU_RISCV32_RELEASE=esp-develop-9.2.2-20261109
+ARG QEMU_RISCV32_VERSION=9.2.2_20261109
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) asset=x86_64-linux-gnu; sha256=afa59465495295b8aa4f804768983fa30b0bbf33d0f68a047f9caa436b9164c0 ;; \
+        arm64) asset=aarch64-linux-gnu; sha256=4038e03d6e312b2372106516855a2c72eda02b49f6480917c55e56e04d958781 ;; \
+        *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/qemu.tar.xz \
+        "https://github.com/espressif/qemu/releases/download/${QEMU_RISCV32_RELEASE}/qemu-riscv32-softmmu-esp_develop_${QEMU_RISCV32_VERSION}-${asset}.tar.xz" \
+    && echo "${sha256}  /tmp/qemu.tar.xz" | sha256sum -c - \
+    && mkdir /opt/qemu-riscv32 \
+    && tar -xJf /tmp/qemu.tar.xz -C /opt/qemu-riscv32 --strip-components=1 \
+    && rm /tmp/qemu.tar.xz
 
 # The arduino:esp32 core that builds the Nano ESP32 sketch, pinned to the version the Board enum targets.
 ARG ARDUINO_CLI_VERSION=1.3.1
@@ -64,7 +80,7 @@ COPY variant.cpp /harness/
 RUN cp -r /root/.arduino15/packages/arduino/hardware/esp32/*/variants/arduino_nano_nora /harness/variant \
     && cp /harness/variant.cpp /harness/variant/variant.cpp
 
-COPY run.sh merge_flash.sh emulator_adc.cpp /harness/
+COPY run.sh merge_flash.sh emulator_adc.cpp emulator_fpu.cpp /harness/
 RUN chmod +x /harness/run.sh /harness/merge_flash.sh
 
 WORKDIR /work

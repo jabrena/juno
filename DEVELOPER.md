@@ -90,7 +90,8 @@ The Docker profiles run end-to-end tests with Testcontainers:
   (M33). `-Djuno.qemuBoard=<id>` runs one board. QEMU models none of these boards, so `arduino-cli` builds the sketches
   for the emulated Arduino platform in `juno-compiler/src/test/docker/qemu/platform`: real clock, UART and `Print`, with
   pin state kept in software. Its clock counts emulated instructions, not the board's speed.
-- `simavr` does the same for the UNO R3, and `xtensa` for the ESP32 board selected with `-Djuno.xtensaBoard=<id>`.
+- `simavr` does the same for the UNO R3, and `xtensa` for the ESP32 board selected with `-Djuno.xtensaBoard=<id>`,
+  including the RISC-V M5Stack CoreP4X (`m5stack-core-p4x`).
 
 The GitHub Actions workflow runs the emulator profiles as separate jobs when the change selector requests full
 coverage. A preceding image phase publishes immutable, content-hashed Arduino CLI and QEMU toolchains to GHCR,

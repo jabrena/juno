@@ -2,6 +2,7 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
@@ -9,7 +10,7 @@ import java.util.concurrent.StructuredTaskScope;
 import java.util.concurrent.locks.ReentrantLock;
 
 /** Deterministic synchronization behavior shared by OpenJDK and Juno's preemptive runtime. */
-@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class, M5StackCoreP4xBoard.class})
 public final class Synchronization {
     static final class Guard {
         private final int marker;
