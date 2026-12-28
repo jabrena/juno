@@ -188,6 +188,12 @@ static inline bool juno_port_slice_due() {
   return true;
 }
 
+// Whether a safepoint has no cancelled thread to stop and no slice to end, without changing anything.
+static inline bool juno_port_safepoint_idle() {
+  uint32_t core = juno_physical_core();
+  return juno_dual_kills_pending == 0u && DWT->CYCCNT - juno_slice_marks[core] < juno_slice_lengths[core];
+}
+
 // Mbed's kernels need no time handed to lower-priority work.
 static void juno_port_breathe() {
 }
