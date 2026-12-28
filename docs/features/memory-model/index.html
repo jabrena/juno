@@ -463,7 +463,8 @@ runs. Allocate what you need at startup, so the arena is not under pressure duri
 <p>PSRAM is a separate byte store. It is never part of the Java arena, so the garbage collector does not scan, move or
 reclaim it. Ordinary Java objects, arrays, strings and thread stacks therefore remain in internal SRAM; the only
 exception is the pinned primitive arrays described <a href="#primitive-arrays-in-external-memory">below</a>. Juno's explicit
-external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO T-Display-S3 and Portenta H7; using it for another board is rejected during
+external-memory API is available on the Nano ESP32, AI Thinker ESP32-CAM, LILYGO T-Display-S3, M5Stack
+CoreP4X and Portenta H7; using it for another board is rejected during
 linking. The runtime may
 use PSRAM internally when a subsystem owns a large native buffer: on the AI Thinker ESP32-CAM, <code>Camera.begin()</code> asks the
 camera driver to place its frame buffers in PSRAM and <code>Camera.capture()</code> copies a frame into the caller's Java array.
@@ -491,8 +492,8 @@ large payloads; creating a <code>String</code> still allocates in the Java arena
 lookup tables, model weights) is better kept as an ordinary array. <code>ExternalMemory.newByteArray(length)</code>,
 <code>ExternalMemory.newShortArray(length)</code> and <code>ExternalMemory.newIntArray(length)</code> return such arrays with their elements in
 PSRAM or SDRAM: <code>table[i]</code>, <code>table.length</code> and the bounds checks work exactly as for an arena array, so the arena keeps
-its size and does not count the bytes. They are available on the Nano ESP32, the LILYGO T-Display-S3 and the Portenta
-H7. The AI Thinker ESP32-CAM is left out: its original ESP32 needs a PSRAM cache workaround that Juno's generated
+its size and does not count the bytes. They are available on the Nano ESP32, the LILYGO T-Display-S3, the M5Stack
+CoreP4X and the Portenta H7. The AI Thinker ESP32-CAM is left out: its original ESP32 needs a PSRAM cache workaround that Juno's generated
 assembly does not apply.</p>
 <p>These arrays are pinned for the whole run. The collector never scans, moves or frees them, there is no release call, and
 they do not use one of the 16 handles, so allocate them once at startup. Each call returns <code>null</code> when the length is
@@ -552,6 +553,12 @@ upper limits. Every board uses its default arena unless <code>juno.Xmx</code> sa
 </tr>
 <tr>
 <td>M5Stack Cardputer</td>
+<td>64 KB</td>
+<td>160</td>
+<td>65</td>
+</tr>
+<tr>
+<td>M5Stack CoreP4X</td>
 <td>64 KB</td>
 <td>160</td>
 <td>65</td>
@@ -641,6 +648,15 @@ with, and the largest sizes it accepts. The build checks every explicit <code>ju
 <td>2</td>
 <td>The run-time heap</td>
 <td>Not recorded; explicit API unavailable</td>
+</tr>
+<tr>
+<td>M5Stack CoreP4X</td>
+<td>320 KB</td>
+<td>65536 / 273408 bytes</td>
+<td>8192 / 32768 bytes</td>
+<td>2</td>
+<td>The run-time heap</td>
+<td>32 MB, explicit <code>ExternalMemory</code> buffers only</td>
 </tr>
 <tr>
 <td>Raspberry Pi Pico 2 W</td>
@@ -751,7 +767,7 @@ raise <code>juno.Xmx</code> in steps while the arena stays nearly full after eac
 <code>MCU.getBoardMemory()</code> (or <code>MCU.getBoardMemory()</code> on the Nano ESP32): <code>arenaUsedBytes()</code> and <code>arenaCapacityBytes()</code> give the same figures from inside the
 program.</li>
 <li><strong>Confirm the build runs.</strong> On the UNO R3, UNO R4 and UNO Q, a link that succeeds is a reliable sign the sizes fit. On the
-Nano ESP32, ESP32-CAM, Cardputer, Pico 2 W and Portenta H7, the run-time heap decides, so upload the
+Nano ESP32, ESP32-CAM, Cardputer, CoreP4X, Pico 2 W and Portenta H7, the run-time heap decides, so upload the
 program and watch its output with <code>juno:monitor</code> before relying on the size.</li>
 </ol>
 <h2 id="concurrency-by-board">Concurrency by board</h2>
@@ -799,6 +815,12 @@ gives the limit each board applies.</p>
 </tr>
 <tr>
 <td>M5Stack Cardputer</td>
+<td>16 slots on two carriers (the default); arena-bounded with <code>juno.carriers=1</code></td>
+<td>8192 / 32768 bytes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>M5Stack CoreP4X</td>
 <td>16 slots on two carriers (the default); arena-bounded with <code>juno.carriers=1</code></td>
 <td>8192 / 32768 bytes</td>
 <td>Yes</td>

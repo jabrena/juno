@@ -15,7 +15,7 @@ cp "$flash" "$work/flash.bin"
 mkfifo "$work/uart"
 # QEMU_ARGS is unquoted on purpose: it splits into its own arguments, or none.
 # shellcheck disable=SC2086
-timeout -k 5 "$limit" qemu-system-xtensa -nographic -machine "$MACHINE" $QEMU_ARGS \
+timeout -k 5 "$limit" "$EMULATOR" -nographic -machine "$MACHINE" $QEMU_ARGS \
     -global driver=$TIMER,property=wdt_disable,value=true \
     -drive file="$work/flash.bin",if=mtd,format=raw >"$work/uart" 2>&1 &
 qemu=$!

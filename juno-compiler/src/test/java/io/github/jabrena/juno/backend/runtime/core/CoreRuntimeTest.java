@@ -94,6 +94,64 @@ class CoreRuntimeTest {
     }
 
     @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiterString = "=>", value = {
+        "RENESAS_UNO   => if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) WiFi.end();",
+        "RP2350        => WiFi.disconnectAP();",
+        "ESP32         => if ((WiFi.getMode() & WIFI_MODE_AP) != 0) WiFi.softAPdisconnect(true);",
+        "ESP32_CAM     => if ((WiFi.getMode() & WIFI_MODE_AP) != 0) WiFi.softAPdisconnect(true);",
+        "M5STACK_ESP32 => if ((WiFi.getMode() & WIFI_MODE_AP) != 0) WiFi.softAPdisconnect(true);",
+        "M5STACK_CHAIN_CAPTAIN => if ((WiFi.getMode() & WIFI_MODE_AP) != 0) WiFi.softAPdisconnect(true);",
+        "ESP32_S3      => if ((WiFi.getMode() & WIFI_MODE_AP) != 0) WiFi.softAPdisconnect(true);"})
+    @DisplayName("Each Wi-Fi core ends the access point with its own library's call")
+    void shouldEndTheAccessPointWithTheCoreLibrary(ArduinoCore core, String endAccessPoint) {
+        // When
+        String helpers = coreRuntimes.of(core).wifiHelpers();
+
+        // Then
+        assertThat(helpers).contains("extern \"C\" void juno_wifi_end_ap() {\n  " + endAccessPoint + "\n}")
+                .doesNotContain("${JUNO_WIFI_");
+    }
+
+    @Test
+    @DisplayName("The Portenta stops its access point and hands the network calls to the station before it joins")
+    void shouldEndTheMbedAccessPointBeforeJoining() {
+        // When
+        String helpers = coreRuntimes.of(ArduinoCore.MBED_PORTENTA).wifiHelpers();
+
+        // Then
+        assertThat(helpers).contains("""
+                extern "C" void juno_wifi_begin(const char* ssid, const char* password) {
+                  juno_wifi_listen_for(ssid);
+                  juno_wifi_end_ap();
+                  WiFi.begin(ssid, password);
+                }
+                """, """
+                extern "C" void juno_wifi_end_ap() {
+                  if (WiFi.status() == WL_AP_LISTENING || WiFi.status() == WL_AP_CONNECTED) {
+                    WiFi.disconnect();
+                    WiFi.end();
+                  }
+                }
+                """).doesNotContain("${JUNO_WIFI_");
+    }
+
+    @Test
+    @DisplayName("The Pico 2 W joins a network beside its access point instead of opening another access point")
+    void shouldJoinBesideThePicoAccessPoint() {
+        // When
+        String helpers = coreRuntimes.of(ArduinoCore.RP2350).wifiHelpers();
+
+        // Then
+        assertThat(helpers).contains("""
+                  if (WiFi.getMode() == WIFI_AP) WiFi.mode(WIFI_AP_STA);
+                  WiFi.begin(ssid, password);
+                """, """
+                  WiFi.disconnectAP();
+                  if (WiFi.status() != WL_CONNECTED) WiFi.disconnect();
+                """);
+    }
+
+    @ParameterizedTest(name = "{0}")
     @EnumSource(value = ArduinoCore.class, names = {"RENESAS_UNO", "RP2350", "ESP32", "ESP32_CAM", "M5STACK_ESP32",
             "ESP32_S3", "MBED_PORTENTA"})
     @DisplayName("Each Wi-Fi core scans networks and reports a network begin() did not hear on 2.4 GHz")
@@ -110,10 +168,11 @@ class CoreRuntimeTest {
                 "extern \"C\" int32_t juno_wifi_scanned_security(int32_t index)",
                 "return juno_wifi_scanned_band(index) == 2400 && juno_wifi_scanned_security(index) != 2 ? 1 : 0;",
                 "return channel <= 14 ? 2400 : 5000;",
-                // begin() scans first, then joins anyway so a hidden network still connects
-                "  juno_wifi_listen_for(ssid);\n  WiFi.begin(ssid, password);",
                 // Wifi.STATUS_SSID_NOT_FOUND, only while not connected
                 "WL_CONNECTED && juno_wifi_ssid_missing) {\n    return 1;");
+        // begin() scans first, then joins anyway so a hidden network still connects
+        assertThat(helpers.substring(helpers.indexOf("void juno_wifi_begin(const char* ssid")))
+                .containsSubsequence("  juno_wifi_listen_for(ssid);\n", "  WiFi.begin(ssid, password);\n}");
     }
 
     @ParameterizedTest(name = "{0}: {1} HTTP exchanges in flight")

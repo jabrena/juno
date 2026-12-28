@@ -38,6 +38,9 @@ items:
         path: "/boards/arduino"
       - title: "Others boards"
         path: "/boards/others"
+      - title: "M5Stack CoreP4X"
+        path: "/boards/esp32/m5stack-core-p4x"
+        hidden: true
       - title: "M5Stack Chain Captain"
         path: "/boards/esp32/m5stack-chain-captain"
         hidden: true

@@ -1,6 +1,6 @@
 ---
 title: "Input"
-description: "Input: the board's own push buttons, the Cardputer's keyboard and the touch panels of the TFT displays."
+description: "Input: the board's own push buttons, the Cardputer's keyboard and the touch panels of the displays."
 layout: page
 ---
 

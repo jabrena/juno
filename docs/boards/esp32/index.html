@@ -313,12 +313,13 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>ESP32 boards</h1>
 </header>
     <div class="content-prose">
-<p>Juno compiles for five Espressif ESP32 boards through its <strong>Xtensa</strong> backend: four ESP32-S3 boards with a dual-core LX7 and the original ESP32 on the AI Thinker ESP32-CAM.</p>
+<p>Juno compiles for six Espressif ESP32 boards. Five use its <strong>Xtensa</strong> backend: four ESP32-S3 boards with a dual-core LX7 and the original ESP32 on the AI Thinker ESP32-CAM. The M5Stack CoreP4X has an ESP32-P4 and uses the <strong>RISC-V</strong> backend.</p>
 <h2 id="hardware-at-a-glance">Hardware at a glance</h2>
 <table>
 <thead>
 <tr>
 <th></th>
+<th><a href="m5stack-core-p4x">M5Stack CoreP4X</a></th>
 <th><a href="m5stack-chain-captain">M5Stack Chain Captain</a></th>
 <th><a href="lilygo-t-display-s3">LILYGO T-Display-S3</a></th>
 <th><a href="../arduino/arduino-nano-esp32">Arduino Nano ESP32</a></th>
@@ -329,6 +330,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tbody>
 <tr>
 <td>Microcontroller</td>
+<td>ESP32-P4</td>
 <td>ESP32-S3</td>
 <td>ESP32-S3</td>
 <td>ESP32-S3</td>
@@ -337,6 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>SoC</td>
+<td>ESP32-P4NRW32X (Stamp-P4X module)</td>
 <td>ESP32-S3R8</td>
 <td>ESP32-S3R8</td>
 <td>ESP32-S3R8 (u-blox NORA-W106 module)</td>
@@ -345,6 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>CPU</td>
+<td>Dual-core 32-bit RISC-V</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
 <td>Dual-core 32-bit Xtensa LX7</td>
@@ -353,6 +357,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>Clock</td>
+<td>400 MHz</td>
 <td>240 MHz</td>
 <td>240 MHz</td>
 <td>240 MHz</td>
@@ -364,11 +369,13 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>16 MB</td>
 <td>16 MB</td>
 <td>16 MB</td>
+<td>16 MB</td>
 <td>8 MB</td>
 <td>4 MB</td>
 </tr>
 <tr>
 <td>SRAM</td>
+<td>768 kB</td>
 <td>512 kB</td>
 <td>512 kB</td>
 <td>512 kB</td>
@@ -377,6 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>PSRAM</td>
+<td>32 MB</td>
 <td>8 MB</td>
 <td>8 MB</td>
 <td>8 MB</td>
@@ -390,9 +398,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>3.3 V</td>
 <td>3.3 V</td>
 <td>3.3 V</td>
+<td>3.3 V</td>
 </tr>
 <tr>
 <td>Wi-Fi</td>
+<td>With the Stamp-AddOn C6</td>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
 <td>Wi-Fi</td>
@@ -401,6 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>Bluetooth</td>
+<td>—</td>
 <td>BLE</td>
 <td>BLE</td>
 <td>BLE</td>
@@ -409,6 +420,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>Display</td>
+<td>480 × 480 color touch display</td>
 <td>240 × 240 color display</td>
 <td>320 × 170 color display</td>
 <td>—</td>
@@ -420,11 +432,13 @@ document.addEventListener('DOMContentLoaded', function () {
 <td>—</td>
 <td>—</td>
 <td>—</td>
+<td>—</td>
 <td>Built-in keyboard</td>
 <td>—</td>
 </tr>
 <tr>
 <td>Buttons</td>
+<td>—</td>
 <td>PREV, OK and NEXT buttons</td>
 <td>BOOT and KEY buttons</td>
 <td>—</td>
@@ -434,6 +448,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr>
 <td>Speaker</td>
 <td>Built-in speaker</td>
+<td>Built-in speaker</td>
 <td>—</td>
 <td>—</td>
 <td>Built-in speaker</td>
@@ -441,6 +456,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>Microphone</td>
+<td>Two built-in microphones</td>
 <td>Built-in microphone</td>
 <td>—</td>
 <td>—</td>
@@ -449,6 +465,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>MicroSD reader</td>
+<td>Built-in microSD reader</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -457,6 +474,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tr>
 <tr>
 <td>Camera</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>

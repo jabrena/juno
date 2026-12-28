@@ -271,6 +271,7 @@ class ThreadsTest {
         // When & Then
         assertThat(function(shim, "extern \"C\" void juno_thread_safepoint() {")).as(board).isEqualTo("""
                 extern "C" void juno_thread_safepoint() {
+                  if (juno_safepoint_idle()) return;
                   juno_thread_slice_over();
                 }""");
     }

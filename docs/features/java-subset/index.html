@@ -518,7 +518,7 @@ blink.run();
 <li><code>interrupt()</code> and <code>isInterrupted()</code> on a virtual thread. An interrupt ends a <code>sleep</code>, <code>wait</code>, <code>await</code> or <code>acquire</code> that
 the thread is blocked in with <code>InterruptedException</code>, as on the JDK.</li>
 <li>On the UNO R3, at most four scheduler slots exist, including <code>main</code>. On the UNO R4 WiFi and the UNO Q, the single-carrier
-slot table grows in the arena. The Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, Raspberry Pi Pico 2 W and
+slot table grows in the arena. The Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, M5Stack CoreP4X, Raspberry Pi Pico 2 W and
 Portenta H7 use dual-carrier tables with at most 16 slots, including <code>main</code>; a <code>juno.carriers=1</code> build uses the
 single-carrier table instead.</li>
 </ul>
@@ -561,7 +561,7 @@ there is no cache of small values, so compare boxes by value and never with <cod
 <p>Virtual threads, structured subtasks and <code>main</code> share one preemptive scheduler, which gives each carrier a 1 ms time
 slice. A subtask is scheduled exactly like a virtual thread; the structured scope adds lifecycle management, joining,
 deadlines and cancellation. On single-carrier boards only one task runs at a time. The Nano ESP32, AI Thinker
-ESP32-CAM, M5Stack Cardputer and Raspberry Pi Pico 2 W can run two tasks concurrently, one on each carrier.</p>
+ESP32-CAM, M5Stack Cardputer, M5Stack CoreP4X and Raspberry Pi Pico 2 W can run two tasks concurrently, one on each carrier.</p>
 <ul>
 <li><strong>Every task is preemptive.</strong> When a slice is over, the scheduler takes the processor away from the task. On the UNO R4
 WiFi, the UNO Q and the Raspberry Pi Pico 2 W, a periodic tick can switch generated Java between instructions. On the

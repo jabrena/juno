@@ -327,6 +327,9 @@ current rotation, so a control drawn on the display can be hit-tested without co
 <p>Two displays implement it together with <code>Display</code>: the ELEGOO 2.8&quot; <a href="../../../third-parties/arduino-shields/tft-touch-shield">TFT Touch Shield</a>
 (<code>TftTouchShield</code>) and the <a href="../../../third-parties/raspberry-pi-hats/mhs-35-tft-display">MHS-3.5 display</a> on the Portenta Hat Carrier
 (<code>Mhs35TftDisplay</code>).</p>
+<p>The M5Stack CoreP4X's own display has a touch panel too: <code>MCU.getTouchScreen()</code> returns it as a <code>MultiTouchScreen</code>, a
+<code>TouchScreen</code> that also reports up to five fingers, with <code>touchCount()</code>, <code>touchX(finger)</code> and <code>touchY(finger)</code>.
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xTouchPaint.java"><code>CoreP4xTouchPaint</code></a> paints with one color per finger.</p>
 <pre><code class="language-java">TftTouchShield tft = new TftTouchShield();
 while (true) {
     if (tft.readTouch()) {

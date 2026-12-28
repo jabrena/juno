@@ -1,11 +1,11 @@
 ---
 title: "Audio"
-description: "Audio: the M5Stack speakers through MCU.getAudio() and the Chain Captain's microphone through MCU.getMicrophones()."
+description: "Audio: the M5Stack speakers through MCU.getAudio() and microphones through MCU.getMicrophones()."
 layout: page
 ---
 
-Speaker plays tones and 16-bit samples on the M5Stack Cardputer and Chain Captain. Microphone records the Chain
-Captain's microphone into a caller-owned buffer. Neither allocates a Java object once it is taken at startup.
+Speaker plays tones and 16-bit samples on the M5Stack Cardputer, Chain Captain and CoreP4X. Microphone
+records the Chain Captain's microphone, or the CoreP4X's two, into caller-owned buffers. Neither allocates a Java object once it is taken at startup.
 
 | API | What it provides | Complete example |
 |---|---|---|

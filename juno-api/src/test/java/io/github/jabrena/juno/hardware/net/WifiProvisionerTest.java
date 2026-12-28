@@ -259,6 +259,37 @@ class WifiProvisionerTest {
     }
 
     @Test
+    @DisplayName("Closes the setup network once the board has joined")
+    void shouldCloseTheSetupNetworkOnceJoined() {
+        // Given
+        wifi.joinOutcomes.add(true);
+        script(post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.run("Juno-Setup", "juno1234");
+
+        // Then
+        assertThat(wifi.accessPointsEnded).isEqualTo(1);
+        assertThat(wifi.status()).isEqualTo(Wifi.STATUS_CONNECTED);
+    }
+
+    @Test
+    @DisplayName("Keeps the setup network open after a failed join, so the phone can try again")
+    void shouldKeepTheSetupNetworkOpenAfterAFailedJoin() {
+        // Given
+        wifi.joinOutcomes.add(false);
+        wifi.joinOutcomes.add(true);
+        script(post("/connect", FORM_BODY), post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.run("Juno-Setup", "juno1234");
+
+        // Then
+        assertThat(wifi.joins).hasSize(2);
+        assertThat(wifi.accessPointsEnded).as("only the successful join ends it").isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("Waits between failed connection attempts until the timeout expires")
     void shouldWaitUntilTheConnectionTimeoutExpires() {
         // Given

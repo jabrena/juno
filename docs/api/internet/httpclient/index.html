@@ -325,7 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
 connected to Wi-Fi. The program is written and compiled against the JDK. On the board, Juno runs its own implementation
 of the same classes, which fits in the board's memory.</p>
 <p><code>java.net.http</code> runs on the UNO R4 WiFi, Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, Raspberry Pi Pico 2 W and
-Portenta H7. The UNO R4 WiFi is the smallest board that can run it, so the compiler rejects it on the UNO R3.</p>
+Portenta H7, and on the M5Stack CoreP4X with its Stamp-AddOn C6. The UNO R4 WiFi is the smallest board that can run it, so the compiler rejects it on the UNO R3.</p>
 <h2 id="making-a-get-request">Making a GET request</h2>
 <pre><code class="language-java">HttpClient client = HttpClient.newHttpClient();
 HttpRequest request = HttpRequest.newBuilder(URI.create(&quot;https://api.open-meteo.com/v1/forecast?latitude=40.4168&quot;
@@ -594,7 +594,7 @@ host name against the board's trusted root certificates. A certificate that fail
 <td>Yes, as the coprocessor does it: an expired certificate that chains to a trusted root is rejected (tested on the board).</td>
 </tr>
 <tr>
-<td>Nano ESP32, ESP32-CAM, M5Stack Cardputer</td>
+<td>Nano ESP32, ESP32-CAM, M5Stack Cardputer, M5Stack CoreP4X</td>
 <td>Mozilla's root certificates, bundled into the program (about 55 KB of flash).</td>
 <td>Supported.</td>
 <td>Yes: the clock is set over SNTP before each connection. A connection fails if the clock cannot be set.</td>

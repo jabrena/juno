@@ -1,17 +1,18 @@
 #!/bin/sh
 # The benchmark's boards: every Juno board, each on the emulator that runs its CPU. Sourced by the runners:
 #   . /benchmark/boards.sh && board_settings <board id>
-# sets CHIP (esp32s3, esp32, avr or arm), LED_GPIO (Juno's builtin LED; not for arm) and, for the ESP32 boards on
-# Espressif's QEMU, MACHINE, QEMU_ARGS, TIMER, FLASH_MIB, BOOTLOADER_OFFSET; plus the Arduino core's FQBN,
-# ARDUINO_PROPERTIES, SKETCH_EXTRA (a file copied into the sketch), LIBRARIES (installed before the build) and
+# sets CHIP (esp32s3, esp32, esp32p4, avr or arm), LED_GPIO (Juno's builtin LED; not for arm) and, for the ESP32 boards on
+# Espressif's QEMU, EMULATOR, MACHINE, QEMU_ARGS, TIMER, FLASH_MIB, BOOTLOADER_OFFSET; plus the Arduino core's FQBN,
+# ARDUINO_PROPERTIES, SKETCH_EXTRA (files copied into the sketch), LIBRARIES (installed before the build) and
 # NANOFRAMEWORK_FIRMWARE (the nanoFramework image matching the board's chip and PSRAM). The ESP32 settings follow
 # juno-compiler/src/test/docker/xtensa/run.sh, the conformance harness. The UNO R3 runs on simavr, which simulates the
 # ATmega328P cycle by cycle at the board's 16 MHz. No emulator models the UNO R4 WiFi, Portenta H7 or Pico 2 W: MACHINE
 # is the QEMU machine with the board's Cortex-M CPU, and the FQBN the emulated Arduino platform of the Thumb-2
 # conformance harness (juno-compiler/src/test/docker/qemu), whose run.sh holds the same machines.
 ESP32_BOARDS="arduino-nano-esp32 m5stack-cardputer lilygo-t-display-s3 m5stack-chain-captain ai-thinker-esp32-cam"
+RISCV_BOARDS="m5stack-core-p4x"
 ARM_BOARDS="arduino-uno-r4-wifi arduino-portenta-h7 raspberry-pi-pico-2-w"
-BOARDS="$ESP32_BOARDS arduino-uno-r3 $ARM_BOARDS"
+BOARDS="$ESP32_BOARDS $RISCV_BOARDS arduino-uno-r3 $ARM_BOARDS"
 
 # ESP-IDF 5 calibrates the ADC at start-up and waits for an event QEMU never raises: the sketch's SKETCH_EXTRA shim
 # replaces the calibration.
@@ -20,6 +21,7 @@ ADC_PROPERTIES="--build-property compiler.c.elf.extra_flags=-Wl,--wrap=adc_hal_s
 DIO_PROPERTIES="--build-property build.flash_mode=dio --build-property build.boot=dio"
 
 board_settings() {
+    EMULATOR=qemu-system-xtensa
     QEMU_ARGS=""
     ARDUINO_PROPERTIES=""
     SKETCH_EXTRA=""
@@ -84,6 +86,22 @@ board_settings() {
             FQBN=esp32:esp32:esp32cam:FlashMode=dio
             NANOFRAMEWORK_FIRMWARE=ESP32_REV0
             ;;
+        m5stack-core-p4x)
+            CHIP=esp32p4
+            # The second QEMU of the juno-xtensa image. The clock counts instructions (8 ns each) instead of following the
+            # host's: otherwise the interrupt watchdog fires on the second core while the first is still starting.
+            EMULATOR=/opt/qemu-riscv32/bin/qemu-system-riscv32
+            QEMU_ARGS="-icount shift=3,align=off,sleep=off"
+            FLASH_MIB=16
+            # No LED on a GPIO: G39, free on the M5-Bus.
+            LED_GPIO=39
+            # CDCOnBoot=default leaves Serial on UART0.
+            FQBN="m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB,CDCOnBoot=default"
+            # emulator_fpu.cpp answers the float control register accesses this QEMU reports as illegal instructions.
+            SKETCH_EXTRA="/harness/emulator_adc.cpp /harness/emulator_fpu.cpp"
+            ARDUINO_PROPERTIES="$DIO_PROPERTIES $ADC_PROPERTIES,--wrap=xt_unhandled_exception"
+            LIBRARIES="M5Unified@0.3.0 M5GFX@0.3.0"
+            ;;
         arduino-uno-r3)
             CHIP=avr
             LED_GPIO=13
@@ -120,6 +138,12 @@ board_settings() {
             TIMER=timer.esp32.timg
             # The classic ESP32's boot ROM loads the second-stage bootloader from 0x1000.
             BOOTLOADER_OFFSET=0x1000
+            ;;
+        esp32p4)
+            MACHINE=esp32p4
+            TIMER=timer.esp32p4.timg
+            # The ESP32-P4's boot ROM loads it from 0x2000.
+            BOOTLOADER_OFFSET=0x2000
             ;;
     esac
 }

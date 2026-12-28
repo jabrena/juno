@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Speaker">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Speaker: tones and 16-bit samples on the M5Stack Cardputer and Chain Captain through MCU.getAudio().">
-  <meta property="og:description" content="Speaker: tones and 16-bit samples on the M5Stack Cardputer and Chain Captain through MCU.getAudio()." />
-  <meta name="twitter:description" content="Speaker: tones and 16-bit samples on the M5Stack Cardputer and Chain Captain through MCU.getAudio().">
+  <meta name="description" content="Speaker: tones and 16-bit samples on the M5Stack Cardputer, Chain Captain and CoreP4X through MCU.getAudio().">
+  <meta property="og:description" content="Speaker: tones and 16-bit samples on the M5Stack Cardputer, Chain Captain and CoreP4X through MCU.getAudio()." />
+  <meta name="twitter:description" content="Speaker: tones and 16-bit samples on the M5Stack Cardputer, Chain Captain and CoreP4X through MCU.getAudio().">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/api/audio/speaker/" />
@@ -321,8 +321,8 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Speaker</h1>
 </header>
     <div class="content-prose">
-<p><code>MCU.getAudio()</code> returns the built-in speaker of the M5Stack Cardputer and Chain Captain; the compiler rejects it on
-every other board. Take it once at startup and reuse it. <code>setVolume</code> takes 0 (mute) to 255, <code>tone(frequencyHz, durationMillis)</code> plays a tone and <code>stop()</code> ends it early:</p>
+<p><code>MCU.getAudio()</code> returns the built-in speaker of the M5Stack Cardputer, Chain Captain and CoreP4X; the compiler
+rejects it on every other board. Take it once at startup and reuse it. <code>setVolume</code> takes 0 (mute) to 255, <code>tone(frequencyHz, durationMillis)</code> plays a tone and <code>stop()</code> ends it early:</p>
 <pre><code class="language-java">Audio audio = MCU.getAudio();
 audio.setVolume(96);
 audio.tone(440, 180);

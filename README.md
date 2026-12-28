@@ -68,6 +68,8 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
   </tr>
 </table>
 
+The [M5Stack CoreP4X](https://jabrena.github.io/juno/boards/esp32/m5stack-core-p4x) (ESP32-P4, RISC-V) is supported too.
+
 ## Quick start
 
 Requirements: `Arduino CLI`, `JDK 27+`, `Maven 3.10+`.
@@ -344,6 +346,7 @@ single instruction. That is also why there is no dynamic class loading, reflecti
 - https://docs.arduino.cc/hardware/portenta-h7/
 - https://docs.arduino.cc/hardware/nano-esp32/
 - https://docs.m5stack.com/en/core/Cardputer-Adv
+- https://docs.m5stack.com/en/core/CoreP4X
 - https://lejos.sourceforge.io/
 - https://lejos.sourceforge.io/ev3/docs/index.html
 - https://lejos.sourceforge.io/nxt/nxj/api/index.html

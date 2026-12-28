@@ -6,6 +6,11 @@
 //   arduino-cli compile --fqbn arduino:esp32:nano_nora juno-benchmark/CPP-Arduino/LoopAndGpioBenchmark
 //   arduino-cli upload  --fqbn arduino:esp32:nano_nora -p <port> juno-benchmark/CPP-Arduino/LoopAndGpioBenchmark
 
+#if !defined(LED_BUILTIN) && defined(CONFIG_IDF_TARGET_ESP32P4)
+// The M5Stack CoreP4X has no LED on a GPIO: G39 is free on its M5-Bus, as in Juno.
+#define LED_BUILTIN 39
+#endif
+
 #ifndef LED_BUILTIN
 // The AI Thinker ESP32-CAM's variant defines no LED_BUILTIN: its red LED is GPIO33, as in Juno. Neither does the
 // emulated Cortex-M platform, whose pins are only memory.
