@@ -61,7 +61,7 @@ are selected by reachability, so a GPIO-only sketch does not pull them into the 
 ## Wi-Fi with SecretStore
 
 Provision the SE050C2 with `wifi.ssid` and `wifi.password` (see [Secrets in a Secure
-Element](../../../api/secrets)), then compile the example for Portenta:
+Element](../../../apis/secrets)), then compile the example for Portenta:
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:verify \

@@ -5,7 +5,7 @@ layout: page
 ---
 
 {|
-A 3.5-inch Raspberry Pi HAT: a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. The controller sits behind an SPI-to-parallel bridge, so every command and pixel is a 16-bit word on the SPI bus and the display cannot be read back. It plugs onto the 40-pin header of the [Portenta Hat Carrier](../portenta-hat-carrier), and `Mhs35TftDisplay` drives it through the carrier's pins and `MCU.getSpi()`. It implements `Display` and [`TouchScreen`](../../../api/input/touch), so code written for the [TFT Touch Shield](../../arduino-shields/tft-touch-shield) runs on it too.
+A 3.5-inch Raspberry Pi HAT: a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. The controller sits behind an SPI-to-parallel bridge, so every command and pixel is a 16-bit word on the SPI bus and the display cannot be read back. It plugs onto the 40-pin header of the [Portenta Hat Carrier](../portenta-hat-carrier), and `Mhs35TftDisplay` drives it through the carrier's pins and `MCU.getSpi()`. It implements `Display` and [`TouchScreen`](../../../apis/input/touch), so code written for the [TFT Touch Shield](../../arduino-shields/tft-touch-shield) runs on it too.
 
 <img src="../../../images/hats/hat-mhs35.png" alt="MHS-3.5 TFT display" width="280">
 

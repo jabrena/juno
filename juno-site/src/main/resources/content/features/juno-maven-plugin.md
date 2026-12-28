@@ -54,11 +54,11 @@ many programs, so every `compile`, `verify` or `flash` names one, for example
 | `juno.fqbn` | `compile`, `verify`, `flash`, `monitor` | derived from `@Board` | Overrides the target FQBN. |
 | `juno.port` | `flash`, `monitor` | auto-detected | Serial port, when more than one matching board is connected. |
 | `juno.dfuSerial` | `flash`, `secret` | *(unset)* | USB serial number of the board to upload to, for boards that upload with `dfu-util` (Portenta H7, Nano ESP32). `dfu-util` stops when more than one DFU device is connected (a Nano ESP32 offers DFU whenever it is plugged in); this narrows it to one. `system_profiler SPUSBDataType` (macOS) or `lsusb -v` (Linux) shows the serial. |
-| `juno.baudRate` | `monitor` | `115200` | Must match the program's `Serial.begin(...)` rate (see [docs/SERIAL.md](../../api/observability/serial)). |
+| `juno.baudRate` | `monitor` | `115200` | Must match the program's `Serial.begin(...)` rate (see [docs/SERIAL.md](../../apis/observability/serial)). |
 | `juno.monitorDtr` / `juno.monitorRts` | `monitor` | on; off on the AI Thinker ESP32-CAM | Whether the monitor asserts the port's DTR / RTS lines. The ESP32-CAM's USB-serial adapter wires them to EN and GPIO0, so asserted lines hold it in reset or download mode; set `true` to override. |
 | `juno.backend` | `compile`, `verify`, `flash` | `asm` | `llvm` builds with the experimental [LLVM backend](#experimental-llvm-backend) instead of Juno's own assembly backend. |
 | `juno.llvm.home` | `compile`, `verify`, `flash` | *(required with `juno.backend=llvm`)* | The directory whose `bin/clang` is LLVM 22.1.4 with the board's target: Espressif's clang for the ESP32 boards (see [Installing esp-clang](#installing-esp-clang)), upstream LLVM for the UNO R3, UNO R4 WiFi and Portenta H7 (see [Installing an ARM clang](#installing-an-arm-clang)). |
-| `juno.syslog` | `monitor` | *(unset: serial)* | UDP port to receive RFC 5424 syslog on, e.g. `5514`; no board or serial port is needed (see [Remote logging with syslog](../../api/internet/wifi#remote-logging-with-syslog)). |
+| `juno.syslog` | `monitor` | *(unset: serial)* | UDP port to receive RFC 5424 syslog on, e.g. `5514`; no board or serial port is needed (see [Remote logging with syslog](../../apis/internet/wifi#remote-logging-with-syslog)). |
 
 Every property can be set in `<configuration>` or passed with `-D` on the command line; `-D`
 always wins for a given run.
@@ -128,7 +128,7 @@ Opens the serial monitor at 115200 baud (`-Djuno.baudRate` to change it). Always
 
 ### Watch a board over the network
 
-A program that logs with [`Syslog`](../../api/internet/wifi#remote-logging-with-syslog) can be followed without a USB cable, for
+A program that logs with [`Syslog`](../../apis/internet/wifi#remote-logging-with-syslog) can be followed without a USB cable, for
 example a robot driving across the floor:
 
 ```bash
