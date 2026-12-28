@@ -8,6 +8,7 @@ import io.github.jabrena.juno.backend.runtime.SntpServer;
 import io.github.jabrena.juno.backend.runtime.ThreadRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.CoprocessorImage;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
@@ -369,7 +370,7 @@ final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRu
      * not inherit the UNO R4's {@code WiFiSSLClient.setCACert} variant from {@link RenesasCoreRuntime}.
      */
     @Override
-    public String httpsHelpers(boolean runtimeTrustAnchor) {
+    public String httpsHelpers(HttpsTrust trust) {
         return httpsHelpers();
     }
 

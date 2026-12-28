@@ -7,6 +7,7 @@ import io.github.jabrena.juno.backend.runtime.ShimLibraries;
 import io.github.jabrena.juno.backend.runtime.SntpServer;
 import io.github.jabrena.juno.backend.runtime.ThreadRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
@@ -205,7 +206,7 @@ final class Rp2350CoreRuntime implements CoreRuntime {
 
     @Override
     public String httpsHelpers() {
-        return httpsHelpers(false);
+        return httpsHelpers(HttpsTrust.BOARD);
     }
 
     /**
@@ -224,17 +225,17 @@ final class Rp2350CoreRuntime implements CoreRuntime {
     }
 
     @Override
-    public String httpsHelpers(boolean runtimeTrustAnchor) {
-        String trust = runtimeTrustAnchor
-                ? ""
-                : CertificateBundle.cPem("juno_pico_ca", runtimeSource.load("esp32/ca-certificates.pem"));
+    public String httpsHelpers(HttpsTrust trust) {
+        String roots = trust.usesBoardRoots()
+                ? CertificateBundle.cPem("juno_pico_ca", runtimeSource.load("esp32/ca-certificates.pem"))
+                : "";
         // BearSSL takes parsed trust anchors, not PEM text: the bundle is parsed once, on the first HTTPS client.
-        String defaultTrust = runtimeTrustAnchor ? "" : """
+        String defaultTrust = !trust.usesBoardRoots() ? "" : """
                 static BearSSL::X509List* juno_pico_anchors = nullptr;
                       if (juno_pico_anchors == nullptr) juno_pico_anchors = new BearSSL::X509List(juno_pico_ca);
                       setTrustAnchors(juno_pico_anchors);""";
-        String runtimeTrust = runtimeTrustAnchor ? "" : "static const char* juno_runtime_trusted_ca = nullptr;\n";
-        return trust + runtimeTrust + """
+        String programTrust = trust.usesProgramTrust() ? "" : "static const char* juno_runtime_trusted_ca = nullptr;\n";
+        return roots + programTrust + """
                 struct JunoPicoTlsClient : BearSSL::WiFiClientSecure {
                   JunoPicoTlsClient() {
                     if (juno_runtime_trusted_ca != nullptr) {

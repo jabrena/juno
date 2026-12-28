@@ -5,6 +5,7 @@ import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.CompilerTestSupport;
 import io.github.jabrena.juno.JunoCompiler;
 import io.github.jabrena.juno.backend.runtime.core.CoreRuntimes;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.board.Architecture;
 import io.github.jabrena.juno.board.ArduinoCore;
 import io.github.jabrena.juno.board.Board;
@@ -302,9 +303,9 @@ class BoardTest {
                 board.supports(Capability.HTTP_CLIENT), board.supports(Capability.HTTPS_CLIENT)})
                 .containsOnly(true);
         assertThat(new CoreRuntimes().of(board.core()).carrierCount()).isEqualTo(2);
-        assertThat(new CoreRuntimes().of(board.core()).httpsHelpers(false))
+        assertThat(new CoreRuntimes().of(board.core()).httpsHelpers(HttpsTrust.BOARD))
                 .contains("setCACertBundle(juno_ca_bundle, sizeof(juno_ca_bundle));");
-        assertThat(new CoreRuntimes().of(ArduinoCore.ESP32).httpsHelpers(false))
+        assertThat(new CoreRuntimes().of(ArduinoCore.ESP32).httpsHelpers(HttpsTrust.BOARD))
                 .contains("setCACertBundle(juno_ca_bundle);");
     }
 

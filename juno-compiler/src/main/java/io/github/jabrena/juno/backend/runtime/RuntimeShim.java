@@ -2,6 +2,7 @@ package io.github.jabrena.juno.backend.runtime;
 
 import io.github.jabrena.juno.ResolvedRuntimeConfig;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.backend.runtime.spi.ShimFeature;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 import io.github.jabrena.juno.board.Capability;
@@ -181,6 +182,14 @@ public final class RuntimeShim {
 
     private boolean uses(ShimFeature feature) {
         return features.contains(feature);
+    }
+
+    /** A pin is checked on top of an ordinary chain, so only a program with certificates and no pin drops the roots. */
+    private HttpsTrust httpsTrust() {
+        if (uses(ShimFeature.HTTPS_SPKI_PINNING)) {
+            return HttpsTrust.BOARD_AND_PROGRAM;
+        }
+        return uses(ShimFeature.HTTPS_TRUSTED_CERTIFICATE) ? HttpsTrust.PROGRAM : HttpsTrust.BOARD;
     }
 
     private boolean usesAny(ShimFeature... candidates) {
@@ -545,10 +554,10 @@ public final class RuntimeShim {
         }
         if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING,
                 ShimFeature.SMTP_TLS, ShimFeature.POP3)) {
-            if (usesAny(ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING)) {
+            if (httpsTrust().usesProgramTrust()) {
                 shim.append(core.httpsTrustHelpers());
             }
-            shim.append(core.httpsHelpers(uses(ShimFeature.HTTPS_TRUSTED_CERTIFICATE)));
+            shim.append(core.httpsHelpers(httpsTrust()));
         }
         if (usesAny(ShimFeature.HTTP, ShimFeature.HTTPS)) {
             shim.append(networkShimLibraries.httpHelpers(features, core.httpClientType(), core.httpsClientType()));

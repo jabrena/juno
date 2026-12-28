@@ -43,4 +43,17 @@ public final class NativeHttpFeatures {
     public static boolean customTrust() {
         return true;
     }
+
+    /**
+     * Whether the program creates trust managers for certificates of its own, with a {@code TrustManagerFactory}. The
+     * ESP32 and Pico boards leave their own roots out of a program that does, unless it also pins a key.
+     */
+    public static boolean trustedCertificates() {
+        return true;
+    }
+
+    /** Whether the program creates an {@code SpkiPinningTrustManager}; its pins are checked after the ordinary chain. */
+    public static boolean spkiPins() {
+        return true;
+    }
 }
