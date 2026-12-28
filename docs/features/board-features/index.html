@@ -99,20 +99,20 @@
         <a class="" href="/juno/boards/arduino">Arduino boards</a>
         <a class="" href="/juno/boards/others">Others boards</a>
       </div>
-      <a class="" href="/juno/api" >APIs</a>
+      <a class="" href="/juno/apis" >APIs</a>
       <div class="juno-topnav-children">
-        <a class="" href="/juno/api">Overview</a>
-        <a class="" href="/juno/api/ai">AI</a>
-        <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/sdcard">SD Card</a>
-        <a class="" href="/juno/api/secrets">Secrets</a>
-        <a class="" href="/juno/api/internet">Internet</a>
-        <a class="" href="/juno/api/utils">Utils</a>
-        <a class="" href="/juno/api/hardware">Hardware</a>
-        <a class="" href="/juno/api/display">Display</a>
-        <a class="" href="/juno/api/input">Input</a>
-        <a class="" href="/juno/api/audio">Audio</a>
-        <a class="" href="/juno/api/ota">OTA</a>
+        <a class="" href="/juno/apis">Overview</a>
+        <a class="" href="/juno/apis/ai">AI</a>
+        <a class="" href="/juno/apis/observability">Observability</a>
+        <a class="" href="/juno/apis/sdcard">SD Card</a>
+        <a class="" href="/juno/apis/secrets">Secrets</a>
+        <a class="" href="/juno/apis/internet">Internet</a>
+        <a class="" href="/juno/apis/utils">Utils</a>
+        <a class="" href="/juno/apis/hardware">Hardware</a>
+        <a class="" href="/juno/apis/display">Display</a>
+        <a class="" href="/juno/apis/input">Input</a>
+        <a class="" href="/juno/apis/audio">Audio</a>
+        <a class="" href="/juno/apis/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
@@ -644,7 +644,7 @@ for now. It also has no secret store, USB HID or watchdog support.</p>
 <code>CompileException</code> naming the board and the missing capability. Some cells are compiled support that has not yet been run
 on every physical board; each board's page notes what is confirmed on hardware.</p>
 <h2 id="secret-storage">Secret storage</h2>
-<p>Juno's <a href="../../api/secrets"><code>SecretStore</code></a> API reads named Wi-Fi, API and email credentials from the
+<p>Juno's <a href="../../apis/secrets"><code>SecretStore</code></a> API reads named Wi-Fi, API and email credentials from the
 board's built-in store: the Portenta H7's NXP SE050C2, ESP32 boards' NVS partitions, the Pico 2 W's TrustZone store,
 or the UNO R3's EEPROM. The UNO Q has no store Juno can use. Secrets stay outside the firmware image and the SD card, although the NVS and EEPROM stores
 are not secure elements and can be exposed by flash or EEPROM readout.</p>
@@ -679,7 +679,7 @@ are not secure elements and can be exposed by flash or EEPROM readout.</p>
 </tr>
 </tbody>
 </table>
-<p>The chip must be provisioned with <code>juno:secret</code> before the application reads its secrets by name. The <a href="../../api/secrets">secure-element
+<p>The chip must be provisioned with <code>juno:secret</code> before the application reads its secrets by name. The <a href="../../apis/secrets">secure-element
 guide</a> covers provisioning, wiring, missing-secret handling and the current hardware-validation
 status.</p>
 <h2 id="physical-expansions">Physical expansions</h2>

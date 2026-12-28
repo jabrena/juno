@@ -99,20 +99,20 @@
         <a class="" href="/juno/boards/arduino">Arduino boards</a>
         <a class="" href="/juno/boards/others">Others boards</a>
       </div>
-      <a class="" href="/juno/api" >APIs</a>
+      <a class="" href="/juno/apis" >APIs</a>
       <div class="juno-topnav-children">
-        <a class="" href="/juno/api">Overview</a>
-        <a class="" href="/juno/api/ai">AI</a>
-        <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/sdcard">SD Card</a>
-        <a class="" href="/juno/api/secrets">Secrets</a>
-        <a class="" href="/juno/api/internet">Internet</a>
-        <a class="" href="/juno/api/utils">Utils</a>
-        <a class="" href="/juno/api/hardware">Hardware</a>
-        <a class="" href="/juno/api/display">Display</a>
-        <a class="" href="/juno/api/input">Input</a>
-        <a class="" href="/juno/api/audio">Audio</a>
-        <a class="" href="/juno/api/ota">OTA</a>
+        <a class="" href="/juno/apis">Overview</a>
+        <a class="" href="/juno/apis/ai">AI</a>
+        <a class="" href="/juno/apis/observability">Observability</a>
+        <a class="" href="/juno/apis/sdcard">SD Card</a>
+        <a class="" href="/juno/apis/secrets">Secrets</a>
+        <a class="" href="/juno/apis/internet">Internet</a>
+        <a class="" href="/juno/apis/utils">Utils</a>
+        <a class="" href="/juno/apis/hardware">Hardware</a>
+        <a class="" href="/juno/apis/display">Display</a>
+        <a class="" href="/juno/apis/input">Input</a>
+        <a class="" href="/juno/apis/audio">Audio</a>
+        <a class="" href="/juno/apis/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
@@ -442,7 +442,7 @@ many programs, so every <code>compile</code>, <code>verify</code> or <code>flash
 <td><code>juno.baudRate</code></td>
 <td><code>monitor</code></td>
 <td><code>115200</code></td>
-<td>Must match the program's <code>Serial.begin(...)</code> rate (see <a href="../../api/observability/serial">docs/SERIAL.md</a>).</td>
+<td>Must match the program's <code>Serial.begin(...)</code> rate (see <a href="../../apis/observability/serial">docs/SERIAL.md</a>).</td>
 </tr>
 <tr>
 <td><code>juno.monitorDtr</code> / <code>juno.monitorRts</code></td>
@@ -466,7 +466,7 @@ many programs, so every <code>compile</code>, <code>verify</code> or <code>flash
 <td><code>juno.syslog</code></td>
 <td><code>monitor</code></td>
 <td><em>(unset: serial)</em></td>
-<td>UDP port to receive RFC 5424 syslog on, e.g. <code>5514</code>; no board or serial port is needed (see <a href="../../api/internet/wifi#remote-logging-with-syslog">Remote logging with syslog</a>).</td>
+<td>UDP port to receive RFC 5424 syslog on, e.g. <code>5514</code>; no board or serial port is needed (see <a href="../../apis/internet/wifi#remote-logging-with-syslog">Remote logging with syslog</a>).</td>
 </tr>
 </tbody>
 </table>
@@ -550,7 +550,7 @@ Use it to confirm the board is detected and to find the <code>&lt;PORT&gt;</code
 <code>arduino-cli monitor</code> call: it resolves the same port logic as <code>flash</code> and defaults to the baud rate every
 <code>juno-examples</code> program uses.</p>
 <h3 id="watch-a-board-over-the-network">Watch a board over the network</h3>
-<p>A program that logs with <a href="../../api/internet/wifi#remote-logging-with-syslog"><code>Syslog</code></a> can be followed without a USB cable, for
+<p>A program that logs with <a href="../../apis/internet/wifi#remote-logging-with-syslog"><code>Syslog</code></a> can be followed without a USB cable, for
 example a robot driving across the floor:</p>
 <pre><code class="language-bash">./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.syslog=5514
 </code></pre>
