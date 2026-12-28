@@ -299,8 +299,14 @@ class ConcurrencyPrimitivesTest {
                 .isLessThan(sliceOver.indexOf("juno_runtime_enter();"));
         assertThat(shim).contains("""
                 extern "C" void juno_thread_backedge() {
+                  if (juno_safepoint_idle()) return;
                   juno_thread_slice_over();
                 }""");
+        // The short way out may skip the full check only with no collection, cancelled thread or finished slice.
+        assertThat(shim).contains("return !juno_gc_stopping && juno_port_safepoint_idle();", """
+                  return juno_dual_kills_pending == 0u
+                      && juno_slice_clock() - juno_slice_marks[juno_port_carrier_id()] < juno_slice_ticks_per_slice;
+                """);
     }
 
     @Test

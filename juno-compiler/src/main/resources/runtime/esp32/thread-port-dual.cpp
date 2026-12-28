@@ -73,6 +73,13 @@ static inline bool juno_port_slice_due() {
   return true;
 }
 
+// Whether a safepoint has no cancelled thread to stop and no slice to end, without changing anything. The slice length
+// is zero until the first slice is measured, which sends that safepoint to the full check.
+static inline bool juno_port_safepoint_idle() {
+  return juno_dual_kills_pending == 0u
+      && juno_slice_clock() - juno_slice_marks[juno_port_carrier_id()] < juno_slice_ticks_per_slice;
+}
+
 // FreeRTOS runs the idle task and other lower-priority work only while every Juno task on that core is blocked, and
 // the Arduino core's task watchdog resets the board once core 0's idle task has not run for a few seconds. A carrier
 // that computes without ever blocking therefore gives its core away for one tick every JUNO_BREATHE_INTERVAL_MILLIS,
