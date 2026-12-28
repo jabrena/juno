@@ -9,6 +9,7 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -21,7 +22,10 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * of a statement, exactly as on the JVM, so each thread writes only its own slot of {@code counts} and the owner reads
  * them after {@code join}. At most four threads, the owner included, run at once.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
+        ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,
+        M5StackCardputerBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
+        M5StackCoreP4xBoard.class})
 public final class VirtualThreads {
     private static final int LIMIT = 300;
     private static final int SLICES = 3;
