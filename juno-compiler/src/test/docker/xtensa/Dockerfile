@@ -72,7 +72,8 @@ RUN if [ "${EXTRA_CORES}" = "true" ]; then \
 
 # The Chain Captain's runtime starts M5Unified; the same pins as the juno-arduino-cli image.
 RUN if [ "${EXTRA_CORES}" = "true" ]; then \
-        arduino-cli lib install M5Cardputer@1.1.1 && arduino-cli lib install M5GFX@0.2.31; \
+        arduino-cli lib install M5Cardputer@1.1.1 && arduino-cli lib install M5Unified@0.3.0 \
+        && arduino-cli lib install M5GFX@0.3.0; \
     fi
 
 # The emulator variant: the core's Nano ESP32 variant with variant.cpp replaced (see that file).

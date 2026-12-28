@@ -70,7 +70,7 @@ board_settings() {
             SKETCH_EXTRA=/harness/emulator_adc.cpp
             ARDUINO_PROPERTIES="$DIO_PROPERTIES $ADC_PROPERTIES"
             # Juno's Chain Captain runtime starts M5Unified; the same pins as the juno-arduino-cli image.
-            LIBRARIES="M5Cardputer@1.1.1 M5GFX@0.2.31"
+            LIBRARIES="M5Cardputer@1.1.1 M5Unified@0.3.0 M5GFX@0.3.0"
             NANOFRAMEWORK_FIRMWARE=ESP32_S3_QUAD
             ;;
         ai-thinker-esp32-cam)
