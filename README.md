@@ -20,6 +20,18 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
       <img src="./juno-site/src/main/resources/public/images/boards/arduino-portenta-h7.png" alt="Arduino Portenta H7">
     </td>
     <td align="center" width="50%">
+      <strong>Arduino UNO Q</strong><br>
+      <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-q.png" alt="Arduino UNO Q">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>M5Stack CoreP4X</strong><br>
+      <a href="https://jabrena.github.io/juno/boards/esp32/m5stack-core-p4x">
+        <img src="./juno-site/src/main/resources/public/images/boards/m5stack-core-p4x.png" alt="M5Stack CoreP4X" width="280">
+      </a>
+    </td>
+    <td align="center" width="50%">
       <strong>M5Stack Chain Captain</strong><br>
       <a href="https://docs.m5stack.com/en/chain/Chain_Captain">
         <img src="./juno-site/src/main/resources/public/images/boards/m5stack-chain-captain.png" alt="M5Stack Chain Captain" width="280">
@@ -61,14 +73,9 @@ Traditionally, Java programs require a JVM to run. However, in memory-constraine
       <strong>Arduino UNO R3</strong><br>
       <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-r3.png" alt="Arduino UNO R3">
     </td>
-    <td align="center" width="50%">
-      <strong>Arduino UNO Q</strong><br>
-      <img src="./juno-site/src/main/resources/public/images/boards/arduino-uno-q.png" alt="Arduino UNO Q">
-    </td>
+    <td width="50%"></td>
   </tr>
 </table>
-
-The [M5Stack CoreP4X](https://jabrena.github.io/juno/boards/esp32/m5stack-core-p4x) (ESP32-P4, RISC-V) is supported too.
 
 ## Quick start
 
@@ -134,6 +141,7 @@ The project provides a `Maven plugin` to help the user with the common operation
 # -Djuno.board=arduino-nano-esp32
 # -Djuno.board=ai-thinker-esp32-cam
 # -Djuno.board=m5stack-cardputer
+# -Djuno.board=m5stack-core-p4x
 # -Djuno.board=raspberry-pi-pico-2-w
 # -Djuno.board=arduino-portenta-h7
 # -Djuno.board=arduino-uno-q

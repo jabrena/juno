@@ -99,20 +99,20 @@
         <a class="" href="/juno/boards/arduino">Arduino boards</a>
         <a class="" href="/juno/boards/others">Others boards</a>
       </div>
-      <a class="" href="/juno/api" >APIs</a>
+      <a class="" href="/juno/apis" >APIs</a>
       <div class="juno-topnav-children">
-        <a class="" href="/juno/api">Overview</a>
-        <a class="" href="/juno/api/ai">AI</a>
-        <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/sdcard">SD Card</a>
-        <a class="" href="/juno/api/secrets">Secrets</a>
-        <a class="" href="/juno/api/internet">Internet</a>
-        <a class="" href="/juno/api/utils">Utils</a>
-        <a class="" href="/juno/api/hardware">Hardware</a>
-        <a class="" href="/juno/api/display">Display</a>
-        <a class="" href="/juno/api/input">Input</a>
-        <a class="" href="/juno/api/audio">Audio</a>
-        <a class="" href="/juno/api/ota">OTA</a>
+        <a class="" href="/juno/apis">Overview</a>
+        <a class="" href="/juno/apis/ai">AI</a>
+        <a class="" href="/juno/apis/observability">Observability</a>
+        <a class="" href="/juno/apis/sdcard">SD Card</a>
+        <a class="" href="/juno/apis/secrets">Secrets</a>
+        <a class="" href="/juno/apis/internet">Internet</a>
+        <a class="" href="/juno/apis/utils">Utils</a>
+        <a class="" href="/juno/apis/hardware">Hardware</a>
+        <a class="" href="/juno/apis/display">Display</a>
+        <a class="" href="/juno/apis/input">Input</a>
+        <a class="" href="/juno/apis/audio">Audio</a>
+        <a class="" href="/juno/apis/ota">OTA</a>
       </div>
       <a class="" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
@@ -410,7 +410,7 @@ through an explicit API or a subsystem that owns the buffers.</p>
 </tbody>
 </table>
 <p>PSRAM is pseudo-static RAM on the ESP32 boards; SDRAM is synchronous DRAM on the Portenta H7. Both are slower than
-internal SRAM and are outside garbage-collector management. See <a href="#psram-and-runtime-owned-buffers">PSRAM and runtime-owned buffers</a>
+internal SRAM and are outside garbage-collector management. See <a href="#external-memory-and-runtime-owned-buffers">External memory and runtime-owned buffers</a>
 for the <code>ExternalMemory</code> handle API and its ownership rules.</p>
 <h2 id="startup">Startup</h2>
 <p>When the board starts, the runtime sets up the stack and the static data, and then runs the static initializers

@@ -24,7 +24,7 @@ The important distinction is this:
 This article explains how those pieces fit together and uses parallel HTTP requests to show why “how many threads can I
 create?” is not the same question as “how many requests can this board handle safely?”
 
-> This is the practical companion to the [Memory model](../../features/memory-model) and [HTTP client](../../api/internet/httpclient)
+> This is the practical companion to the [Memory model](../../features/memory-model) and [HTTP client](../../apis/internet/httpclient)
 > reference pages.
 
 ## Virtual threads on a microcontroller

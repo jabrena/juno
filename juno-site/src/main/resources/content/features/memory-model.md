@@ -43,7 +43,7 @@ through an explicit API or a subsystem that owns the buffers.
 | Portenta H7 | 8 MB SDRAM | Caller-owned byte buffers and external model memory through `ExternalMemory`. |
 
 PSRAM is pseudo-static RAM on the ESP32 boards; SDRAM is synchronous DRAM on the Portenta H7. Both are slower than
-internal SRAM and are outside garbage-collector management. See [PSRAM and runtime-owned buffers](#psram-and-runtime-owned-buffers)
+internal SRAM and are outside garbage-collector management. See [External memory and runtime-owned buffers](#external-memory-and-runtime-owned-buffers)
 for the `ExternalMemory` handle API and its ownership rules.
 
 ## Startup

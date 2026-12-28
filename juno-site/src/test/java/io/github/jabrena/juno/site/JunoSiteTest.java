@@ -26,7 +26,7 @@ class JunoSiteTest {
 
     @Test
     void docsPagesHaveOnlyTheTopNavigation() {
-        RestAssured.given().when().get("/api/").then().statusCode(200)
+        RestAssured.given().when().get("/apis/").then().statusCode(200)
                 .body(containsString("juno-topbar"))
                 .body(containsString("juno-footer"))
                 .body(not(containsString("sidebar main")));
@@ -165,7 +165,7 @@ class JunoSiteTest {
 
     @Test
     void apisSectionListsHardwareApisInSecondaryNavigation() {
-        RestAssured.given().when().get("/api/").then().statusCode(200)
+        RestAssured.given().when().get("/apis/").then().statusCode(200)
                 .body(containsString("juno-subnav"))
                 .body(containsString("Observability"))
                 .body(containsString("SD Card"))
@@ -173,28 +173,28 @@ class JunoSiteTest {
                 .body(containsString("Internet"))
                 .body(containsString("Utils"))
                 .body(containsString("Hardware"))
-                .body(containsString("href=\"/api/observability\""))
-                .body(containsString("href=\"/api/secrets\""))
+                .body(containsString("href=\"/apis/observability\""))
+                .body(containsString("href=\"/apis/secrets\""))
                 .body(containsString("juno-topnav-children"));
     }
 
     @Test
     void timePageRendersInApisSection() {
-        RestAssured.given().when().get("/api/internet/time/").then().statusCode(200)
+        RestAssured.given().when().get("/apis/internet/time/").then().statusCode(200)
                 .body(containsString("LocalDateTime.now()"))
                 .body(containsString("juno-subnav"));
     }
 
     @Test
     void mvcPageRendersInApisSection() {
-        RestAssured.given().when().get("/api/utils/mvc/").then().statusCode(200)
+        RestAssured.given().when().get("/apis/utils/mvc/").then().statusCode(200)
                 .body(containsString("ViewRouter"))
                 .body(containsString("juno-subnav"));
     }
 
     @Test
     void gpioPageShowsBlink() {
-        RestAssured.given().when().get("/api/hardware/gpio/").then().statusCode(200)
+        RestAssured.given().when().get("/apis/hardware/gpio/").then().statusCode(200)
                 .body(containsString("public class Blink"))
                 .body(containsString("juno-subnav"));
     }
@@ -261,5 +261,10 @@ class JunoSiteTest {
                 .body(containsString("usecases/mailbox"));
     }
 
-
+    @Test
+    void postTagsAreLabelsBecauseTheSiteHasNoTagPages() {
+        RestAssured.given().when().get("/blog/2026-11-14-gladiator/").then().statusCode(200)
+                .body(containsString("<span class=\"tag\">&#35; games</span>"))
+                .body(not(containsString("/posts/tag/")));
+    }
 }

@@ -99,20 +99,20 @@
         <a class="" href="/juno/boards/arduino">Arduino boards</a>
         <a class="" href="/juno/boards/others">Others boards</a>
       </div>
-      <a class="" href="/juno/api" >APIs</a>
+      <a class="" href="/juno/apis" >APIs</a>
       <div class="juno-topnav-children">
-        <a class="" href="/juno/api">Overview</a>
-        <a class="" href="/juno/api/ai">AI</a>
-        <a class="" href="/juno/api/observability">Observability</a>
-        <a class="" href="/juno/api/sdcard">SD Card</a>
-        <a class="" href="/juno/api/secrets">Secrets</a>
-        <a class="" href="/juno/api/internet">Internet</a>
-        <a class="" href="/juno/api/utils">Utils</a>
-        <a class="" href="/juno/api/hardware">Hardware</a>
-        <a class="" href="/juno/api/display">Display</a>
-        <a class="" href="/juno/api/input">Input</a>
-        <a class="" href="/juno/api/audio">Audio</a>
-        <a class="" href="/juno/api/ota">OTA</a>
+        <a class="" href="/juno/apis">Overview</a>
+        <a class="" href="/juno/apis/ai">AI</a>
+        <a class="" href="/juno/apis/observability">Observability</a>
+        <a class="" href="/juno/apis/sdcard">SD Card</a>
+        <a class="" href="/juno/apis/secrets">Secrets</a>
+        <a class="" href="/juno/apis/internet">Internet</a>
+        <a class="" href="/juno/apis/utils">Utils</a>
+        <a class="" href="/juno/apis/hardware">Hardware</a>
+        <a class="" href="/juno/apis/display">Display</a>
+        <a class="" href="/juno/apis/input">Input</a>
+        <a class="" href="/juno/apis/audio">Audio</a>
+        <a class="" href="/juno/apis/ota">OTA</a>
       </div>
       <a class=" active" href="/juno/third-parties" >Third parties</a>
       <div class="juno-topnav-children">
@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>MHS-3.5 TFT display</h1>
 </header>
     <div class="content-prose">
-<p>A 3.5-inch Raspberry Pi HAT: a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. The controller sits behind an SPI-to-parallel bridge, so every command and pixel is a 16-bit word on the SPI bus and the display cannot be read back. It plugs onto the 40-pin header of the <a href="../portenta-hat-carrier">Portenta Hat Carrier</a>, and <code>Mhs35TftDisplay</code> drives it through the carrier's pins and <code>MCU.getSpi()</code>. It implements <code>Display</code> and <a href="../../../api/input/touch"><code>TouchScreen</code></a>, so code written for the <a href="../../arduino-shields/tft-touch-shield">TFT Touch Shield</a> runs on it too.</p>
+<p>A 3.5-inch Raspberry Pi HAT: a 480 × 320 TFT with an ILI9486 controller and a resistive XPT2046 touch panel. The controller sits behind an SPI-to-parallel bridge, so every command and pixel is a 16-bit word on the SPI bus and the display cannot be read back. It plugs onto the 40-pin header of the <a href="../portenta-hat-carrier">Portenta Hat Carrier</a>, and <code>Mhs35TftDisplay</code> drives it through the carrier's pins and <code>MCU.getSpi()</code>. It implements <code>Display</code> and <a href="../../../apis/input/touch"><code>TouchScreen</code></a>, so code written for the <a href="../../arduino-shields/tft-touch-shield">TFT Touch Shield</a> runs on it too.</p>
 <img src="../../../images/hats/hat-mhs35.png" alt="MHS-3.5 TFT display" width="280">
 <h2 id="api">API</h2>
 <table>
