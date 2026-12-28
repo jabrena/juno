@@ -4,6 +4,7 @@ import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
@@ -13,7 +14,7 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * board must give the same answers as a JVM: its C int is 16 bits and its C double 32.
  */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class,
-        RaspberryPico2WifiBoard.class})
+        RaspberryPico2WifiBoard.class, M5StackCoreP4xBoard.class})
 public final class PrimitiveTypes {
     static byte b = (byte) 200;
     static short s = (short) 40000;

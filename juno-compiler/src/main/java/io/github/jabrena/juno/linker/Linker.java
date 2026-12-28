@@ -110,7 +110,8 @@ public final class Linker {
             linkFor(classes, entryPoint, mainInitializer, other, new ArrayList<>());
         }
         if (mainClass.watchdogTimeoutMillis().isPresent()) {
-            requireCapability(declaredBoards.boards(), Capability.WATCHDOG, "");
+            declaredBoards.boards().forEach(declared ->
+                    requireCapability(new LinkTarget(declared, false), Capability.WATCHDOG, ""));
         }
         esp32CamBusConflicts.validate(board, reachability.methods());
         return new Program(entryPoint, reachability.methods(), classes, board,
@@ -124,36 +125,47 @@ public final class Linker {
      */
     private HttpLinkScan.Result linkFor(Map<String, JavaClass> classes, MethodRef entryPoint,
             @Nullable JavaMethod mainInitializer, Board board, List<MethodRef> clojureFunctions) {
+        if (!board.supports(Capability.STAMP_ADD_ON_C6)) {
+            return linkFor(classes, entryPoint, mainInitializer, new LinkTarget(board, false), clojureFunctions);
+        }
+        HttpLinkScan.Result fitted = linkFor(classes, entryPoint, mainInitializer, new LinkTarget(board, true),
+                clojureFunctions);
+        // Which methods are reachable is only known at the end: without the add-on among them, check again without it.
+        return fitted.reachability().methods().stream().anyMatch(CapabilityRequirements::usesAddOn) ? fitted
+                : linkFor(classes, entryPoint, mainInitializer, new LinkTarget(board, false), clojureFunctions);
+    }
+
+    private HttpLinkScan.Result linkFor(Map<String, JavaClass> classes, MethodRef entryPoint,
+            @Nullable JavaMethod mainInitializer, LinkTarget target, List<MethodRef> clojureFunctions) {
         // Linked once, or twice when the program sends HTTP requests, so only what it uses is linked.
         HttpLinkScan.Result scan = httpLinkScan.link(httpFacts -> {
             clojureFunctions.clear();
-            return resolveReachability(classes, entryPoint, mainInitializer, board, httpFacts, clojureFunctions);
+            return resolveReachability(classes, entryPoint, mainInitializer, target, httpFacts, clojureFunctions);
         });
         ReachabilityClosure.Result reachability = scan.reachability();
         if (inheritanceSupport.usesClassInheritance(reachability, classes)) {
-            requireCapability(List.of(board), Capability.CLASS_INHERITANCE, "");
+            requireCapability(target, Capability.CLASS_INHERITANCE, "");
         }
         return scan;
     }
 
     /** Walks every method reachable from the entry point, deciding HTTP link-time queries with {@code httpFacts}. */
     private ReachabilityClosure.Result resolveReachability(Map<String, JavaClass> classes, MethodRef entryPoint,
-            @Nullable JavaMethod mainInitializer, Board board, HttpLinkFacts httpFacts,
+            @Nullable JavaMethod mainInitializer, LinkTarget target, HttpLinkFacts httpFacts,
             List<MethodRef> clojureFunctions) {
-        List<Board> checkedBoards = List.of(board);
         return reachabilityClosure.resolve(entryPoint,
                 mainInitializer == null ? null : mainInitializer.reference(), classes,
-                reference -> linkMethod(classes, reference, reference.equals(entryPoint), board, httpFacts),
-                (linked, work, calls, instantiated, lambdas) -> enqueueDependencies(linked, checkedBoards, classes,
+                reference -> linkMethod(classes, reference, reference.equals(entryPoint), target.board(), httpFacts),
+                (linked, work, calls, instantiated, lambdas) -> enqueueDependencies(linked, target, classes,
                         work, calls, instantiated, lambdas, clojureFunctions), interfaceDispatchResolver,
                 method -> reachableBodySupport.hasReachableBody(method, classes),
-                (dispatch, method) -> validateInterfaceTargetCapability(dispatch, method, checkedBoards));
+                (dispatch, method) -> validateInterfaceTargetCapability(dispatch, method, target));
     }
 
     private void validateInterfaceTargetCapability(InterfaceDispatch dispatch, MethodRef method,
-                                                   List<Board> declaredBoards) {
+                                                   LinkTarget target) {
         intrinsicRegistry.resolve(method).flatMap(capabilityRequirements::forIntrinsic).ifPresent(capability ->
-                requireCapability(declaredBoards, capability,
+                requireCapability(target, capability,
                         " (used through " + dispatch.interfaceMethod().displayName() + ")"));
     }
 
@@ -189,7 +201,7 @@ public final class Linker {
     }
 
     /** Queues every method and static initializer {@code linked}'s invoke/static-field instructions reach. */
-    private void enqueueDependencies(LinkedMethod linked, List<Board> declaredBoards, Map<String, JavaClass> classes,
+    private void enqueueDependencies(LinkedMethod linked, LinkTarget target, Map<String, JavaClass> classes,
             Deque<MethodRef> work, Map<InterfaceCallSite, MethodRef> interfaceCalls,
             Set<String> instantiatedClasses, Map<LambdaCallSite, LambdaSite> lambdaSites,
             List<MethodRef> clojureFunctions) {
@@ -204,7 +216,7 @@ public final class Linker {
                 threadSupport.registerEntry(called, interfaceCalls);
                 structuredTaskSupport.registerEntry(called, interfaceCalls);
                 scopedValueSupport.registerEntry(called, interfaceCalls);
-                bindClojureFunction(called, linked, index, classes, clojureFunctions, caller, declaredBoards, work);
+                bindClojureFunction(called, linked, index, classes, clojureFunctions, caller, target, work);
                 JavaClass calledOwner = classes.get(called.owner());
                 boolean compilerHandled = calledOwner != null && (calledOwner.isEnum()
                         || throwableTypes.isGetMessage(called, classes)
@@ -214,15 +226,15 @@ public final class Linker {
                     interfaceCallRegistration.registerVirtual(linked, instruction, called, classes,
                             interfaceCalls, interfaceDispatchResolver);
                 } else {
-                    enqueueCall(called, caller, declaredBoards, classes, work);
+                    enqueueCall(called, caller, target, classes, work);
                 }
             } else if (opcode == 183 || opcode == 184) {
                 MethodRef called = owner.constantPool().methodRef(instruction.operandA());
                 threadSupport.registerEntry(called, interfaceCalls);
                 structuredTaskSupport.registerEntry(called, interfaceCalls);
                 scopedValueSupport.registerEntry(called, interfaceCalls);
-                bindClojureFunction(called, linked, index, classes, clojureFunctions, caller, declaredBoards, work);
-                enqueueCall(called, caller, declaredBoards, classes, work);
+                bindClojureFunction(called, linked, index, classes, clojureFunctions, caller, target, work);
+                enqueueCall(called, caller, target, classes, work);
             }
             if (opcode == 185) {
                 MethodRef called = owner.constantPool().methodRef(instruction.operandA());
@@ -232,7 +244,7 @@ public final class Linker {
             }
             if (opcode == 186) {
                 invokeDynamicSupport.register(linked, instruction, classes, instantiatedClasses, lambdaSites,
-                        implementation -> enqueueCall(implementation, caller, declaredBoards, classes, work));
+                        implementation -> enqueueCall(implementation, caller, target, classes, work));
             }
             if (opcode == 187) {
                 instantiatedClasses.add(owner.constantPool().className(instruction.operandA()));
@@ -247,21 +259,21 @@ public final class Linker {
     /** Records the Clojure function a namespace's {@code Var.internPrivate} binds, and queues its body. */
     private void bindClojureFunction(MethodRef called, LinkedMethod linked, int index,
             Map<String, JavaClass> classes, List<MethodRef> clojureFunctions, MethodRef caller,
-            List<Board> declaredBoards, Deque<MethodRef> work) {
+            LinkTarget target, Deque<MethodRef> work) {
         ClojureSupport.boundFunction(called, linked, index, classes)
                 .filter(function -> !clojureFunctions.contains(function))
                 .ifPresent(function -> {
                     clojureFunctions.add(function);
-                    enqueueCall(function, caller, declaredBoards, classes, work);
+                    enqueueCall(function, caller, target, classes, work);
                 });
     }
 
-    private void enqueueCall(MethodRef called, MethodRef caller, List<Board> declaredBoards,
+    private void enqueueCall(MethodRef called, MethodRef caller, LinkTarget target,
             Map<String, JavaClass> classes, Deque<MethodRef> work) {
         intrinsicRegistry.resolve(called).flatMap(capabilityRequirements::forIntrinsic)
                 .or(() -> capabilityRequirements.forMethod(called))
                 .ifPresent(capability ->
-                        requireCapability(declaredBoards, capability, " (used from " + caller.displayName() + ")"));
+                        requireCapability(target, capability, " (used from " + caller.displayName() + ")"));
         threadSupport.validateCall(called);
         lockSupport.validateCall(called);
         atomicSupport.validateCall(called);
@@ -291,17 +303,18 @@ public final class Linker {
     }
 
     /**
-     * Each of {@code boards} must provide {@code capability}. {@link #link} checks every declared board, not just the
+     * {@code target} must provide {@code capability}. {@link #link} checks every declared board, not just the
      * one this build targets, each against the code it reaches itself, so a portable program never compiles for one
      * of its boards and fails on another.
      */
-    private void requireCapability(List<Board> declaredBoards, Capability capability, String context) {
-        declaredBoards.stream().filter(board -> !board.supports(capability)).findFirst().ifPresent(board -> {
+    private void requireCapability(LinkTarget target, Capability capability, String context) {
+        if (!target.supports(capability)) {
+            Board board = target.board();
             throw new CompileException(capability.apiName() + " requires @Board("
                     + Arrays.stream(Board.values()).filter(candidate -> candidate.supports(capability))
                             .map(Board::annotationArgument).collect(Collectors.joining(" or "))
-                    + "): " + capability.unsupportedReason(board) + context);
-        });
+                    + "): " + capability.unsupportedReason(board) + target.addOnHint(capability) + context);
+        }
     }
 
     private JavaMethod findMain(JavaClass mainClass) {

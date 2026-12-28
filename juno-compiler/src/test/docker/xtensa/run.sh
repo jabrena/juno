@@ -3,8 +3,9 @@
 # The directory is an Arduino sketch named after its program: <Name>.ino, program.S and shim.cpp. arduino-cli builds
 # it for the board with USB CDC disabled, so Serial is UART0; the merged flash image then boots under Espressif's QEMU.
 # The board id selects the core, the QEMU machine and its memory settings: arduino-nano-esp32 (default),
-# m5stack-cardputer, m5stack-chain-captain, lilygo-t-display-s3 (all ESP32-S3) or ai-thinker-esp32-cam (classic ESP32). Stdout is the UART capture: boot log, [juno-begin], the
-# program's output and [juno-exit], at which QEMU stops.
+# m5stack-cardputer, m5stack-chain-captain, lilygo-t-display-s3 (all ESP32-S3), ai-thinker-esp32-cam (classic ESP32)
+# or m5stack-core-p4x (ESP32-P4, RISC-V). Stdout is the UART capture: boot log, [juno-begin], the program's output and
+# [juno-exit], at which QEMU stops.
 set -eu
 # Milliseconds since the epoch, for the "run.sh timing:" lines XtensaRunIT logs.
 now_ms() { date +%s%3N; }
@@ -12,6 +13,8 @@ started_ms=$(now_ms)
 sketch="$1"
 board="${2:-arduino-nano-esp32}"
 name="$(basename "$sketch")"
+emulator=qemu-system-xtensa
+clock_options=""
 case "$board" in
     arduino-nano-esp32)
         fqbn="arduino:esp32:nano_nora"
@@ -83,15 +86,34 @@ case "$board" in
         bootloader_offset=0x1000
         emulator_shim=""
         ;;
+    m5stack-core-p4x)
+        # DIO flash, as on the Cardputer. CDCOnBoot=default leaves Serial on UART0.
+        fqbn="m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB,CDCOnBoot=default"
+        variant_option="--build-property build.flash_mode=dio --build-property build.boot=dio"
+        emulator=/opt/qemu-riscv32/bin/qemu-system-riscv32
+        machine=esp32p4
+        memory=""
+        # No PSRAM: this QEMU has no model the P4's hex PSRAM driver accepts. The core carries on without it.
+        psram_options=""
+        timer_driver=timer.esp32p4.timg
+        # The clock counts instructions instead of following the host's: otherwise the interrupt watchdog fires on the
+        # second core while the first is still starting. It also makes a threaded program's preemption repeatable.
+        clock_options="-icount shift=3,align=off,sleep=off"
+        flash_mib=16
+        # The ESP32-P4's boot ROM loads the second-stage bootloader from 0x2000.
+        bootloader_offset=0x2000
+        emulator_shim="emulator_adc.cpp emulator_fpu.cpp"
+        emulator_link_flags="-Wl,--wrap=adc_hal_self_calibration -Wl,--wrap=xt_unhandled_exception"
+        ;;
     *)
         echo "run.sh: unsupported board '$board'" >&2
         exit 2
         ;;
 esac
 # build.variant.path swaps in the emulator variant (/harness/variant), which skips the board's double-tap recovery.
-if [ -n "$emulator_shim" ]; then
-    cp "/harness/$emulator_shim" "$sketch/"
-fi
+for shim in $emulator_shim; do
+    cp "/harness/$shim" "$sketch/"
+done
 # variant_option is unquoted on purpose: empty, it adds no argument; set, it splits into the property and its value.
 if [ -n "$emulator_shim" ]; then
     # shellcheck disable=SC2086
@@ -173,9 +195,9 @@ while :; do
     fi
     # accel_option is unquoted on purpose: empty, it adds no argument; set, it splits into the option and its value.
     # shellcheck disable=SC2086
-    # memory, psram_options and accel_option are unquoted on purpose: each splits into its own arguments, or none.
+    # memory, psram_options, clock_options and accel_option are unquoted on purpose: each splits into its own arguments, or none.
     # shellcheck disable=SC2086
-    qemu-system-xtensa -nographic -machine "$machine" $memory $accel_option \
+    "$emulator" -nographic -machine "$machine" $memory $clock_options $accel_option \
         $psram_options \
         -global driver=$timer_driver,property=wdt_disable,value=true \
         -drive file="$attempt_flash",if=mtd,format=raw >"$fifo" 2>&1 &

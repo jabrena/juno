@@ -4,7 +4,8 @@ package io.github.jabrena.juno.hardware.audio;
  * One onboard microphone, from {@link io.github.jabrena.juno.hardware.MCU#getMicrophones()}: index 0 is a board's only
  * microphone, or the left one of two, with the right one at index 1. Samples are written into caller-owned buffers. On
  * the Chain Captain, which has one, the microphone and the speaker share one codec: starting a capture stops the
- * speaker, and {@link Audio#play(short[], int, int)} or {@link Audio#tone(int, int)} stops the microphone.
+ * speaker, and {@link Audio#play(short[], int, int)} or {@link Audio#tone(int, int)} stops the microphone. The CoreP4X's
+ * two microphones follow the same rule, and can record at the same time as each other at one shared sample rate.
  */
 public interface Microphone {
     /** Starts the microphone capture task. */

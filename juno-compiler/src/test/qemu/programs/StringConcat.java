@@ -4,13 +4,14 @@ import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
 /** javac's StringConcatFactory bootstrap across every supported operand kind, compared with OpenJDK. */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class,
-        RaspberryPico2WifiBoard.class})
+        RaspberryPico2WifiBoard.class, M5StackCoreP4xBoard.class})
 public class StringConcat {
 
     public static void main(String[] args) {

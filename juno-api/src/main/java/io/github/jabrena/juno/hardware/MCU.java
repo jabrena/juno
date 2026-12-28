@@ -37,6 +37,8 @@ import io.github.jabrena.juno.hardware.internal.NativeOta;
 import io.github.jabrena.juno.hardware.internal.NativeRtc;
 import io.github.jabrena.juno.hardware.internal.NativeSecretStore;
 import io.github.jabrena.juno.hardware.internal.NativeSpi;
+import io.github.jabrena.juno.hardware.internal.NativeStereoMicrophone;
+import io.github.jabrena.juno.hardware.internal.NativeTouchScreen;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
 import io.github.jabrena.juno.hardware.keyboard.Keyboard;
 import io.github.jabrena.juno.hardware.memory.BoardMemory;
@@ -48,6 +50,7 @@ import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.spi.Spi;
 import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.hardware.time.Rtc;
+import io.github.jabrena.juno.hardware.touch.MultiTouchScreen;
 import io.github.jabrena.juno.robotics.Accelerometer;
 import io.github.jabrena.juno.robotics.Gyroscope;
 
@@ -92,7 +95,7 @@ public final class MCU {
 
     /**
      * The selected board's over-the-air firmware updater; only the LILYGO T-Display-S3, the M5Stack Cardputer, the M5Stack
-     * Chain Captain and the Portenta H7 have one.
+     * Chain Captain, the CoreP4X and the Portenta H7 have one.
      *
      * @return the board's OTA updater
      */
@@ -157,6 +160,14 @@ public final class MCU {
     }
 
     /**
+     * The selected board's touch panel, in the same coordinates as {@link #getDisplay()}: the CoreP4X's, which reports
+     * several fingers at once. Programs for a board without one are rejected when they are built.
+     */
+    public static MultiTouchScreen getTouchScreen() {
+        return NativeTouchScreen.touchScreen();
+    }
+
+    /**
      * The selected board's own push buttons, in the board's order (the LILYGO T-Display-S3: BOOT, then KEY), or an
      * empty array on a board without any. The array and its buttons are created once; every call returns the same one.
      */
@@ -179,11 +190,15 @@ public final class MCU {
      * 0 and the right one at index 1. The array and its microphones are created once; every call returns the same one.
      */
     public static Microphone[] getMicrophones() {
-        return NativeMicrophone.microphones();
+        return switch (getBoardModel()) {
+            case M5_CORE_P4X -> NativeStereoMicrophone.microphones();
+            default -> NativeMicrophone.microphones();
+        };
     }
 
     /**
-     * The selected board's onboard accelerometer: on the Chain Captain, its BMI270, in the board's frame. It is also a
+     * The selected board's onboard accelerometer: the Chain Captain's BMI270 or the CoreP4X's
+     * LSM6DS3TR-C, in the board's frame. It is also a
      * {@link io.github.jabrena.juno.robotics.SampleProvider} of X, Y and Z acceleration in metres per second squared.
      * Programs for a board without one are rejected when they are built.
      */
@@ -192,16 +207,16 @@ public final class MCU {
     }
 
     /**
-     * The selected board's onboard gyroscope: on the Chain Captain, its BMI270, whose heading integrates the rotation
-     * about the board's vertical axis. Programs for a board without one are rejected when they are built.
+     * The selected board's onboard gyroscope: the Chain Captain's BMI270 or the CoreP4X's LSM6DS3TR-C, whose heading
+     * integrates the rotation about the board's vertical axis. Programs for a board without one are rejected when they are built.
      */
     public static Gyroscope getGyroscope() {
         return NativeGyroscope.gyroscope();
     }
 
     /**
-     * The selected board's battery-backed real-time clock: on the Chain Captain, its RX8130. Programs for a board
-     * without one are rejected when they are built.
+     * The selected board's battery-backed real-time clock: an RX8130 on the Chain Captain and the CoreP4X.
+     * Programs for a board without one are rejected when they are built.
      */
     public static Rtc getRtc() {
         return NativeRtc.rtc();

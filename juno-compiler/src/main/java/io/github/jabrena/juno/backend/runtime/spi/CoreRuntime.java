@@ -23,6 +23,11 @@ public interface CoreRuntime {
         return false;
     }
 
+    /** Whether the onboard SD socket only works once the M5 device has started, because M5Unified switches its power. */
+    default boolean sdCardNeedsM5Device() {
+        return false;
+    }
+
     /**
      * Number of Juno carriers supplied by this core. A carrier is the scheduler context that runs generated Java on
      * one hardware core. The default keeps every existing single-core port byte-for-byte unchanged.

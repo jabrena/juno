@@ -36,7 +36,7 @@
     -->
     <backends>
         <backend id="thumb2" title="Thumb-2 under QEMU (Cortex-M4, M7 and M33)"/>
-        <backend id="xtensa" title="Xtensa under Espressif QEMU (ESP32-S3 and ESP32)"/>
+        <backend id="xtensa" title="ESP32 boards under Espressif QEMU (Xtensa ESP32-S3 and ESP32, RISC-V ESP32-P4)"/>
     </backends>
     <!--
         scopes: one <scope> per category (primitives, controlflow). Each lists every JLS section that category

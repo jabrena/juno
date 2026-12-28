@@ -136,11 +136,13 @@ jobs:
       fail-fast: false
       matrix:
         # Every board runs in its own parallel job. The ESP32-S3 boards and the classic ESP32 of the AI Thinker
-        # ESP32-CAM share the same Juno backend; the emulator boots each board's own core.
+        # ESP32-CAM share the same Juno backend; the CoreP4X's ESP32-P4 has the RISC-V one. The emulator boots each
+        # board's own core.
         board:
           - arduino-nano-esp32
           - m5stack-cardputer
           - m5stack-chain-captain
+          - m5stack-core-p4x
           - lilygo-t-display-s3
           - ai-thinker-esp32-cam
         # Two carriers: one per core, the runtime the dual-core boards run. The DualCarrier* programs exercise
@@ -165,8 +167,8 @@ jobs:
         with:
           image: ${{ inputs.xtensa_image }}
       - name: Run Xtensa programs under QEMU (${{ matrix.board }})
-        # Nano ESP32: 32 programs at ~10 s each (~6 min). The other boards: the 10 runtime programs at ~70 s
-        # each (~13 min). XtensaRunIT bounds each program at 600 s; this step limit is the
+        # A program takes ~10 s on the Nano ESP32 and ~17 s on the other boards, nearly all of it the build. The CoreP4X
+        # runs the most, all 79 (~25 min); the other boards run the 10 runtime programs. XtensaRunIT bounds each program at 600 s; this step limit is the
         # backstop, and as a step timeout (not a job timeout) it still lets the failure-evidence upload below run.
         timeout-minutes: 60
         run: >-

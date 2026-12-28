@@ -39,8 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
 /**
- * The Xtensa counterpart of {@code QemuRunIT} for the primitive semantic-conformance slice: each catalogued program is
- * compiled by Juno for one ESP32 board (Nano ESP32, M5Stack Cardputer or AI Thinker ESP32-CAM), built by its pinned Arduino
+ * The ESP32 counterpart of {@code QemuRunIT}: each program is compiled by Juno for one ESP32 board (an Xtensa one, or
+ * the M5Stack CoreP4X, whose ESP32-P4 is RISC-V), built by its pinned Arduino
  * core into a bootable flash image, booted under Espressif's QEMU, and its UART transcript compared with what the same source prints on OpenJDK.
  *
  * <p>The harness (Dockerfile, {@code run.sh}, {@code merge_flash.sh} and the emulator {@code variant.cpp}) lives in
@@ -61,7 +61,7 @@ class XtensaRunIT {
             CompilerTestSupport.JUNO_API_CLASSES);
     /**
      * The ESP32 board this run claims: the Nano ESP32, M5Stack Cardputer, M5Stack Chain Captain or LILYGO T-Display-S3
-     * (ESP32-S3), or the AI Thinker ESP32-CAM (ESP32, LX6). CI runs one board per job with {@code -Djuno.xtensaBoard=<id>}.
+     * (ESP32-S3), the AI Thinker ESP32-CAM (ESP32, LX6), or the M5Stack CoreP4X (ESP32-P4, RISC-V). CI runs one board per job with {@code -Djuno.xtensaBoard=<id>}.
      */
     private static final Board BOARD = Board.fromId(System.getProperty("juno.xtensaBoard", "arduino-nano-esp32"));
     /** The runtime programs QemuRunIT runs on Thumb-2; the ones that declare the Nano ESP32 run here too. */
@@ -145,8 +145,9 @@ class XtensaRunIT {
 
     /**
      * Primitive semantic-conformance fixtures from the XML catalog that declare the board. They test Java semantics in
-     * the shared Xtensa backend, so they declare the Nano ESP32 only, and the other boards run none of them: those runs
-     * keep to the runtime programs above, which exercise each board's own core.
+     * the shared Xtensa backend, so of the Xtensa boards only the Nano ESP32 is declared, and the others run none of them:
+     * those runs keep to the runtime programs above, which exercise each board's own core. The CoreP4X is the only RISC-V
+     * board, so it runs them all, and every runtime program too.
      */
     static Stream<Arguments> conformancePrograms() {
         return WORKSPACE.catalog().programs().stream().flatMap(program -> {

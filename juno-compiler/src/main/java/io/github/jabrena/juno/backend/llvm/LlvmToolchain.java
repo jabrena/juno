@@ -87,6 +87,7 @@ public final class LlvmToolchain {
             case "avr" -> "avr";
             case "arm-none-eabi" -> "arm";
             case "xtensa-esp-elf" -> "xtensa";
+            case "riscv32-esp-elf" -> "riscv32";
             default -> throw new CompileException("The LLVM backend has no toolchain target check for " + triple);
         };
         if (!targets.contains(requiredTarget)) {

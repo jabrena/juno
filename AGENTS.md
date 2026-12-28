@@ -24,7 +24,7 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
 - **External toolchain:** Arduino CLI with the `arduino:renesas_uno` (UNO R4 WiFi), `arduino:mbed_portenta`
   (Portenta H7), `arduino:zephyr` (UNO Q, linked with `link_mode=static`) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
   The experimental LLVM backend uses installed binaries for local development, never Docker: Espressif's `esp-clang`
-  is the toolchain for Xtensa ESP32 boards, while UNO R4 and Portenta H7 require a separate installed ARM-capable
+  is the toolchain for the ESP32 boards, Xtensa and RISC-V (CoreP4X), while UNO R4 and Portenta H7 require a separate installed ARM-capable
   clang (upstream LLVM 22.1.4) selected with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`; CPU `cortex-m4`
   for the UNO R4, `cortex-m7` for the Portenta H7, or `cortex-m4` for its two-carrier code, which the M4 also runs).
   An LLVM binary supporting Xtensa does not automatically support ARM.
@@ -133,7 +133,8 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 # Generate Blink. The plugin has no default program: always pass -Djuno.main.
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink -Djuno.board=arduino-uno-r4-wifi
 
-# Generate an example with the experimental LLVM backend (Nano ESP32). It needs the installed Espressif esp-clang;
+# Generate an example with the experimental LLVM backend (Nano ESP32; the RISC-V CoreP4X is
+# -Djuno.board=m5stack-core-p4x with the same toolchain). It needs the installed Espressif esp-clang;
 # with JUNO_LLVM_HOME set, LlvmBackendTest also runs its real-toolchain cases
 ./mvnw -f juno-examples/pom.xml compile juno:compile -Djuno.main=io.github.jabrena.juno.language.IntBenchmark \
   -Djuno.board=arduino-nano-esp32 -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
@@ -165,7 +166,7 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 
 # Run core-feature programs in Docker and compare their serial output with an OpenJDK run of the same source
 # (Testcontainers; needs Docker): the Thumb-2 boards under QEMU, each on a machine with its CPU (-Djuno.qemuBoard=<id>
-# runs one; arduino-cli builds for the emulated platform in src/test/docker/qemu/platform, not the board's own core), the UNO R3 on simavr, and one ESP32 board per run on Espressif's QEMU
+# runs one; arduino-cli builds for the emulated platform in src/test/docker/qemu/platform, not the board's own core), the UNO R3 on simavr, and one ESP32 board per run (Xtensa, or the RISC-V CoreP4X) on Espressif's QEMU
 ./mvnw -pl juno-compiler -am -Pqemu verify
 ./mvnw -pl juno-compiler -am -Psimavr verify
 ./mvnw -pl juno-compiler -am -Pxtensa verify -Djuno.xtensaBoard=lilygo-t-display-s3

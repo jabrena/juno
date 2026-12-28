@@ -93,6 +93,84 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  llvm-core-p4x:
+    name: Compile M5Stack CoreP4X examples with the LLVM backend
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.llvm_image }}
+      - name: Extract the pinned LLVM toolchain
+        # The llvm job runs LlvmBackendTest with this same toolchain, the CoreP4X cases included.
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          container="$(docker create "${{ inputs.llvm_image }}")"
+          docker cp "$container:/opt/esp-clang" "$RUNNER_TEMP/esp-clang"
+          docker rm "$container"
+          "$RUNNER_TEMP/esp-clang/bin/clang" --version
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Compile every CoreP4X example with -Djuno.backend=llvm
+        timeout-minutes: 45
+        run: .github/scripts/llvm-compile-examples.sh "$RUNNER_TEMP/esp-clang" "$RUNNER_TEMP/llvm-p4x-reports" m5stack-core-p4x M5StackCoreP4xBoard.class 4
+      - name: Generate CoreP4X LLVM sketches
+        # Floating point exercises the ilp32f ABI at link time, and threads the two-carrier runtime.
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          for main in MathFunctionsSinglePrecision VirtualThreads; do
+            ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile \
+              -Djuno.main="io.github.jabrena.juno.language.$main" \
+              -Djuno.board=m5stack-core-p4x -Djuno.backend=llvm -Djuno.llvm.home="$RUNNER_TEMP/esp-clang" \
+              -Djuno.outputDirectory="$RUNNER_TEMP/core-p4x-sketch"
+          done
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - name: Compile the CoreP4X LLVM sketches in Docker
+        timeout-minutes: 30
+        env:
+          ARDUINO_CLI_IMAGE: ${{ inputs.arduino_cli_image }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$RUNNER_TEMP/core-p4x-sketch:/sketches:ro" \
+            "$ARDUINO_CLI_IMAGE" \
+            sh -ec 'for sketch in /sketches/*Asm; do arduino-cli compile --fqbn m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB "$sketch"; done'
+      - name: Publish the CoreP4X LLVM compile summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/llvm-p4x-reports/summary.md" ]]; then
+            cat "$RUNNER_TEMP/llvm-p4x-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish CoreP4X LLVM compile logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-p4x-compile-logs
+          path: ${{ runner.temp }}/llvm-p4x-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
   llvm-avr:
     name: Compile UNO R3 examples with the LLVM backend
     if: inputs.arduino == 'true'

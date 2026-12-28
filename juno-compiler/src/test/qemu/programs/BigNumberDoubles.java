@@ -3,6 +3,7 @@ package demo;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import java.math.BigDecimal;
@@ -14,7 +15,8 @@ import java.math.RoundingMode;
  * overflow to infinity and underflow to signed zero. The UNO R3 does this on its software binary64. Magnitudes
  * near the subnormal range need a 10^324-sized intermediate, more than its default 1 KB arena holds, so they stay out.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class,
+        M5StackCoreP4xBoard.class})
 public final class BigNumberDoubles {
     public static void main(String[] args) {
         Serial.println(new BigDecimal("0.1").doubleValue() == 0.1 ? 1 : 0);

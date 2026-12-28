@@ -54,7 +54,7 @@ class InstallDepsMojoTest extends AbstractMojoTestCase {
         assertThat(executor.invocations().subList(4, 12))
                 .extracting(command -> command.arguments().get(3))
                 .containsExactly("Mouse", "ArduinoBLE", "ESP_SSLClient", "Servo", "SdFat", "M5Cardputer@1.1.1",
-                        "M5Unified", "M5GFX@0.2.31");
+                        "M5Unified@0.3.0", "M5GFX@0.3.0");
         assertThat(log.infos()).anyMatch(line -> line.contains("Installing Arduino dependencies (12 steps)"));
         assertThat(log.infos()).anyMatch(line -> line.contains("installation completed in"));
     }

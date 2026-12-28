@@ -2,12 +2,13 @@ package demo;
 
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import java.util.concurrent.Callable;
 import java.util.concurrent.StructuredTaskScope;
 
-@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, RaspberryPico2WifiBoard.class, M5StackCoreP4xBoard.class})
 public final class StructuredTasks {
     static volatile boolean completedDone;
 

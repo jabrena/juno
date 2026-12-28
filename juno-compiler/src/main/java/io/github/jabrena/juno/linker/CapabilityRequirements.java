@@ -15,6 +15,7 @@ import java.util.Optional;
  * Resolves the board capability a reachable intrinsic, public MCU service, {@code java.net.http} or JSON call requires.
  */
 final class CapabilityRequirements {
+    private static final String STAMP_ADD_ON_C6 = "io/github/jabrena/juno/hardware/device/m5stack/StampAddOnC6";
     private static final String MCU_OWNER = "io/github/jabrena/juno/hardware/MCU";
     /** The board-side {@code java.net.http} classes, as a program's calls name them. */
     private static final String JDK_HTTP_PACKAGE = "java/net/http/";
@@ -33,6 +34,7 @@ final class CapabilityRequirements {
             Map.entry("Lio/github/jabrena/juno/hardware/keyboard/Keyboard;", Capability.M5_KEYBOARD),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Audio;", Capability.M5_AUDIO),
             Map.entry("[Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
+            Map.entry("Lio/github/jabrena/juno/hardware/touch/MultiTouchScreen;", Capability.TOUCH_SCREEN),
             Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY),
             Map.entry("Lio/github/jabrena/juno/robotics/Accelerometer;", Capability.ONBOARD_IMU),
             Map.entry("Lio/github/jabrena/juno/robotics/Gyroscope;", Capability.ONBOARD_IMU),
@@ -45,6 +47,9 @@ final class CapabilityRequirements {
     }
 
     Optional<Capability> forMethod(MethodRef method) {
+        if (method.owner().equals(STAMP_ADD_ON_C6)) {
+            return Optional.of(Capability.STAMP_ADD_ON_C6);
+        }
         if (method.owner().startsWith(JDK_HTTP_PACKAGE)) {
             return Optional.of(Capability.JDK_HTTP_CLIENT);
         }
@@ -56,6 +61,11 @@ final class CapabilityRequirements {
         }
         int returnType = method.descriptor().lastIndexOf(')') + 1;
         return Optional.ofNullable(MCU_SERVICE_CAPABILITIES.get(method.descriptor().substring(returnType)));
+    }
+
+    /** Whether {@code method} belongs to the radio add-on, so a program that reaches it may use the network. */
+    static boolean usesAddOn(LinkedMethod method) {
+        return method.owner().name().equals(STAMP_ADD_ON_C6);
     }
 
     private static Map<Intrinsic, Capability> intrinsicCapabilities() {
@@ -77,7 +87,11 @@ final class CapabilityRequirements {
         require(required, Capability.M5_AUDIO, Intrinsic.M5_AUDIO_SET_VOLUME, Intrinsic.M5_AUDIO_STOP,
                 Intrinsic.M5_AUDIO_TONE, Intrinsic.M5_AUDIO_PLAY, Intrinsic.M5_AUDIO_IS_PLAYING);
         require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN, Intrinsic.M5_MICROPHONE_END,
-                Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD);
+                Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD,
+                Intrinsic.M5_STEREO_MICROPHONE_BEGIN, Intrinsic.M5_STEREO_MICROPHONE_END,
+                Intrinsic.M5_STEREO_MICROPHONE_IS_RECORDING, Intrinsic.M5_STEREO_MICROPHONE_RECORD);
+        require(required, Capability.STAMP_ADD_ON_C6, Intrinsic.STAMP_ADD_ON_C6_BEGIN);
+        require(required, Capability.TOUCH_SCREEN, Intrinsic.M5_TOUCH_SAMPLE, Intrinsic.M5_TOUCH_X, Intrinsic.M5_TOUCH_Y);
         require(required, Capability.M5_BATTERY, Intrinsic.M5_BATTERY_LEVEL_PERCENT,
                 Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, Intrinsic.M5_BATTERY_IS_CHARGING);
         require(required, Capability.ONBOARD_RTC, Intrinsic.M5_RTC_NOW, Intrinsic.M5_RTC_SET);

@@ -232,7 +232,13 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public boolean usesM5Unified() {
-        return core == ArduinoCore.M5STACK_CHAIN_CAPTAIN;
+        return core == ArduinoCore.M5STACK_CHAIN_CAPTAIN || core == ArduinoCore.M5STACK_ESP32_P4;
+    }
+
+    /** The CoreP4X powers its SD socket through an I/O expander that M5Unified switches on. */
+    @Override
+    public boolean sdCardNeedsM5Device() {
+        return core == ArduinoCore.M5STACK_ESP32_P4;
     }
 
     /**
@@ -263,10 +269,18 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return udp ? "#include <WiFi.h>\n#include <WiFiUdp.h>\n" : "#include <WiFi.h>\n";
     }
 
-    /** Station and access-point helpers over the core's {@code WiFi} class ({@code softAP} for the access point). */
+    /**
+     * Station and access-point helpers over the core's {@code WiFi} class ({@code softAP} for the access point). The
+     * CoreP4X's radio is an add-on, so there each call that needs it first checks that the add-on answers; 255 is
+     * {@code Wifi.STATUS_NO_SHIELD}.
+     */
     @Override
     public String wifiHelpers() {
-        return runtimeSource.load("esp32/wifi.cpp");
+        boolean addOn = core == ArduinoCore.M5STACK_ESP32_P4;
+        return (addOn ? runtimeSource.load("esp32/stamp-add-on-c6.cpp") : "") + runtimeSource.load("esp32/wifi.cpp")
+                .replace("${JUNO_WIFI_SCAN_GUARD}", addOn ? "\n  if (!juno_add_on_begin()) return -1;" : "")
+                .replace("${JUNO_WIFI_BEGIN_GUARD}", addOn ? "\n  if (!juno_add_on_begin()) return;" : "")
+                .replace("${JUNO_WIFI_STATUS_GUARD}", addOn ? "\n  if (!juno_add_on_running) return 255;" : "");
     }
 
     /** A {@code WiFiServer} on the station interface; the shared request parser reads its accepted clients. */
@@ -424,7 +438,8 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     @Override
     public String tlsClockHelpers() {
-        return runtimeSource.load("common/tls-state.cpp") + runtimeSource.load("esp32/tls-memory.cpp") + """
+        String signatures = core == ArduinoCore.M5STACK_ESP32_P4 ? runtimeSource.load("esp32/core-p4x-ecdsa.cpp") : "";
+        return runtimeSource.load("common/tls-state.cpp") + runtimeSource.load("esp32/tls-memory.cpp") + signatures + """
                 static bool juno_esp_tls_clock() {
                   juno_esp_tls_memory();
                   if (juno_tls_accept_time(time(nullptr))) return true;
@@ -555,6 +570,10 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     "static SPIClass juno_sd_spi(VSPI);",
                     "juno_sd_spi.begin(14, 2, 15, chipSelectPin), juno_sd.begin(SdSpiConfig(chipSelectPin, SHARED_SPI, "
                             + "SD_SCK_MHZ(20), &juno_sd_spi))");
+        }
+        if (sdCardNeedsM5Device()) {
+            return shimLibraries.sdHelpers(openFiles, entries, keyBytes, valueBytes, lineBytes,
+                    runtimeSource.load("esp32/core-p4x-sd-spi.cpp"), "juno_core_p4x_sd_begin(juno_sd, chipSelectPin)");
         }
         return shimLibraries.sdHelpers(openFiles, entries, keyBytes, valueBytes, lineBytes,
                 "", "juno_sd.begin(juno_nano_pin(chipSelectPin))");

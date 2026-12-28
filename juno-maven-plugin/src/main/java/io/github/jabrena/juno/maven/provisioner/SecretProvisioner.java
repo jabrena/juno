@@ -8,6 +8,7 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.security.SecretStore;
@@ -38,7 +39,7 @@ import io.github.jabrena.juno.util.Delay;
  */
 @Board({ArduinoPortentaH7Board.class, ArduinoNanoEsp32Board.class, RaspberryPico2WifiBoard.class,
         M5StackCardputerBoard.class, M5StackChainCaptainBoard.class, AiThinkerEsp32CamBoard.class,
-        LilygoTDisplayS3Board.class, ArduinoUnoR4WiFiBoard.class})
+        LilygoTDisplayS3Board.class, M5StackCoreP4xBoard.class, ArduinoUnoR4WiFiBoard.class})
 public final class SecretProvisioner {
     private static final int LINE_BYTES = 160;
     private static final int VALUE_BYTES = 63;
