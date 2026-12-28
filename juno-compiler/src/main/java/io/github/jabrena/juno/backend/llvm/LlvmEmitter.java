@@ -3,6 +3,7 @@ package io.github.jabrena.juno.backend.llvm;
 import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.backend.WordSource;
 import io.github.jabrena.juno.board.Architecture;
+import io.github.jabrena.juno.ir.JunoType;
 import io.github.jabrena.juno.ir.Value;
 
 import java.util.ArrayList;
@@ -191,6 +192,52 @@ final class LlvmEmitter {
         };
     }
 
+    /**
+     * The arguments of a call to a C function whose parameters are {@code words}. Everywhere but on RISC-V the C code
+     * takes every argument word in an integer register, or its {@code JUNO_ASM_ABI} attribute makes it so, and each
+     * word is an {@code i32}. RISC-V's {@code ilp32f} ABI takes a {@code float} in an FP register and packs 64-bit
+     * arguments without the table's padding words, so there LLVM gets the C types and applies the ABI itself.
+     */
+    CArguments cArguments(StringBuilder output, List<WordSource> words) {
+        List<String> types = new ArrayList<>(words.size());
+        List<String> operands = new ArrayList<>(words.size());
+        for (WordSource word : words) {
+            if (architecture != Architecture.RISCV32) {
+                types.add("i32");
+                operands.add(word(output, word));
+                continue;
+            }
+            switch (word) {
+                case WordSource.Padding ignored -> { }
+                case WordSource.FromValue source when source.value().type() == JunoType.FLOAT32 -> {
+                    types.add("float");
+                    operands.add(loadFloat(output, source.value()));
+                }
+                case WordSource.FromValueLow low -> {
+                    types.add("i64");
+                    operands.add(loadWide(output, low.value()));
+                }
+                // The i64 of the low word ahead of it carries both.
+                case WordSource.FromValueHigh ignored -> { }
+                default -> {
+                    types.add("i32");
+                    operands.add(word(output, word));
+                }
+            }
+        }
+        return new CArguments(List.copyOf(types), List.copyOf(operands));
+    }
+
+    /** Whether C code returns a {@code float} in an FP register, so a call must be declared to return one. */
+    boolean returnsFloatsInFloatRegisters() {
+        return architecture == Architecture.RISCV32;
+    }
+
+    /** The LLVM types and operands of one C call's arguments. */
+    record CArguments(List<String> types, List<String> operands) {
+        static final CArguments NONE = new CArguments(List.of(), List.of());
+    }
+
     String stringAddress(StringBuilder output, String literal) {
         String symbol = Objects.requireNonNull(stringLiteralSymbols.get(literal), "string literal symbol");
         return dataAddress(output, symbol);
@@ -228,11 +275,6 @@ final class LlvmEmitter {
     /** Calls {@code function} with {@code i32} arguments; returns its {@code i32} result. */
     String callWord(StringBuilder output, String function, List<String> arguments) {
         return call(output, "i32", function, words(arguments), arguments);
-    }
-
-    /** Calls {@code function} with {@code i32} arguments; returns its {@code i64} result. */
-    String callWide(StringBuilder output, String function, List<String> arguments) {
-        return call(output, "i64", function, words(arguments), arguments);
     }
 
     /** Calls {@code function} with {@code types[i] operands[i]} arguments; returns its {@code returnType} result. */

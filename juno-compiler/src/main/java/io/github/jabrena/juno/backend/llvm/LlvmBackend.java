@@ -53,7 +53,7 @@ import java.util.Set;
  * <h2>Garbage collection</h2>
  * The conservative collector scans the stack, not registers, and LLVM keeps references in registers across calls,
  * so the shim spills the registers to the stack before every scan ({@link ShimFeature#REGISTER_SPILL}): the register
- * windows on Xtensa, the callee-saved registers on Thumb-2.
+ * windows on Xtensa, the callee-saved registers on Thumb-2 and RISC-V.
  * The entry point is a small wrapper that records the stack top the scan stops at and zeroes the stack below it, as
  * the assembly backends' entry prologue does, then calls {@code main} in a deeper frame. {@code main} is
  * {@code noinline}: LLVM would otherwise inline it into the wrapper, whose frame and register-window save areas lie
@@ -66,7 +66,7 @@ import java.util.Set;
  * LLVM keeps values in registers across those calls, so every place another thread's frames can be scanned must find
  * them spilled: an RTOS saves every register when it switches a task out, a carrier parking for a collection
  * spills its own, and with {@link ShimFeature#REGISTER_SPILL} so does an Xtensa carrier leaving Java for the runtime.
- * A Thumb-2 spill does not outlive {@code juno_java_pause}, so there generated code clobbers the callee-saved registers
+ * A Thumb-2 or RISC-V spill does not outlive {@code juno_java_pause}, so there generated code clobbers the callee-saved registers
  * right before {@code juno_java_leave} instead, which leaves every value live across the runtime call in its frame.
  * With two carriers a {@code volatile} access is preceded by a {@code fence}, and a {@code long}/{@code double} field
  * goes through the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, as on the assembly backends.
@@ -102,6 +102,10 @@ public final class LlvmBackend implements AsmBackend {
     /** Clobbers the Thumb-2 callee-saved registers, so no value LLVM keeps live across this point stays in one. */
     private static final String THUMB2_CALLEE_SAVED_CLOBBER =
             "  call void asm sideeffect \"\", \"~{r4},~{r5},~{r6},~{r7},~{r8},~{r9},~{r10},~{r11}\"()\n";
+
+    /** The same for RISC-V, whose callee-saved integer registers are {@code s0} to {@code s11}. */
+    private static final String RISCV_CALLEE_SAVED_CLOBBER = "  call void asm sideeffect \"\", \"~{s0},~{s1},~{s2},"
+            + "~{s3},~{s4},~{s5},~{s6},~{s7},~{s8},~{s9},~{s10},~{s11}\"()\n";
 
     private final CoreRuntimes coreRuntimes = new CoreRuntimes();
     private final RuntimeEntryPoints runtimeEntryPoints = new RuntimeEntryPoints();
@@ -140,16 +144,16 @@ public final class LlvmBackend implements AsmBackend {
     @SuppressWarnings("NullAway.Init")
     public LlvmBackend(boolean gcLoggingEnabled, Board board, ResolvedRuntimeConfig runtimeConfig, LlvmToolchain toolchain) {
         Architecture architecture = board.core().architecture();
-        if (architecture != Architecture.XTENSA && architecture != Architecture.AVR && architecture != Architecture.THUMB2) {
-            throw architecture.unsupported("the LLVM backend (only AVR, Thumb-2 and Xtensa so far)");
-        }
         this.cpu = board.core().llvmCpu().orElseThrow(() -> architecture.unsupported(
                 "the LLVM backend for the " + board.displayName() + " (no LLVM CPU known for its core)"));
         this.triple = board.core().llvmTriple().orElseThrow(() -> architecture.unsupported(
                 "the LLVM backend for the " + board.displayName() + " (no LLVM target triple known for its core)"));
-        this.dataDirectives = architecture == Architecture.AVR ? ProgramLayout.DataDirectives.AVR
-                : architecture == Architecture.XTENSA ? ProgramLayout.DataDirectives.XTENSA
-                : ProgramLayout.DataDirectives.THUMB2;
+        this.dataDirectives = switch (architecture) {
+            case AVR -> ProgramLayout.DataDirectives.AVR;
+            case XTENSA -> ProgramLayout.DataDirectives.XTENSA;
+            case THUMB2 -> ProgramLayout.DataDirectives.THUMB2;
+            case RISCV32 -> ProgramLayout.DataDirectives.RISCV32;
+        };
         this.gcLoggingEnabled = gcLoggingEnabled;
         this.board = board;
         this.runtimeConfig = runtimeConfig;
@@ -221,8 +225,7 @@ public final class LlvmBackend implements AsmBackend {
         memory = new LlvmMemoryLowering(llvm, layout, new LlvmCarrierAccess(llvm, dualCarrier,
                 coreRuntime.volatileLoadAcquireFunction(imageCarriers)), allocationFunction);
         lambdas = new LlvmLambdaLowering(llvm, layout, memory, functionLabels);
-        String leaveClobber = dualCarrier && board.core().architecture() == Architecture.THUMB2
-                ? THUMB2_CALLEE_SAVED_CLOBBER : "";
+        String leaveClobber = dualCarrier ? leaveClobber(board.core().architecture()) : "";
         avrShimCalls = board.core().architecture() == Architecture.AVR ? new LlvmAvrShimCalls() : null;
         intrinsicTarget = new LlvmIntrinsicTarget(llvm, dualCarrier, leaveClobber, nativeCallStubs, avrShimCalls);
         intrinsics = new IntrinsicLowering(intrinsicTarget, coreRuntime, board,
@@ -251,6 +254,15 @@ public final class LlvmBackend implements AsmBackend {
         }
         module.append(functions);
         return module.toString();
+    }
+
+    /** The clobber ahead of {@code juno_java_leave}, or empty where the runtime's own spill outlives that call. */
+    private static String leaveClobber(Architecture architecture) {
+        return switch (architecture) {
+            case THUMB2 -> THUMB2_CALLEE_SAVED_CLOBBER;
+            case RISCV32 -> RISCV_CALLEE_SAVED_CLOBBER;
+            case AVR, XTENSA -> "";
+        };
     }
 
     private String simpleName(MethodRef method) {
@@ -595,7 +607,10 @@ public final class LlvmBackend implements AsmBackend {
     }
 
     private String backedgeYieldFunction() {
-        return board.core().architecture() == Architecture.XTENSA ? "juno_backedge_yield" : "yield";
+        return switch (board.core().architecture()) {
+            case XTENSA, RISCV32 -> "juno_backedge_yield";
+            case AVR, THUMB2 -> "yield";
+        };
     }
 
     /**
