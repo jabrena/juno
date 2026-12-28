@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.maven;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * A serial port {@code arduino-cli board list} reported, with the boards it recognized on it.
@@ -8,27 +9,28 @@ import java.util.List;
  * @param protocol the port protocol, such as {@code serial}; blank when not reported
  */
 record DetectedPort(String address, String protocol, List<String> boardNames, List<String> fqbns, String vendorId) {
+    /** Boards whose native USB reports only Espressif's vendor ID. */
+    private static final Set<String> ESPRESSIF_USB_BOARDS = Set.of("m5stack:esp32:m5stack_cardputer",
+            "m5stack:esp32:m5stack_chain_captain", "m5stack:esp32:m5stack_corep4x",
+            "esp32:esp32:lilygo_t_display_s3");
+
     DetectedPort {
         boardNames = List.copyOf(boardNames);
         fqbns = List.copyOf(fqbns);
     }
 
     /**
-     * Whether a board with {@code fqbn} is connected on this port. Three boards connect without an identity Arduino CLI
-     * can match: the Cardputer and the LILYGO T-Display-S3, whose ESP32-S3 native USB reports only Espressif's vendor
+     * Whether a board with {@code fqbn} is connected on this port. Some boards connect without an identity Arduino CLI
+     * can match: the M5Stack boards and the LILYGO T-Display-S3, whose chip's native USB reports only Espressif's vendor
      * ID (Arduino CLI lists it as the generic {@code esp32:esp32:esp32_family}), and an arduino-pico board held in BOOTSEL,
      * which shows up as the core's {@code uf2conv} mass-storage port. Board menu options after the third segment (a
      * sketch built with {@code os=freertos}, say) do not change which board it is.
      */
     boolean hosts(String fqbn) {
-        boolean m5NativeUsb = fqbn.equals("m5stack:esp32:m5stack_cardputer")
-                || fqbn.startsWith("m5stack:esp32:m5stack_cardputer:")
-                || fqbn.equals("m5stack:esp32:m5stack_chain_captain")
-                || fqbn.startsWith("m5stack:esp32:m5stack_chain_captain:");
-        boolean tDisplayS3 = boardOf(fqbn).equals("esp32:esp32:lilygo_t_display_s3");
+        boolean espressifUsb = ESPRESSIF_USB_BOARDS.contains(boardOf(fqbn));
         boolean pico = fqbn.startsWith("rp2040:rp2040:");
         return fqbns.contains(fqbn) || fqbns.contains(boardOf(fqbn))
-                || ((m5NativeUsb || tDisplayS3) && protocol.equals("serial") && vendorId.equalsIgnoreCase("0x303A"))
+                || (espressifUsb && protocol.equals("serial") && vendorId.equalsIgnoreCase("0x303A"))
                 || (pico && protocol.equals("uf2conv") && fqbns.isEmpty());
     }
 

@@ -6,6 +6,7 @@ import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -31,7 +32,8 @@ import java.util.concurrent.StructuredTaskScope;
  * program on one core and see the overhead without the parallelism.
  */
 @Board({ArduinoNanoEsp32Board.class, ArduinoUnoR4WiFiBoard.class, M5StackCardputerBoard.class,
-        RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, M5StackChainCaptainBoard.class})
+        RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, M5StackChainCaptainBoard.class,
+        M5StackCoreP4xBoard.class})
 public final class NQueensBenchmark {
     /** The three ways the same search is run, in the order they are timed; the monolith comes first. */
     private enum Mode {

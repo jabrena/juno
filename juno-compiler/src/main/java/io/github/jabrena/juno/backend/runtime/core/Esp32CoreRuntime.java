@@ -49,15 +49,23 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return core.carrierCount();
     }
 
-    /** Xtensa keeps a caller's registers in the windowed register file: spill every window onto the stack. */
+    /** Whether this core's chip is RISC-V (the ESP32-P4) rather than Xtensa; both run the same ESP-IDF and FreeRTOS. */
+    private boolean riscv() {
+        return core.architecture() == Architecture.RISCV32;
+    }
+
+    /**
+     * Xtensa keeps a caller's registers in the windowed register file: spill every window onto the stack. RISC-V has
+     * ordinary callee-saved registers, which the compiler saves for the default statement.
+     */
     @Override
     public String registerSpill() {
-        return "xthal_window_spill();";
+        return riscv() ? CoreRuntime.super.registerSpill() : "xthal_window_spill();";
     }
 
     @Override
     public String registerSpillDeclaration() {
-        return "extern \"C\" void xthal_window_spill(void);\n";
+        return riscv() ? "" : "extern \"C\" void xthal_window_spill(void);\n";
     }
 
     @Override
@@ -79,21 +87,31 @@ final class Esp32CoreRuntime implements CoreRuntime {
                   return juno_runtime_owner == juno_runtime_self();
                 }
 
+                // The task the lock is kept for, or 0: a thread that polls in a loop (a monitor another thread holds)
+                // takes the lock again right after releasing it, and would keep the monitor's owner, which has to
+                // take it too, waiting for good.
+                static volatile uintptr_t juno_runtime_reserved = 0u;
+                static constexpr uint32_t JUNO_RUNTIME_PATIENCE = 32u;
+
                 // A waiter yields to the tasks of its own priority on its core, and once it has waited a tick it
                 // sleeps a tick at a time instead, so a lock held for long never starves the core's idle task into a
-                // watchdog reset.
+                // watchdog reset. After some failed tries it reserves the lock, unless another waiter has already.
                 extern "C" void juno_runtime_enter() {
                   uintptr_t owner = juno_runtime_self();
                   TickType_t waitStart = 0u;
                   bool waiting = false;
+                  uint32_t tries = 0u;
                   for (;;) {
                     portENTER_CRITICAL(&juno_runtime_mux);
-                    if (juno_runtime_owner == 0u || juno_runtime_owner == owner) {
+                    if (juno_runtime_owner == owner || (juno_runtime_owner == 0u
+                        && (juno_runtime_reserved == 0u || juno_runtime_reserved == owner))) {
+                      if (juno_runtime_reserved == owner) juno_runtime_reserved = 0u;
                       juno_runtime_owner = owner;
                       juno_runtime_depth++;
                       portEXIT_CRITICAL(&juno_runtime_mux);
                       return;
                     }
+                    if (++tries >= JUNO_RUNTIME_PATIENCE && juno_runtime_reserved == 0u) juno_runtime_reserved = owner;
                     portEXIT_CRITICAL(&juno_runtime_mux);
                     juno_gc_lock_wait();
                     if (!waiting) {
@@ -120,7 +138,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String memoryBarrierInstruction() {
-        return "memw";
+        return riscv() ? "fence rw, rw" : "memw";
     }
 
     @Override
@@ -177,15 +195,25 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return "port.begin(static_cast<unsigned long>(baud), SERIAL_8N1, rx, tx);";
     }
 
-    /** The Cardputer's Grove port (SDA GPIO2, SCL GPIO1) and the ESP32-CAM's SCCB pins (SDA GPIO26, SCL GPIO27). */
+    /**
+     * The Cardputer's Grove port (SDA GPIO2, SCL GPIO1), the ESP32-CAM's SCCB pins (SDA GPIO26, SCL GPIO27) and the
+     * CoreP4X's PORT.A (SDA GPIO18, SCL GPIO16).
+     */
     @Override
     public String i2cPinSetup() {
         return switch (core) {
             case M5STACK_ESP32 -> "Wire.setPins(2, 1);\n  ";
             case M5STACK_CHAIN_CAPTAIN -> "Wire.setPins(3, 2);\n  ";
             case ESP32_CAM -> "Wire.setPins(26, 27);\n  ";
+            case M5STACK_ESP32_P4 -> "Wire.setPins(18, 16);\n  ";
             default -> "";
         };
+    }
+
+    /** The CoreP4X's {@code A0}-{@code A5} are GPIO16-GPIO21; the other boards keep the classic numbers. */
+    @Override
+    public String gpioAnalogPins() {
+        return core == ArduinoCore.M5STACK_ESP32_P4 ? "16, 17, 18, 19, 20, 21" : CoreRuntime.super.gpioAnalogPins();
     }
 
     @Override
@@ -206,9 +234,15 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return core == ArduinoCore.M5STACK_CHAIN_CAPTAIN;
     }
 
-    /** {@code LED_BUILTIN} under the core's default "By Arduino pin" numbering. */
+    /**
+     * {@code LED_BUILTIN} under the core's default "By Arduino pin" numbering. The CoreP4X has no LED on a GPIO, so a
+     * program that asks for it is rejected rather than handed a pin wired to something else.
+     */
     @Override
     public int builtinLedPin() {
+        if (core == ArduinoCore.M5STACK_ESP32_P4) {
+            throw new CompileException("M5Stack CoreP4X has no built-in LED; use an LED on a pin of your own");
+        }
         return core == ArduinoCore.ESP32_CAM ? 33 : 13;
     }
 
@@ -457,7 +491,10 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String yieldFunction() {
-        return runtimeSource.load("esp32/core-glue.cpp") + runtimeSource.load("esp32/backedge-yield.cpp");
+        return runtimeSource.load("esp32/core-glue.cpp")
+                + runtimeSource.load("esp32/backedge-yield.cpp").replace("${JUNO_READ_CYCLE_COUNT}",
+                        riscv() ? "__asm__ __volatile__(\"csrr %0, mcycle\" : \"=r\"(now));"
+                                : "__asm__ __volatile__(\"rsr %0, ccount\" : \"=a\"(now));");
     }
 
     @Override
@@ -485,7 +522,7 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     private String taskWatchdogSetup(int timeoutSeconds) {
         return switch (core) {
-            case ESP32_CAM, M5STACK_ESP32, ESP32_S3 -> "esp_task_wdt_config_t config = {" + timeoutSeconds * 1000 + "u, 0u, true};\n"
+            case ESP32_CAM, M5STACK_ESP32, M5STACK_ESP32_P4, ESP32_S3 -> "esp_task_wdt_config_t config = {" + timeoutSeconds * 1000 + "u, 0u, true};\n"
                     + "if (esp_task_wdt_init(&config) == ESP_ERR_INVALID_STATE) esp_task_wdt_reconfigure(&config);\n"
                     + "esp_task_wdt_add(nullptr);";
             default -> "esp_task_wdt_init(" + timeoutSeconds + "u, true);\nesp_task_wdt_add(nullptr);";
@@ -643,13 +680,13 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String threadIncludes() {
-        // xtensa/hal.h: the slice clock reads the core's cycle counter, and a dual-carrier collection spills windows.
+        // The slice clock reads the core's cycle counter; on Xtensa a dual-carrier collection also spills windows.
         return """
                 #include <freertos/FreeRTOS.h>
                 #include <freertos/semphr.h>
                 #include <freertos/task.h>
-                #include <xtensa/hal.h>
-                """;
+                #include <${JUNO_CYCLE_COUNT_HEADER}>
+                """.replace("${JUNO_CYCLE_COUNT_HEADER}", cycleCountHeader());
     }
 
     /**
@@ -664,13 +701,23 @@ final class Esp32CoreRuntime implements CoreRuntime {
     /** FreeRTOS tasks carry the stacks; the backend preempts at safepoints rather than from a tick. */
     @Override
     public String threadPort(ResolvedRuntimeConfig config) {
-        return threadRuntime.esp32Port(
-                config.threadStackBytes());
+        return withCycleCounter(threadRuntime.esp32Port(config.threadStackBytes()));
     }
 
     @Override
     public String threadPort(ResolvedRuntimeConfig config, int carrierCount) {
-        return threadRuntime.esp32Port(config.threadStackBytes(), carrierCount);
+        return withCycleCounter(threadRuntime.esp32Port(config.threadStackBytes(), carrierCount));
+    }
+
+    /** The header declaring the call {@link #withCycleCounter} puts in the thread port. */
+    private String cycleCountHeader() {
+        return riscv() ? "esp_cpu.h" : "xtensa/hal.h";
+    }
+
+    /** Fills in how a thread port reads the core's cycle counter, its slice clock. */
+    private String withCycleCounter(String port) {
+        return port.replace("${JUNO_CYCLE_COUNT_HEADER}", cycleCountHeader())
+                .replace("${JUNO_CYCLE_COUNT}", riscv() ? "esp_cpu_get_cycle_count()" : "xthal_get_ccount()");
     }
 
     @Override
@@ -704,6 +751,6 @@ final class Esp32CoreRuntime implements CoreRuntime {
     }
 
     private CompileException unsupported(String feature) {
-        return Architecture.XTENSA.unsupported(feature + " on the ESP32 core");
+        return core.architecture().unsupported(feature + " on the ESP32 core");
     }
 }

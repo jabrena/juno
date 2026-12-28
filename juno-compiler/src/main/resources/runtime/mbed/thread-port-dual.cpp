@@ -36,6 +36,7 @@ struct JunoPortSlot {
 
 static void juno_thread_body();
 static void juno_carrier_vacate(uint32_t slot);
+static bool juno_carrier_runs(uint32_t slot);
 static void juno_gc_scan_range(const uint8_t* from, const uint8_t* to);
 
 // The clock, the delay and the yield the runtime uses, from the kernel of the core the caller runs on: on the M4 the
@@ -206,6 +207,7 @@ static void juno_portenta_task(uint32_t entrySlot) {
   for (;;) {
     juno_port_wait(slot);
     if (juno_dual_killed[slot]) juno_port_die(slot);
+    if (!juno_carrier_runs(slot)) continue;
     juno_thread_body();
   }
 }
@@ -485,17 +487,14 @@ static bool juno_port_runnable(uint32_t slot) {
   return true;
 }
 
-static void juno_port_switch(uint32_t from, uint32_t to) {
-  if (from == to) return;
-  juno_port_start(to);
-  juno_port_wait(from);
-  if (from != 0u && juno_dual_killed[from]) juno_port_die(from);
-}
-
-// A finished thread hands its carrier on and returns to its task's entry, which parks until the slot's next thread.
-static void juno_port_exit(uint32_t from, uint32_t to) {
-  static_cast<void>(from);
-  juno_port_start(to);
+// Parks the calling thread, whose carrier the scheduler has already handed on, until its carrier runs it again. A
+// thread cancelled meanwhile stops here. The baton only wakes the task: one given late, to a thread cancelled in
+// between, may reach the slot's next thread, so whose turn it is comes from the scheduler.
+static void juno_port_park(uint32_t from) {
+  do {
+    juno_port_wait(from);
+    if (from != 0u && juno_dual_killed[from]) juno_port_die(from);
+  } while (!juno_carrier_runs(from));
 }
 
 static bool juno_port_live_range(uint32_t slot, const uint8_t* marker, const uint8_t** from, const uint8_t** to) {

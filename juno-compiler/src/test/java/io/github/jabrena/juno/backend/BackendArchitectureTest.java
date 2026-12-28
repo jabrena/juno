@@ -27,6 +27,7 @@ class BackendArchitectureTest {
     private static final String THUMB2 = "io.github.jabrena.juno.backend.thumb2..";
     private static final String AVR = "io.github.jabrena.juno.backend.avr..";
     private static final String XTENSA = "io.github.jabrena.juno.backend.xtensa..";
+    private static final String RISCV = "io.github.jabrena.juno.backend.riscv..";
     private static final String LLVM = "io.github.jabrena.juno.backend.llvm..";
     private static final String RUNTIME = "io.github.jabrena.juno.backend.runtime";
     private static final String CORE = "io.github.jabrena.juno.backend.runtime.core..";
@@ -41,7 +42,7 @@ class BackendArchitectureTest {
     @ArchTest
     static final ArchRule shouldNotDependOnCodeGenerationFromTheRuntime = noClasses()
             .that().resideInAnyPackage(RUNTIME, CORE, SPI)
-            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, LLVM)
+            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, RISCV, LLVM)
             .because("the runtime shim is what generated code links against; it must not know how that code is "
                     + "generated, so the code generators can depend on it and not the other way round");
 
@@ -55,7 +56,7 @@ class BackendArchitectureTest {
     @ArchTest
     static final ArchRule shouldKeepTheContractsFreeOfOtherBackendPackages = noClasses()
             .that().resideInAPackage(SPI)
-            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, LLVM, RUNTIME, CORE)
+            .should().dependOnClassesThat().resideInAnyPackage(CODEGEN, THUMB2, AVR, XTENSA, RISCV, LLVM, RUNTIME, CORE)
             .because("CoreRuntime and ShimFeature are the contracts every other backend package depends on");
 
     @ArchTest
