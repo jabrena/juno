@@ -4,10 +4,10 @@ import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.backend.FrameLayout;
 import io.github.jabrena.juno.backend.IntrinsicTarget;
 import io.github.jabrena.juno.backend.WordSource;
+import io.github.jabrena.juno.ir.JunoType;
 import io.github.jabrena.juno.ir.Value;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,7 +21,7 @@ import java.util.Optional;
  * {@link LlvmNativeCallStubs stub}, and on AVR every shim call goes through a {@link LlvmAvrShimCalls thunk}.
  */
 final class LlvmIntrinsicTarget implements IntrinsicTarget {
-    private record PendingCall(String function, List<String> arguments) {
+    private record PendingCall(String function, LlvmEmitter.CArguments arguments) {
     }
 
     private final LlvmEmitter llvm;
@@ -73,13 +73,10 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
     @Override
     public void emitShimCall(StringBuilder output, FrameLayout frame, String function, List<WordSource> words) {
         flush(output);
-        List<String> arguments = new ArrayList<>(words.size());
-        for (WordSource word : words) {
-            arguments.add(llvm.word(output, word));
-        }
+        LlvmEmitter.CArguments arguments = llvm.cArguments(output, words);
         LlvmAvrShimCalls thunks = avrShimCalls;
-        pending = thunks == null ? new PendingCall(function, List.copyOf(arguments))
-                : new PendingCall(thunks.route(output, function, arguments), List.of());
+        pending = thunks == null ? new PendingCall(function, arguments)
+                : new PendingCall(thunks.route(output, function, arguments.operands()), LlvmEmitter.CArguments.NONE);
     }
 
     @Override
@@ -93,7 +90,7 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
         PendingCall call = pending;
         if (call != null) {
             pending = null;
-            llvm.callVoid(output, call.function(), call.arguments());
+            llvm.callVoid(output, call.function(), call.arguments().types(), call.arguments().operands());
         }
     }
 
@@ -104,7 +101,11 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
             throw new IllegalStateException("No shim call to take a result from");
         }
         pending = null;
-        llvm.store(output, llvm.callWord(output, call.function(), call.arguments()), target);
+        if (target.type() == JunoType.FLOAT32 && llvm.returnsFloatsInFloatRegisters()) {
+            llvm.storeFloat(output, result(output, "float", call), target);
+        } else {
+            llvm.store(output, result(output, "i32", call), target);
+        }
     }
 
     @Override
@@ -114,7 +115,11 @@ final class LlvmIntrinsicTarget implements IntrinsicTarget {
             throw new IllegalStateException("No shim call to take a result from");
         }
         pending = null;
-        llvm.storeWide(output, llvm.callWide(output, call.function(), call.arguments()), target);
+        llvm.storeWide(output, result(output, "i64", call), target);
+    }
+
+    private String result(StringBuilder output, String type, PendingCall call) {
+        return llvm.call(output, type, call.function(), call.arguments().types(), call.arguments().operands());
     }
 
     @Override
