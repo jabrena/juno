@@ -95,7 +95,7 @@ public final class MCU {
 
     /**
      * The selected board's over-the-air firmware updater; only the LILYGO T-Display-S3, the M5Stack Cardputer, the M5Stack
-     * Chain Captain and the Portenta H7 have one.
+     * Chain Captain, the CoreP4X and the Portenta H7 have one.
      *
      * @return the board's OTA updater
      */

@@ -117,6 +117,13 @@ public enum Capability {
             return board.displayName() + " has no onboard Wi-Fi radio";
         }
     },
+    /** {@code StampAddOnC6}: the Wi-Fi add-on that fits only the CoreP4X. */
+    STAMP_ADD_ON_C6("StampAddOnC6") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no socket for the Stamp-AddOn C6 For P4";
+        }
+    },
     HTTP_CLIENT("HttpClient") {
         @Override
         public String unsupportedReason(Board board) {
@@ -172,7 +179,9 @@ public enum Capability {
     BLUETOOTH_LE("BluetoothLe") {
         @Override
         public String unsupportedReason(Board board) {
-            return board.displayName() + " has no Bluetooth LE adapter reachable through ArduinoBLE";
+            return board.displayName() + (board.supports(STAMP_ADD_ON_C6)
+                    ? " has no Bluetooth LE of its own, and Juno only uses the Stamp-AddOn C6 for Wi-Fi"
+                    : " has no Bluetooth LE adapter reachable through ArduinoBLE");
         }
     },
     /** {@code BluetoothLe.advertise}: the board broadcasts its own manufacturer data as a legacy advertisement. */
@@ -199,7 +208,7 @@ public enum Capability {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + " has no over-the-air firmware updates; only the LILYGO T-Display-S3, the "
-                    + "M5Stack Cardputer, the M5Stack Chain Captain and the Portenta H7 have them";
+                    + "M5Stack Cardputer, the M5Stack Chain Captain, the M5Stack CoreP4X and the Portenta H7 have them";
         }
     },
     CAMERA("MCU.getCamera") {

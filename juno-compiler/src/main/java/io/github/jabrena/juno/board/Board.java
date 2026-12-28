@@ -154,7 +154,8 @@ public enum Board {
      * M5Stack CoreP4X: an ESP32-P4, whose two cores are RISC-V, with 32 MB of PSRAM. It runs GPIO, delays, USB serial,
      * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured
      * concurrency on both cores. Its touch display, speaker, two microphones, battery, IMU, real-time clock and microSD
-     * socket go through M5Unified. The ESP32-P4 has no radio, so the board alone has no network.
+     * socket go through M5Unified. The ESP32-P4 has no radio, so the board alone has no network: Wi-Fi comes
+     * from the Stamp-AddOn C6, and only a program that uses it may use the network. The C6's Bluetooth LE is not wired.
      */
     M5_CORE_P4X("io/github/jabrena/juno/annotations/M5StackCoreP4xBoard", "m5stack-core-p4x", "M5Stack CoreP4X",
             "m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB", ArduinoCore.M5STACK_ESP32_P4,
@@ -166,8 +167,14 @@ public enum Board {
                     Capability.DOUBLE_MATH, Capability.WATCHDOG, Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
                     Capability.DISPLAY, Capability.M5_DISPLAY, Capability.TOUCH_SCREEN, Capability.M5_AUDIO,
                     Capability.M5_MICROPHONE, Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C,
-                    Capability.ONBOARD_IMU, Capability.ONBOARD_RTC, Capability.ONBOARD_SD_CARD),
+                    Capability.ONBOARD_IMU, Capability.ONBOARD_RTC, Capability.ONBOARD_SD_CARD,
+                    Capability.STAMP_ADD_ON_C6, Capability.OTA),
             OptionalInt.of(50));
+
+    /** What the CoreP4X can also do in a program that uses the Stamp-AddOn C6: see {@link #supportsWithAddOn}. */
+    private static final Set<Capability> STAMP_ADD_ON_C6_CAPABILITIES = Set.copyOf(EnumSet.of(Capability.WIFI,
+            Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JDK_HTTP_CLIENT,
+            Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS));
 
     private final String apiClassName;
     private final String id;
@@ -254,13 +261,13 @@ public enum Board {
     /** The compiler's current, explicitly classified TLS properties for this board. */
     public TlsCapabilities tlsCapabilities() {
         return switch (this) {
-            case UNO_R3, UNO_Q, M5_CORE_P4X -> TlsCapabilities.unavailable();
+            case UNO_R3, UNO_Q -> TlsCapabilities.unavailable();
             case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED, TlsCapabilities.ClientCertificates.UNKNOWN,
                     "wifis3-native", "unknown");
-            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, M5_CHAIN_CAPTAIN, LILYGO_T_DISPLAY_S3 -> new TlsCapabilities("ESP32 TLS client",
+            case NANO_ESP32, AI_THINKER_ESP32_CAM, M5_CARDPUTER, M5_CHAIN_CAPTAIN, LILYGO_T_DISPLAY_S3, M5_CORE_P4X -> new TlsCapabilities("ESP32 TLS client",
                     TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED,
@@ -304,6 +311,15 @@ public enum Board {
 
     public boolean supports(Capability capability) {
         return capabilities.contains(capability);
+    }
+
+    /**
+     * Whether this board provides {@code capability} by itself or through its radio add-on, the CoreP4X's Stamp-AddOn
+     * C6. The linker only counts the add-on in a program that uses it.
+     */
+    public boolean supportsWithAddOn(Capability capability) {
+        return supports(capability)
+                || (supports(Capability.STAMP_ADD_ON_C6) && STAMP_ADD_ON_C6_CAPABILITIES.contains(capability));
     }
 
     /** The GPIO the onboard microSD socket's chip select is wired to, or empty for a board without that socket. */

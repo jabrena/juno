@@ -66,6 +66,8 @@ class BoardTest {
                 arguments(Board.M5_CORE_P4X, Capability.M5_KEYBOARD, false),
                 arguments(Board.M5_CORE_P4X, Capability.EXTERNAL_ARRAYS, true),
                 arguments(Board.M5_CORE_P4X, Capability.STRUCTURED_CONCURRENCY, true),
+                arguments(Board.M5_CORE_P4X, Capability.STAMP_ADD_ON_C6, true),
+                arguments(Board.M5_CHAIN_CAPTAIN, Capability.STAMP_ADD_ON_C6, false),
                 arguments(Board.M5_CORE_P4X, Capability.WIFI, false),
                 arguments(Board.M5_CORE_P4X, Capability.ONBOARD_WIFI, false),
                 arguments(Board.M5_CORE_P4X, Capability.BLUETOOTH_LE, false),
@@ -973,7 +975,7 @@ class BoardTest {
     }
 
     @Test
-    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, onboard IMU and RTC, its IMU, PSRAM and external arrays, the TLS server, a built-in USB host and the Bluetooth keyboard")
+    @DisplayName("The UNO R4 WiFi supports every general capability except Cardputer hardware, onboard IMU and RTC, its IMU, PSRAM and external arrays, the TLS server, a built-in USB host, the Stamp-AddOn C6 and the Bluetooth keyboard")
     void shouldSupportEveryGeneralCapabilityOnTheUnoR4WiFi() {
         // When & Then
         assertThat(Capability.values()).filteredOn(capability -> capability != Capability.M5_DISPLAY
@@ -988,6 +990,7 @@ class BoardTest {
                         && capability != Capability.EXTERNAL_ARRAYS
                         && capability != Capability.ONBOARD_SD_CARD
                         && capability != Capability.USB_HOST
+                        && capability != Capability.STAMP_ADD_ON_C6
                         && capability != Capability.BLUETOOTH_HID
                         && capability != Capability.BLUETOOTH_ADVERTISING
                         && capability != Capability.OTA)

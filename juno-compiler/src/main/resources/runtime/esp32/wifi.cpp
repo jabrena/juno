@@ -18,7 +18,7 @@ static int32_t juno_wifi_band(int32_t channel) {
 
 // The core refuses to scan (WIFI_SCAN_FAILED, -2) while the station is still retrying a join, so a board that is not
 // connected first stops that attempt; begin() starts a new one after its scan.
-extern "C" int32_t juno_wifi_scan_networks() {
+extern "C" int32_t juno_wifi_scan_networks() {${JUNO_WIFI_SCAN_GUARD}
   if (WiFi.status() != WL_CONNECTED) {
     WiFi.disconnect();
   }
@@ -102,13 +102,13 @@ static void juno_wifi_listen_for(const char* ssid) {
   juno_wifi_ssid_missing = true;
 }
 
-extern "C" void juno_wifi_begin(const char* ssid, const char* password) {
+extern "C" void juno_wifi_begin(const char* ssid, const char* password) {${JUNO_WIFI_BEGIN_GUARD}
   juno_wifi_listen_for(ssid);
   WiFi.begin(ssid, password);
 }
 
 // The access point runs in the core's softAP mode; WPA2 needs a passphrase of 8+ characters, so an empty one opens it.
-extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {
+extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {${JUNO_WIFI_BEGIN_GUARD}
   juno_wifi_ssid_missing = false;
   if (password != nullptr && password[0] != '\0') {
     WiFi.softAP(ssid, password);
@@ -118,7 +118,7 @@ extern "C" void juno_wifi_begin_ap(const char* ssid, const char* password) {
 }
 
 // 7 is Wifi.STATUS_AP_LISTENING: the station is not connected but the access point is up.
-extern "C" int32_t juno_wifi_status() {
+extern "C" int32_t juno_wifi_status() {${JUNO_WIFI_STATUS_GUARD}
   if (WiFi.status() != WL_CONNECTED && juno_wifi_ssid_missing) {
     return 1;
   }

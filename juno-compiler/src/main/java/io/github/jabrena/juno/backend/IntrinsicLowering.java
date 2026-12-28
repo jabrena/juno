@@ -956,6 +956,7 @@ public final class IntrinsicLowering {
                 List.of(arg(0)), ShimFeature.M5_DEVICE, ShimFeature.M5_STEREO_MICROPHONE);
         shim(Intrinsic.M5_STEREO_MICROPHONE_RECORD, "juno_m5_stereo_microphone_record", Result.WORD,
                 List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.M5_DEVICE, ShimFeature.M5_STEREO_MICROPHONE);
+        shim(Intrinsic.STAMP_ADD_ON_C6_BEGIN, "juno_stamp_add_on_c6_begin", Result.WORD, List.of(), ShimFeature.WIFI);
         shim(Intrinsic.M5_TOUCH_SAMPLE, "juno_m5_touch_sample", Result.WORD, List.of(), ShimFeature.M5_DEVICE,
                 ShimFeature.M5_TOUCH);
         shim(Intrinsic.M5_TOUCH_X, "juno_m5_touch_x", Result.WORD, List.of(arg(0)), ShimFeature.M5_DEVICE,
