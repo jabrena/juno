@@ -20,6 +20,10 @@ public enum ShimFeature {
     M5_AUDIO,
     /** The Chain Captain's onboard microphone. */
     M5_MICROPHONE,
+    /** The CoreP4X's two microphones, captured together. */
+    M5_STEREO_MICROPHONE,
+    /** The CoreP4X's touch panel. */
+    M5_TOUCH,
     /** The Chain Captain's PMIC-managed power button. */
     M5_BUTTON,
     /** The M5Stack Cardputer's built-in battery. */

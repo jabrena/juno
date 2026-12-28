@@ -948,6 +948,20 @@ public final class IntrinsicLowering {
                 ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
         shim(Intrinsic.M5_MICROPHONE_RECORD, "juno_m5_microphone_record", Result.WORD,
                 List.of(arg(0), arg(1), arg(2)), ShimFeature.M5_DEVICE, ShimFeature.M5_MICROPHONE);
+        shim(Intrinsic.M5_STEREO_MICROPHONE_BEGIN, "juno_m5_stereo_microphone_begin", Result.WORD, List.of(arg(0)),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_STEREO_MICROPHONE);
+        shim(Intrinsic.M5_STEREO_MICROPHONE_END, "juno_m5_stereo_microphone_end", Result.NONE, List.of(arg(0)),
+                ShimFeature.M5_DEVICE, ShimFeature.M5_STEREO_MICROPHONE);
+        shim(Intrinsic.M5_STEREO_MICROPHONE_IS_RECORDING, "juno_m5_stereo_microphone_is_recording", Result.WORD,
+                List.of(arg(0)), ShimFeature.M5_DEVICE, ShimFeature.M5_STEREO_MICROPHONE);
+        shim(Intrinsic.M5_STEREO_MICROPHONE_RECORD, "juno_m5_stereo_microphone_record", Result.WORD,
+                List.of(arg(0), arg(1), arg(2), arg(3)), ShimFeature.M5_DEVICE, ShimFeature.M5_STEREO_MICROPHONE);
+        shim(Intrinsic.M5_TOUCH_SAMPLE, "juno_m5_touch_sample", Result.WORD, List.of(), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_TOUCH);
+        shim(Intrinsic.M5_TOUCH_X, "juno_m5_touch_x", Result.WORD, List.of(arg(0)), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_TOUCH);
+        shim(Intrinsic.M5_TOUCH_Y, "juno_m5_touch_y", Result.WORD, List.of(arg(0)), ShimFeature.M5_DEVICE,
+                ShimFeature.M5_TOUCH);
         shim(Intrinsic.M5_BATTERY_LEVEL_PERCENT, "juno_m5_battery_level_percent", Result.WORD, List.of(),
                 ShimFeature.M5_DEVICE, ShimFeature.M5_BATTERY);
         shim(Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, "juno_m5_battery_voltage_millivolts", Result.WORD, List.of(),

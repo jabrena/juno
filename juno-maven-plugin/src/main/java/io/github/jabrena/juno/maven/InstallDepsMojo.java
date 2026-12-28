@@ -23,11 +23,13 @@ public final class InstallDepsMojo extends AbstractArduinoMojo {
      * {@code RemotePoweredUpHub} (e.g. {@code LegoTrain}), {@code ESP_SSLClient} for
      * {@code Smtp}'s {@code STARTTLS} upgrade, {@code Servo} for {@code Servo}-driven examples,
      * {@code SdFat} for long-file-name-capable removable-storage examples, and the M5Stack display libraries used by
-     * the Cardputer and Chain Captain.
+     * the Cardputer, Chain Captain and CoreP4X. {@code M5Unified} and {@code M5GFX} are pinned together, because each
+     * {@code M5Unified} release only compiles with the {@code M5GFX} it was written for.
      * Update this list whenever a new example starts needing another one.
      */
     private static final List<String> OPTIONAL_LIBRARIES = List.of(
-            "Mouse", "ArduinoBLE", "ESP_SSLClient", "Servo", "SdFat", "M5Cardputer@1.1.1", "M5Unified", "M5GFX@0.2.31");
+            "Mouse", "ArduinoBLE", "ESP_SSLClient", "Servo", "SdFat", "M5Cardputer@1.1.1", "M5Unified@0.3.0",
+            "M5GFX@0.3.0");
 
     /** The arduino-cli platform backing the Renesas UNO targets. */
     private static final String CORE_PLATFORM = "arduino:renesas_uno";

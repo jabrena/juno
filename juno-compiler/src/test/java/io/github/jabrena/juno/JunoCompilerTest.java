@@ -855,6 +855,114 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Records with both CoreP4X microphones and stops them together for the speaker")
+        void shouldCompileCoreP4xStereoMicrophones() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreStereo {
+                        public static void main(String[] args) {
+                            var microphones = MCU.getMicrophones();
+                            short[] left = new short[16];
+                            short[] right = new short[16];
+                            microphones[0].record(left, left.length, 8000);
+                            microphones[1].record(right, right.length, 8000);
+                            microphones[1].end();
+                            MCU.getAudio().play(left, left.length, 8000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreStereo", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreStereo");
+
+            assertThat(result.assembly()).contains("juno_m5_stereo_microphone_record", "juno_m5_stereo_microphone_end")
+                    .doesNotContain("juno_m5_microphone_record");
+            // Playing a sound must stop the capture task as well as M5Unified's microphone.
+            assertThat(result.runtimeShim()).contains("#include <M5Unified.h>")
+                    .containsSubsequence("static void juno_m5_audio_release_microphone()",
+                            "juno_m5_stereo_microphone_stop();", "juno_m5_audio_tone")
+                    .doesNotContain("M5Cardputer");
+        }
+
+        @Test
+        @DisplayName("Compiles the CoreP4X display and touch panel through M5Unified")
+        void shouldCompileCoreP4xDisplayAndTouch() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreTouch {
+                        public static void main(String[] args) {
+                            var touch = MCU.getTouchScreen();
+                            if (touch.readTouch()) {
+                                MCU.getDisplay().fillRect(touch.touchX(1), touch.touchY(1), 4, 4, 0);
+                            }
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreTouch", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreTouch");
+
+            assertThat(result.assembly()).contains("juno_m5_touch_sample", "juno_m5_touch_x", "juno_m5_display_fill_rect");
+            assertThat(result.runtimeShim()).contains("M5.Display.getTouch(", "M5.begin(M5.config())")
+                    .doesNotContain("M5Cardputer", "Keyboard");
+        }
+
+        @Test
+        @DisplayName("Starts the M5 device before mounting the CoreP4X SD card, whose power it switches")
+        void shouldPowerTheCoreP4xSdSocket() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreCard {
+                        public static void main(String[] args) {
+                            MCU.getSdCard().begin();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreCard", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreCard");
+
+            assertThat(result.runtimeShim()).containsSubsequence("#include <M5Unified.h>",
+                    "static void juno_m5_begin(bool keyboard)", "juno_m5_begin(false);\n    if (!SPI.begin()) return false;",
+                    "spi_ll_set_clk_source(&GPSPI2, SPI_CLK_SRC_XTAL)",
+                    "if (juno_core_p4x_sd_begin(juno_sd, chipSelectPin)) return 1;");
+        }
+
+        @Test
+        @DisplayName("Rejects MCU.getTouchScreen on a board without a touch panel")
+        void shouldRejectTouchWithoutAPanel() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(M5StackChainCaptainBoard.class)
+                    public final class CaptainTouch {
+                        public static void main(String[] args) {
+                            MCU.getTouchScreen().readTouch();
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CaptainTouch", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CaptainTouch"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("M5Stack Chain Captain has no onboard touch panel for MCU.getTouchScreen");
+        }
+
+        @Test
         @DisplayName("Compiles Lilygo GPIO buttons without M5Unified power-button helpers")
         void shouldCompileLilygoGpioButtonsWithoutM5Helpers() throws Exception {
             String source = """

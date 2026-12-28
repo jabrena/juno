@@ -33,6 +33,7 @@ final class CapabilityRequirements {
             Map.entry("Lio/github/jabrena/juno/hardware/keyboard/Keyboard;", Capability.M5_KEYBOARD),
             Map.entry("Lio/github/jabrena/juno/hardware/audio/Audio;", Capability.M5_AUDIO),
             Map.entry("[Lio/github/jabrena/juno/hardware/audio/Microphone;", Capability.M5_MICROPHONE),
+            Map.entry("Lio/github/jabrena/juno/hardware/touch/MultiTouchScreen;", Capability.TOUCH_SCREEN),
             Map.entry("Lio/github/jabrena/juno/hardware/power/Battery;", Capability.M5_BATTERY),
             Map.entry("Lio/github/jabrena/juno/robotics/Accelerometer;", Capability.ONBOARD_IMU),
             Map.entry("Lio/github/jabrena/juno/robotics/Gyroscope;", Capability.ONBOARD_IMU),
@@ -77,7 +78,10 @@ final class CapabilityRequirements {
         require(required, Capability.M5_AUDIO, Intrinsic.M5_AUDIO_SET_VOLUME, Intrinsic.M5_AUDIO_STOP,
                 Intrinsic.M5_AUDIO_TONE, Intrinsic.M5_AUDIO_PLAY, Intrinsic.M5_AUDIO_IS_PLAYING);
         require(required, Capability.M5_MICROPHONE, Intrinsic.M5_MICROPHONE_BEGIN, Intrinsic.M5_MICROPHONE_END,
-                Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD);
+                Intrinsic.M5_MICROPHONE_IS_RECORDING, Intrinsic.M5_MICROPHONE_RECORD,
+                Intrinsic.M5_STEREO_MICROPHONE_BEGIN, Intrinsic.M5_STEREO_MICROPHONE_END,
+                Intrinsic.M5_STEREO_MICROPHONE_IS_RECORDING, Intrinsic.M5_STEREO_MICROPHONE_RECORD);
+        require(required, Capability.TOUCH_SCREEN, Intrinsic.M5_TOUCH_SAMPLE, Intrinsic.M5_TOUCH_X, Intrinsic.M5_TOUCH_Y);
         require(required, Capability.M5_BATTERY, Intrinsic.M5_BATTERY_LEVEL_PERCENT,
                 Intrinsic.M5_BATTERY_VOLTAGE_MILLIVOLTS, Intrinsic.M5_BATTERY_IS_CHARGING);
         require(required, Capability.ONBOARD_RTC, Intrinsic.M5_RTC_NOW, Intrinsic.M5_RTC_SET);

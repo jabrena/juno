@@ -58,11 +58,11 @@ RUN arduino-cli lib install Mouse
 # Libraries the generated shims include for the Servo, SdCard and Bluetooth LE APIs.
 RUN arduino-cli lib install Servo SdFat ArduinoBLE
 
-# The Cardputer facade uses its official library for the built-in display and keyboard. Pin M5GFX after resolving
-# dependencies because 0.2.34 does not compile with the current M5Stack ESP32 core, while 0.2.31 satisfies
-# M5Unified's declared >=0.2.31 requirement.
+# The M5Stack boards use the official libraries for the built-in display and keyboard. Pin M5Unified and M5GFX together,
+# after resolving M5Cardputer's dependencies: each M5Unified release only compiles with the M5GFX it was written for.
 RUN arduino-cli lib install M5Cardputer@1.1.1 \
-    && arduino-cli lib install M5GFX@0.2.31
+    && arduino-cli lib install M5Unified@0.3.0 \
+    && arduino-cli lib install M5GFX@0.3.0
 
 # The UNO R3 reaches the retired shield's HDG104 module through the legacy WiFi library.
 RUN arduino-cli lib install WiFi@1.2.7

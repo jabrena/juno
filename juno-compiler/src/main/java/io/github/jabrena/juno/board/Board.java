@@ -153,8 +153,8 @@ public enum Board {
     /**
      * M5Stack CoreP4X: an ESP32-P4, whose two cores are RISC-V, with 32 MB of PSRAM. It runs GPIO, delays, USB serial,
      * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured
-     * concurrency on both cores. The ESP32-P4 has no radio, so the board alone has no network; its display, audio,
-     * sensors and SD card are not wired yet.
+     * concurrency on both cores. Its touch display, speaker, two microphones, battery, IMU, real-time clock and microSD
+     * socket go through M5Unified. The ESP32-P4 has no radio, so the board alone has no network.
      */
     M5_CORE_P4X("io/github/jabrena/juno/annotations/M5StackCoreP4xBoard", "m5stack-core-p4x", "M5Stack CoreP4X",
             "m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB", ArduinoCore.M5STACK_ESP32_P4,
@@ -163,7 +163,11 @@ public enum Board {
                     OptionalInt.of(32 * 1024 * 1024)),
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
                     Capability.JSON, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS,
-                    Capability.DOUBLE_MATH, Capability.WATCHDOG, Capability.PSRAM, Capability.EXTERNAL_ARRAYS));
+                    Capability.DOUBLE_MATH, Capability.WATCHDOG, Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
+                    Capability.DISPLAY, Capability.M5_DISPLAY, Capability.TOUCH_SCREEN, Capability.M5_AUDIO,
+                    Capability.M5_MICROPHONE, Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C,
+                    Capability.ONBOARD_IMU, Capability.ONBOARD_RTC, Capability.ONBOARD_SD_CARD),
+            OptionalInt.of(50));
 
     private final String apiClassName;
     private final String id;

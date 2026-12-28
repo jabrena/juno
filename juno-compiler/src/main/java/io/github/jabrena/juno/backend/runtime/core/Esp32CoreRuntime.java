@@ -231,7 +231,13 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public boolean usesM5Unified() {
-        return core == ArduinoCore.M5STACK_CHAIN_CAPTAIN;
+        return core == ArduinoCore.M5STACK_CHAIN_CAPTAIN || core == ArduinoCore.M5STACK_ESP32_P4;
+    }
+
+    /** The CoreP4X powers its SD socket through an I/O expander that M5Unified switches on. */
+    @Override
+    public boolean sdCardNeedsM5Device() {
+        return core == ArduinoCore.M5STACK_ESP32_P4;
     }
 
     /**
@@ -554,6 +560,10 @@ final class Esp32CoreRuntime implements CoreRuntime {
                     "static SPIClass juno_sd_spi(VSPI);",
                     "juno_sd_spi.begin(14, 2, 15, chipSelectPin), juno_sd.begin(SdSpiConfig(chipSelectPin, SHARED_SPI, "
                             + "SD_SCK_MHZ(20), &juno_sd_spi))");
+        }
+        if (sdCardNeedsM5Device()) {
+            return shimLibraries.sdHelpers(openFiles, entries, keyBytes, valueBytes, lineBytes,
+                    runtimeSource.load("esp32/core-p4x-sd-spi.cpp"), "juno_core_p4x_sd_begin(juno_sd, chipSelectPin)");
         }
         return shimLibraries.sdHelpers(openFiles, entries, keyBytes, valueBytes, lineBytes,
                 "", "juno_sd.begin(juno_nano_pin(chipSelectPin))");

@@ -62,20 +62,27 @@ public enum Capability {
             return board.displayName() + " has no onboard microphone support";
         }
     },
+    /** {@code MCU.getTouchScreen()}: the CoreP4X's capacitive panel. */
+    TOUCH_SCREEN("MCU.getTouchScreen") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " has no onboard touch panel for MCU.getTouchScreen";
+        }
+    },
     M5_BATTERY("MCU.getBattery") {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + " has no M5Stack Cardputer battery";
         }
     },
-    /** {@code MCU.getAccelerometer()} and {@code MCU.getGyroscope()}: the Chain Captain's BMI270. */
+    /** {@code MCU.getAccelerometer()} and {@code MCU.getGyroscope()}: the Chain Captain's and the CoreP4X's. */
     ONBOARD_IMU("MCU.getAccelerometer") {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + " has no onboard IMU for MCU.getAccelerometer or MCU.getGyroscope";
         }
     },
-    /** {@code MCU.getRtc()}: the Chain Captain's RX8130. */
+    /** {@code MCU.getRtc()}: the RX8130 of the Chain Captain and the CoreP4X. */
     ONBOARD_RTC("MCU.getRtc") {
         @Override
         public String unsupportedReason(Board board) {
