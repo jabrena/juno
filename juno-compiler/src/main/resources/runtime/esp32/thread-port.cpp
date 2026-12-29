@@ -117,9 +117,9 @@ static void juno_esp32_wait_parked(TaskHandle_t task) {
   while (eTaskGetState(task) != eBlocked) taskYIELD();
 }
 
-// The FPU's registers are saved lazily, into a save area at the top of the task's stack: the carrier's. Touching the
-// FPU here makes FreeRTOS save the carrier thread's registers into its own image before that image is copied, so a
-// thawed thread never inherits another one's.
+// The FPU's registers are saved lazily, into a save area on the task's stack, the carrier: at its top on Xtensa, at its
+// lowest addresses on RISC-V (see juno_esp32_low_bytes). Touching the FPU here makes FreeRTOS save the carrier
+// thread's registers into its own image before that image is copied, so a thawed thread never inherits another one's.
 __attribute__((noinline)) static void juno_esp32_take_fpu() {
   volatile float value = 1.0f;
   value = value * 1.5f;
@@ -139,22 +139,45 @@ static void juno_chunk_reserve(uint32_t slot, uint32_t bytes) {
   after.chunkCapacity = capacity;
 }
 
-// Copies a parked slot's part of the carrier, from the stack pointer FreeRTOS saved up to the top, into its chunk.
+// The bytes at the carrier's low end that belong to the parked task on it. On RISC-V, FreeRTOS keeps the registers of
+// the FPU and the hardware loops in save areas there, allocated the first time they are saved, and moves the task's
+// stack limit up past them; the words above the limit are the pattern its overflow check reads at every switch. Both
+// differ from task to task, so a thread left with another one's low end had its pattern overwritten by that thread's
+// registers, which FreeRTOS reported as a stack overflow. Xtensa keeps nothing there and its limit never moves.
+static uint32_t juno_esp32_low_bytes(TaskHandle_t task) {
+#ifdef __riscv
+  static constexpr uint32_t JUNO_OVERFLOW_PATTERN_BYTES = 32u;
+  return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pxTaskGetStackStart(task))
+      - reinterpret_cast<uintptr_t>(juno_esp32_carrier)) + JUNO_OVERFLOW_PATTERN_BYTES;
+#else
+  static_cast<void>(task);
+  return 0u;
+#endif
+}
+
+// Copies a parked slot's part of the carrier into its chunk: its low end, then its frames, from the stack pointer
+// FreeRTOS saved up to the top.
 static void juno_freeze(uint32_t slot) {
   juno_port_state(slot).savedSp = juno_esp32_saved_sp(juno_port_state(slot).task);
-  uint32_t bytes = juno_carrier_top() - juno_port_state(slot).savedSp;
+  uint32_t low = juno_esp32_low_bytes(juno_port_state(slot).task);
+  uint32_t frames = juno_carrier_top() - juno_port_state(slot).savedSp;
+  uint32_t bytes = low + frames;
   juno_chunk_reserve(slot, bytes);
   JunoPortSlot& state = juno_port_state(slot);
-  __builtin_memcpy(state.chunk, reinterpret_cast<const void*>(static_cast<uintptr_t>(state.savedSp)), bytes);
+  __builtin_memcpy(state.chunk, juno_esp32_carrier, low);
+  __builtin_memcpy(state.chunk + low, reinterpret_cast<const void*>(static_cast<uintptr_t>(state.savedSp)), frames);
   state.chunkUsed = bytes;
   juno_frozen_bytes += bytes;
   if (bytes > juno_frozen_peak) juno_frozen_peak = bytes;
 }
 
-// Copies the slot's frames from its chunk back onto the carrier, at the addresses they were taken from.
+// Copies the slot's low end and frames from its chunk back onto the carrier, at the addresses they were taken from.
 static void juno_thaw(uint32_t slot) {
   JunoPortSlot& state = juno_port_state(slot);
-  __builtin_memcpy(reinterpret_cast<void*>(static_cast<uintptr_t>(state.savedSp)), state.chunk, state.chunkUsed);
+  uint32_t low = juno_esp32_low_bytes(state.task);
+  __builtin_memcpy(juno_esp32_carrier, state.chunk, low);
+  __builtin_memcpy(reinterpret_cast<void*>(static_cast<uintptr_t>(state.savedSp)), state.chunk + low,
+                   state.chunkUsed - low);
 }
 
 // Starts a thread's task on the carrier, which must hold no other thread's frames: FreeRTOS fills the stack and lays
