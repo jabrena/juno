@@ -40,8 +40,8 @@ does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno
 | Onboard LED matrix | ✓ | 13 × 8 through `MCU.getDisplay()`, a monochrome `Display`; the UNO R4 WiFi's is 12 × 8. | The board |
 | Locks, `StructuredTaskScope`, `ScopedValue` | ✓ | | The build |
 | `BigInteger`, `BigDecimal`, `MathContext`, JSON | ✓ | | The build |
-| `SdCard` | ✓ | On a shield's microSD slot. | The build |
-| TFT Touch Shield | ✓ | Draws through Zephyr's raw GPIO port API. | The build |
+| `SdCard` | ✓ | On a shield's microSD slot. | The board |
+| TFT Touch Shield | ✓ | Draws through Zephyr's raw GPIO port API; touch works too. | The board |
 | Wi-Fi, `java.net.http`, HTTP server, UDP, email | — | Planned, through the Linux side. | |
 | Bluetooth LE | — | Planned, through the Linux side. | |
 | `SecretStore` | — | The board has no store Juno can use. | |
