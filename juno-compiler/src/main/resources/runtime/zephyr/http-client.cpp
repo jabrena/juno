@@ -45,11 +45,6 @@ static uint32_t juno_bridge_open(const JunoBridgeConnector& wanted) {
   return connected ? connection : 0u;
 }
 
-static void juno_bridge_close(uint32_t connection) {
-  String message = "";
-  if (connection != 0u) Bridge.call("tcp/close", connection).result(message);
-}
-
 static void juno_bridge_connector_loop(void* argument, void*, void*) {
   auto* connector = static_cast<JunoBridgeConnector*>(argument);
   while (true) {

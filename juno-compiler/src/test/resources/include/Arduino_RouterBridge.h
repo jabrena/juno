@@ -4,10 +4,16 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <vector>
 #include "ArduinoBLE.h"
 #include "WiFiUdp.h"
 
 #define UPDATE_THREAD_PRIORITY 5
+
+namespace MsgPack {
+template <typename Element>
+using arr_t = std::vector<Element>;
+}
 
 struct RpcCall {
   template <typename Result>
@@ -53,8 +59,8 @@ class BridgeTCPClient : public BridgeTCPClientBase {
   explicit BridgeTCPClient(BridgeClass&) {}
 };
 
-template <size_t BufferSize>
-class BridgeUDP : public WiFiUDP {
- public:
-  explicit BridgeUDP(BridgeClass&) {}
+struct BridgeUdpMeta {
+  String host;
+  uint16_t port = 0;
+  uint16_t size = 0;
 };

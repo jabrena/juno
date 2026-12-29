@@ -519,7 +519,7 @@ class CoreRuntimeTest {
     }
 
     @Test
-    @DisplayName("The Zephyr core accepts HTTP clients on a thread of its own, since the router answers only once one comes")
+    @DisplayName("The Zephyr core accepts HTTP clients on its own thread, and only once a connection is queued")
     void shouldAcceptHttpClientsOnAThreadOfItsOwnOnZephyr() {
         // Given
         CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
@@ -527,7 +527,19 @@ class CoreRuntimeTest {
         // When & Then
         assertThat(runtime.httpServerTransport())
                 .contains("class JunoTcpClient", "K_THREAD_STACK_DEFINE(juno_http_acceptor_stack", "tcp/accept",
-                        "bool hasClient() const", "juno_bridge_remember_listener(listener)");
+                        "bool hasClient() const", "juno_bridge_remember(JUNO_KEPT_LISTENER, listener)", "if (!ownQueued && !queueOwn())");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core's UDP sockets remember their numbers, each in its own slot, for the next program")
+    void shouldRememberTheUdpSocketsOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.udpDeclaration())
+                .contains("juno_bridge_remember(slot, socket)", "static JunoBridgeUdp juno_udp(JUNO_KEPT_UDP);");
+        assertThat(runtime.sntpUdpDeclaration()).contains("static JunoBridgeUdp juno_sntp_udp(JUNO_KEPT_SNTP);");
     }
 
     @Test
@@ -538,7 +550,7 @@ class CoreRuntimeTest {
 
         // When & Then
         assertThat(runtime.yieldFunction())
-                .contains("void initVariant(void) {\n  juno_bridge_close_old_listener();", "tcp/closeListener",
+                .contains("void initVariant(void) {\n  juno_bridge_close_old_sockets();", "tcp/closeListener", "udp/close",
                         "ARDUINO_ROUTER_SERIAL");
     }
 

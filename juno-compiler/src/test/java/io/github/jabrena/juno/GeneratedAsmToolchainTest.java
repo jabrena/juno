@@ -958,21 +958,22 @@ class GeneratedAsmToolchainTest {
         syntaxCheckCpp(compiler, shim);
     }
 
-    @Test
-    @DisplayName("Portable UDP shims are valid C++ on the UNO R4 WiFi")
-    void shouldCompilePortableUdpShimsOnTheUnoR4Wifi() throws Exception {
+    @ParameterizedTest(name = "UDP shim is valid C++ for {0}")
+    @ValueSource(strings = {"ArduinoUnoR4WiFiBoard", "ArduinoUnoQBoard"})
+    @DisplayName("Portable UDP shims are valid C++")
+    void shouldCompilePortableUdpShimsWithACppCompiler(String board) throws Exception {
         // Given
         String compiler = availableCppCompiler();
         Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
         String source = """
                 package demo;
-                import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
+                import io.github.jabrena.juno.annotations.${BOARD};
                 import io.github.jabrena.juno.annotations.Board;
                 import java.io.IOException;
                 import java.net.DatagramPacket;
                 import java.net.DatagramSocket;
                 import java.net.InetAddress;
-                @Board(ArduinoUnoR4WiFiBoard.class)
+                @Board(${BOARD}.class)
                 public final class AsmUdp {
                     public static void main(String[] args) {
                         byte[] payload = new byte[12];
@@ -989,19 +990,16 @@ class GeneratedAsmToolchainTest {
                         }
                     }
                 }
-                """;
+                """.replace("${BOARD}", board);
         CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmUdp", source);
-        List<Path> classpath = CompilerTestSupport.classpath(temporaryDirectory);
-        JunoCompiler juno = new JunoCompiler();
 
         // When
-        CompilationResult r4 = juno.compile(classpath, "demo.AsmUdp", false,
-                Optional.of(Board.UNO_R4_WIFI.id()));
-        Path r4Shim = temporaryDirectory.resolve("AsmUdpR4Shim.cpp");
-        Files.writeString(r4Shim, r4.runtimeShim(), StandardCharsets.UTF_8);
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.AsmUdp");
+        Path shim = temporaryDirectory.resolve("AsmUdpShim.cpp");
+        Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
 
         // Then
-        syntaxCheckCpp(compiler, r4Shim);
+        syntaxCheckCpp(compiler, shim);
     }
 
     @Test

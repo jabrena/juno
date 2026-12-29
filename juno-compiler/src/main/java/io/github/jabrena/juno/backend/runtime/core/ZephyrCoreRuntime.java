@@ -114,7 +114,12 @@ final class ZephyrCoreRuntime implements CoreRuntime {
 
     @Override
     public String udpDeclaration() {
-        return "static BridgeUDP<112> juno_udp(Bridge);";
+        return runtimeSource.load("zephyr/udp.cpp") + "static JunoBridgeUdp juno_udp(JUNO_KEPT_UDP);";
+    }
+
+    @Override
+    public String sntpUdpDeclaration() {
+        return runtimeSource.load("zephyr/udp.cpp") + "static JunoBridgeUdp juno_sntp_udp(JUNO_KEPT_SNTP);";
     }
 
     @Override

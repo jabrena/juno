@@ -137,9 +137,9 @@ public enum Board {
     /**
      * The UNO Q's STM32U585 (Cortex-M33) under Zephyr, beside a Linux processor Juno does not run on: GPIO, delays, USB
      * serial, the 13-column LED matrix, SPI SD cards, {@code java.math}, double-precision math, the hardware
-     * random-number generator and structured concurrency. The network is Linux's: TCP sockets, the HTTP server and
+     * random-number generator and structured concurrency. The network is Linux's: TCP and UDP sockets, the HTTP server and
      * the HTTP and HTTPS clients reach it through {@code Arduino_RouterBridge}, while Linux chooses the Wi-Fi network,
-     * so a program can neither scan nor open an access point. Linux also does the TLS handshakes. The HTTPS server, UDP
+     * so a program can neither scan nor open an access point. Linux also does the TLS handshakes. The HTTPS server
      * and Bluetooth LE are not wired yet.
      *
      * <p>The sketch is linked statically, so its code runs from flash as on every other board. The core's default,
