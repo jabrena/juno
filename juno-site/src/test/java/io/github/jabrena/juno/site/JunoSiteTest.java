@@ -214,6 +214,7 @@ class JunoSiteTest {
                 .body(containsString("images/grove/grove-oled-ssd1315.jpg"))
                 .body(containsString("images/motors/l298n-driver.png"))
                 .body(containsString("images/motors/tt-gear-motor.jpeg"))
+                .body(containsString("images/boards/m5stack-stamp-addon-c6.png"))
                 .body(containsString("BMI088 IMU"))
                 .body(containsString("L298N driver"))
                 .body(containsString("TT gear motor"));
