@@ -1,6 +1,6 @@
 #include <esp32-hal-hosted.h>
 
-// The CoreP4X's Wi-Fi add-on, an ESP32-C6 that the core reaches with ESP-Hosted over SDIO. The core's build of
+// The CoreP4X's Wi-Fi and Bluetooth LE add-on, an ESP32-C6 that the core reaches with ESP-Hosted over SDIO. The core's build of
 // ESP-Hosted restarts the board when the C6 does not answer, so it is only started once the C6 has answered a probe:
 // SDIO's CMD5, clocked by hand, which every SDIO device answers with the voltages it accepts.
 static bool juno_add_on_running = false;

@@ -8,7 +8,9 @@ package io.github.jabrena.juno.hardware.net;
  * <p>It exists only on the boards with a BLE adapter: UNO R4 WiFi
  * ({@link io.github.jabrena.juno.hardware.MCU#getBluetoothLe()}), Portenta H7, Nano ESP32, AI Thinker ESP32-CAM,
  * M5Stack Cardputer, M5Stack Chain Captain, LILYGO T-Display-S3 and Raspberry Pi Pico 2 W. The UNO R3 has none, so
- * the compiler rejects those accessor calls. Get it once, at startup, and pass it to the protocols built on it.
+ * the compiler rejects those accessor calls. The M5Stack CoreP4X only scans, through
+ * {@link io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6#getBluetoothLe()}. Get it once, at
+ * startup, and pass it to the protocols built on it.
  *
  * <p>The radio holds one connection at a time. Its messages are copied through caller-owned byte arrays, so the calls
  * allocate nothing.

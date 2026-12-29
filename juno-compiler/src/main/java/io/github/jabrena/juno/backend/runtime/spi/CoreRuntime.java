@@ -548,6 +548,11 @@ public interface CoreRuntime {
         throw new IllegalStateException("This core has no PSRAM for a language model; the linker should have rejected it");
     }
 
+    /** The code that starts a radio fitted as an add-on, before the Wi-Fi and Bluetooth LE helpers that call it. */
+    default String radioAddOnHelpers() {
+        return "";
+    }
+
     /** Core-specific headers of the BLE central. */
     default String bleIncludes() {
         return "#include <ArduinoBLE.h>\n";

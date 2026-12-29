@@ -269,6 +269,16 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return udp ? "#include <WiFi.h>\n#include <WiFiUdp.h>\n" : "#include <WiFi.h>\n";
     }
 
+    private boolean radioIsAddOn() {
+        return core == ArduinoCore.M5STACK_ESP32_P4;
+    }
+
+    /** Starts the CoreP4X's add-on, for Wi-Fi and Bluetooth LE alike. */
+    @Override
+    public String radioAddOnHelpers() {
+        return radioIsAddOn() ? runtimeSource.load("esp32/stamp-add-on-c6.cpp") : "";
+    }
+
     /**
      * Station and access-point helpers over the core's {@code WiFi} class ({@code softAP} for the access point). The
      * CoreP4X's radio is an add-on, so there each call that needs it first checks that the add-on answers; 255 is
@@ -276,8 +286,8 @@ final class Esp32CoreRuntime implements CoreRuntime {
      */
     @Override
     public String wifiHelpers() {
-        boolean addOn = core == ArduinoCore.M5STACK_ESP32_P4;
-        return (addOn ? runtimeSource.load("esp32/stamp-add-on-c6.cpp") : "") + runtimeSource.load("esp32/wifi.cpp")
+        boolean addOn = radioIsAddOn();
+        return runtimeSource.load("esp32/wifi.cpp")
                 .replace("${JUNO_WIFI_SCAN_GUARD}", addOn ? "\n  if (!juno_add_on_begin()) return -1;" : "")
                 .replace("${JUNO_WIFI_BEGIN_GUARD}", addOn ? "\n  if (!juno_add_on_begin()) return;" : "")
                 .replace("${JUNO_WIFI_STATUS_GUARD}", addOn ? "\n  if (!juno_add_on_running) return 255;" : "");
@@ -639,7 +649,8 @@ final class Esp32CoreRuntime implements CoreRuntime {
 
     @Override
     public String bleHelpers() {
-        return runtimeSource.load("esp32/ble.cpp");
+        return runtimeSource.load("esp32/ble.cpp").replace("${JUNO_BLE_BEGIN_GUARD}",
+                radioIsAddOn() ? "\n    if (!juno_add_on_begin()) return false;" : "");
     }
 
     @Override

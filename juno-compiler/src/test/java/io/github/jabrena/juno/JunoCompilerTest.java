@@ -1092,7 +1092,7 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Rejects Bluetooth LE on the CoreP4X even with the Stamp-AddOn C6")
+        @DisplayName("Rejects MCU.getBluetoothLe on the CoreP4X even with the Stamp-AddOn C6")
         void shouldRejectBluetoothThroughTheStampAddOn() throws Exception {
             String source = """
                     package demo;
@@ -1112,7 +1112,81 @@ class JunoCompilerTest {
 
             assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreBle"))
                     .isInstanceOf(CompileException.class)
-                    .hasMessageContaining("Juno only uses the Stamp-AddOn C6 for Wi-Fi");
+                    .hasMessageContaining("through new StampAddOnC6().getBluetoothLe()");
+        }
+
+        @Test
+        @DisplayName("Scans for Bluetooth LE devices through the Stamp-AddOn C6, after probing it")
+        void shouldScanForBluetoothThroughTheStampAddOn() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreBleScan {
+                        public static void main(String[] args) {
+                            new StampAddOnC6().getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreBleScan", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreBleScan");
+
+            // ESP-Hosted restarts the board when the add-on is missing, so the probe has to come first.
+            assertThat(result.runtimeShim()).containsOnlyOnce("static bool juno_add_on_begin()")
+                    .containsSubsequence("static bool juno_add_on_begin()", "if (!juno_add_on_begin()) return false;",
+                            "BLEDevice::init(")
+                    .doesNotContain("${JUNO_", "WiFi.scanNetworks(");
+        }
+
+        @Test
+        @DisplayName("Starts the Stamp-AddOn C6 with one shared helper when a program uses its Wi-Fi and Bluetooth LE")
+        void shouldShareTheStampAddOnStartBetweenItsRadios() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreRadios {
+                        public static void main(String[] args) {
+                            var addOn = new StampAddOnC6();
+                            addOn.getWifi().scanNetworks();
+                            addOn.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreRadios", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreRadios");
+
+            assertThat(result.runtimeShim()).containsOnlyOnce("static bool juno_add_on_begin()")
+                    .contains("BLEDevice::init(", "WiFi.scanNetworks(").doesNotContain("${JUNO_");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"isConnected()", "disconnect()", "advertise(new byte[4], 4)", "stopAdvertising()"})
+        @DisplayName("Rejects connecting and advertising through the Stamp-AddOn C6")
+        void shouldOnlyScanThroughTheStampAddOn(String call) throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreBleCall {
+                        public static void main(String[] args) {
+                            new StampAddOnC6().getBluetoothLe().%s;
+                        }
+                    }
+                    """.formatted(call);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreBleCall", source);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreBleCall"))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("M5Stack CoreP4X");
         }
 
         @Test
