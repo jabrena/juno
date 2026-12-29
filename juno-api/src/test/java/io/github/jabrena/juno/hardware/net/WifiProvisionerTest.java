@@ -1,6 +1,5 @@
 package io.github.jabrena.juno.hardware.net;
 
-import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
 import io.github.jabrena.juno.hardware.net.http.HttpMethod;
 import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -10,15 +9,25 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.ConnectException;
+import java.net.HttpURLConnection;
+import java.net.ServerSocket;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("Wi-Fi provisioning access point")
+@Timeout(30)
 class WifiProvisionerTest {
     private static final String FORM_BODY = "ssid=Home+Net&password=p%40ss";
     private static final int CONNECT_TIMEOUT_MS = 15_000;
@@ -49,46 +58,94 @@ class WifiProvisionerTest {
         }
     }
 
+    /** One request the phone sends. */
+    private record Request(String method, String path, String body) {
+    }
+
+    /** What the setup server answered. */
+    private record Response(int status, String contentType, String body) {
+    }
+
     private FakeWifi wifi = new FakeWifi();
+    private final List<Response> responses = new CopyOnWriteArrayList<>();
+    private Thread phone = new Thread(() -> {
+    });
 
     @BeforeEach
-    void startWithAnIdleBoard() {
+    void startWithAnIdleBoard() throws IOException {
         Wire.resetBoard();
         WifiProvisioner.clock = new DeadlineClock();
         wifi = new FakeWifi();
-        WifiProvisioner.wifi = wifi;
-        NativeHttpServer.reset();
+        WifiProvisioner.port = freePort();
+        WifiProvisioner.setupServer = null;
+        responses.clear();
         Serial.reset();
     }
 
     @Test
-    @DisplayName("Serves the setup form on port 80")
-    void shouldListenOnPort80() {
+    @DisplayName("Closes the setup server once the board has joined, so its port is free again")
+    void shouldCloseTheSetupServerOnceJoined() throws Exception {
         // Given
         wifi.joinOutcomes.add(true);
-        script(idle(), get("/"), post("/connect", FORM_BODY));
+        script(get("/"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
+        phone.join();
 
         // Then
-        assertThat(NativeHttpServer.port).isEqualTo(80);
+        assertThatThrownBy(() -> send(get("/"))).isInstanceOf(ConnectException.class);
+        try (ServerSocket next = new ServerSocket(WifiProvisioner.port)) {
+            assertThat(next.isBound()).isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("Ignores a form submitted while an earlier one is being joined")
+    void shouldIgnoreAFormSubmittedWhileJoining() {
+        // Given
+        wifi.joinOutcomes.add(true);
+        wifi.duringJoin = () -> responses.add(sendUnchecked(post("/connect", "ssid=Other&password=other")));
+        script(post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
+
+        // Then
+        assertThat(wifi.joins).containsExactly("Home Net|p@ss");
+        assertThat(responses).hasSize(2).allSatisfy(response -> assertThat(response.body()).contains("Connecting..."));
+    }
+
+    @Test
+    @DisplayName("Answers an empty list when the scan found no network")
+    void shouldAnswerAnEmptyNetworkList() {
+        // Given
+        wifi.joinOutcomes.add(true);
+        script(get("/networks"), post("/connect", FORM_BODY));
+
+        // When
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
+
+        // Then
+        assertThat(responses.get(0)).isEqualTo(new Response(200, "text/plain", ""));
     }
 
     @Test
     @DisplayName("Serves the Wi-Fi setup form at the root path")
-    void shouldServeTheSetupFormAtTheRootPath() {
+    void shouldServeTheSetupFormAtTheRootPath() throws IOException {
         // Given
         wifi.joinOutcomes.add(true);
-        script(idle(), get("/"), post("/connect", FORM_BODY));
+        script(get("/"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
-        assertThat(NativeHttpServer.responses.get(0).body())
-                .isEqualTo("resource:/io/github/jabrena/juno/hardware/net/wifi-setup.html");
-        assertThat(NativeHttpServer.responses.get(0).contentType()).isEqualTo("text/html");
+        assertThat(responses.get(0).status()).isEqualTo(200);
+        try (var page = WifiProvisioner.class.getResourceAsStream("/io/github/jabrena/juno/hardware/net/wifi-setup.html")) {
+            assertThat(responses.get(0).body()).isEqualTo(new String(page.readAllBytes(), StandardCharsets.ISO_8859_1));
+        }
+        assertThat(responses.get(0).contentType()).isEqualTo("text/html");
     }
 
     @Test
@@ -119,12 +176,12 @@ class WifiProvisionerTest {
         script(get("/networks"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.scans).isEqualTo(1);
-        assertThat(NativeHttpServer.responses.get(0).contentType()).isEqualTo("text/plain");
-        assertThat(NativeHttpServer.responses.get(0).body())
+        assertThat(responses.get(0).contentType()).isEqualTo("text/plain");
+        assertThat(responses.get(0).body())
                 .isEqualTo("Home Net\nOffice\n" + new String("Café".getBytes(StandardCharsets.UTF_8),
                         StandardCharsets.ISO_8859_1) + "\n");
     }
@@ -133,7 +190,7 @@ class WifiProvisionerTest {
     @DisplayName("Scans before the access point opens, so joined phones are not interrupted")
     void shouldScanBeforeOpeningTheAccessPoint() {
         // When
-        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", new int[4]);
+        WifiProvisioner.openAccessPoint(wifi, "Juno-Setup", "juno1234", new int[4]);
 
         // Then
         assertThat(wifi.scans).isEqualTo(1);
@@ -146,13 +203,13 @@ class WifiProvisionerTest {
     void shouldAnswerTheConnectRequestWhileJoiningTheNetwork() {
         // Given
         wifi.joinOutcomes.add(true);
-        script(idle(), get("/"), post("/connect", FORM_BODY));
+        script(get("/"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
-        assertThat(NativeHttpServer.responses.get(1).body()).contains("Connecting...");
+        assertThat(responses.get(1).body()).contains("Connecting...");
     }
 
     @Test
@@ -160,10 +217,10 @@ class WifiProvisionerTest {
     void shouldJoinTheNetworkWithTheDecodedCredentials() {
         // Given
         wifi.joinOutcomes.add(true);
-        script(idle(), get("/"), post("/connect", FORM_BODY));
+        script(get("/"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).containsExactly("Home Net|p@ss");
@@ -174,10 +231,10 @@ class WifiProvisionerTest {
     void shouldOpenTheSetupAccessPointWithItsName() {
         // Given
         wifi.joinOutcomes.add(true);
-        script(idle(), get("/"), post("/connect", FORM_BODY));
+        script(get("/"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.accessPointSsid).isEqualTo("Juno-Setup");
@@ -188,10 +245,10 @@ class WifiProvisionerTest {
     void shouldLogEachProvisioningStepToSerial() {
         // Given
         wifi.joinOutcomes.add(true);
-        script(idle(), get("/"), post("/connect", FORM_BODY));
+        script(get("/"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(Serial.output).containsSubsequence("Access point ready: ", "Juno-Setup\n",
@@ -208,10 +265,10 @@ class WifiProvisionerTest {
         script(get("/missing"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
-        assertThat(NativeHttpServer.responses.get(0).status()).isEqualTo(404);
+        assertThat(responses.get(0).status()).isEqualTo(404);
     }
 
     @Test
@@ -222,10 +279,10 @@ class WifiProvisionerTest {
         script(get("/missing"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
-        assertThat(NativeHttpServer.responses.get(0).body()).isEqualTo("Not found");
+        assertThat(responses.get(0).body()).isEqualTo("Not found");
     }
 
     @Test
@@ -237,7 +294,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).containsExactly("Home Net|p@ss", "Home Net|p@ss");
@@ -252,7 +309,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(Serial.output).contains("Connection failed, reopening the setup network\n");
@@ -266,7 +323,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.accessPointsEnded).isEqualTo(1);
@@ -282,7 +339,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).hasSize(2);
@@ -299,7 +356,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).hasSize(2);
@@ -315,7 +372,7 @@ class WifiProvisionerTest {
 
         // When
         long startedAt = System.nanoTime();
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
         long elapsedNanos = System.nanoTime() - startedAt;
 
         // Then
@@ -336,7 +393,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(Serial.output).contains("Access point address unavailable from this board\n");
@@ -351,7 +408,7 @@ class WifiProvisionerTest {
         script(post("/connect", "ssid=" + longName + "&password=p%4"));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).containsExactly("x".repeat(31) + "|p%4");
@@ -366,7 +423,7 @@ class WifiProvisionerTest {
         script(post("/connect", "ssid=" + longName + "&password=p%4"));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(Serial.output).contains("x".repeat(31) + "\n");
@@ -380,7 +437,7 @@ class WifiProvisionerTest {
         script(post("/connect", "ssid=A&password=%zz"));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).containsExactly("A|\u0000");
@@ -394,7 +451,7 @@ class WifiProvisionerTest {
         script(post("/connect", "garbage"));
 
         // When
-        WifiProvisioner.run("Juno-Setup", "juno1234");
+        WifiProvisioner.run(wifi, "Juno-Setup", "juno1234");
 
         // Then
         assertThat(wifi.joins).containsExactly("|");
@@ -407,7 +464,7 @@ class WifiProvisionerTest {
         int[] address = new int[4];
 
         // When
-        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", address);
+        WifiProvisioner.openAccessPoint(wifi, "Juno-Setup", "juno1234", address);
 
         // Then
         assertThat(address).containsExactly(192, 168, 4, 1);
@@ -424,7 +481,7 @@ class WifiProvisionerTest {
         script(post("/connect", "ssid=Wrong&password=nope"), post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", new int[4]);
+        WifiProvisioner.openAccessPoint(wifi, "Juno-Setup", "juno1234", new int[4]);
         boolean stored = WifiProvisioner.serve("Juno-Setup", "juno1234", store);
 
         // Then
@@ -442,7 +499,7 @@ class WifiProvisionerTest {
         script(post("/connect", FORM_BODY));
 
         // When
-        WifiProvisioner.openAccessPoint("Juno-Setup", "juno1234", new int[4]);
+        WifiProvisioner.openAccessPoint(wifi, "Juno-Setup", "juno1234", new int[4]);
         boolean stored = WifiProvisioner.serve("Juno-Setup", "juno1234", new MapSecretStore(false));
 
         // Then
@@ -451,23 +508,71 @@ class WifiProvisionerTest {
         assertThat(Serial.output).contains("Credentials not stored\n");
     }
 
-    /** Scripts the requests the server will receive, in order. */
-    private static void script(NativeHttpServer.Request... requests) {
-        for (NativeHttpServer.Request request : requests) {
-            NativeHttpServer.requests.add(request);
+    /** Sends the requests one after another from a phone, each form once the board is ready for one. */
+    private void script(Request... requests) {
+        phone = Thread.startVirtualThread(() -> {
+            for (Request request : requests) {
+                while (joining()) {
+                    pause();
+                }
+                responses.add(sendUnchecked(request));
+            }
+        });
+    }
+
+    private static boolean joining() {
+        SetupServer server = WifiProvisioner.setupServer;
+        return server != null && server.formSubmitted();
+    }
+
+    /** Sends a request, trying again until the setup server listens. */
+    private static Response sendUnchecked(Request request) {
+        while (true) {
+            try {
+                return send(request);
+            } catch (ConnectException notListeningYet) {
+                pause();
+            } catch (IOException exception) {
+                throw new UncheckedIOException(exception);
+            }
         }
     }
 
-    private static NativeHttpServer.Request idle() {
-        return new NativeHttpServer.Request(null, null, null);
+    private static Response send(Request request) throws IOException {
+        var connection = (HttpURLConnection) URI.create("http://127.0.0.1:" + WifiProvisioner.port + request.path())
+                .toURL().openConnection();
+        connection.setRequestMethod(request.method());
+        if (request.method().equals(HttpMethod.POST)) {
+            connection.setDoOutput(true);
+            connection.getOutputStream().write(request.body().getBytes(StandardCharsets.US_ASCII));
+        }
+        int status = connection.getResponseCode();
+        try (var body = status < 400 ? connection.getInputStream() : connection.getErrorStream()) {
+            return new Response(status, connection.getContentType(),
+                    new String(body.readAllBytes(), StandardCharsets.ISO_8859_1));
+        }
     }
 
-    private static NativeHttpServer.Request get(String path) {
-        return new NativeHttpServer.Request(HttpMethod.GET, path, "");
+    private static void pause() {
+        try {
+            Thread.sleep(5);
+        } catch (InterruptedException interrupted) {
+            throw new IllegalStateException(interrupted);
+        }
     }
 
-    private static NativeHttpServer.Request post(String path, String body) {
-        return new NativeHttpServer.Request(HttpMethod.POST, path, body);
+    private static int freePort() throws IOException {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        }
+    }
+
+    private static Request get(String path) {
+        return new Request(HttpMethod.GET, path, "");
+    }
+
+    private static Request post(String path, String body) {
+        return new Request(HttpMethod.POST, path, body);
     }
 
     /** An in-memory store that accepts or refuses every write. */

@@ -12,7 +12,8 @@ import io.github.jabrena.juno.util.Delay;
  * Wi-Fi setup from a phone instead of build-time credentials: the board opens the access point
  * {@value #AP_SSID} (passphrase {@value #AP_PASSWORD}), and {@link WifiProvisioner} serves a form at the
  * native access-point address and joins the network the user submits, printing the new address over
- * Serial at 115200 baud.
+ * Serial at 115200 baud. On the UNO R4 WiFi build it with {@code -Djuno.Xss=5120 -Djuno.Xmx=4096}, which the server's
+ * thread needs.
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class})
 public final class WifiProvisioning {

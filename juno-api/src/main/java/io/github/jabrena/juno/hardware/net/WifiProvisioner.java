@@ -1,9 +1,6 @@
 package io.github.jabrena.juno.hardware.net;
 
 import io.github.jabrena.juno.hardware.MCU;
-import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
-import io.github.jabrena.juno.hardware.net.http.HttpMethod;
-import io.github.jabrena.juno.hardware.net.http.HttpStatus;
 import io.github.jabrena.juno.hardware.security.SecretStore;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
@@ -12,8 +9,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Wi-Fi provisioning without baking credentials into the firmware, written in plain Java on top of
- * {@link MCU#getWifi()} and the board's native HTTP listener, without a server thread (it adds no intrinsics, and costs
- * nothing in a program that does not call it). {@link #run} scans for the networks around, opens an access point,
+ * the board's {@link Wifi} and the JDK {@code HttpServer} (it adds no intrinsics, and costs nothing in a program that
+ * does not call it). {@link #run} scans for the networks around, opens an access point,
  * serves the {@code wifi-setup.html} page on port 80 (a network list filled from the scan, which also accepts a typed
  * name) and joins the network the user submits. The caller must have started {@link Serial} first.
  *
@@ -24,6 +21,12 @@ import org.jspecify.annotations.Nullable;
  * {@link #run} keeps the credentials only in RAM; {@link #openAccessPoint} followed by {@link #serve} also saves
  * them to a {@link SecretStore}.
  *
+ * <p>The server stops, and port 80 is free again, once the board has joined. Its threads need a larger stack than the
+ * UNO R4 WiFi's default, so build a program that provisions that board with {@code -Djuno.Xss=5120 -Djuno.Xmx=4096}.
+ *
+ * <p>A board whose radio is an add-on, such as the CoreP4X with its Stamp-AddOn C6, has no {@link MCU#getWifi()}: pass
+ * the add-on's {@link Wifi} to {@link #run(Wifi, String, String)} or {@link #openAccessPoint(Wifi, String, String, int[])}.
+ *
  * <p>Limits: SSID and password are at most {@value #MAX_FIELD} characters each (Juno's runtime
  * strings are small), and the form is plain HTTP, so the password crosses the setup network
  * unencrypted; on UNO R4 WiFi the access point's own WPA2 passphrase is what protects it.
@@ -32,8 +35,14 @@ public final class WifiProvisioner {
     /** The clock this class reads; a unit test in this package swaps in {@code mock}. */
     static Clock clock = MCU.getClock();
 
-    /** The radio this class drives; a unit test in this package swaps in a fake. */
-    static Wifi wifi = MCU.getWifi();
+    /** The port the form is served on; a unit test in this package picks a free one. */
+    static int port = 80;
+
+    /** The server of the setup under way, or of the last one; a unit test in this package waits on it. */
+    static volatile @Nullable SetupServer setupServer;
+
+    /** The radio {@link #openAccessPoint} opened the setup network on. */
+    private static @Nullable Wifi radio;
 
     private static final int CONNECT_TIMEOUT_MS = 15000;
     private static final int MAX_FIELD = 31;
@@ -46,10 +55,6 @@ public final class WifiProvisioner {
 
     /** The most distinct networks {@code /networks} lists. */
     private static final int MAX_NETWORKS = 16;
-
-    private static final String CONNECTING = "<!doctype html><html><body><h1>Connecting...</h1>"
-            + "<p>The board is joining the network. If the setup network comes back, the join failed: try again.</p>"
-            + "</body></html>";
 
     /** The networks the last scan found, one SSID per line, as {@code GET /networks} answers them. */
     private static String networks = "";
@@ -67,8 +72,13 @@ public final class WifiProvisioner {
      * is a WPA2 passphrase of at least 8 characters, or empty for an open access point.
      */
     public static void run(String apSsid, String apPassword) {
+        run(MCU.getWifi(), apSsid, apPassword);
+    }
+
+    /** {@link #run(String, String)} on {@code wifi}, for a board whose radio is an add-on. */
+    public static void run(Wifi wifi, String apSsid, String apPassword) {
         int[] address = new int[4];
-        openAccessPoint(apSsid, apPassword, address);
+        openAccessPoint(wifi, apSsid, apPassword, address);
         serveUntilJoined(apSsid, apPassword, address);
         forgetJoined();
     }
@@ -80,6 +90,15 @@ public final class WifiProvisioner {
      * while phones are joined to the access point would interrupt them.
      */
     public static void openAccessPoint(String apSsid, String apPassword, int[] address) {
+        openAccessPoint(MCU.getWifi(), apSsid, apPassword, address);
+    }
+
+    /**
+     * {@link #openAccessPoint(String, String, int[])} on {@code wifi}, for a board whose radio is an add-on.
+     * {@link #serve} then uses the same radio.
+     */
+    public static void openAccessPoint(Wifi wifi, String apSsid, String apPassword, int[] address) {
+        radio = wifi;
         scanNetworks();
         startAccessPoint(apSsid, apPassword, address);
     }
@@ -107,34 +126,26 @@ public final class WifiProvisioner {
     }
 
     /**
-     * Answers {@code GET /} with the setup page (the {@code wifi-setup.html} resource, served from flash),
-     * {@code GET /networks} with the scanned SSIDs, and {@code POST /connect} by joining the submitted network.
+     * Runs the setup server until a submitted network has been joined. The server's threads answer the requests; the
+     * join runs here, on the caller's thread, once the page has been answered.
      */
     private static void serveUntilJoined(String apSsid, String apPassword, int[] address) {
-        NativeHttpServer.begin(80);
-        byte[] body = new byte[128];
-        while (true) {
-            int bodyLength = NativeHttpServer.accept(body, body.length);
-            if (bodyLength < 0) {
+        SetupServer server = new SetupServer(networks);
+        setupServer = server;
+        server.start(port);
+        boolean joined = false;
+        while (!joined) {
+            if (!server.formSubmitted()) {
+                Delay.millis(20);
                 continue;
             }
-            String method = NativeHttpServer.method();
-            String path = NativeHttpServer.path();
-            if (method.equals(HttpMethod.POST) && path.equals("/connect")) {
-                NativeHttpServer.respond(HttpStatus.OK, "text/html", CONNECTING);
-                if (provision(body, bodyLength, address)) {
-                    return;
-                }
+            joined = provision(server.form(), server.formLength(), address);
+            if (!joined) {
                 startAccessPoint(apSsid, apPassword, address);
-            } else if (method.equals(HttpMethod.GET) && path.equals("/")) {
-                NativeHttpServer.respondResource(HttpStatus.OK, "/io/github/jabrena/juno/hardware/net/wifi-setup.html",
-                        "text/html");
-            } else if (method.equals(HttpMethod.GET) && path.equals("/networks")) {
-                NativeHttpServer.respond(HttpStatus.OK, "text/plain", networks);
-            } else {
-                NativeHttpServer.respond(HttpStatus.NOT_FOUND, "text/plain", "Not found");
             }
+            server.clearForm();
         }
+        server.stop();
     }
 
     /**
@@ -142,6 +153,7 @@ public final class WifiProvisioner {
      * networks and names longer than the form accepts are left out, and typing them stays possible.
      */
     private static void scanNetworks() {
+        Wifi wifi = radio();
         Serial.println("Scanning for networks");
         byte[] name = new byte[MAX_FIELD + 2];
         byte[] seen = new byte[MAX_NETWORKS * (MAX_FIELD + 1)];
@@ -194,6 +206,14 @@ public final class WifiProvisioner {
         return true;
     }
 
+    private static Wifi radio() {
+        Wifi opened = radio;
+        if (opened == null) {
+            throw new IllegalStateException("openAccessPoint has not run");
+        }
+        return opened;
+    }
+
     private static void forgetJoined() {
         joinedSsid = null;
         joinedPassword = null;
@@ -209,6 +229,7 @@ public final class WifiProvisioner {
     }
 
     private static void startAccessPoint(String apSsid, String apPassword, int[] address) {
+        Wifi wifi = radio();
         wifi.beginAP(apSsid, apPassword);
         while (wifi.status() != Wifi.STATUS_AP_LISTENING && wifi.status() != Wifi.STATUS_CONNECTED) {
             Delay.millis(200);
@@ -228,6 +249,7 @@ public final class WifiProvisioner {
      * then keeps its credentials for {@link #serve}.
      */
     private static boolean provision(byte[] body, int length, int[] address) {
+        Wifi wifi = radio();
         StringBuilder ssid = new StringBuilder(32);
         StringBuilder password = new StringBuilder(32);
         int next = skipPast(body, length, 0, '=');
@@ -255,7 +277,7 @@ public final class WifiProvisioner {
     }
 
     private static void printAccessPointAddress(int[] address) {
-        wifi.localIP(address);
+        radio().localIP(address);
         if (isUnset(address)) {
             Serial.println("Access point address unavailable from this board");
             return;
@@ -323,7 +345,7 @@ public final class WifiProvisioner {
     }
 
     private static void printLocalIP(int[] address) {
-        wifi.localIP(address);
+        radio().localIP(address);
         Serial.print("Connected. IP: ");
         printAddress(address);
         Serial.println("");
