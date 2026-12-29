@@ -111,6 +111,21 @@ class ThreadsTest {
     }
 
     @Test
+    @DisplayName("One CoreP4X carrier swaps the save areas and overflow pattern at the low end of the shared stack")
+    void shouldSwapTheLowEndOfTheSharedCarrierOnRiscV() throws Exception {
+        // Given
+        RuntimeConfig oneCarrier = RuntimeConfig.of(Optional.empty(), Optional.empty(), Optional.of("1"));
+
+        // When
+        String shim = compile("M5StackCoreP4xBoard", START_AND_JOIN, oneCarrier).runtimeShim();
+
+        // Then
+        assertThat(shim).contains("reinterpret_cast<uintptr_t>(pxTaskGetStackStart(task))",
+                "__builtin_memcpy(state.chunk, juno_esp32_carrier, low);",
+                "__builtin_memcpy(juno_esp32_carrier, state.chunk, low);");
+    }
+
+    @Test
     @DisplayName("The runtime shim declares the thread entry and the stack scan")
     void shouldDeclareTheThreadEntryAndTheStackScanInTheShim() throws Exception {
         // Given

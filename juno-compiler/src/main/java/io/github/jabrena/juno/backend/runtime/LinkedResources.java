@@ -57,9 +57,6 @@ public final class LinkedResources {
                   int32_t size;
                   int32_t position;
                 };
-                extern "C" void juno_input_stream_register(int32_t handle,
-                    int32_t (*available)(int32_t), int32_t (*read)(int32_t),
-                    int32_t (*readBytes)(int32_t, uint8_t*, int32_t, int32_t));
                 extern "C" void juno_http_server_respond_flash(int32_t status, const char* contentType,
                     const uint8_t* payload, int32_t length);
                 """);
@@ -83,11 +80,16 @@ public final class LinkedResources {
                 .append("  int32_t index = handle - 1;\n")
                 .append("  return index >= 0 && index < ").append(resources.size()).append(" ? index : -1;\n")
                 .append("}\n\n");
-        source.append("static int32_t juno_resource_available(int32_t handle) {\n")
+        // common/streams.cpp passes a resource's handle on to these functions.
+        source.append("extern \"C\" int32_t juno_resource_owns(int32_t handle) {\n")
+                .append("  return juno_resource_index(handle) >= 0 ? 1 : 0;\n")
+                .append("}\n\n");
+        source.append("extern \"C\" int32_t juno_resource_available(int32_t handle) {\n")
                 .append("  int32_t index = juno_resource_index(handle);\n")
                 .append("  return index < 0 ? 0 : juno_resources[index].size - juno_resources[index].position;\n")
                 .append("}\n\n");
-        source.append("static int32_t juno_resource_read_bytes(int32_t handle, uint8_t* buffer, int32_t offset, int32_t length) {\n")
+        source.append("extern \"C\" int32_t juno_resource_read_bytes("
+                + "int32_t handle, uint8_t* buffer, int32_t offset, int32_t length) {\n")
                 .append("  int32_t index = juno_resource_index(handle);\n")
                 .append("  if (index < 0 || buffer == nullptr || offset < 0 || length < 0) return -1;\n")
                 .append("  JunoClasspathResource& resource = juno_resources[index];\n")
@@ -98,7 +100,7 @@ public final class LinkedResources {
                 .append("  resource.position += count;\n")
                 .append("  return count;\n")
                 .append("}\n\n");
-        source.append("static int32_t juno_resource_read(int32_t handle) {\n")
+        source.append("extern \"C\" int32_t juno_resource_read(int32_t handle) {\n")
                 .append("  uint8_t value = 0;\n")
                 .append("  return juno_resource_read_bytes(handle, &value, 0, 1) == 1 ? value : -1;\n")
                 .append("}\n\n");
@@ -107,8 +109,6 @@ public final class LinkedResources {
         for (int index = 0; index < resources.size(); index++) {
             source.append("  if (strcmp(path, ").append(cString(resources.get(index).path())).append(") == 0) {\n")
                     .append("    juno_resources[").append(index).append("].position = 0;\n")
-                    .append("    juno_input_stream_register(").append(index + 1)
-                    .append(", juno_resource_available, juno_resource_read, juno_resource_read_bytes);\n")
                     .append("    return ").append(index + 1).append(";\n  }\n");
         }
         source.append("  return 0;\n}\n\n");

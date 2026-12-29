@@ -138,6 +138,42 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("Any number of linked resources leaves every input stream place to the server's request bodies")
+    void shouldKeepLinkedResourcesOutOfTheInputStreamTable() throws Exception {
+        // Given: a web page of three files used to leave the server's second worker no place, which halted the board
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.Page", """
+                package demo;
+                public final class Page {
+                    public static void main(String[] args) throws Exception {
+                        Page.class.getResourceAsStream("/a.txt").read();
+                        Page.class.getResourceAsStream("/b.txt").read();
+                        Page.class.getResourceAsStream("/c.txt").read();
+                        Page.class.getResourceAsStream("/d.txt").read();
+                        Page.class.getResourceAsStream("/e.txt").read();
+                    }
+                }
+                """);
+        for (String name : List.of("a", "b", "c", "d", "e")) {
+            Files.writeString(temporaryDirectory.resolve(name + ".txt"), name + "!");
+        }
+        String shim = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.Page").runtimeShim();
+        String resources = shim.substring(shim.indexOf("// Classpath resources linked by"));
+        String streams = Files.readString(Path.of("src/main/resources/runtime/common/streams.cpp"));
+        String harness = Files.readString(Path.of("src/test/resources/harness/input-streams-harness.cpp"));
+
+        // When
+        Process run = compileAndStart(compiler, harness.replace("// INPUT_STREAMS", streams)
+                .replace("// LINKED_RESOURCES", resources), "input-streams");
+
+        // Then
+        assertThat(run.waitFor(20, TimeUnit.SECONDS)).isTrue();
+        String diagnostics = new String(run.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(run.exitValue()).as(diagnostics).isZero();
+    }
+
+    @Test
     @DisplayName("The HTTP server response stream sends small writes on flush, as Server-Sent Events need")
     void shouldSendBufferedResponseBytesOnFlush() throws Exception {
         // Given
