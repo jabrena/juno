@@ -72,6 +72,8 @@ class BoardTest {
                 arguments(Board.M5_CORE_P4X, Capability.WIFI, false),
                 arguments(Board.M5_CORE_P4X, Capability.ONBOARD_WIFI, false),
                 arguments(Board.M5_CORE_P4X, Capability.BLUETOOTH_LE, false),
+                arguments(Board.M5_CORE_P4X, Capability.BLUETOOTH_SCAN, false),
+                arguments(Board.M5_CHAIN_CAPTAIN, Capability.BLUETOOTH_SCAN, true),
                 arguments(Board.M5_CARDPUTER, Capability.ONBOARD_SD_CARD, true),
                 arguments(Board.AI_THINKER_ESP32_CAM, Capability.ONBOARD_SD_CARD, true),
                 arguments(Board.UNO_R4_WIFI, Capability.ONBOARD_SD_CARD, false),

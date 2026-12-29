@@ -245,7 +245,7 @@ static JunoBleScanCallbacks juno_ble_scan_callbacks;
 
 class JunoBLEBle {
  public:
-  bool begin() {
+  bool begin() {${JUNO_BLE_BEGIN_GUARD}
     if (!juno_ble_begun) {
       BLEDevice::init("juno");
       juno_ble_begun = true;

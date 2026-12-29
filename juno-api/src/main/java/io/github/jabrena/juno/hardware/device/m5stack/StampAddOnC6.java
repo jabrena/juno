@@ -1,7 +1,9 @@
 package io.github.jabrena.juno.hardware.device.m5stack;
 
+import io.github.jabrena.juno.hardware.internal.NativeBluetoothLe;
 import io.github.jabrena.juno.hardware.internal.NativeStampAddOnC6;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
+import io.github.jabrena.juno.hardware.net.BluetoothLe;
 import io.github.jabrena.juno.hardware.net.Wifi;
 
 /**
@@ -9,7 +11,8 @@ import io.github.jabrena.juno.hardware.net.Wifi;
  * that gives the CoreP4X its 2.4 GHz Wi-Fi. The ESP32-P4 has no radio of its own, so
  * {@link io.github.jabrena.juno.hardware.MCU#getWifi()} is rejected on that board, and a program takes its {@link Wifi}
  * from this add-on instead. Sockets, SNTP, HTTP and HTTPS then work as on the boards with an onboard radio; without
- * this class in the program they are rejected when it is built.
+ * this class in the program they are rejected when it is built. The add-on also scans for Bluetooth LE devices, through
+ * {@link #getBluetoothLe()}.
  *
  * <pre>
  *    CoreP4X               Stamp-AddOn C6
@@ -53,5 +56,14 @@ public final class StampAddOnC6 {
      */
     public Wifi getWifi() {
         return NativeWifi.wifi();
+    }
+
+    /**
+     * The add-on's Bluetooth LE radio, which can only list the devices around it: {@link BluetoothLe#scan} and the
+     * {@code scanned*} methods. The compiler rejects connecting and advertising. While the add-on does not answer,
+     * {@link BluetoothLe#scan} returns {@code -1}. It can be used together with {@link #getWifi()}.
+     */
+    public BluetoothLe getBluetoothLe() {
+        return NativeBluetoothLe.bluetoothLe();
     }
 }

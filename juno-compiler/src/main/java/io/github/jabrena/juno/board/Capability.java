@@ -117,7 +117,7 @@ public enum Capability {
             return board.displayName() + " has no onboard Wi-Fi radio";
         }
     },
-    /** {@code StampAddOnC6}: the Wi-Fi add-on that fits only the CoreP4X. */
+    /** {@code StampAddOnC6}: the Wi-Fi and Bluetooth LE add-on that fits only the CoreP4X. */
     STAMP_ADD_ON_C6("StampAddOnC6") {
         @Override
         public String unsupportedReason(Board board) {
@@ -180,8 +180,16 @@ public enum Capability {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + (board.supports(STAMP_ADD_ON_C6)
-                    ? " has no Bluetooth LE of its own, and Juno only uses the Stamp-AddOn C6 for Wi-Fi"
+                    ? " has no Bluetooth LE of its own; with the Stamp-AddOn C6 it only scans for devices, "
+                            + "through new StampAddOnC6().getBluetoothLe()"
                     : " has no Bluetooth LE adapter reachable through ArduinoBLE");
+        }
+    },
+    /** {@code BluetoothLe.scan} and the {@code scanned*} methods, which list the devices that advertise nearby. */
+    BLUETOOTH_SCAN("BluetoothLe.scan") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return BLUETOOTH_LE.unsupportedReason(board);
         }
     },
     /** {@code BluetoothLe.advertise}: the board broadcasts its own manufacturer data as a legacy advertisement. */

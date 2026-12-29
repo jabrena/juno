@@ -407,6 +407,9 @@ public final class RuntimeShim {
         if (uses(ShimFeature.SERVO)) {
             shim.append(shimLibraries.servoHelpers());
         }
+        if (usesAny(ShimFeature.WIFI, ShimFeature.BLUETOOTH_LE)) {
+            shim.append(core.radioAddOnHelpers());
+        }
         if (uses(ShimFeature.BLUETOOTH_LE)) {
             shim.append(core.bleHelpers());
             shim.append(shimLibraries.bleCentralHelpers(uses(ShimFeature.THREADS), core.bleNames()));

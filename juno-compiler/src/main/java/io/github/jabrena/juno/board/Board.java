@@ -31,7 +31,7 @@ public enum Board {
             "arduino:renesas_uno:unor4wifi", ArduinoCore.RENESAS_UNO, UnoGeneration.R4, new BoardMemoryProfile(32768, 8192, 25736, 2048, 8192, MemoryAuthority.LINKER, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.LED_MATRIX, Capability.DISPLAY, Capability.WIFI, Capability.ONBOARD_WIFI,
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.TLS_EMAIL,
-                    Capability.HTTP_SERVER, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.WATCHDOG,
+                    Capability.HTTP_SERVER, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.WATCHDOG,
                     Capability.USB_HID, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS, Capability.DOUBLE_MATH)),
     /**
      * The ESP32-S3 Nano: GPIO, delays, USB serial, SPI SD cards, the onboard Wi-Fi of its NORA-W106 module (station and
@@ -45,7 +45,7 @@ public enum Board {
     NANO_ESP32("io/github/jabrena/juno/annotations/ArduinoNanoEsp32Board", "arduino-nano-esp32", "Nano ESP32",
             "arduino:esp32:nano_nora", ArduinoCore.ESP32, NanoFamily.NANO_ESP32, new BoardMemoryProfile(327680, 65536, 296840, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, OptionalInt.of(8 * 1024 * 1024)), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.WIFI, Capability.WIFI_ACCESS_POINT,
                     Capability.ONBOARD_WIFI, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
-                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
+                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
                     Capability.WATCHDOG, Capability.USB_HID, Capability.PSRAM, Capability.EXTERNAL_ARRAYS)),
     /**
@@ -56,7 +56,7 @@ public enum Board {
      */
     AI_THINKER_ESP32_CAM("io/github/jabrena/juno/annotations/AiThinkerEsp32CamBoard", "ai-thinker-esp32-cam",
             "AI Thinker ESP32-CAM", "esp32:esp32:esp32cam", ArduinoCore.ESP32_CAM, Esp32Family.AI_THINKER_ESP32_CAM, new BoardMemoryProfile(327680, 65536, 305216, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, OptionalInt.of(4 * 1024 * 1024)), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.BIG_NUMBERS, Capability.WIFI, Capability.ONBOARD_WIFI,
-                    Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING, Capability.CAMERA, Capability.PSRAM, Capability.HTTP_SERVER,
+                    Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING, Capability.CAMERA, Capability.PSRAM, Capability.HTTP_SERVER,
                     Capability.STRUCTURED_CONCURRENCY, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.WIFI_ACCESS_POINT, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
                     Capability.WATCHDOG, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.DOUBLE_MATH,
@@ -72,7 +72,7 @@ public enum Board {
             M5StackFamily.CARDPUTER_ADV, new BoardMemoryProfile(327680, 65536, 273408, 8192, 32768, MemoryAuthority.RUNTIME_HEAP, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY, Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT,
                     Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER, Capability.HTTPS_SERVER,
                     Capability.BIG_NUMBERS, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.M5_KEYBOARD, Capability.M5_AUDIO,
-                    Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
+                    Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C, Capability.WATCHDOG, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
                     Capability.TLS_EMAIL, Capability.USB_HID, Capability.ONBOARD_SD_CARD, Capability.OTA), OptionalInt.of(12)),
     /**
      * M5Stack Chain Captain: an ESP32-S3R8 with 8 MB of OPI PSRAM, M5Unified display, audio, microphone, battery, IMU,
@@ -90,7 +90,7 @@ public enum Board {
                     Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
                     Capability.M5_AUDIO, Capability.M5_MICROPHONE, Capability.M5_BATTERY, Capability.M5_INTERNAL_I2C,
                     Capability.ONBOARD_IMU, Capability.ONBOARD_RTC, Capability.WATCHDOG,
-                    Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE,
+                    Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN,
                     Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING, Capability.TLS_EMAIL, Capability.USB_HID, Capability.OTA)),
     /**
      * Raspberry Pi Pico 2 W: the RP2350's Cortex-M33 on Earle Philhower's arduino-pico core, reached through
@@ -103,7 +103,7 @@ public enum Board {
     PICO_2_W("io/github/jabrena/juno/annotations/RaspberryPico2WifiBoard", "raspberry-pi-pico-2-w",
             "Raspberry Pi Pico 2 W", "rp2040:rp2040:rpipico2w:ipbtstack=ipv4btcble", ArduinoCore.RP2350, PicoFamily.PICO_2, new BoardMemoryProfile(524288, 65536, 436176, 4096, 16384, MemoryAuthority.RUNTIME_HEAP, OptionalInt.empty()), EnumSet.of(Capability.CLASS_INHERITANCE, Capability.BIG_NUMBERS, Capability.WIFI, Capability.ONBOARD_WIFI,
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.TLS_EMAIL,
-                    Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.BLUETOOTH_LE, Capability.WATCHDOG,
+                    Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.WATCHDOG,
                     Capability.USB_HID, Capability.STRUCTURED_CONCURRENCY, Capability.DOUBLE_MATH, Capability.UUID_RANDOM)),
     /** Arduino Portenta H7's Cortex-M7 running the M7 image through the Arduino Mbed core. */
     PORTENTA_H7("io/github/jabrena/juno/annotations/ArduinoPortentaH7Board", "arduino-portenta-h7", "Portenta H7",
@@ -113,7 +113,7 @@ public enum Board {
                     Capability.SECURE_ENTROPY, Capability.WIFI, Capability.ONBOARD_WIFI,
                     Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT,
                     Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
-                    Capability.BLUETOOTH_LE, Capability.USB_HID, Capability.WATCHDOG, Capability.BIG_NUMBERS,
+                    Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.USB_HID, Capability.WATCHDOG, Capability.BIG_NUMBERS,
                     Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY, Capability.PSRAM, Capability.EXTERNAL_ARRAYS,
                     Capability.USB_HOST, Capability.OTA, Capability.BLUETOOTH_ADVERTISING)),
     /**
@@ -130,7 +130,7 @@ public enum Board {
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
                     Capability.WIFI, Capability.ONBOARD_WIFI, Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT,
                     Capability.HTTPS_CLIENT, Capability.JSON, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
-                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
+                    Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN, Capability.BLUETOOTH_HID, Capability.BLUETOOTH_ADVERTISING,
                     Capability.BIG_NUMBERS, Capability.DOUBLE_MATH, Capability.STRUCTURED_CONCURRENCY,
                     Capability.WATCHDOG, Capability.USB_HID, Capability.DISPLAY, Capability.M5_DISPLAY, Capability.PSRAM,
                     Capability.EXTERNAL_ARRAYS, Capability.OTA)),
@@ -155,7 +155,7 @@ public enum Board {
      * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured
      * concurrency on both cores. Its touch display, speaker, two microphones, battery, IMU, real-time clock and microSD
      * socket go through M5Unified. The ESP32-P4 has no radio, so the board alone has no network: Wi-Fi comes
-     * from the Stamp-AddOn C6, and only a program that uses it may use the network. The C6's Bluetooth LE is not wired.
+     * from the Stamp-AddOn C6, and only a program that uses it may use the network. Its Bluetooth LE only scans.
      */
     M5_CORE_P4X("io/github/jabrena/juno/annotations/M5StackCoreP4xBoard", "m5stack-core-p4x", "M5Stack CoreP4X",
             "m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB", ArduinoCore.M5STACK_ESP32_P4,
@@ -172,7 +172,7 @@ public enum Board {
             OptionalInt.of(50));
 
     /** What the CoreP4X can also do in a program that uses the Stamp-AddOn C6: see {@link #supportsWithAddOn}. */
-    private static final Set<Capability> STAMP_ADD_ON_C6_CAPABILITIES = Set.copyOf(EnumSet.of(Capability.WIFI,
+    private static final Set<Capability> STAMP_ADD_ON_C6_CAPABILITIES = Set.copyOf(EnumSet.of(Capability.BLUETOOTH_SCAN, Capability.WIFI,
             Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JDK_HTTP_CLIENT,
             Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS));
 

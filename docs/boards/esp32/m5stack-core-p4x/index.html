@@ -496,9 +496,9 @@ IMU, a real-time clock and a microSD socket, all reached through the usual <code
 </tr>
 <tr>
 <td>Bluetooth LE</td>
-<td align="center">—</td>
-<td>The add-on is used for Wi-Fi only.</td>
-<td></td>
+<td align="center">Add-on, scan only</td>
+<td>Lists the devices nearby. Connecting and advertising are not available.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xBleScan.java"><code>CoreP4xBleScan</code></a></td>
 </tr>
 <tr>
 <td>Ethernet, USB host, camera connector, infrared</td>
@@ -524,6 +524,18 @@ wifi.begin(secrets.getString(&quot;wifi.ssid&quot;), secrets.getString(&quot;wif
 keeps running, and the next call tries again. Until it answers, <code>wifi.status()</code> is <code>Wifi.STATUS_NO_SHIELD</code>.</li>
 <li>The C6 has a 2.4 GHz radio only: a 5 GHz network is reported as not found.</li>
 <li>Juno was tested with the ESP-Hosted firmware 2.12.1 on the C6.</li>
+</ul>
+<h2 id="bluetooth-le-with-the-stamp-addon-c6">Bluetooth LE with the Stamp-AddOn C6</h2>
+<p><code>addOn.getBluetoothLe()</code> lists the Bluetooth LE devices nearby, with their name, address, signal strength and
+manufacturer data, also while the add-on's Wi-Fi is in use:</p>
+<pre><code class="language-java">BluetoothLe radio = addOn.getBluetoothLe();
+int devices = radio.scan(4000);
+</code></pre>
+<ul>
+<li><code>scan</code> returns <code>-1</code> when the add-on is missing or does not answer.</li>
+<li>The compiler rejects <code>MCU.getBluetoothLe()</code>, connecting and advertising on this board.</li>
+<li>The C6 has no classic Bluetooth, so devices that only speak that, such as many older gamepads and speakers, do not
+appear.</li>
 </ul>
 <h2 id="asm-and-llvm-speed">ASM and LLVM speed</h2>
 <p>Measured on the board with Juno's own benchmarks, each built with the assembly backend and with LLVM. A smaller time is

@@ -18,7 +18,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-/** The network APIs the M5Stack CoreP4X gets from its Stamp-AddOn C6, compiled and linked together. */
+/** The network and Bluetooth LE APIs the M5Stack CoreP4X gets from its Stamp-AddOn C6, compiled and linked together. */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xNetworkApi {
     private static final byte[] REPLY = {'o', 'k'};
@@ -29,6 +29,7 @@ public final class CoreP4xNetworkApi {
         Serial.println(addOn.begin());
         Wifi wifi = addOn.getWifi();
         Serial.println(wifi.scanNetworks());
+        Serial.println(addOn.getBluetoothLe().scan(1000));
         wifi.beginAP(Wifi.DEFAULT_ACCESS_POINT_SSID, Wifi.DEFAULT_ACCESS_POINT_PASSWORD);
         wifi.begin("network", "password");
         Serial.println(wifi.status());

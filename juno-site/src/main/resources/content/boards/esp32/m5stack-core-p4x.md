@@ -52,7 +52,7 @@ The ESP32-P4 has no radio. Wi-Fi comes from M5Stack's
 | Over-the-air updates | ✓ | `MCU.getOta()`; needs the add-on to download the image. Rollback has not been tried on the board. | |
 | Wi-Fi, sockets, SNTP | Add-on | Station, access point, scan, TCP and UDP. | [`CoreP4xWifiScan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xWifiScan.java), [`CoreP4xWifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xWifiStatus.java) |
 | `java.net.http`, `HttpServer` and `HttpsServer` | Add-on | TLS 1.2, as on the other ESP32 boards. | [`CoreP4xHttpsGet`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xHttpsGet.java) |
-| Bluetooth LE | — | The add-on is used for Wi-Fi only. | |
+| Bluetooth LE | Add-on, scan only | Lists the devices nearby. Connecting and advertising are not available. | [`CoreP4xBleScan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xBleScan.java) |
 | Ethernet, USB host, camera connector, infrared | — | The board has the hardware; Juno does not reach it yet. | |
 
 ## Wi-Fi with the Stamp-AddOn C6
@@ -74,6 +74,21 @@ wifi.begin(secrets.getString("wifi.ssid"), secrets.getString("wifi.password"));
   keeps running, and the next call tries again. Until it answers, `wifi.status()` is `Wifi.STATUS_NO_SHIELD`.
 - The C6 has a 2.4 GHz radio only: a 5 GHz network is reported as not found.
 - Juno was tested with the ESP-Hosted firmware 2.12.1 on the C6.
+
+## Bluetooth LE with the Stamp-AddOn C6
+
+`addOn.getBluetoothLe()` lists the Bluetooth LE devices nearby, with their name, address, signal strength and
+manufacturer data, also while the add-on's Wi-Fi is in use:
+
+```java
+BluetoothLe radio = addOn.getBluetoothLe();
+int devices = radio.scan(4000);
+```
+
+- `scan` returns `-1` when the add-on is missing or does not answer.
+- The compiler rejects `MCU.getBluetoothLe()`, connecting and advertising on this board.
+- The C6 has no classic Bluetooth, so devices that only speak that, such as many older gamepads and speakers, do not
+  appear.
 
 ## ASM and LLVM speed
 

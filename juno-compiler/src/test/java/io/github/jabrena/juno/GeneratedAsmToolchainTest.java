@@ -62,7 +62,8 @@ class GeneratedAsmToolchainTest {
     void shouldWaitForLateNanoHubsAndPreserveBleWriteMode() throws Exception {
         String compiler = availableCppCompiler();
         Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
-        String runtime = Files.readString(Path.of("src/main/resources/runtime/esp32/ble.cpp"));
+        String runtime = Files.readString(Path.of("src/main/resources/runtime/esp32/ble.cpp"))
+                .replace("${JUNO_BLE_BEGIN_GUARD}", "");
         String harness = Files.readString(Path.of("src/test/resources/harness/esp32-ble-harness.cpp"));
 
         Process run = compileAndStart(compiler, harness.replace("// ESP32_BLE", runtime), "esp32-ble");
