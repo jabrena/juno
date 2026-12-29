@@ -453,7 +453,7 @@ client, HTTPS, UDP and Bluetooth LE are not back yet.
 <tr>
 <td>TCP sockets</td>
 <td align="center">✓</td>
-<td><code>java.net.Socket</code>, through the Linux side.</td>
+<td><code>java.net.Socket</code>, through the Linux side. See <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/QSocketEcho.java"><code>QSocketEcho</code></a>.</td>
 <td>The board</td>
 </tr>
 <tr>
@@ -527,12 +527,20 @@ adb shell 'ip -4 -br addr show wlan0'   # the board's address
 <ul>
 <li><code>MCU.getWifi().begin(&quot;&quot;, &quot;&quot;)</code> starts the bridge to Linux; its arguments are not used. <code>status()</code> then reports a
 connection as soon as the bridge runs: the router does not say whether Linux is online, so opening a socket is the
-real check.</li>
+real check, as <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/QWifiStatus.java"><code>QWifiStatus</code></a> does.</li>
 <li><code>localIP</code>, <code>gatewayIP</code> and <code>macAddress</code> return zeros, and a scan fails, because only Linux knows them.</li>
 <li>An answer from the HTTP server takes about 60 ms on an open connection. Every exchange crosses a 115200 baud serial
 link inside the board, so large bodies are slow.</li>
 <li>If a restarted program finds its port still open, Juno closes the listener that the one before left in Linux.</li>
 </ul>
+<p>To try a socket, set <code>PEER</code> in <code>QSocketEcho</code> to your computer's address and start this echo server on the computer before
+you upload. It serves one connection:</p>
+<pre><code class="language-bash">python3 -c 'import socket
+s=socket.create_server((&quot;&quot;,7007)); c,_=s.accept()
+while d:=c.recv(64): c.sendall(d)'
+</code></pre>
+<p>The program prints <code>tcp exchange match=1</code> every five seconds. If it stays at <code>connecting to the echo server</code>, the
+computer's firewall is dropping the connection or the address is wrong.</p>
 <h2 id="build-and-run">Build and run</h2>
 <p>Install the Zephyr core and the <code>Arduino_RouterBridge</code> library once. Every UNO Q program needs both, even one that uses
 no network. Juno is checked with version 1.1.0 of the core:</p>
