@@ -215,9 +215,16 @@ class JunoSiteTest {
                 .body(containsString("images/motors/l298n-driver.png"))
                 .body(containsString("images/motors/tt-gear-motor.jpeg"))
                 .body(containsString("images/boards/m5stack-stamp-addon-c6.png"))
+                .body(containsString("images/bt/vr-park.png"))
                 .body(containsString("BMI088 IMU"))
                 .body(containsString("L298N driver"))
                 .body(containsString("TT gear motor"));
+    }
+
+    @Test
+    void homeShufflesBothCarousels() {
+        RestAssured.given().when().get("/").then().statusCode(200)
+                .body(containsString("querySelectorAll('.juno-boards-track, .juno-eco-track')"));
     }
 
     @Test

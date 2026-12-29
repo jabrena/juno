@@ -422,6 +422,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/lego-ecosystem/lego-powered-up"><img src="{site.image('lego/lego-powered-up-hub.jpg')}" alt="Powered Up hub" loading="lazy"><span>Powered Up hub</span><small>LEGO</small></a>
           <a class="juno-eco" href="third-parties/lego-ecosystem"><img src="{site.image('lego/lego-power-functions.jpg')}" alt="Power Functions" loading="lazy"><span>Power Functions</span><small>LEGO</small></a>
           <a class="juno-eco" href="apis"><img src="{site.image('bt/mould-king-hub-40.png')}" alt="Mould King 4.0 Bluetooth hub" loading="lazy"><span>Mould King 4.0 hub</span><small>Bluetooth LE</small></a>
+          <a class="juno-eco" href="boards/esp32/m5stack-core-p4x"><img src="{site.image('bt/vr-park.png')}" alt="VR-PARK Bluetooth LE joystick" loading="lazy"><span>VR-PARK joystick</span><small>Bluetooth LE</small></a>
         </div>
         <div class="juno-eco-set" aria-hidden="true">
           <a class="juno-eco" href="third-parties/arduino-shields/tft-touch-shield" tabindex="-1"><img src="{site.image('shields/shield-tft.png')}" alt="" loading="lazy"><span>TFT Touch Shield</span><small>Shield</small></a>
@@ -455,6 +456,7 @@ public final class ConnectFourWebGame {
           <a class="juno-eco" href="third-parties/lego-ecosystem/lego-powered-up" tabindex="-1"><img src="{site.image('lego/lego-powered-up-hub.jpg')}" alt="" loading="lazy"><span>Powered Up hub</span><small>LEGO</small></a>
           <a class="juno-eco" href="third-parties/lego-ecosystem" tabindex="-1"><img src="{site.image('lego/lego-power-functions.jpg')}" alt="" loading="lazy"><span>Power Functions</span><small>LEGO</small></a>
           <a class="juno-eco" href="apis" tabindex="-1"><img src="{site.image('bt/mould-king-hub-40.png')}" alt="" loading="lazy"><span>Mould King 4.0 hub</span><small>Bluetooth LE</small></a>
+          <a class="juno-eco" href="boards/esp32/m5stack-core-p4x" tabindex="-1"><img src="{site.image('bt/vr-park.png')}" alt="" loading="lazy"><span>VR-PARK joystick</span><small>Bluetooth LE</small></a>
         </div>
       </div>
     </div>
@@ -523,12 +525,11 @@ public final class ConnectFourWebGame {
 </section>
 
 <script>{|
-// Shuffle the shields, sensors and LEGO carousel once per page load. Both copies of the set get the same
-// permutation, so the seamless loop still lines up. Only on desktop, where the carousel runs. The boards
-// carousel keeps its authored order (most capable board first), on every screen size.
+// Shuffle the boards carousel and the shields, sensors and LEGO one once per page load. Both copies of a set get the
+// same permutation, so the seamless loop still lines up. Only on desktop, where the carousels run.
 document.addEventListener('DOMContentLoaded', function () {
   if (!window.matchMedia('(min-width: 768px)').matches) { return; }
-  document.querySelectorAll('.juno-eco-track').forEach(function (track) {
+  document.querySelectorAll('.juno-boards-track, .juno-eco-track').forEach(function (track) {
     var sets = Array.prototype.slice.call(track.children);
     var count = sets[0].children.length;
     var order = [];
