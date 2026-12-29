@@ -137,8 +137,9 @@ public enum Board {
     /**
      * The UNO Q's STM32U585 (Cortex-M33) under Zephyr, beside a Linux processor Juno does not run on: GPIO, delays, USB
      * serial, the 13-column LED matrix, SPI SD cards, {@code java.math}, double-precision math, the hardware
-     * random-number generator and structured concurrency. Wi-Fi, sockets, HTTP and Bluetooth LE live on the Linux side,
-     * behind {@code Arduino_RouterBridge}, and are not wired yet.
+     * random-number generator and structured concurrency. The network is Linux's: TCP sockets and the HTTP server reach
+     * it through {@code Arduino_RouterBridge}, while Linux chooses the Wi-Fi network, so a program can neither scan nor
+     * open an access point. The HTTP client, HTTPS and Bluetooth LE are not wired yet.
      *
      * <p>The sketch is linked statically, so its code runs from flash as on every other board. The core's default,
      * dynamic linking, loads the code into the same 256 KB of RAM as the arena, and a program that leaves too little
@@ -148,8 +149,8 @@ public enum Board {
             "arduino:zephyr:unoq:link_mode=static", ArduinoCore.ZEPHYR, UnoGeneration.Q,
             new BoardMemoryProfile(262144, 65536, 226928, 4096, 16384, MemoryAuthority.LINKER, OptionalInt.empty()),
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
-                    Capability.LED_MATRIX, Capability.DISPLAY, Capability.JSON, Capability.STRUCTURED_CONCURRENCY,
-                    Capability.BIG_NUMBERS, Capability.DOUBLE_MATH)),
+                    Capability.LED_MATRIX, Capability.DISPLAY, Capability.WIFI, Capability.ONBOARD_WIFI,
+                    Capability.HTTP_SERVER, Capability.JSON, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS, Capability.DOUBLE_MATH)),
     /**
      * M5Stack CoreP4X: an ESP32-P4, whose two cores are RISC-V, with 32 MB of PSRAM. It runs GPIO, delays, USB serial,
      * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured

@@ -1740,15 +1740,19 @@ class GeneratedAsmToolchainTest {
      * real against the module's mock {@code WiFiS3.h} (extended with a minimal {@code WiFiServer}
      * for this).
      */
-    @Test
+    @ParameterizedTest(name = "HTTP server shim is valid C++ for {0}")
+    @ValueSource(strings = {"ArduinoUnoR4WiFiBoard", "ArduinoUnoQBoard"})
     @DisplayName("An HTTP server program's shim is valid C++")
-    void shouldCompileAnHttpServerProgramsShimWithACppCompiler() throws Exception {
+    void shouldCompileAnHttpServerProgramsShimWithACppCompiler(String board) throws Exception {
         // Given
         String compiler = availableCppCompiler();
         Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
         String source = """
                 package demo;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.annotations.${BOARD};
                 import io.github.jabrena.juno.hardware.internal.NativeHttpServer;
+                @Board(${BOARD}.class)
                 public final class AsmHttpServer {
                     public static void main(String[] args) {
                         NativeHttpServer.begin(80);
@@ -1765,7 +1769,7 @@ class GeneratedAsmToolchainTest {
                         }
                     }
                 }
-                """;
+                """.replace("${BOARD}", board);
         CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmHttpServer", source);
 
         // When
@@ -1774,6 +1778,41 @@ class GeneratedAsmToolchainTest {
         Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
 
         // Then
+        syntaxCheckCpp(compiler, shim);
+    }
+
+    @Test
+    @DisplayName("A TCP socket program's shim is valid C++ on the UNO Q, whose sockets go through the bridge")
+    void shouldCompileASocketProgramsShimForTheUnoQWithACppCompiler() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import java.io.IOException;
+                import java.net.InetAddress;
+                import java.net.Socket;
+                @Board(ArduinoUnoQBoard.class)
+                public final class AsmUnoQSocket {
+                    public static void main(String[] args) throws IOException {
+                        try (Socket socket = new Socket(InetAddress.getByAddress(new byte[] {10, 0, 0, 1}), 7)) {
+                            socket.getOutputStream().write(65);
+                            socket.getInputStream().read();
+                        }
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmUnoQSocket", source);
+
+        // When
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.AsmUnoQSocket");
+        Path shim = temporaryDirectory.resolve("AsmUnoQSocketShim.cpp");
+        Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
+
+        // Then
+        assertThat(result.runtimeShim()).containsOnlyOnce("class JunoTcpClient");
         syntaxCheckCpp(compiler, shim);
     }
 

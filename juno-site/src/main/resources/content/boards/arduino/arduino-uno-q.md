@@ -8,8 +8,9 @@ The UNO Q combines two processors on one UNO-form-factor board. A Qualcomm Drago
 STM32U585 runs Arduino sketches under Zephyr for real-time I/O. Juno compiles for the STM32 with its Thumb-2 backend; it
 does not run programs on the Linux processor. The `MCU` facade is the entry point for the board's peripherals.
 
-Support for this board is being brought back in stages. The language, threads and local hardware work today. Networking
-does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno does not reach them for now.
+Support for this board is being brought back in stages. The language, threads, local hardware, TCP sockets and
+the HTTP server work today. The network belongs to the Linux side, and Juno reaches it through Arduino's router. The HTTP
+client, HTTPS, UDP and Bluetooth LE are not back yet.
 [Issue #703](https://github.com/jabrena/juno/issues/703) tracks the remaining work.
 
 <img src="../../../images/boards/arduino-uno-q.png" alt="Arduino UNO Q" width="280">
@@ -42,7 +43,9 @@ does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno
 | `BigInteger`, `BigDecimal`, `MathContext`, JSON | ✓ | | The build |
 | `SdCard` | ✓ | On a shield's microSD slot. | The board |
 | TFT Touch Shield | ✓ | Draws through Zephyr's raw GPIO port API; touch works too. | The board |
-| Wi-Fi, `java.net.http`, HTTP server, UDP, email | — | Planned, through the Linux side. | |
+| TCP sockets | ✓ | `java.net.Socket`, through the Linux side. | The board |
+| HTTP server | ✓ | One connection at a time, through the Linux side. See [`HttpServerStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerStatus.java). | The board |
+| `java.net.http`, HTTPS, UDP, email | — | Planned, through the Linux side. | |
 | Bluetooth LE | — | Planned, through the Linux side. | |
 | `SecretStore` | — | The board has no store Juno can use. | |
 | USB HID mouse | — | The Zephyr core has no `HID.h`. | |
@@ -74,6 +77,24 @@ for (int column = 0; column < display.width(); column++) {
     Delay.millis(100);
 }
 ```
+
+## Network
+
+Linux joins the Wi-Fi network and keeps its password, so a Juno program needs neither. Join once, from a computer with the
+board on USB, using the `adb` that the Zephyr core installs:
+
+```bash
+adb shell "nmcli device wifi connect '<WIFI_SSID>' password '<PASSWORD>'"
+adb shell 'ip -4 -br addr show wlan0'   # the board's address
+```
+
+- `MCU.getWifi().begin("", "")` starts the bridge to Linux; its arguments are not used. `status()` then reports a
+  connection as soon as the bridge runs: the router does not say whether Linux is online, so opening a socket is the
+  real check.
+- `localIP`, `gatewayIP` and `macAddress` return zeros, and a scan fails, because only Linux knows them.
+- An answer from the HTTP server takes about 60 ms on an open connection. Every exchange crosses a 115200 baud serial
+  link inside the board, so large bodies are slow.
+- If a restarted program finds its port still open, Juno closes the listener that the one before left in Linux.
 
 ## Build and run
 

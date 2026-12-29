@@ -418,7 +418,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
-<td align="center">—</td>
+<td align="center">Linux side</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 </tr>
@@ -466,7 +466,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
-<td align="center">—</td>
+<td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 </tr>
@@ -651,8 +651,8 @@ CoreP4X has no radio of its own.</p>
 best-effort identities, never for secrets, tokens or authentication values.</p>
 <p>The UNO R4 WiFi serves HTTP but not HTTPS: its ESP32-S3 coprocessor's firmware offers TLS only to clients, and the
 RA4M1 has no room for a software TLS server.</p>
-<p>The UNO Q has no network features yet: its Wi-Fi and Bluetooth belong to the board's Linux side, which Juno does not reach
-for now. It also has no secret store, USB HID or watchdog support.</p>
+<p><strong>Linux side</strong> means the board's Linux processor joins the Wi-Fi network and Juno uses its connection: see the
+<a href="../../boards/arduino/arduino-uno-q#network">UNO Q page</a>. The UNO Q has no secret store, USB HID or watchdog support.</p>
 <p>The compiler checks this table for you: a program that uses an API its target board does not support fails with a
 <code>CompileException</code> naming the board and the missing capability. Some cells are compiled support that has not yet been run
 on every physical board; each board's page notes what is confirmed on hardware.</p>
@@ -873,7 +873,7 @@ mocks.</p>
 <tr>
 <td><code>getWifi()</code></td>
 <td><code>Wifi</code></td>
-<td>Every board except UNO R3, UNO Q and M5Stack CoreP4X, which gets it from <code>StampAddOnC6</code></td>
+<td>Every board except UNO R3 and M5Stack CoreP4X, which gets it from <code>StampAddOnC6</code></td>
 </tr>
 <tr>
 <td><code>getBluetoothLe()</code></td>

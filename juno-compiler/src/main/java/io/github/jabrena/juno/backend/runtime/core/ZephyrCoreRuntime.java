@@ -74,7 +74,7 @@ final class ZephyrCoreRuntime implements CoreRuntime {
 
     @Override
     public String wifiIncludes(boolean udp) {
-        throw noNetwork();
+        return runtimeSource.load("zephyr/bridge.cpp");
     }
 
     /** SdFat on the core's default hardware SPI bus, with D10 restored as the caller-controlled chip select. */
@@ -88,7 +88,12 @@ final class ZephyrCoreRuntime implements CoreRuntime {
 
     @Override
     public String wifiHelpers() {
-        throw noNetwork();
+        return runtimeSource.load("zephyr/wifi.cpp");
+    }
+
+    @Override
+    public String tcpClientHelpers() {
+        return runtimeSource.load("zephyr/tcp.cpp");
     }
 
     @Override
@@ -103,32 +108,33 @@ final class ZephyrCoreRuntime implements CoreRuntime {
 
     @Override
     public String httpServerTransport() {
-        throw noNetwork();
+        return tcpClientHelpers() + runtimeSource.load("zephyr/http-server-transport.cpp");
     }
 
     @Override
     public String udpDeclaration() {
-        throw noNetwork();
+        return "static BridgeUDP<112> juno_udp(Bridge);";
     }
 
     @Override
     public String httpsInclude() {
-        throw noNetwork();
+        throw noHttps();
     }
 
     @Override
     public String httpsHelpers() {
-        throw noNetwork();
+        throw noHttps();
     }
 
     @Override
     public String httpsClientDeclaration() {
-        throw noNetwork();
+        throw noHttps();
     }
 
+    /** The delay wrappers, and the start-up clean-up every program needs, which has no hook of its own. */
     @Override
     public String yieldFunction() {
-        return runtimeSource.load("zephyr/yield.cpp");
+        return runtimeSource.load("zephyr/yield.cpp") + runtimeSource.load("zephyr/startup.cpp");
     }
 
     @Override
@@ -146,8 +152,8 @@ final class ZephyrCoreRuntime implements CoreRuntime {
         return threadRuntime.zephyrPort(config.threadStackBytes());
     }
 
-    /** The board declares no network capability yet, so the linker rejects every program that would need this. */
-    private static IllegalStateException noNetwork() {
-        return new IllegalStateException("The Zephyr core has no network support; the linker should have rejected it");
+    /** The board declares no HTTPS capability yet, so the linker rejects every program that would need this. */
+    private static IllegalStateException noHttps() {
+        return new IllegalStateException("The Zephyr core has no HTTPS support; the linker should have rejected it");
     }
 }

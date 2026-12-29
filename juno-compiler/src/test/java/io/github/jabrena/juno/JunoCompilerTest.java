@@ -6820,8 +6820,8 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Rejects Wi-Fi on the UNO Q, whose network belongs to its Linux side")
-        void shouldRejectWifiOnTheUnoQ() throws Exception {
+        @DisplayName("Leaves the UNO Q's Wi-Fi to its Linux side, reached through the bridge")
+        void shouldReachTheNetworkThroughTheBridgeOnTheUnoQ() throws Exception {
             // Given
             String source = """
                     package demo;
@@ -6837,10 +6837,13 @@ class JunoCompilerTest {
                     """;
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoQWifi", source);
 
-            // When & Then
-            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoQWifi"))
-                    .isInstanceOf(CompileException.class)
-                    .hasMessageContaining("Wifi");
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoQWifi");
+
+            // Then
+            assertThat(result.runtimeShim())
+                    .contains("#include <Arduino_RouterBridge.h>", "extern \"C\" void juno_wifi_begin(const char*, const char*)")
+                    .doesNotContain("WiFi.begin");
         }
 
     }

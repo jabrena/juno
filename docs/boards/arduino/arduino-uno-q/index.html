@@ -317,8 +317,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <p>The UNO Q combines two processors on one UNO-form-factor board. A Qualcomm Dragonwing QRB2210 runs Debian Linux, and an
 STM32U585 runs Arduino sketches under Zephyr for real-time I/O. Juno compiles for the STM32 with its Thumb-2 backend; it
 does not run programs on the Linux processor. The <code>MCU</code> facade is the entry point for the board's peripherals.</p>
-<p>Support for this board is being brought back in stages. The language, threads and local hardware work today. Networking
-does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno does not reach them for now.
+<p>Support for this board is being brought back in stages. The language, threads, local hardware, TCP sockets and
+the HTTP server work today. The network belongs to the Linux side, and Juno reaches it through Arduino's router. The HTTP
+client, HTTPS, UDP and Bluetooth LE are not back yet.
 <a href="https://github.com/jabrena/juno/issues/703">Issue #703</a> tracks the remaining work.</p>
 <img src="../../../images/boards/arduino-uno-q.png" alt="Arduino UNO Q" width="280">
 <h2 id="core-specification">Core specification</h2>
@@ -450,7 +451,19 @@ does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno
 <td>The board</td>
 </tr>
 <tr>
-<td>Wi-Fi, <code>java.net.http</code>, HTTP server, UDP, email</td>
+<td>TCP sockets</td>
+<td align="center">✓</td>
+<td><code>java.net.Socket</code>, through the Linux side.</td>
+<td>The board</td>
+</tr>
+<tr>
+<td>HTTP server</td>
+<td align="center">✓</td>
+<td>One connection at a time, through the Linux side. See <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerStatus.java"><code>HttpServerStatus</code></a>.</td>
+<td>The board</td>
+</tr>
+<tr>
+<td><code>java.net.http</code>, HTTPS, UDP, email</td>
 <td align="center">—</td>
 <td>Planned, through the Linux side.</td>
 <td></td>
@@ -505,6 +518,21 @@ for (int column = 0; column &lt; display.width(); column++) {
     Delay.millis(100);
 }
 </code></pre>
+<h2 id="network">Network</h2>
+<p>Linux joins the Wi-Fi network and keeps its password, so a Juno program needs neither. Join once, from a computer with the
+board on USB, using the <code>adb</code> that the Zephyr core installs:</p>
+<pre><code class="language-bash">adb shell &quot;nmcli device wifi connect '&lt;WIFI_SSID&gt;' password '&lt;PASSWORD&gt;'&quot;
+adb shell 'ip -4 -br addr show wlan0'   # the board's address
+</code></pre>
+<ul>
+<li><code>MCU.getWifi().begin(&quot;&quot;, &quot;&quot;)</code> starts the bridge to Linux; its arguments are not used. <code>status()</code> then reports a
+connection as soon as the bridge runs: the router does not say whether Linux is online, so opening a socket is the
+real check.</li>
+<li><code>localIP</code>, <code>gatewayIP</code> and <code>macAddress</code> return zeros, and a scan fails, because only Linux knows them.</li>
+<li>An answer from the HTTP server takes about 60 ms on an open connection. Every exchange crosses a 115200 baud serial
+link inside the board, so large bodies are slow.</li>
+<li>If a restarted program finds its port still open, Juno closes the listener that the one before left in Linux.</li>
+</ul>
 <h2 id="build-and-run">Build and run</h2>
 <p>Install the Zephyr core and the <code>Arduino_RouterBridge</code> library once. Every UNO Q program needs both, even one that uses
 no network. Juno is checked with version 1.1.0 of the core:</p>
