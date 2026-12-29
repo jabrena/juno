@@ -10,15 +10,7 @@
 
 class BLEDevice;
 class BLECharacteristic;
-
-class String {
-public:
-    String(const char* text) : text(text == nullptr ? "" : text) {}
-    const char* c_str() const { return text; }
-
-private:
-    const char* text;
-};
+#include "WString.h"
 
 enum BLECharacteristicEvent {
     BLESubscribed = 0,

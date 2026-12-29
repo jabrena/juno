@@ -2,11 +2,14 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "WString.h"
 
 class IPAddress {
 public:
   IPAddress(uint8_t = 0, uint8_t = 0, uint8_t = 0, uint8_t = 0) {}
   uint8_t operator[](int) const { return 0; }
+  String toString() const { return String(""); }
+  bool fromString(const String&) { return true; }
 };
 
 class WiFiUDP {
