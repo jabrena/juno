@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
  * Examples are user programs: they may use only juno-api and the JDK, never the compiler.
@@ -38,6 +39,16 @@ class ExamplesArchitectureTest {
 
         classes().should().onlyDependOnClassesThat(allowedClasses)
                 .because("examples are programs compiled against board-side artifacts; the compiler is test-only")
+                .check(examples);
+    }
+
+    /** The {@code Native*} classes are the API's own plumbing: an example shows the public API a user would write. */
+    @Test
+    void examplesDoNotUseTheNativeClassesBehindTheApi() {
+        JavaClasses examples = new ClassFileImporter().importPath(Path.of("target/classes"));
+
+        noClasses().should().dependOnClassesThat().resideInAPackage("io.github.jabrena.juno.hardware.internal..")
+                .because("examples show the public API; hardware.internal holds the natives behind it")
                 .check(examples);
     }
 
