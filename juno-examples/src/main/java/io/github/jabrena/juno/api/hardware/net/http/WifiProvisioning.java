@@ -18,7 +18,7 @@ import io.github.jabrena.juno.util.Delay;
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class})
 public final class WifiProvisioning {
     private static final String AP_SSID = "juno";
-    private static final String AP_PASSWORD = "juno";
+    private static final String AP_PASSWORD = "juno1234";
 
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
