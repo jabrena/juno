@@ -6,6 +6,11 @@ static constexpr size_t JUNO_BRIDGE_READ_BYTES = 112u;
 // The same limit for one write.
 static constexpr size_t JUNO_BRIDGE_WRITE_BYTES = 112u;
 
+static void juno_bridge_close(uint32_t connection) {
+  String message = "";
+  if (connection != 0u) Bridge.call("tcp/close", connection).result(message);
+}
+
 // The bridge's client with the results and waits of an Arduino Client.
 class JunoTcpClient : public BridgeTCPClient<JUNO_BRIDGE_READ_BYTES> {
  public:

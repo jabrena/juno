@@ -6,6 +6,7 @@ import io.github.jabrena.juno.backend.runtime.RuntimeSource;
 import io.github.jabrena.juno.backend.runtime.ShimLibraries;
 import io.github.jabrena.juno.backend.runtime.ThreadRuntime;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
+import io.github.jabrena.juno.backend.runtime.spi.HttpsTrust;
 import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 
 /**
@@ -113,22 +114,62 @@ final class ZephyrCoreRuntime implements CoreRuntime {
 
     @Override
     public String udpDeclaration() {
-        return "static BridgeUDP<112> juno_udp(Bridge);";
+        return runtimeSource.load("zephyr/udp.cpp") + "static JunoBridgeUdp juno_udp(JUNO_KEPT_UDP);";
     }
 
     @Override
+    public String sntpUdpDeclaration() {
+        return runtimeSource.load("zephyr/udp.cpp") + "static JunoBridgeUdp juno_sntp_udp(JUNO_KEPT_SNTP);";
+    }
+
+    @Override
+    public String httpClientHelpers() {
+        return tcpClientHelpers() + runtimeSource.load("zephyr/http-client.cpp");
+    }
+
+    @Override
+    public String httpClientType() {
+        return "JunoBridgeHttpClient";
+    }
+
+    /** The bridge's header, which every networked program has, declares the HTTPS client's transport too. */
+    @Override
     public String httpsInclude() {
-        throw noHttps();
+        return "";
+    }
+
+    @Override
+    public String tlsClockHelpers() {
+        return "#include <time.h>\n" + runtimeSource.load("common/tls-state.cpp");
     }
 
     @Override
     public String httpsHelpers() {
-        throw noHttps();
+        return "";
+    }
+
+    @Override
+    public String httpsHelpers(HttpsTrust trust) {
+        if (!trust.usesProgramTrust()) {
+            return httpsHelpers();
+        }
+        return """
+                static bool juno_http_prepare(JunoBridgeHttpsClient& client) {
+                  client.setCACert(juno_runtime_trusted_ca);
+                  return true;
+                }
+                """;
+    }
+
+    /** Linux does the handshake and does not show the server's key, so pins are refused. */
+    @Override
+    public String httpsTrustHelpers() {
+        return runtimeSource.load("common/https-trust.cpp") + runtimeSource.load("zephyr/https-trust.cpp");
     }
 
     @Override
     public String httpsClientDeclaration() {
-        throw noHttps();
+        return "JunoBridgeHttpsClient client;";
     }
 
     /** The delay wrappers, and the start-up clean-up every program needs, which has no hook of its own. */
@@ -150,10 +191,5 @@ final class ZephyrCoreRuntime implements CoreRuntime {
     @Override
     public String threadPort(ResolvedRuntimeConfig config) {
         return threadRuntime.zephyrPort(config.threadStackBytes());
-    }
-
-    /** The board declares no HTTPS capability yet, so the linker rejects every program that would need this. */
-    private static IllegalStateException noHttps() {
-        return new IllegalStateException("The Zephyr core has no HTTPS support; the linker should have rejected it");
     }
 }

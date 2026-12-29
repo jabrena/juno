@@ -17,8 +17,7 @@ import java.net.Socket;
  * computer's port 7007 and every five seconds writes a line and reads the same number of bytes back, reporting each
  * exchange at 115200 baud. The connection is opened once, not per exchange, so the loop allocates nothing.
  *
- * <p>Set {@link #PEER} to the computer's address first: {@link SocketEcho} finds its peer over UDP, which the UNO Q does
- * not have yet. The board's Linux side is already on the Wi-Fi network, so the program has no credentials. Start the echo
+ * <p>Set {@link #PEER} to the computer's address first. The board's Linux side is already on the Wi-Fi network, so the program has no credentials. Start the echo
  * server before the program; the UNO Q page of the site has one in a single command.
  */
 @Board(ArduinoUnoQBoard.class)

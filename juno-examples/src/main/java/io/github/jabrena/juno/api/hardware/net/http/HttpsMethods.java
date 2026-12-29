@@ -1,8 +1,10 @@
 package io.github.jabrena.juno.api.hardware.net.http;
 
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
+import io.github.jabrena.juno.hardware.BoardModel;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.net.http.Json;
@@ -22,7 +24,7 @@ import java.net.http.HttpResponse;
  * that answer with the method they received: each line prints {@code OK} when the echoed {@code method} matches.
  * {@code QUERY} (RFC 10008) is sent with {@code HttpRequest.Builder.method}, as any other method.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class})
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoPortentaH7Board.class})
 public final class HttpsMethods {
     private static final Wifi WIFI = MCU.getWifi();
 
@@ -36,7 +38,12 @@ public final class HttpsMethods {
 
     public static void main(String[] args) throws InterruptedException {
         Serial.begin(BaudRate.BAUD_115200);
-        WIFI.begin(MCU.getSecretStore().getString("wifi.ssid"), MCU.getSecretStore().getString("wifi.password"));
+        if (MCU.getBoardModel() == BoardModel.UNO_Q) {
+            // Its Linux side has joined the network already, and keeps the credentials.
+            WIFI.begin("", "");
+        } else {
+            WIFI.begin(MCU.getSecretStore().getString("wifi.ssid"), MCU.getSecretStore().getString("wifi.password"));
+        }
         int attempts = 0;
         while (WIFI.status() != Wifi.STATUS_CONNECTED && attempts < 30) {
             Delay.millis(1000);

@@ -265,6 +265,11 @@ public interface CoreRuntime {
         return "";
     }
 
+    /** Definitions the types of {@link #httpClientType()} and {@link #httpsClientType()} need, when the core has none. */
+    default String httpClientHelpers() {
+        return "";
+    }
+
     /** Core-specific header required by the HTTPS client implementation. */
     String httpsInclude();
 

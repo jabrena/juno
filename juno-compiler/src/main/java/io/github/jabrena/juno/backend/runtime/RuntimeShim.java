@@ -568,6 +568,9 @@ public final class RuntimeShim {
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"))),
                 new ShimFeatureBlock(ShimFeature.INPUT_STREAMS, shimLibraries::inputStreamHelpers),
                 new ShimFeatureBlock(ShimFeature.STRING_FROM_BYTES, shimLibraries::stringFromBytesHelpers)));
+        if (usesAny(ShimFeature.HTTP, ShimFeature.HTTPS)) {
+            shim.append(core.httpClientHelpers());
+        }
         if (usesAny(ShimFeature.HTTPS, ShimFeature.HTTPS_TRUSTED_CERTIFICATE, ShimFeature.HTTPS_SPKI_PINNING,
                 ShimFeature.SMTP, ShimFeature.SMTP_TLS,
                 ShimFeature.POP3)) {

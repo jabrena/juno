@@ -8,7 +8,7 @@ A Juno program sends HTTP and HTTPS requests with the JDK's own client, `java.ne
 connected to Wi-Fi. The program is written and compiled against the JDK. On the board, Juno runs its own implementation
 of the same classes, which fits in the board's memory.
 
-`java.net.http` runs on the UNO R4 WiFi, Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, Raspberry Pi Pico 2 W and
+`java.net.http` runs on the UNO R4 WiFi, UNO Q, Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, Raspberry Pi Pico 2 W and
 Portenta H7, and on the M5Stack CoreP4X with its Stamp-AddOn C6. The UNO R4 WiFi is the smallest board that can run it, so the compiler rejects it on the UNO R3.
 
 ## Making a GET request
@@ -252,6 +252,7 @@ host name against the board's trusted root certificates. A certificate that fail
 | UNO R4 WiFi | The root CA bundle in the ESP32-S3 coprocessor's firmware, which also runs the TLS. Arduino documents how to update it. | Not supported. | Yes, as the coprocessor does it: an expired certificate that chains to a trusted root is rejected (tested on the board). |
 | Nano ESP32, ESP32-CAM, M5Stack Cardputer, M5Stack CoreP4X | Mozilla's root certificates, bundled into the program (about 55 KB of flash). | Supported. | Yes: the clock is set over SNTP before each connection. A connection fails if the clock cannot be set. |
 | Raspberry Pi Pico 2 W | Mozilla's root certificates, through BearSSL. | Supported. | Yes, after the first HTTPS connection sets the clock over SNTP. |
+| UNO Q | The root certificates of the board's Linux side, which also runs the TLS. | Supported. | Yes, with the Linux clock. |
 | Portenta H7 | Juno's root bundle, through Mbed TLS. | Not supported. | Yes: after the handshake, each certificate's dates are compared with the clock, which is set over SNTP first. A connection fails if the clock cannot be set. |
 
 On the UNO R4 WiFi and the Nano ESP32, an expired certificate that chains to a trusted root is rejected, as tested on the board.
@@ -287,8 +288,8 @@ openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/
   | openssl dgst -sha256 -binary | base64
 ```
 
-SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W and
-other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
+SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W, UNO Q
+and other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
 form Juno can inspect. See `HttpsSpkiPinning` for a complete example; the pins must be provisioned for the endpoint
 before deploying it.
 
