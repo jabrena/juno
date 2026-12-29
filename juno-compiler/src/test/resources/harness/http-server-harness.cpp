@@ -80,7 +80,9 @@ static bool juno_http_server_next_client(uint32_t) { return juno_http_server_has
 // The listener: whether another client is queued, as ESP32's and the Pico's WiFiServer::hasClient() report it.
 struct FakeServer {
   bool queued = false;
+  bool ended = false;
   bool hasClient() { return queued; }
+  void end() { ended = true; }
 };
 static FakeServer juno_http_server_listener;
 static FakeServer* juno_http_server_instance = &juno_http_server_listener;
@@ -203,6 +205,25 @@ int main() {
   assert(juno_http_server_accept(body, sizeof(body)) == -1);
   assert(now >= JUNO_HTTP_SERVER_IDLE_MS);
   juno_http_server_listener.queued = false;
+
+  // A worker that stops serving closes the connection it kept open and gives its lease back, once.
+  length = accept({"GET /last HTTP/1.1\r\n\r\n"}, false, body, sizeof(body));
+  assert(length == 0);
+  assert(juno_http_server_request_keep_alive);
+  assert(juno_test_current_device == 1u);
+  juno_http_server_disconnect();
+  assert(juno_http_server_client(0).stopped);
+  assert(!juno_http_server_request_keep_alive);
+  assert(juno_test_current_device == 0u);
+  assert(releases == 1);
+  juno_http_server_disconnect();
+  assert(releases == 1);
+  // Ending the server closes its listener; ending it again, or an idle poll afterwards, touches nothing.
+  juno_http_server_end();
+  assert(juno_http_server_listener.ended);
+  assert(juno_http_server_instance == nullptr);
+  juno_http_server_end();
+  juno_http_server_instance = &juno_http_server_listener;
 
 #ifdef JUNO_TEST_HEADERS
   // A header is found whatever the case of its name, with the spaces around its value trimmed.

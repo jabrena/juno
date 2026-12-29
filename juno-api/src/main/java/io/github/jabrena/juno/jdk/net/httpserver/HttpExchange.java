@@ -17,8 +17,19 @@ public final class HttpExchange {
     private @Nullable RequestBody requestBody;
     private final ResponseBody responseBody = new ResponseBody();
 
+    /** Whether a handler is answering this exchange, which {@link HttpServer#stop(int)} waits for. */
+    private volatile boolean handling;
+
     HttpExchange(byte[] requestBuffer) {
         this.requestBuffer = requestBuffer;
+    }
+
+    boolean handling() {
+        return handling;
+    }
+
+    void handling(boolean active) {
+        handling = active;
     }
 
     byte[] requestBuffer() {

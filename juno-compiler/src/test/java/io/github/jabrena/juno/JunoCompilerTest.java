@@ -6040,6 +6040,34 @@ class JunoCompilerTest {
         }
 
         @Test
+        @DisplayName("Stops an HttpServer by closing its listener and each worker's kept connection")
+        void shouldLowerHttpServerStop() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import com.sun.net.httpserver.HttpServer;
+                    import java.net.InetSocketAddress;
+                    public final class HttpServerStopDemo {
+                        public static void main(String[] args) throws Exception {
+                            HttpServer server = HttpServer.create(new InetSocketAddress(80), 1);
+                            server.createContext("/", exchange -> exchange.sendResponseHeaders(204, -1));
+                            server.start();
+                            server.stop(1);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.HttpServerStopDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HttpServerStopDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_http_server_end", "bl juno_http_server_disconnect");
+            assertThat(result.runtimeShim()).contains("juno_http_server_instance->end();",
+                    "if (juno_http_server_current_device() != 0u) juno_io_offload(juno_http_server_abort, nullptr);");
+        }
+
+        @Test
         @DisplayName("Keeps every HttpServer worker's response stream registered, so each worker's response is sent")
         void shouldKeepEveryWorkerResponseStreamRegistered() throws Exception {
             // Given

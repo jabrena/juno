@@ -140,7 +140,7 @@ final class CapabilityRequirements {
                 Intrinsic.MATH_ASIN, Intrinsic.MATH_ACOS, Intrinsic.MATH_ATAN, Intrinsic.MATH_ATAN2, Intrinsic.MATH_EXP,
                 Intrinsic.MATH_LOG, Intrinsic.MATH_LOG10, Intrinsic.MATH_POW, Intrinsic.MATH_CBRT, Intrinsic.MATH_HYPOT);
         require(required, Capability.HTTP_SERVER, Intrinsic.HTTP_SERVER_BEGIN, Intrinsic.HTTP_SERVER_BEGIN_BACKLOG,
-                Intrinsic.HTTP_SERVER_ACCEPT,
+                Intrinsic.HTTP_SERVER_END, Intrinsic.HTTP_SERVER_DISCONNECT, Intrinsic.HTTP_SERVER_ACCEPT,
                 Intrinsic.HTTP_SERVER_METHOD, Intrinsic.HTTP_SERVER_PATH, Intrinsic.HTTP_SERVER_CONTENT_LENGTH,
                 Intrinsic.HTTP_SERVER_HEADER, Intrinsic.HTTP_SERVER_RESPOND, Intrinsic.HTTP_SERVER_RESPOND_RESOURCE,
                 Intrinsic.HTTP_SERVER_RESPONSE_BEGIN,

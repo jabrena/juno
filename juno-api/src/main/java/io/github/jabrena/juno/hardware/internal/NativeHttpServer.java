@@ -21,6 +21,12 @@ public final class NativeHttpServer {
     /** Starts listening with a transport backlog request; transports clamp it to their supported limit. */
     public static native void begin(int port, int backlog);
 
+    /** Closes the listener, so the port refuses connections until the next {@code begin}. */
+    public static native void end();
+
+    /** Closes the connection the calling thread still holds, if any, and lets another thread serve in its place. */
+    public static native void disconnect();
+
     /**
      * Starts listening for HTTPS on {@code port}, presenting {@code certificate} (PEM) and proving it with
      * {@code privateKey} (PEM, or PKCS#8 or SEC1 DER). The buffers are parsed here and can be wiped afterwards.

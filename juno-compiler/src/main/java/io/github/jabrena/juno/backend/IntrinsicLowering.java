@@ -1237,6 +1237,8 @@ public final class IntrinsicLowering {
         shim(Intrinsic.HTTP_SERVER_BEGIN, "juno_http_server_begin", Result.NONE, List.of(arg(0)), server);
         shim(Intrinsic.HTTP_SERVER_BEGIN_BACKLOG, "juno_http_server_begin_with_backlog", Result.NONE,
                 List.of(arg(0), arg(1)), server);
+        shim(Intrinsic.HTTP_SERVER_END, "juno_http_server_end", Result.NONE, List.of(), server);
+        shim(Intrinsic.HTTP_SERVER_DISCONNECT, "juno_http_server_disconnect", Result.NONE, List.of(), server);
         shim(Intrinsic.HTTP_SERVER_ACCEPT, "juno_http_server_accept", Result.WORD, List.of(arg(0), arg(1)), server);
         shim(Intrinsic.HTTP_SERVER_METHOD, "juno_http_server_method", Result.WORD, List.of(), server);
         shim(Intrinsic.HTTP_SERVER_PATH, "juno_http_server_path", Result.WORD, List.of(), server);
