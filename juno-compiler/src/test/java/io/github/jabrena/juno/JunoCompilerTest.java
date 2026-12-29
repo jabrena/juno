@@ -494,7 +494,7 @@ class JunoCompilerTest {
             assertThat(result.runtimeShim()).doesNotContain("esp_ota_ops.h", "#include <Update.h>");
             assertThat(result.assembly()).contains("juno_ota_begin", "juno_ota_write", "juno_ota_end",
                     "juno_ota_abort", "juno_ota_is_pending_verify", "juno_ota_confirm", "juno_ota_rollback",
-                    "juno_ota_restart", "juno_ota_running_slot");
+                    "juno_reboot", "juno_ota_running_slot");
         }
 
         @Test
@@ -6037,6 +6037,63 @@ class JunoCompilerTest {
                     "memcpy(juno_http_server_response_buffer + juno_http_server_response_length",
                     "juno_http_server_response_keep_alive = juno_http_server_request_keep_alive && length != 0;",
                     "Connection: Keep-Alive\\r\\nKeep-Alive: timeout=");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"ArduinoUnoR3Board, wdt_enable(WDTO_15MS);", "ArduinoUnoR4WiFiBoard, NVIC_SystemReset();",
+                "ArduinoPortentaH7Board, NVIC_SystemReset();", "ArduinoNanoEsp32Board, ESP.restart();",
+                "M5StackCoreP4xBoard, ESP.restart();", "RaspberryPico2WifiBoard, rp2040.reboot();"})
+        @DisplayName("Lowers MCU.reboot to the reset of each board's core")
+        void shouldLowerReboot(String board, String reset) throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.*;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(%s.class)
+                    public final class RebootDemo {
+                        public static void main(String[] args) {
+                            MCU.reboot(1500);
+                        }
+                    }
+                    """.formatted(board);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.RebootDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.RebootDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("juno_reboot");
+            assertThat(result.runtimeShim()).contains("extern \"C\" void juno_reboot()", reset)
+                    .doesNotContain("${JUNO_REBOOT}");
+        }
+
+        @Test
+        @DisplayName("Stops an HttpServer by closing its listener and each worker's kept connection")
+        void shouldLowerHttpServerStop() throws Exception {
+            // Given
+            String source = """
+                    package demo;
+                    import com.sun.net.httpserver.HttpServer;
+                    import java.net.InetSocketAddress;
+                    public final class HttpServerStopDemo {
+                        public static void main(String[] args) throws Exception {
+                            HttpServer server = HttpServer.create(new InetSocketAddress(80), 1);
+                            server.createContext("/", exchange -> exchange.sendResponseHeaders(204, -1));
+                            server.start();
+                            server.stop(1);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.HttpServerStopDemo", source);
+
+            // When
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HttpServerStopDemo");
+
+            // Then
+            assertThat(result.assembly()).contains("bl juno_http_server_end", "bl juno_http_server_disconnect");
+            assertThat(result.runtimeShim()).contains("juno_http_server_instance->end();",
+                    "if (juno_http_server_current_device() != 0u) juno_io_offload(juno_http_server_abort, nullptr);");
         }
 
         @Test

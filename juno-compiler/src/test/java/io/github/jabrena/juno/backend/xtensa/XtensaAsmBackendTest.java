@@ -700,7 +700,7 @@ class XtensaAsmBackendTest {
         // Then
         assertThat(result.assembly()).contains("call8 juno_ota_begin\n", "call8 juno_ota_write\n",
                 "call8 juno_ota_end\n", "call8 juno_ota_abort\n", "call8 juno_ota_is_pending_verify\n",
-                "call8 juno_ota_confirm\n", "call8 juno_ota_rollback\n", "call8 juno_ota_restart\n",
+                "call8 juno_ota_confirm\n", "call8 juno_ota_rollback\n", "call8 juno_reboot\n",
                 "call8 juno_ota_running_slot\n");
         assertThat(result.runtimeShim())
                 .contains("#include <Update.h>\n", "#include \"esp_ota_ops.h\"\n",

@@ -27,6 +27,7 @@ class WiFiServer {
 public:
   explicit WiFiServer(uint16_t) {}
   void begin() {}
+  void end() {}
   WiFiClient available() { return WiFiClient(); }
 };
 

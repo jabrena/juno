@@ -15,6 +15,9 @@ final class FakeWifi implements Wifi {
     final List<String> joins = new ArrayList<>();
     /** Whether each join attempt succeeds, consumed in order; an empty queue means the join fails. */
     final Deque<Boolean> joinOutcomes = new ArrayDeque<>();
+    /** Runs while a join is under way, before its outcome is known. */
+    Runnable duringJoin = () -> {
+    };
     /** Whether the board already has a connection when its access point starts. */
     /** How many {@link #status} reads report idle before the real status is reported. */
     int warmupReads;
@@ -28,6 +31,7 @@ final class FakeWifi implements Wifi {
     @Override
     public void begin(String ssid, String password) {
         joins.add(ssid + "|" + password);
+        duringJoin.run();
         if (Boolean.TRUE.equals(joinOutcomes.poll())) {
             status = STATUS_CONNECTED;
         } else {

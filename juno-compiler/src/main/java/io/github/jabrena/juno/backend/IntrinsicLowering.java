@@ -381,6 +381,7 @@ public final class IntrinsicLowering {
                 value -> target.storeImmediate(output, frame, coreRuntime.gpioInputPullupMode(), value)));
         shim(Intrinsic.CLOCK_MILLIS, "millis", Result.WORD, List.of());
         shim(Intrinsic.CLOCK_MICROS, "micros", Result.WORD, List.of());
+        shim(Intrinsic.REBOOT, "juno_reboot", Result.NONE, List.of(), ShimFeature.REBOOT);
         shim(Intrinsic.RANDOM_SEED, "juno_random_seed", Result.NONE, List.of(arg(0)), ShimFeature.RANDOM);
         shim(Intrinsic.RANDOM_NEXT_BOUND, "juno_random_next_bound", Result.WORD, List.of(arg(0)),
                 ShimFeature.RANDOM);
@@ -1061,7 +1062,6 @@ public final class IntrinsicLowering {
         shim(Intrinsic.OTA_IS_PENDING_VERIFY, "juno_ota_is_pending_verify", Result.WORD, List.of(), ShimFeature.OTA);
         shim(Intrinsic.OTA_CONFIRM, "juno_ota_confirm", Result.NONE, List.of(), ShimFeature.OTA);
         shim(Intrinsic.OTA_ROLLBACK, "juno_ota_rollback", Result.NONE, List.of(), ShimFeature.OTA);
-        shim(Intrinsic.OTA_RESTART, "juno_ota_restart", Result.NONE, List.of(), ShimFeature.OTA);
         shim(Intrinsic.OTA_RUNNING_SLOT, "juno_ota_running_slot", Result.WORD, List.of(), ShimFeature.OTA);
         shim(Intrinsic.PARALLEL_BUS_BEGIN, "juno_parallel_bus_begin", Result.NONE, List.of(arg(0), arg(1)),
                 ShimFeature.PARALLEL_BUS);
@@ -1237,6 +1237,8 @@ public final class IntrinsicLowering {
         shim(Intrinsic.HTTP_SERVER_BEGIN, "juno_http_server_begin", Result.NONE, List.of(arg(0)), server);
         shim(Intrinsic.HTTP_SERVER_BEGIN_BACKLOG, "juno_http_server_begin_with_backlog", Result.NONE,
                 List.of(arg(0), arg(1)), server);
+        shim(Intrinsic.HTTP_SERVER_END, "juno_http_server_end", Result.NONE, List.of(), server);
+        shim(Intrinsic.HTTP_SERVER_DISCONNECT, "juno_http_server_disconnect", Result.NONE, List.of(), server);
         shim(Intrinsic.HTTP_SERVER_ACCEPT, "juno_http_server_accept", Result.WORD, List.of(arg(0), arg(1)), server);
         shim(Intrinsic.HTTP_SERVER_METHOD, "juno_http_server_method", Result.WORD, List.of(), server);
         shim(Intrinsic.HTTP_SERVER_PATH, "juno_http_server_path", Result.WORD, List.of(), server);

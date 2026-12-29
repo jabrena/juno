@@ -17,7 +17,7 @@ Pico 2 W), on virtual threads that `start()` launches, so the program's own `mai
 
 | Class | Methods | Notes |
 |---|---|---|
-| `HttpServer` | `create(InetSocketAddress, int)`, `createContext(String, HttpHandler)`, `start()` | The backlog is ignored. A context matches by path prefix; the longest prefix wins. |
+| `HttpServer` | `create(InetSocketAddress, int)`, `createContext(String, HttpHandler)`, `start()`, `stop(int)` | The backlog is ignored. A context matches by path prefix; the longest prefix wins. |
 | `HttpsServer` | the same, plus `setHttpsConfigurator(HttpsConfigurator)` | Needs a configurator before `start()`. |
 | `HttpsConfigurator` | `HttpsConfigurator(SSLContext)`, `getSSLContext()` | The context's key manager holds the server's certificate and key. |
 | `HttpExchange` | `getRequestMethod()`, `getRequestURI()`, `getRequestHeaders()`, `getRequestBody()`, `getResponseHeaders()`, `sendResponseHeaders(int, long)`, `getResponseBody()` | One exchange per request; close the response body to end it. |
@@ -51,6 +51,13 @@ static void send(HttpExchange exchange, int status, String body) throws IOExcept
 `sendResponseHeaders` sends the status line and headers at once. A length above zero becomes `Content-Length`, and
 `-1` means no body. The body's bytes go to the client as they are written, so a response can be as large as the
 program can produce.
+
+## Stopping the server
+
+`stop(delay)` closes the port, waits up to `delay` seconds for the responses being sent, and ends the server's threads.
+As in the JDK, a stopped server cannot start again: create a new one, which can use the same port. A client's idle
+connection can delay the new server's first answers by up to five seconds, until the old thread lets go of it.
+`WifiProvisioner` serves its setup form this way, so port 80 is free once the board has joined a network.
 
 ## Request headers and bodies
 

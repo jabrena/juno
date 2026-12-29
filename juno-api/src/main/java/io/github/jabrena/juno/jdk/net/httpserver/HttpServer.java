@@ -38,7 +38,9 @@ public class HttpServer {
     private final HttpExchange[] exchanges;
     private @Nullable HttpContext contexts = null;
     /** Whether {@link #start()} has run. */
-    protected boolean started;
+    protected volatile boolean started;
+    /** Whether {@link #stop(int)} has run; as in the JDK, a stopped server cannot start again. */
+    private volatile boolean stopped;
 
     /** A server for {@code port} whose request bodies are read into {@code bodyCapacity} bytes. */
     protected HttpServer(int port, int bodyCapacity, int backlog) {
@@ -95,14 +97,38 @@ public class HttpServer {
 
     /** Starts the plain HTTP listener on the board's Wi-Fi interface. */
     public void start() {
-        if (started) throw new IllegalStateException("server already started");
+        if (started || stopped) throw new IllegalStateException("server already started");
         NativeHttpServer.begin(port, backlog);
         startDispatchLoop();
     }
 
+    /**
+     * Stops the server: the port refuses new connections, and the exchanges being handled have up to {@code delay}
+     * seconds to finish before this returns. The threads that served requests end by themselves, each closing the
+     * connection it still holds.
+     */
+    public void stop(int delay) {
+        if (delay < 0) throw new IllegalArgumentException("negative 'delay' parameter");
+        boolean listening = started;
+        stopped = true;
+        started = false;
+        if (!listening) return;
+        NativeHttpServer.end();
+        for (int waited = 0; waited / 1000 < delay && handling(); waited += 10) {
+            Delay.millis(10);
+        }
+    }
+
+    private boolean handling() {
+        for (HttpExchange exchange : exchanges) {
+            if (exchange.handling()) return true;
+        }
+        return false;
+    }
+
     /** Starts the virtual thread that accepts requests and calls the matching handler. */
     protected final void startDispatchLoop() {
-        if (started) throw new IllegalStateException("server already started");
+        if (started || stopped) throw new IllegalStateException("server already started");
         started = true;
         for (HttpExchange exchange : exchanges) Thread.startVirtualThread(() -> serve(exchange));
     }
@@ -122,6 +148,7 @@ public class HttpServer {
                 Delay.millis(10);
             }
         }
+        NativeHttpServer.disconnect();
     }
 
     private void abandon(HttpExchange exchange) {
@@ -134,9 +161,18 @@ public class HttpServer {
 
     /** Polls once and synchronously invokes the best matching handler, if a request is waiting. */
     private boolean handleNext(HttpExchange exchange) throws IOException {
-        if (!started) throw new IllegalStateException("server not started");
         int length = NativeHttpServer.accept(exchange.requestBuffer(), bodyCapacity);
         if (length < 0) return false;
+        exchange.handling(true);
+        try {
+            dispatch(exchange);
+        } finally {
+            exchange.handling(false);
+        }
+        return true;
+    }
+
+    private void dispatch(HttpExchange exchange) throws IOException {
         String path = NativeHttpServer.path();
         HttpContext match = matchingContext(contexts, path);
         if (match == null) {
@@ -151,7 +187,6 @@ public class HttpServer {
         } else {
             match.handler().handle(exchange);
         }
-        return true;
     }
 
     /**

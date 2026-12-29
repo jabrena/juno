@@ -34,6 +34,7 @@ import io.github.jabrena.juno.hardware.internal.NativeMicrophone;
 import io.github.jabrena.juno.hardware.internal.NativeMouse;
 import io.github.jabrena.juno.hardware.internal.NativeOnboardSdCard;
 import io.github.jabrena.juno.hardware.internal.NativeOta;
+import io.github.jabrena.juno.hardware.internal.NativeReboot;
 import io.github.jabrena.juno.hardware.internal.NativeRtc;
 import io.github.jabrena.juno.hardware.internal.NativeSecretStore;
 import io.github.jabrena.juno.hardware.internal.NativeSpi;
@@ -53,12 +54,13 @@ import io.github.jabrena.juno.hardware.time.Rtc;
 import io.github.jabrena.juno.hardware.touch.MultiTouchScreen;
 import io.github.jabrena.juno.robotics.Accelerometer;
 import io.github.jabrena.juno.robotics.Gyroscope;
+import io.github.jabrena.juno.util.Delay;
 
 /**
  * The selected board's onboard services. {@code @Board} or the build's board option chooses the target; reachable
  * getters that the declared boards cannot provide fail at compile time. Each getter returns a shared service and
  * allocates nothing per call. Get services once at startup and pass their interfaces to application objects so tests
- * can substitute mocks.
+ * can substitute mocks. {@link #reboot(int)} is the one action: it restarts the board.
  */
 public final class MCU {
     private MCU() {
@@ -236,5 +238,21 @@ public final class MCU {
      */
     public static SecretStore getSecretStore() {
         return NativeSecretStore.secretStore();
+    }
+
+    /**
+     * Restarts the board after {@code millis} milliseconds, as its reset button does: the program starts again from
+     * {@code main}, and only what it stored, such as in {@link #getSecretStore()}, is kept. The other threads run
+     * during the wait, so an HTTP response being sent can reach its client. On the board this method does not return.
+     *
+     * <p>It restarts the microcontroller only. A radio with a processor of its own, such as the UNO R4 WiFi's, can
+     * keep the state it had.
+     */
+    public static void reboot(int millis) {
+        if (millis < 0) {
+            throw new IllegalArgumentException("millis must not be negative");
+        }
+        Delay.millis(millis);
+        NativeReboot.reboot();
     }
 }

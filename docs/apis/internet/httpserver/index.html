@@ -341,7 +341,7 @@ Pico 2 W), on virtual threads that <code>start()</code> launches, so the program
 <tbody>
 <tr>
 <td><code>HttpServer</code></td>
-<td><code>create(InetSocketAddress, int)</code>, <code>createContext(String, HttpHandler)</code>, <code>start()</code></td>
+<td><code>create(InetSocketAddress, int)</code>, <code>createContext(String, HttpHandler)</code>, <code>start()</code>, <code>stop(int)</code></td>
 <td>The backlog is ignored. A context matches by path prefix; the longest prefix wins.</td>
 </tr>
 <tr>
@@ -389,6 +389,11 @@ static void send(HttpExchange exchange, int status, String body) throws IOExcept
 <p><code>sendResponseHeaders</code> sends the status line and headers at once. A length above zero becomes <code>Content-Length</code>, and
 <code>-1</code> means no body. The body's bytes go to the client as they are written, so a response can be as large as the
 program can produce.</p>
+<h2 id="stopping-the-server">Stopping the server</h2>
+<p><code>stop(delay)</code> closes the port, waits up to <code>delay</code> seconds for the responses being sent, and ends the server's threads.
+As in the JDK, a stopped server cannot start again: create a new one, which can use the same port. A client's idle
+connection can delay the new server's first answers by up to five seconds, until the old thread lets go of it.
+<code>WifiProvisioner</code> serves its setup form this way, so port 80 is free once the board has joined a network.</p>
 <h2 id="request-headers-and-bodies">Request headers and bodies</h2>
 <p><code>getRequestHeaders().getFirst(name)</code> reads one request header, matched case-insensitively with spaces around the
 value trimmed, or returns <code>null</code> when the request has none. Only the first 384 bytes of the request's header lines

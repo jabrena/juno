@@ -1,5 +1,7 @@
 /** The modular Java programming model used by Juno programs. */
 module io.github.jabrena.juno.api {
+    // WifiProvisioner serves its form with the JDK HttpServer; the board runs Juno's own.
+    requires jdk.httpserver;
     requires static org.jspecify;
     requires static java.management;
     requires static jdk.management;

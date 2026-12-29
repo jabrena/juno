@@ -140,7 +140,7 @@ final class CapabilityRequirements {
                 Intrinsic.MATH_ASIN, Intrinsic.MATH_ACOS, Intrinsic.MATH_ATAN, Intrinsic.MATH_ATAN2, Intrinsic.MATH_EXP,
                 Intrinsic.MATH_LOG, Intrinsic.MATH_LOG10, Intrinsic.MATH_POW, Intrinsic.MATH_CBRT, Intrinsic.MATH_HYPOT);
         require(required, Capability.HTTP_SERVER, Intrinsic.HTTP_SERVER_BEGIN, Intrinsic.HTTP_SERVER_BEGIN_BACKLOG,
-                Intrinsic.HTTP_SERVER_ACCEPT,
+                Intrinsic.HTTP_SERVER_END, Intrinsic.HTTP_SERVER_DISCONNECT, Intrinsic.HTTP_SERVER_ACCEPT,
                 Intrinsic.HTTP_SERVER_METHOD, Intrinsic.HTTP_SERVER_PATH, Intrinsic.HTTP_SERVER_CONTENT_LENGTH,
                 Intrinsic.HTTP_SERVER_HEADER, Intrinsic.HTTP_SERVER_RESPOND, Intrinsic.HTTP_SERVER_RESPOND_RESOURCE,
                 Intrinsic.HTTP_SERVER_RESPONSE_BEGIN,
@@ -170,7 +170,7 @@ final class CapabilityRequirements {
                 Intrinsic.BLE_KEYBOARD_WRITE, Intrinsic.BLE_KEYBOARD_UNPAIR);
         require(required, Capability.OTA, Intrinsic.OTA_BEGIN, Intrinsic.OTA_WRITE, Intrinsic.OTA_END,
                 Intrinsic.OTA_ABORT, Intrinsic.OTA_IS_PENDING_VERIFY, Intrinsic.OTA_CONFIRM, Intrinsic.OTA_ROLLBACK,
-                Intrinsic.OTA_RESTART, Intrinsic.OTA_RUNNING_SLOT);
+                Intrinsic.OTA_RUNNING_SLOT);
         return Collections.unmodifiableMap(required);
     }
 

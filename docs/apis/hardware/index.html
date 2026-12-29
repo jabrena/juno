@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Hardware">
   <meta property="og:site_name" content="Juno: Java for Microcontrollers">
   <!-- SEO DESCRIPTION -->
-  <meta name="description" content="Hardware: Gpio drives the pins, I2C and UART talk to devices, Delay pauses a program, and Clock reads the board&#39;s timer.">
-  <meta property="og:description" content="Hardware: Gpio drives the pins, I2C and UART talk to devices, Delay pauses a program, and Clock reads the board&#39;s timer." />
-  <meta name="twitter:description" content="Hardware: Gpio drives the pins, I2C and UART talk to devices, Delay pauses a program, and Clock reads the board&#39;s timer.">
+  <meta name="description" content="Hardware: Gpio drives the pins, I2C and UART talk to devices, Delay pauses a program, Clock reads the board&#39;s timer, and Reboot restarts it.">
+  <meta property="og:description" content="Hardware: Gpio drives the pins, I2C and UART talk to devices, Delay pauses a program, Clock reads the board&#39;s timer, and Reboot restarts it." />
+  <meta name="twitter:description" content="Hardware: Gpio drives the pins, I2C and UART talk to devices, Delay pauses a program, Clock reads the board&#39;s timer, and Reboot restarts it.">
 
   <!-- SEO URL -->
   <link rel="canonical" href="https://jabrena.github.io/juno/apis/hardware/" />
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <h1>Hardware</h1>
 </header>
     <div class="content-prose">
-<p>Gpio drives and reads the board's pins. I2C and UART talk to sensors and modules over a bus or a serial port. Delay pauses a program for a fixed time. Clock reads the board's timer for measuring intervals.</p>
+<p>Gpio drives and reads the board's pins. I2C and UART talk to sensors and modules over a bus or a serial port. Delay pauses a program for a fixed time. Clock reads the board's timer for measuring intervals. Reboot restarts the board.</p>
 <table>
 <thead>
 <tr>
@@ -356,6 +356,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <td><a href="clock">Clock</a></td>
 <td>The board's monotonic millisecond and microsecond timer, for measuring intervals.</td>
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/language/RandomNumbers.java"><code>RandomNumbers</code></a></td>
+</tr>
+<tr>
+<td><a href="reboot">Reboot</a></td>
+<td>Restarting the board with <code>MCU.reboot</code>.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/Reboot.java"><code>Reboot</code></a></td>
 </tr>
 </tbody>
 </table>

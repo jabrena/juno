@@ -135,6 +135,23 @@ static void juno_http_server_abort(void*) {
   juno_http_server_release();
 }
 
+static void juno_http_server_end_job(void*) {
+  if (juno_http_server_instance == nullptr) return;
+  juno_http_server_instance->end();
+  juno_http_server_instance = nullptr;
+}
+
+// Closes the listener. A worker that is reading a request keeps its own client, and finds no listener after it.
+extern "C" void juno_http_server_end() {
+  juno_io_offload(juno_http_server_end_job, nullptr);
+}
+
+// A worker that stops serving gives back the connection it kept open for a next request, with its lease: a server
+// started later needs both.
+extern "C" void juno_http_server_disconnect() {
+  if (juno_http_server_current_device() != 0u) juno_io_offload(juno_http_server_abort, nullptr);
+}
+
 struct JunoHttpServerAcceptJob {
   uint8_t* bodyBuffer;
   int32_t bodyBufferLength;

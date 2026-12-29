@@ -167,6 +167,11 @@ final class Esp32CoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String rebootStatement() {
+        return "ESP.restart();";
+    }
+
+    @Override
     public String delayMicrosFunction() {
         return "delayMicroseconds";
     }

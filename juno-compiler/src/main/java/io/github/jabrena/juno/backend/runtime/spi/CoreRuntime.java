@@ -153,6 +153,9 @@ public interface CoreRuntime {
     /** The symbol {@code Delay.millis} branches to, taking the delay in r0. */
     String delayMillisFunction();
 
+    /** The C++ statement that restarts the microcontroller, for {@code MCU.reboot(int)}. */
+    String rebootStatement();
+
     /** The symbol {@code Delay.micros} branches to, taking the delay in r0. */
     String delayMicrosFunction();
 
