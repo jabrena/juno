@@ -36,6 +36,21 @@ if (sd.begin()) {
 A program that runs for a long time should also decide what to do after a disconnection, for example by calling
 `Wifi.begin` again before its next request.
 
+## Setting up Wi-Fi from a phone
+
+`WifiProvisioner` asks for the network instead of needing its password at build time. The board opens an access point
+and serves a page that lists the networks around; pick one on a phone, and the board joins it and saves it in the
+[secret store](../../secrets).
+
+[`WifiManager`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/WifiManager.java)
+adds the rest of a device's life with it. At startup it joins the saved network, or opens the setup page when there is
+none or it cannot be joined. On the network it serves `/wifi`, whose button forgets the network and
+[restarts the board](../../hardware/reboot) for a new setup. Anyone on the same network can press it, so ask for a
+password in a product. On the CoreP4X, run
+[`CoreP4xWifiManager`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xWifiManager.java).
+
+On the UNO R4 WiFi, build these programs with `-Djuno.Xss=5120 -Djuno.Xmx=4096`.
+
 ## Remote logging with syslog
 
 Once a program is on the network, `Syslog` sends log lines as RFC 5424 syslog datagrams over UDP, so the board can be

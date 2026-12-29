@@ -855,6 +855,15 @@ items:
     classes: ["hardware.time.Clock", "util.Delay"]
     related: []
     boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "Reboot"
+    what: "Restarting the board from the program"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/hardware/reboot"
+    classes: ["hardware.MCU"]
+    related: ["hardware.ota.Ota"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
   - name: "Real-time clock"
     what: "Keeps date and time while the board is off"
     type: "MCU"

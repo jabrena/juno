@@ -347,6 +347,17 @@ if (sd.begin()) {
 </code></pre>
 <p>A program that runs for a long time should also decide what to do after a disconnection, for example by calling
 <code>Wifi.begin</code> again before its next request.</p>
+<h2 id="setting-up-wi-fi-from-a-phone">Setting up Wi-Fi from a phone</h2>
+<p><code>WifiProvisioner</code> asks for the network instead of needing its password at build time. The board opens an access point
+and serves a page that lists the networks around; pick one on a phone, and the board joins it and saves it in the
+<a href="../../secrets">secret store</a>.</p>
+<p><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/WifiManager.java"><code>WifiManager</code></a>
+adds the rest of a device's life with it. At startup it joins the saved network, or opens the setup page when there is
+none or it cannot be joined. On the network it serves <code>/wifi</code>, whose button forgets the network and
+<a href="../../hardware/reboot">restarts the board</a> for a new setup. Anyone on the same network can press it, so ask for a
+password in a product. On the CoreP4X, run
+<a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xWifiManager.java"><code>CoreP4xWifiManager</code></a>.</p>
+<p>On the UNO R4 WiFi, build these programs with <code>-Djuno.Xss=5120 -Djuno.Xmx=4096</code>.</p>
 <h2 id="remote-logging-with-syslog">Remote logging with syslog</h2>
 <p>Once a program is on the network, <code>Syslog</code> sends log lines as RFC 5424 syslog datagrams over UDP, so the board can be
 followed without a USB cable; <code>juno:monitor -Djuno.syslog=5514</code> receives them on a computer on the same network.</p>
