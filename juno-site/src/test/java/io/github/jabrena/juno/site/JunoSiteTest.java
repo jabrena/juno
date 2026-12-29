@@ -128,7 +128,9 @@ class JunoSiteTest {
     void boardsOverviewComparesEveryBoard() {
         RestAssured.given().when().get("/boards/").then().statusCode(200)
                 .body(containsString("Boards supported"))
-                .body(containsString("../images/boards/juno-020-boards-supported.png"))
+                .body(not(containsString("juno-020-boards-supported.png")))
+                .body(containsString("src=\"../images/boards/arduino-uno-r3.png\""))
+                .body(containsString("src=\"../images/boards/m5stack-core-p4x.png\""))
                 .body(containsString("arduino-uno-r3"))
                 .body(containsString("m5stack-cardputer"))
                 .body(containsString("juno-subnav"));
