@@ -43,7 +43,7 @@ client, HTTPS, UDP and Bluetooth LE are not back yet.
 | `BigInteger`, `BigDecimal`, `MathContext`, JSON | ✓ | | The build |
 | `SdCard` | ✓ | On a shield's microSD slot. | The board |
 | TFT Touch Shield | ✓ | Draws through Zephyr's raw GPIO port API; touch works too. | The board |
-| TCP sockets | ✓ | `java.net.Socket`, through the Linux side. | The board |
+| TCP sockets | ✓ | `java.net.Socket`, through the Linux side. See [`QSocketEcho`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/QSocketEcho.java). | The board |
 | HTTP server | ✓ | One connection at a time, through the Linux side. See [`HttpServerStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerStatus.java). | The board |
 | `java.net.http`, HTTPS, UDP, email | — | Planned, through the Linux side. | |
 | Bluetooth LE | — | Planned, through the Linux side. | |
@@ -90,11 +90,23 @@ adb shell 'ip -4 -br addr show wlan0'   # the board's address
 
 - `MCU.getWifi().begin("", "")` starts the bridge to Linux; its arguments are not used. `status()` then reports a
   connection as soon as the bridge runs: the router does not say whether Linux is online, so opening a socket is the
-  real check.
+  real check, as [`QWifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/QWifiStatus.java) does.
 - `localIP`, `gatewayIP` and `macAddress` return zeros, and a scan fails, because only Linux knows them.
 - An answer from the HTTP server takes about 60 ms on an open connection. Every exchange crosses a 115200 baud serial
   link inside the board, so large bodies are slow.
 - If a restarted program finds its port still open, Juno closes the listener that the one before left in Linux.
+
+To try a socket, set `PEER` in `QSocketEcho` to your computer's address and start this echo server on the computer before
+you upload. It serves one connection:
+
+```bash
+python3 -c 'import socket
+s=socket.create_server(("",7007)); c,_=s.accept()
+while d:=c.recv(64): c.sendall(d)'
+```
+
+The program prints `tcp exchange match=1` every five seconds. If it stays at `connecting to the echo server`, the
+computer's firewall is dropping the connection or the address is wrong.
 
 ## Build and run
 
