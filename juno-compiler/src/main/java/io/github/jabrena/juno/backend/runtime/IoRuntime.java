@@ -128,7 +128,8 @@ public final class IoRuntime {
     boolean needed(Set<ShimFeature> features) {
         return features.contains(ShimFeature.HTTP) || features.contains(ShimFeature.HTTPS)
                 || features.contains(ShimFeature.HTTP_SERVER) || features.contains(ShimFeature.SD)
-                || features.contains(ShimFeature.BLUETOOTH_LE);
+                || features.contains(ShimFeature.BLUETOOTH_LE)
+                || features.contains(ShimFeature.BLUETOOTH_HID_HOST);
     }
 
     /** {@link #prelude} for a single carrier when the program needs it, else nothing. */

@@ -180,8 +180,8 @@ public enum Capability {
         @Override
         public String unsupportedReason(Board board) {
             return board.displayName() + (board.supports(STAMP_ADD_ON_C6)
-                    ? " has no Bluetooth LE of its own; with the Stamp-AddOn C6 it only scans for devices, "
-                            + "through new StampAddOnC6().getBluetoothLe()"
+                    ? " has no Bluetooth LE of its own; with the Stamp-AddOn C6 it only scans, through "
+                            + "new StampAddOnC6().getBluetoothLe(), and reads input devices"
                     : " has no Bluetooth LE adapter reachable through ArduinoBLE");
         }
     },
@@ -206,6 +206,14 @@ public enum Capability {
         public String unsupportedReason(Board board) {
             return board.displayName() + " cannot act as a Bluetooth LE HID keyboard; only the ESP32 boards' BLE "
                     + "library provides the HID service";
+        }
+    },
+    /** {@code BluetoothHidHost}: the board pairs with a Bluetooth LE input device and reads its reports. */
+    BLUETOOTH_HID_HOST("BluetoothHidHost") {
+        @Override
+        public String unsupportedReason(Board board) {
+            return board.displayName() + " cannot read a Bluetooth LE input device; only the M5Stack CoreP4X can, "
+                    + "through new StampAddOnC6().getBluetoothHidHost()";
         }
     },
     /**

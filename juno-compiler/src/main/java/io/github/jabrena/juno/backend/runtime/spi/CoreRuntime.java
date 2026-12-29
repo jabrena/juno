@@ -581,6 +581,16 @@ public interface CoreRuntime {
         throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
     }
 
+    /** Core-specific headers of the BLE input-device host; only the CoreP4X's core provides one. */
+    default String bleHidHostIncludes() {
+        throw new IllegalStateException("This core cannot host a BLE input device; the linker should have rejected it");
+    }
+
+    /** Core-specific BLE input-device host behind the {@code juno_ble_hid_host_*} bindings; only the CoreP4X's core. */
+    default String bleHidHostHelpers() {
+        throw new IllegalStateException("This core cannot host a BLE input device; the linker should have rejected it");
+    }
+
     /** Core-specific headers of the over-the-air firmware updater; only the ESP32-family cores provide one. */
     default String otaIncludes() {
         throw new IllegalStateException("This core has no OTA firmware updater; the linker should have rejected it");

@@ -163,6 +163,8 @@ final class CapabilityRequirements {
         require(required, Capability.BLUETOOTH_SCAN, Intrinsic.BLE_SCAN, Intrinsic.BLE_SCANNED_ADDRESS,
                 Intrinsic.BLE_SCANNED_NAME, Intrinsic.BLE_SCANNED_RSSI, Intrinsic.BLE_SCANNED_MANUFACTURER_DATA);
         require(required, Capability.BLUETOOTH_ADVERTISING, Intrinsic.BLE_ADVERTISE, Intrinsic.BLE_STOP_ADVERTISING);
+        require(required, Capability.BLUETOOTH_HID_HOST, Intrinsic.BLE_HID_HOST_CONNECT,
+                Intrinsic.BLE_HID_HOST_IS_CONNECTED, Intrinsic.BLE_HID_HOST_READ, Intrinsic.BLE_HID_HOST_DISCONNECT);
         require(required, Capability.BLUETOOTH_HID, Intrinsic.BLE_KEYBOARD_BEGIN, Intrinsic.BLE_KEYBOARD_IS_CONNECTED,
                 Intrinsic.BLE_KEYBOARD_PRESS, Intrinsic.BLE_KEYBOARD_RELEASE, Intrinsic.BLE_KEYBOARD_RELEASE_ALL,
                 Intrinsic.BLE_KEYBOARD_WRITE, Intrinsic.BLE_KEYBOARD_UNPAIR);

@@ -229,6 +229,9 @@ public final class RuntimeShim {
         if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
             shim.append(core.bleKeyboardIncludes());
         }
+        if (uses(ShimFeature.BLUETOOTH_HID_HOST)) {
+            shim.append(core.bleHidHostIncludes());
+        }
         if (uses(ShimFeature.OTA)) {
             shim.append(core.otaIncludes());
         }
@@ -407,7 +410,7 @@ public final class RuntimeShim {
         if (uses(ShimFeature.SERVO)) {
             shim.append(shimLibraries.servoHelpers());
         }
-        if (usesAny(ShimFeature.WIFI, ShimFeature.BLUETOOTH_LE)) {
+        if (usesAny(ShimFeature.WIFI, ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_HID_HOST)) {
             shim.append(core.radioAddOnHelpers());
         }
         if (uses(ShimFeature.BLUETOOTH_LE)) {
@@ -422,6 +425,9 @@ public final class RuntimeShim {
         }
         if (uses(ShimFeature.BLUETOOTH_KEYBOARD)) {
             shim.append(core.bleKeyboardHelpers());
+        }
+        if (uses(ShimFeature.BLUETOOTH_HID_HOST)) {
+            shim.append(core.bleHidHostHelpers());
         }
         if (uses(ShimFeature.OTA)) {
             shim.append(core.otaHelpers());

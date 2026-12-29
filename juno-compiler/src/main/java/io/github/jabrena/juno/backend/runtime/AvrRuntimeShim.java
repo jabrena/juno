@@ -56,7 +56,7 @@ public final class AvrRuntimeShim {
     private static final Set<ShimFeature> UNSUPPORTED = EnumSet.of(ShimFeature.LED_MATRIX, ShimFeature.MOUSE,
             ShimFeature.BLUETOOTH_LE, ShimFeature.BLUETOOTH_LE_SCAN,
             ShimFeature.BLUETOOTH_LE_ADVERTISING, ShimFeature.BLUETOOTH_KEYBOARD, ShimFeature.OTA,
-            ShimFeature.SMTP, ShimFeature.SYSTEM_ARRAYCOPY);
+            ShimFeature.BLUETOOTH_HID_HOST, ShimFeature.SMTP, ShimFeature.SYSTEM_ARRAYCOPY);
 
     private final CoreRuntime core;
     private final ResolvedRuntimeConfig config;

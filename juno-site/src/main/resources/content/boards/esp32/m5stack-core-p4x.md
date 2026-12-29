@@ -53,6 +53,7 @@ The ESP32-P4 has no radio. Wi-Fi comes from M5Stack's
 | Wi-Fi, sockets, SNTP | Add-on | Station, access point, scan, TCP and UDP. | [`CoreP4xWifiScan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xWifiScan.java), [`CoreP4xWifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xWifiStatus.java) |
 | `java.net.http`, `HttpServer` and `HttpsServer` | Add-on | TLS 1.2, as on the other ESP32 boards. | [`CoreP4xHttpsGet`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xHttpsGet.java) |
 | Bluetooth LE | Add-on, scan only | Lists the devices nearby. Connecting and advertising are not available. | [`CoreP4xBleScan`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xBleScan.java) |
+| Bluetooth LE joysticks and other input devices | Add-on | `BluetoothHidHost` pairs with the device and reads its reports. Tried with the VR-PARK joystick. | [`CoreP4xVrParkJoystick`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xVrParkJoystick.java) |
 | Ethernet, USB host, camera connector, infrared | — | The board has the hardware; Juno does not reach it yet. | |
 
 ## Wi-Fi with the Stamp-AddOn C6
@@ -86,9 +87,36 @@ int devices = radio.scan(4000);
 ```
 
 - `scan` returns `-1` when the add-on is missing or does not answer.
-- The compiler rejects `MCU.getBluetoothLe()`, connecting and advertising on this board.
+- The compiler rejects `MCU.getBluetoothLe()`, `BluetoothLe` connections and advertising on this board.
 - The C6 has no classic Bluetooth, so devices that only speak that, such as many older gamepads and speakers, do not
   appear.
+
+## A Bluetooth LE joystick
+
+`addOn.getBluetoothHidHost()` pairs with a Bluetooth LE input device by the name it advertises, as a phone would, and
+reads the reports it sends. `VrParkJoystick` turns the reports of the VR-PARK joystick into a direction and a button:
+
+```java
+VrParkJoystick joystick = new VrParkJoystick(addOn.getBluetoothHidHost());
+if (joystick.connect(15_000)) {
+    while (joystick.isConnected()) {
+        while (joystick.poll()) {
+            Serial.println(joystick.x());
+            Serial.println(joystick.pressed());
+        }
+        Delay.millis(10);
+    }
+}
+```
+
+- Disconnect the joystick from the phone first: it only advertises while nothing is connected to it.
+- `pressed()` is `A`, `B`, `C`, `D` or `NONE`. The joystick sends a press as a short pulse, so a program sees that a
+  button was pressed, not how long it is held.
+- The two buttons on the front edge send the same as `A` (left) and `B` (right), so a program cannot tell them apart.
+- The `@` button sends nothing: it changes the joystick's own mode. When the stick does not answer, hold `@` and press
+  `D` for the mouse mode, the one `VrParkJoystick` reads.
+- For another input device, read the reports from `BluetoothHidHost` itself: `read` returns the oldest one, with its
+  report identifier first. Up to 32 reports wait for the program; later ones are lost.
 
 ## ASM and LLVM speed
 

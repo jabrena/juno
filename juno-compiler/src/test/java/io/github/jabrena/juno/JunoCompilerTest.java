@@ -45,6 +45,24 @@ class JunoCompilerTest {
     @Nested
     @DisplayName("Compilation and class model")
     class CompilationAndClassModel {
+        private static final String JOYSTICK = """
+                package demo;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.annotations.%1$s;
+                import io.github.jabrena.juno.hardware.device.joystick.VrParkJoystick;
+                import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                @Board(%1$s.class)
+                public final class CoreJoystick {
+                    public static void main(String[] args) {
+                        var joystick = new VrParkJoystick(new StampAddOnC6().getBluetoothHidHost());
+                        joystick.connect(1000);
+                        while (joystick.isConnected()) {
+                            joystick.poll();
+                        }
+                    }
+                }
+                """;
+
         /** The model juno-lm trains from the Juno facts, which the language-model examples link. */
         private static final Path JUNO_BIN = Path.of("../juno-examples/src/main/resources/ai/lm/JUNO.BIN");
 
@@ -1164,6 +1182,66 @@ class JunoCompilerTest {
 
             assertThat(result.runtimeShim()).containsOnlyOnce("static bool juno_add_on_begin()")
                     .contains("BLEDevice::init(", "WiFi.scanNetworks(").doesNotContain("${JUNO_");
+        }
+
+        @Test
+        @DisplayName("Reads a Bluetooth LE input device through the Stamp-AddOn C6, after probing it")
+        void shouldReadAnInputDeviceThroughTheStampAddOn() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreJoystick", JOYSTICK.formatted(
+                    "M5StackCoreP4xBoard"));
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreJoystick");
+
+            // ESP-Hosted restarts the board when the add-on is missing, so the probe has to come first.
+            assertThat(result.runtimeShim()).containsOnlyOnce("static bool juno_add_on_begin()")
+                    .containsSubsequence("#include <BLESecurity.h>", "static bool juno_add_on_begin()",
+                            "if (!juno_add_on_begin()) return false;", "BLEDevice::init(",
+                            "juno_ble_hid_host_connect(const char* name, int32_t timeoutMillis)")
+                    .doesNotContain("${JUNO_", "WiFi.scanNetworks(");
+            assertThat(result.assembly()).contains("juno_ble_hid_host_connect", "juno_ble_hid_host_read",
+                    "juno_ble_hid_host_is_connected");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(strings = {"ArduinoNanoEsp32Board", "ArduinoUnoR4WiFiBoard"})
+        @DisplayName("Rejects Bluetooth LE input devices on the boards that cannot read them")
+        void shouldRejectInputDevicesOnOtherBoards(String board) throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreJoystick", JOYSTICK.formatted(board));
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreJoystick"))
+                    .isInstanceOf(CompileException.class);
+        }
+
+        @Test
+        @DisplayName("Starts the Stamp-AddOn C6 once when a program scans, reads an input device and uses threads")
+        void shouldShareTheStampAddOnStartWithTheInputDeviceHost() throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
+                    import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+                    import java.util.concurrent.StructuredTaskScope;
+                    @Board(M5StackCoreP4xBoard.class)
+                    public final class CoreInputs {
+                        public static void main(String[] args) throws Exception {
+                            var addOn = new StampAddOnC6();
+                            try (var scope = StructuredTaskScope.open()) {
+                                scope.fork(() -> {
+                                    addOn.getBluetoothHidHost().connect("remote", 1000);
+                                });
+                                scope.join();
+                            }
+                            addOn.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """;
+            CompilerTestSupport.compileJavaWithPreview(temporaryDirectory, "demo.CoreInputs", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreInputs");
+
+            assertThat(result.runtimeShim()).containsOnlyOnce("static bool juno_add_on_begin()")
+                    .contains("scan->setAdvertisedDeviceCallbacks(nullptr, false);", "juno_ble_hid_host_connect")
+                    .doesNotContain("${JUNO_");
         }
 
         @ParameterizedTest(name = "{0}")

@@ -155,7 +155,8 @@ public enum Board {
      * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured
      * concurrency on both cores. Its touch display, speaker, two microphones, battery, IMU, real-time clock and microSD
      * socket go through M5Unified. The ESP32-P4 has no radio, so the board alone has no network: Wi-Fi comes
-     * from the Stamp-AddOn C6, and only a program that uses it may use the network. Its Bluetooth LE only scans.
+     * from the Stamp-AddOn C6, and only a program that uses it may use the network. Its Bluetooth LE scans and reads
+     * input devices.
      */
     M5_CORE_P4X("io/github/jabrena/juno/annotations/M5StackCoreP4xBoard", "m5stack-core-p4x", "M5Stack CoreP4X",
             "m5stack:esp32:m5stack_corep4x:FlashSize=16M,PartitionScheme=default_8MB", ArduinoCore.M5STACK_ESP32_P4,
@@ -172,9 +173,10 @@ public enum Board {
             OptionalInt.of(50));
 
     /** What the CoreP4X can also do in a program that uses the Stamp-AddOn C6: see {@link #supportsWithAddOn}. */
-    private static final Set<Capability> STAMP_ADD_ON_C6_CAPABILITIES = Set.copyOf(EnumSet.of(Capability.BLUETOOTH_SCAN, Capability.WIFI,
+    private static final Set<Capability> STAMP_ADD_ON_C6_CAPABILITIES = Set.copyOf(EnumSet.of(Capability.WIFI,
             Capability.WIFI_ACCESS_POINT, Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JDK_HTTP_CLIENT,
-            Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS));
+            Capability.HTTP_SERVER, Capability.HTTPS_SERVER, Capability.TLS_EMAIL, Capability.SMTP_STARTTLS,
+            Capability.BLUETOOTH_SCAN, Capability.BLUETOOTH_HID_HOST));
 
     private final String apiClassName;
     private final String id;

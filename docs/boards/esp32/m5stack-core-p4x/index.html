@@ -501,6 +501,12 @@ IMU, a real-time clock and a microSD socket, all reached through the usual <code
 <td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xBleScan.java"><code>CoreP4xBleScan</code></a></td>
 </tr>
 <tr>
+<td>Bluetooth LE joysticks and other input devices</td>
+<td align="center">Add-on</td>
+<td><code>BluetoothHidHost</code> pairs with the device and reads its reports. Tried with the VR-PARK joystick.</td>
+<td><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/m5stack/CoreP4xVrParkJoystick.java"><code>CoreP4xVrParkJoystick</code></a></td>
+</tr>
+<tr>
 <td>Ethernet, USB host, camera connector, infrared</td>
 <td align="center">—</td>
 <td>The board has the hardware; Juno does not reach it yet.</td>
@@ -533,9 +539,33 @@ int devices = radio.scan(4000);
 </code></pre>
 <ul>
 <li><code>scan</code> returns <code>-1</code> when the add-on is missing or does not answer.</li>
-<li>The compiler rejects <code>MCU.getBluetoothLe()</code>, connecting and advertising on this board.</li>
+<li>The compiler rejects <code>MCU.getBluetoothLe()</code>, <code>BluetoothLe</code> connections and advertising on this board.</li>
 <li>The C6 has no classic Bluetooth, so devices that only speak that, such as many older gamepads and speakers, do not
 appear.</li>
+</ul>
+<h2 id="a-bluetooth-le-joystick">A Bluetooth LE joystick</h2>
+<p><code>addOn.getBluetoothHidHost()</code> pairs with a Bluetooth LE input device by the name it advertises, as a phone would, and
+reads the reports it sends. <code>VrParkJoystick</code> turns the reports of the VR-PARK joystick into a direction and a button:</p>
+<pre><code class="language-java">VrParkJoystick joystick = new VrParkJoystick(addOn.getBluetoothHidHost());
+if (joystick.connect(15_000)) {
+    while (joystick.isConnected()) {
+        while (joystick.poll()) {
+            Serial.println(joystick.x());
+            Serial.println(joystick.pressed());
+        }
+        Delay.millis(10);
+    }
+}
+</code></pre>
+<ul>
+<li>Disconnect the joystick from the phone first: it only advertises while nothing is connected to it.</li>
+<li><code>pressed()</code> is <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> or <code>NONE</code>. The joystick sends a press as a short pulse, so a program sees that a
+button was pressed, not how long it is held.</li>
+<li>The two buttons on the front edge send the same as <code>A</code> (left) and <code>B</code> (right), so a program cannot tell them apart.</li>
+<li>The <code>@</code> button sends nothing: it changes the joystick's own mode. When the stick does not answer, hold <code>@</code> and press
+<code>D</code> for the mouse mode, the one <code>VrParkJoystick</code> reads.</li>
+<li>For another input device, read the reports from <code>BluetoothHidHost</code> itself: <code>read</code> returns the oldest one, with its
+report identifier first. Up to 32 reports wait for the program; later ones are lost.</li>
 </ul>
 <h2 id="asm-and-llvm-speed">ASM and LLVM speed</h2>
 <p>Measured on the board with Juno's own benchmarks, each built with the assembly backend and with LLVM. A smaller time is
