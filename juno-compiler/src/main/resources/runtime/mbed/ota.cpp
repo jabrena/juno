@@ -160,12 +160,6 @@ extern "C" void juno_ota_confirm() {
 extern "C" void juno_ota_rollback() {
 }
 
-extern "C" void juno_ota_restart() {
-  Serial.flush();
-  delay(100);
-  NVIC_SystemReset();
-}
-
 extern "C" int32_t juno_ota_running_slot() {
   return -1;
 }

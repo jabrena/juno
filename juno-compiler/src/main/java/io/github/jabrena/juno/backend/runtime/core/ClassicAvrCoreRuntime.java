@@ -26,6 +26,11 @@ final class ClassicAvrCoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String rebootStatement() {
+        return "wdt_enable(WDTO_15MS);";
+    }
+
+    @Override
     public String delayMicrosFunction() {
         return "juno_delay_micros";
     }

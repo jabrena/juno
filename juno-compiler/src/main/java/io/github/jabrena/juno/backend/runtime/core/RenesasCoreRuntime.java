@@ -37,6 +37,11 @@ class RenesasCoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String rebootStatement() {
+        return "NVIC_SystemReset();";
+    }
+
+    @Override
     public String delayMicrosFunction() {
         return "delayMicroseconds";
     }

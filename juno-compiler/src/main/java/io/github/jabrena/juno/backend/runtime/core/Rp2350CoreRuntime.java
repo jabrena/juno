@@ -109,6 +109,11 @@ final class Rp2350CoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String rebootStatement() {
+        return "rp2040.reboot();";
+    }
+
+    @Override
     public String delayMicrosFunction() {
         return "delayMicroseconds";
     }

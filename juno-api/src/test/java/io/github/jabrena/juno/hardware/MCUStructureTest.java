@@ -23,10 +23,10 @@ class MCUStructureTest {
     }
 
     @Test
-    @DisplayName("Every public MCU method is a static getter with no parameters")
+    @DisplayName("Every public MCU method is a static getter with no parameters, except reboot")
     void shouldExposeOnlyStaticParameterlessGetters() {
         for (Method method : MCU.class.getDeclaredMethods()) {
-            if (!Modifier.isPublic(method.getModifiers())) {
+            if (!Modifier.isPublic(method.getModifiers()) || method.getName().equals("reboot")) {
                 continue;
             }
             assertThat(Modifier.isStatic(method.getModifiers())).as(method.getName()).isTrue();

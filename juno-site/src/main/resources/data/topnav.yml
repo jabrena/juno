@@ -104,6 +104,9 @@ items:
       - title: "Clock"
         path: "/apis/hardware/clock"
         hidden: true
+      - title: "Reboot"
+        path: "/apis/hardware/reboot"
+        hidden: true
       - title: "Serial"
         path: "/apis/observability/serial"
         hidden: true

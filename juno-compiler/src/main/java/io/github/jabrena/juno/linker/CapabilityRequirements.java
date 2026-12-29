@@ -170,7 +170,7 @@ final class CapabilityRequirements {
                 Intrinsic.BLE_KEYBOARD_WRITE, Intrinsic.BLE_KEYBOARD_UNPAIR);
         require(required, Capability.OTA, Intrinsic.OTA_BEGIN, Intrinsic.OTA_WRITE, Intrinsic.OTA_END,
                 Intrinsic.OTA_ABORT, Intrinsic.OTA_IS_PENDING_VERIFY, Intrinsic.OTA_CONFIRM, Intrinsic.OTA_ROLLBACK,
-                Intrinsic.OTA_RESTART, Intrinsic.OTA_RUNNING_SLOT);
+                Intrinsic.OTA_RUNNING_SLOT);
         return Collections.unmodifiableMap(required);
     }
 

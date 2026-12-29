@@ -10,12 +10,14 @@ import io.github.jabrena.juno.hardware.internal.NativeKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeLedMatrix;
 import io.github.jabrena.juno.hardware.internal.NativeMouse;
 import io.github.jabrena.juno.hardware.internal.NativeOnboardSdCard;
+import io.github.jabrena.juno.hardware.internal.NativeReboot;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -37,6 +39,32 @@ class MCUTest {
 
         // When & Then
         assertThat(MCU.getSdCard()).isSameAs(card).isSameAs(MCU.getSdCard());
+    }
+
+    @Test
+    @DisplayName("MCU.reboot() waits, then restarts the board once")
+    void shouldRebootAfterTheDelay() {
+        // Given
+        NativeReboot.reboots = 0;
+        long startedAt = System.nanoTime();
+
+        // When
+        MCU.reboot(50);
+
+        // Then
+        assertThat(NativeReboot.reboots).isEqualTo(1);
+        assertThat(System.nanoTime() - startedAt).isGreaterThanOrEqualTo(45_000_000L);
+    }
+
+    @Test
+    @DisplayName("MCU.reboot() rejects a negative delay without restarting")
+    void shouldRejectANegativeRebootDelay() {
+        // Given
+        NativeReboot.reboots = 0;
+
+        // When & Then
+        assertThatThrownBy(() -> MCU.reboot(-1)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(NativeReboot.reboots).isZero();
     }
 
     @Test
