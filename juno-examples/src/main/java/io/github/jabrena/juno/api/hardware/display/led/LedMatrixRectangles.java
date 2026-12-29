@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.api.hardware.display.led;
 
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.hardware.MCU;
@@ -9,7 +10,7 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Cycles a filled square, an outlined square, a filled rectangle, and an outlined rectangle on the built-in LED matrix.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixRectangles {
     private static final Display DISPLAY = MCU.getDisplay();
 
