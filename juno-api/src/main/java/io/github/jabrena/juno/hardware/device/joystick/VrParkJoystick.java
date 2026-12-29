@@ -15,10 +15,10 @@ import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
  * B or R   02 08 00 00 00   reported as {@link #B}
  * </pre>
  *
- * <p>The @ button never reaches the program: the remote sends nothing for it, and uses it to change its own mode. This
- * driver reads the mouse mode, so hold @ and press D when the stick does not answer. The other modes are not decoded:
- * @ and A turns the stick into swipes for a phone, which {@link #poll()} skips, @ and B into music keys, and @ and C
- * into a gamepad.
+ * <p>The {@code @} button never reaches the program: the remote sends nothing for it, and uses it to change its own
+ * mode. This driver reads the mouse mode, so hold {@code @} and press D when the stick does not answer. The other modes
+ * are not decoded: {@code @} and A turns the stick into swipes for a phone, which {@link #poll()} skips, {@code @} and
+ * B into music keys, and {@code @} and C into a gamepad.
  *
  * <pre>{@code
  * VrParkJoystick joystick = new VrParkJoystick(new StampAddOnC6().getBluetoothHidHost());
