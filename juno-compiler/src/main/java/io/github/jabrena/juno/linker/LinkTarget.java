@@ -14,7 +14,11 @@ record LinkTarget(Board board, boolean addOnUsed) {
     String addOnHint(Capability capability) {
         boolean fromAddOn = !board.supports(capability) && board.supportsWithAddOn(capability);
         boolean onboardRadio = capability == Capability.ONBOARD_WIFI && board.supports(Capability.STAMP_ADD_ON_C6);
-        String accessor = capability == Capability.BLUETOOTH_SCAN ? "getBluetoothLe()" : "getWifi()";
+        String accessor = switch (capability) {
+            case BLUETOOTH_SCAN -> "getBluetoothLe()";
+            case BLUETOOTH_HID_HOST -> "getBluetoothHidHost()";
+            default -> "getWifi()";
+        };
         return fromAddOn || onboardRadio
                 ? "; with a Stamp-AddOn C6 fitted, take the radio from new StampAddOnC6()." + accessor : "";
     }

@@ -1046,6 +1046,14 @@ public final class IntrinsicLowering {
                 ShimFeature.BLUETOOTH_KEYBOARD);
         shim(Intrinsic.BLE_KEYBOARD_UNPAIR, "juno_ble_keyboard_unpair", Result.NONE, List.of(),
                 ShimFeature.BLUETOOTH_KEYBOARD);
+        shim(Intrinsic.BLE_HID_HOST_CONNECT, "juno_ble_hid_host_connect", Result.WORD, parameters(List.of(0), 0, 1),
+                ShimFeature.BLUETOOTH_HID_HOST);
+        shim(Intrinsic.BLE_HID_HOST_IS_CONNECTED, "juno_ble_hid_host_is_connected", Result.WORD, List.of(),
+                ShimFeature.BLUETOOTH_HID_HOST);
+        shim(Intrinsic.BLE_HID_HOST_READ, "juno_ble_hid_host_read", Result.WORD, List.of(arg(0), arg(1)),
+                ShimFeature.BLUETOOTH_HID_HOST);
+        shim(Intrinsic.BLE_HID_HOST_DISCONNECT, "juno_ble_hid_host_disconnect", Result.NONE, List.of(),
+                ShimFeature.BLUETOOTH_HID_HOST);
         shim(Intrinsic.OTA_BEGIN, "juno_ota_begin", Result.WORD, List.of(arg(0)), ShimFeature.OTA);
         shim(Intrinsic.OTA_WRITE, "juno_ota_write", Result.WORD, List.of(arg(0), arg(1)), ShimFeature.OTA);
         shim(Intrinsic.OTA_END, "juno_ota_end", Result.WORD, parameters(List.of(0), 0), ShimFeature.OTA);

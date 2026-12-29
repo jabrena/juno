@@ -682,6 +682,26 @@ final class Esp32CoreRuntime implements CoreRuntime {
         return runtimeSource.load("esp32/ble-keyboard.cpp");
     }
 
+    @Override
+    public String bleHidHostIncludes() {
+        return """
+                #include <BLEAdvertisedDevice.h>
+                #include <BLEClient.h>
+                #include <BLEDevice.h>
+                #include <BLERemoteCharacteristic.h>
+                #include <BLERemoteDescriptor.h>
+                #include <BLERemoteService.h>
+                #include <BLEScan.h>
+                #include <BLESecurity.h>
+                """;
+    }
+
+    /** Tried only through the CoreP4X's add-on, so the linker lets no other ESP32 board use it yet. */
+    @Override
+    public String bleHidHostHelpers() {
+        return runtimeSource.load("esp32/ble-hid-host.cpp");
+    }
+
     /** The core's {@code Update} library, ESP-IDF's OTA calls, and mbedTLS for the image's SHA-256. */
     @Override
     public String otaIncludes() {

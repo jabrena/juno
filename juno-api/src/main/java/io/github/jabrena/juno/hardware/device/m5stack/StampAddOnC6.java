@@ -1,5 +1,7 @@
 package io.github.jabrena.juno.hardware.device.m5stack;
 
+import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
+import io.github.jabrena.juno.hardware.internal.NativeBluetoothHidHost;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothLe;
 import io.github.jabrena.juno.hardware.internal.NativeStampAddOnC6;
 import io.github.jabrena.juno.hardware.internal.NativeWifi;
@@ -65,5 +67,13 @@ public final class StampAddOnC6 {
      */
     public BluetoothLe getBluetoothLe() {
         return NativeBluetoothLe.bluetoothLe();
+    }
+
+    /**
+     * The add-on's Bluetooth LE radio as the host of an input device, such as a joystick. While the add-on does not
+     * answer, {@link BluetoothHidHost#connect} returns {@code false}.
+     */
+    public BluetoothHidHost getBluetoothHidHost() {
+        return NativeBluetoothHidHost.bluetoothHidHost();
     }
 }

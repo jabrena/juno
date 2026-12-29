@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
+import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
@@ -30,6 +31,11 @@ public final class CoreP4xNetworkApi {
         Wifi wifi = addOn.getWifi();
         Serial.println(wifi.scanNetworks());
         Serial.println(addOn.getBluetoothLe().scan(1000));
+        BluetoothHidHost host = addOn.getBluetoothHidHost();
+        Serial.println(host.connect("remote", 1000));
+        Serial.println(host.read(new byte[BluetoothHidHost.REPORT_CAPACITY], BluetoothHidHost.REPORT_CAPACITY));
+        Serial.println(host.isConnected());
+        host.disconnect();
         wifi.beginAP(Wifi.DEFAULT_ACCESS_POINT_SSID, Wifi.DEFAULT_ACCESS_POINT_PASSWORD);
         wifi.begin("network", "password");
         Serial.println(wifi.status());

@@ -29,6 +29,7 @@ language itself, see the [Java subset](../java-subset) page.
 | Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | Add-on | — | ✓ | — | — | ✓ | — |
 | Bluetooth LE | ✓ | ✓ | Add-on, scan only | ✓ | ✓ | ✓ | — | ✓ | — |
 | USB HID mouse | ✓ | ✓ | — | ✓ | — | ✓ | — | ✓ | — |
+| Bluetooth LE input devices (`BluetoothHidHost`) | — | — | Add-on | — | — | — | — | — | — |
 | Bluetooth LE HID keyboard (`MCU.getBluetoothKeyboard()`) | — | ✓ | — | ✓ | ✓ | — | — | — | — |
 | Onboard LED matrix | — | — | — | — | — | — | ✓ | ✓ | — |
 | Camera (`MCU.getCamera()`) | — | — | — | — | ✓ | — | — | — | — |
