@@ -235,6 +235,8 @@ public final class AvrRuntimeShim {
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"))),
                 new ShimFeatureBlock(ShimFeature.ATOMICS, atomicRuntime::helpers),
                 new ShimFeatureBlock(ShimFeature.DURATION, () -> runtimeSource.load("common/duration.cpp")),
+                new ShimFeatureBlock(ShimFeature.REBOOT, () -> runtimeSource.load("common/reboot.cpp")
+                        .replace("${JUNO_REBOOT}", core.rebootStatement())),
                 new ShimFeatureBlock(ShimFeature.UUID_RANDOM, core::uuidRandomHelpers),
                 new ShimFeatureBlock(ShimFeature.UUID, () -> uuidRuntime.helpers(
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"),

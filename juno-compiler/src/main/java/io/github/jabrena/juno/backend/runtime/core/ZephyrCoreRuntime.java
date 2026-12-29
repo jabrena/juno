@@ -24,6 +24,11 @@ final class ZephyrCoreRuntime implements CoreRuntime {
     }
 
     @Override
+    public String rebootStatement() {
+        return "NVIC_SystemReset();";
+    }
+
+    @Override
     public String delayMicrosFunction() {
         return "juno_delay_microseconds";
     }

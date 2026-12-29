@@ -59,8 +59,11 @@ public final class NativeOta implements Ota {
     @Override
     public native void rollback();
 
+    /** The restart every program can ask for, which boots the image {@link #end} selected. */
     @Override
-    public native void restart();
+    public void restart() {
+        NativeReboot.reboot();
+    }
 
     @Override
     public native int runningSlot();

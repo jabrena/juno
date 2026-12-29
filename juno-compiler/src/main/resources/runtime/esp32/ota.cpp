@@ -127,11 +127,6 @@ extern "C" void juno_ota_rollback() {
   esp_ota_mark_app_invalid_rollback_and_reboot();
 }
 
-extern "C" void juno_ota_restart() {
-  Serial.flush();
-  ESP.restart();
-}
-
 extern "C" int32_t juno_ota_running_slot() {
   const esp_partition_t* running = esp_ota_get_running_partition();
   if (running == nullptr || running->subtype < ESP_PARTITION_SUBTYPE_APP_OTA_MIN
