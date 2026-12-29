@@ -1,5 +1,6 @@
 package io.github.jabrena.juno.api.hardware.display.led;
 
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.hardware.MCU;
@@ -11,7 +12,7 @@ import io.github.jabrena.juno.util.Delay;
  * single digit at column 4; 10 is drawn as two digits side by side, since 5 + 1 gap + 5 = 11 fits within the 12-column
  * matrix.
  */
-@Board(ArduinoUnoR4WiFiBoard.class)
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixCountUp {
     private static final Display DISPLAY = MCU.getDisplay();
 

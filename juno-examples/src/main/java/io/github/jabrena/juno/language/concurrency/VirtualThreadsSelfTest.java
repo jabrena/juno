@@ -3,6 +3,7 @@ package io.github.jabrena.juno.language.concurrency;
 import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
@@ -27,9 +28,10 @@ import java.util.concurrent.StructuredTaskScope;
  * <p>Every check prints PASS or FAIL with what it got and what it expected; each round ends with how many passed.
  * Rounds repeat after a pause long enough for a serial monitor started after the upload to attach.
  */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class,
-        RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class,
-        LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
+        ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,
+        M5StackCardputerBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
+        M5StackCoreP4xBoard.class})
 public final class VirtualThreadsSelfTest {
     private static final int ROUND_PAUSE_MILLIS = 3_000;
     private static final int CHECKS = 5;

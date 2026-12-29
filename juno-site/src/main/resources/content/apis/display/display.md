@@ -39,7 +39,7 @@ matrix.flush();
 Text is one line of 6 × 8 cells, the only size that fits the 8 rows: `setTextSize` is accepted and ignored, and text
 past the right edge is clipped, not wrapped. Moving the cursor one column to the left each frame scrolls a message:
 [`LedMatrixScrollingText`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/led/LedMatrixScrollingText.java)
-scrolls "Juno, Java for Arduino ONE R4" across the matrix, and
+scrolls "Juno, Java for Microcontrollers" across the matrix, and
 [`LedMatrixHeart`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/display/led/LedMatrixHeart.java) draws a heart.
 Only the matrix operations reach the board's `Arduino_LED_Matrix` library; the drawing itself is plain Java over the
 buffer, so a unit test can draw into it without the board.

@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.language;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR3Board;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
@@ -13,9 +14,9 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
 /** Demonstrates abstract classes, inherited methods, {@code super}, overriding, and virtual dispatch. */
-@Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, ArduinoUnoR3Board.class,
-        M5StackCardputerBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
-        M5StackCoreP4xBoard.class})
+@Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
+        ArduinoUnoR3Board.class, M5StackCardputerBoard.class, LilygoTDisplayS3Board.class,
+        M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
 public final class Inheritance {
 
     public static void main(String[] args) {
