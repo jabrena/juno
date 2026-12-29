@@ -910,14 +910,17 @@ class GeneratedAsmToolchainTest {
                 .containsPattern("(?m)^\\S+ B juno_gc_static_end$");
     }
 
-    @Test
+    @ParameterizedTest(name = "Wi-Fi, java.net.http and JSON shim is valid C++ for {0}")
+    @ValueSource(strings = {"ArduinoUnoR4WiFiBoard", "ArduinoUnoQBoard"})
     @DisplayName("A Wi-Fi, java.net.http and JSON program's shim is valid C++")
-    void shouldCompileAWifiHttpAndJsonProgramsShimWithACppCompiler() throws Exception {
+    void shouldCompileAWifiHttpAndJsonProgramsShimWithACppCompiler(String board) throws Exception {
         // Given
         String compiler = availableCppCompiler();
         Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
         String source = """
                 package demo;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.annotations.${BOARD};
                 import io.github.jabrena.juno.hardware.net.http.Json;
                 import io.github.jabrena.juno.hardware.MCU;
                 import java.net.URI;
@@ -925,6 +928,7 @@ class GeneratedAsmToolchainTest {
                 import java.net.http.HttpRequest;
                 import java.net.http.HttpResponse;
                 import java.time.Duration;
+                @Board(${BOARD}.class)
                 public final class AsmNetworking {
                     public static void main(String[] args) throws Exception {
                         MCU.getWifi().begin("ssid", "password");
@@ -942,7 +946,7 @@ class GeneratedAsmToolchainTest {
                         String type = bytes.headers().firstValue("content-type").orElse("none");
                     }
                 }
-                """;
+                """.replace("${BOARD}", board);
         CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmNetworking", source);
 
         // When
@@ -1813,6 +1817,59 @@ class GeneratedAsmToolchainTest {
 
         // Then
         assertThat(result.runtimeShim()).containsOnlyOnce("class JunoTcpClient");
+        syntaxCheckCpp(compiler, shim);
+    }
+
+    @Test
+    @DisplayName("An HTTPS program with its own certificate authority has a valid C++ shim on the UNO Q")
+    void shouldCompileACustomTrustProgramsShimForTheUnoQWithACppCompiler() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import java.io.InputStream;
+                import java.net.URI;
+                import java.net.http.HttpClient;
+                import java.net.http.HttpRequest;
+                import java.net.http.HttpResponse;
+                import java.security.KeyStore;
+                import java.security.cert.CertificateFactory;
+                import javax.net.ssl.SSLContext;
+                import javax.net.ssl.TrustManagerFactory;
+                @Board(ArduinoUnoQBoard.class)
+                public final class AsmUnoQTrust {
+                    public static void main(String[] args) throws Exception {
+                        KeyStore store = KeyStore.getInstance(KeyStore.getDefaultType());
+                        store.load(null, null);
+                        try (InputStream file = HttpClient.newHttpClient().send(
+                                HttpRequest.newBuilder(URI.create("http://example.com/ca.crt")).build(),
+                                HttpResponse.BodyHandlers.ofInputStream()).body()) {
+                            store.setCertificateEntry("ca", CertificateFactory.getInstance("X.509")
+                                    .generateCertificate(file));
+                        }
+                        TrustManagerFactory trust =
+                                TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+                        trust.init(store);
+                        SSLContext context = SSLContext.getInstance("TLS");
+                        context.init(null, trust.getTrustManagers(), null);
+                        HttpClient client = HttpClient.newBuilder().sslContext(context).build();
+                        client.send(HttpRequest.newBuilder(URI.create("https://example.com/")).build(),
+                                HttpResponse.BodyHandlers.ofByteArray());
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmUnoQTrust", source);
+
+        // When
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.AsmUnoQTrust");
+        Path shim = temporaryDirectory.resolve("AsmUnoQTrustShim.cpp");
+        Files.writeString(shim, result.runtimeShim(), StandardCharsets.UTF_8);
+
+        // Then
+        assertThat(result.runtimeShim()).contains("client.setCACert(juno_runtime_trusted_ca)");
         syntaxCheckCpp(compiler, shim);
     }
 

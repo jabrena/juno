@@ -491,21 +491,31 @@ class CoreRuntimeTest {
         assertThat(zephyr).contains("JUNO_THREAD_STACK_BYTES = 1536u");
     }
 
-    static Stream<Consumer<CoreRuntime>> httpsFeatures() {
-        return Stream.of(CoreRuntime::httpsInclude, CoreRuntime::httpsHelpers, CoreRuntime::httpsClientDeclaration);
-    }
-
-    @ParameterizedTest
-    @MethodSource("httpsFeatures")
-    @DisplayName("The Zephyr core generates no HTTPS code, which the linker rejects first")
-    void shouldGenerateNoHttpsCodeOnZephyr(Consumer<CoreRuntime> use) {
+    @Test
+    @DisplayName("The Zephyr core connects web clients on threads of their own, since the router answers only at the end")
+    void shouldConnectWebClientsOnThreadsOfTheirOwnOnZephyr() {
         // Given
         CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
 
         // When & Then
-        assertThatThrownBy(() -> use.accept(runtime))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("The Zephyr core has no HTTPS support");
+        assertThat(runtime.httpClientHelpers())
+                .contains("class JunoTcpClient", "K_THREAD_STACK_ARRAY_DEFINE(juno_bridge_connector_stacks",
+                        "\"tcp/connect\"", "\"tcp/connectSSL\"",
+                        "using " + runtime.httpClientType() + " = JunoBridgeWebClient<false>;");
+        assertThat(runtime.httpsClientDeclaration()).isEqualTo("JunoBridgeHttpsClient client;");
+        assertThat(runtime.httpsInclude() + runtime.httpsHelpers()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("The Zephyr core hands the program's certificates to Linux and refuses key pins it cannot check")
+    void shouldGiveLinuxTheCertificatesOfTheProgramOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.httpsTrustHelpers())
+                .contains("juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate)")
+                .containsPattern("juno_http_set_spki_pins\\([^)]*\\) \\{\\s*return 0;");
     }
 
     @Test

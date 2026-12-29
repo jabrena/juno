@@ -33,6 +33,7 @@ class BridgeTCPClientBase {
   virtual ~BridgeTCPClientBase() = default;
   bool begin() { return true; }
   virtual int connect(IPAddress, uint16_t) { return 0; }
+  virtual int connect(const char*, uint16_t) { return 0; }
   virtual size_t write(uint8_t) { return 1; }
   virtual size_t write(const uint8_t*, size_t size) { return size; }
   virtual int available() { return 0; }

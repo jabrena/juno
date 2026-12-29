@@ -20,8 +20,8 @@ language itself, see the [Java subset](../java-subset) page.
 | Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | Wi-Fi station | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | Linux side | ✓ | — |
 | Wi-Fi access point | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | ✓ | — |
-| HTTP client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | — | ✓ | — |
-| HTTPS client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | — | ✓ | — |
+| HTTP client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| HTTPS client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | HTTP server | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | HTTPS server | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | — | — |
 | Onboard microSD (`MCU.getSdCard()`) | — | — | ✓ | ✓ | ✓ | — | — | — | — |

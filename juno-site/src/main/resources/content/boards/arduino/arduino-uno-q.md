@@ -8,9 +8,9 @@ The UNO Q combines two processors on one UNO-form-factor board. A Qualcomm Drago
 STM32U585 runs Arduino sketches under Zephyr for real-time I/O. Juno compiles for the STM32 with its Thumb-2 backend; it
 does not run programs on the Linux processor. The `MCU` facade is the entry point for the board's peripherals.
 
-Support for this board is being brought back in stages. The language, threads, local hardware, TCP sockets and
-the HTTP server work today. The network belongs to the Linux side, and Juno reaches it through Arduino's router. The HTTP
-client, HTTPS, UDP and Bluetooth LE are not back yet.
+Support for this board is being brought back in stages. The language, threads, local hardware, TCP sockets,
+the HTTP server and the HTTP and HTTPS client work today. The network belongs to the Linux side, and Juno reaches it
+through Arduino's router. The HTTPS server, UDP and Bluetooth LE are not back yet.
 [Issue #703](https://github.com/jabrena/juno/issues/703) tracks the remaining work.
 
 <img src="../../../images/boards/arduino-uno-q.png" alt="Arduino UNO Q" width="280">
@@ -45,7 +45,9 @@ client, HTTPS, UDP and Bluetooth LE are not back yet.
 | TFT Touch Shield | ✓ | Draws through Zephyr's raw GPIO port API; touch works too. | The board |
 | TCP sockets | ✓ | `java.net.Socket`, through the Linux side. See [`QSocketEcho`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/QSocketEcho.java). | The board |
 | HTTP server | ✓ | One connection at a time, through the Linux side. See [`HttpServerStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerStatus.java). | The board |
-| `java.net.http`, HTTPS, UDP, email | — | Planned, through the Linux side. | |
+| HTTP client | ✓ | `java.net.http`, through the Linux side. See [`JdkHttpRequests`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpRequests.java). | The board |
+| HTTPS client | ✓ | Linux does the TLS and checks the certificate. See [`JdkHttpsCertificates`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsCertificates.java). | The board |
+| HTTPS server, UDP, email | — | Planned, through the Linux side. | |
 | Bluetooth LE | — | Planned, through the Linux side. | |
 | `SecretStore` | — | The board has no store Juno can use. | |
 | USB HID mouse | — | The Zephyr core has no `HID.h`. | |
@@ -94,6 +96,14 @@ adb shell 'ip -4 -br addr show wlan0'   # the board's address
 - `localIP`, `gatewayIP` and `macAddress` return zeros, and a scan fails, because only Linux knows them.
 - An answer from the HTTP server takes about 60 ms on an open connection. Every exchange crosses a 115200 baud serial
   link inside the board, so large bodies are slow.
+- For HTTPS, Linux does the handshake and checks the certificate chain, host name and dates against its own root
+  certificates. A program can [trust its own certificate](../../apis/internet/httpclient#trusting-your-own-certificate)
+  instead. SPKI pins are refused, because Linux does not show Juno the server's key.
+- A request waits at most 15 seconds for its connection, even when its timeout is longer. Bodies arrive at about 7 KB
+  per second.
+- Update the board's router to 0.8.0 or later before using HTTPS, with `arduino-app-cli system update` on the Linux side.
+  An older router sends the board error messages of any length. One over 1024 bytes, such as the error for a certificate that
+  lists many other host names, stops the network and `Serial` until the board restarts.
 - If a restarted program finds its port still open, Juno closes the listener that the one before left in Linux.
 
 To try a socket, set `PEER` in `QSocketEcho` to your computer's address and start this echo server on the computer before

@@ -137,9 +137,10 @@ public enum Board {
     /**
      * The UNO Q's STM32U585 (Cortex-M33) under Zephyr, beside a Linux processor Juno does not run on: GPIO, delays, USB
      * serial, the 13-column LED matrix, SPI SD cards, {@code java.math}, double-precision math, the hardware
-     * random-number generator and structured concurrency. The network is Linux's: TCP sockets and the HTTP server reach
-     * it through {@code Arduino_RouterBridge}, while Linux chooses the Wi-Fi network, so a program can neither scan nor
-     * open an access point. The HTTP client, HTTPS and Bluetooth LE are not wired yet.
+     * random-number generator and structured concurrency. The network is Linux's: TCP sockets, the HTTP server and
+     * the HTTP and HTTPS clients reach it through {@code Arduino_RouterBridge}, while Linux chooses the Wi-Fi network,
+     * so a program can neither scan nor open an access point. Linux also does the TLS handshakes. The HTTPS server, UDP
+     * and Bluetooth LE are not wired yet.
      *
      * <p>The sketch is linked statically, so its code runs from flash as on every other board. The core's default,
      * dynamic linking, loads the code into the same 256 KB of RAM as the arena, and a program that leaves too little
@@ -150,7 +151,8 @@ public enum Board {
             new BoardMemoryProfile(262144, 65536, 226928, 4096, 16384, MemoryAuthority.LINKER, OptionalInt.empty()),
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
                     Capability.LED_MATRIX, Capability.DISPLAY, Capability.WIFI, Capability.ONBOARD_WIFI,
-                    Capability.HTTP_SERVER, Capability.JSON, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS, Capability.DOUBLE_MATH)),
+                    Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
+                    Capability.JSON, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS, Capability.DOUBLE_MATH)),
     /**
      * M5Stack CoreP4X: an ESP32-P4, whose two cores are RISC-V, with 32 MB of PSRAM. It runs GPIO, delays, USB serial,
      * {@code java.math}, double-precision math, the hardware random-number generator, the task watchdog and structured
@@ -264,7 +266,12 @@ public enum Board {
     /** The compiler's current, explicitly classified TLS properties for this board. */
     public TlsCapabilities tlsCapabilities() {
         return switch (this) {
-            case UNO_R3, UNO_Q -> TlsCapabilities.unavailable();
+            case UNO_R3 -> TlsCapabilities.unavailable();
+            case UNO_Q -> new TlsCapabilities("Go crypto/tls in the board's Linux router",
+                    TlsCapabilities.TlsVersion.TLS_1_2, TlsCapabilities.TlsVersion.TLS_1_3,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
+                    TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.TrustAnchors.CUSTOM_SUPPORTED,
+                    TlsCapabilities.ClientCertificates.UNSUPPORTED, "linux-system-roots", "unknown");
             case UNO_R4_WIFI -> new TlsCapabilities("ESP32-S3 Wi-Fi coprocessor", TlsCapabilities.TlsVersion.TLS_1_2,
                     TlsCapabilities.TlsVersion.UNKNOWN, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
                     TlsCapabilities.Assurance.NATIVE_DEPENDENT, TlsCapabilities.Assurance.NATIVE_DEPENDENT,
