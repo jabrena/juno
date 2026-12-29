@@ -5,6 +5,7 @@ import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
+import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.memory.BoardMemory;
 import io.github.jabrena.juno.hardware.memory.ExternalMemory;
@@ -21,7 +22,7 @@ import io.github.jabrena.juno.util.Delay;
  * Every array is allocated once at startup; the benchmark rounds repeat without allocating.
  */
 @Board({LilygoTDisplayS3Board.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class,
-        M5StackChainCaptainBoard.class})
+        M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
 public final class ExternalMemoryArrays {
     private static final int MAP_SHORTS = 256 * 1024;
     private static final int LOOKUP_INTS = 16 * 1024;
