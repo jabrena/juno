@@ -1,6 +1,6 @@
 ---
-title: "Feature Inventory"
-description: "The full, up-to-date inventory of what Juno supports and what's still missing."
+title: "Features"
+description: "What Juno supports and what's still missing."
 layout: page
 ---
 

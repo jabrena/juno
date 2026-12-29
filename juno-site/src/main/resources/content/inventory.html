@@ -1,0 +1,45 @@
+---
+title: "Inventory"
+description: "Every board, sensor, actuator, shield, radio and Java API Juno supports, in one table you can search and filter."
+layout: page
+---
+{! The rows live in data/inventory.yml. Without JavaScript the page is the complete table; inventory.js adds the
+   search, the filters and the sorting. On phones _custom.css turns each row into a card. !}
+<div class="juno-inventory" id="juno-inventory">
+  <p>Everything a Juno program can use: boards, the hardware you connect to them and the Java APIs. Boards are listed
+    when the compiler, the documentation or an example confirms them.</p>
+  <form class="juno-inv-controls" id="juno-inv-controls" role="search" hidden>
+    <input type="search" name="q" placeholder="Search by name, class or board…" aria-label="Search the inventory" autocomplete="off">
+    <div class="juno-inv-chips" role="group" aria-label="Type"></div>
+    <div class="juno-inv-bar">
+      <button type="button" class="juno-inv-toggle" aria-expanded="false" aria-controls="juno-inv-selects">Filters</button>
+      <div class="juno-inv-selects" id="juno-inv-selects">
+        <select name="family" aria-label="Family"><option value="">Any family</option></select>
+        <select name="connection" aria-label="Connection"><option value="">Any connection</option></select>
+        <select name="board" aria-label="Board"><option value="">Any board</option></select>
+        <select name="sort" class="juno-inv-sort-select" aria-label="Sort by"><option value="">Default order</option></select>
+      </div>
+      <button type="button" class="juno-inv-clear" hidden>Clear</button>
+      <output class="juno-inv-count" aria-live="polite"></output>
+    </div>
+  </form>
+  <table class="juno-inv-table" role="table">
+    <thead>
+      <tr role="row"><th role="columnheader">Item</th><th role="columnheader">Type</th><th role="columnheader">Family</th><th role="columnheader">Connection</th><th role="columnheader">Java class</th><th role="columnheader">Boards</th></tr>
+    </thead>
+    <tbody>
+      {#for item in cdi:inventory.items}
+      <tr role="row" data-type="{item.type}" data-family="{item.family}" data-connection="{item.connection}" data-related="{#for c in item.related}{c} {/for}">
+        <td role="cell" class="juno-inv-item">{#if item.path}<a href="{site.url(item.path)}">{item.name}</a>{#else}<strong>{item.name}</strong>{/if}<span class="juno-inv-what">{item.what}</span></td>
+        <td role="cell" class="juno-inv-tag">{item.type}</td>
+        <td role="cell" class="juno-inv-tag">{item.family}</td>
+        <td role="cell" class="juno-inv-tag">{item.connection}</td>
+        <td role="cell" class="juno-inv-classes">{#for c in item.classes}{#if c.sourceUrl}<a href="{c.sourceUrl}" data-class="{c}"><code>{c.simpleName}</code></a>{#else}<code>{c.simpleName}</code>{/if} {/for}</td>
+        <td role="cell" class="juno-inv-boards">{#for b in item.boards}<span>{b}</span>{#if b_hasNext}, {/if}{/for}</td>
+      </tr>
+      {/for}
+    </tbody>
+  </table>
+  <p class="juno-inv-empty" hidden>Nothing matches. Try fewer filters or another word.</p>
+</div>
+<script defer src="{site.url('/inventory.js')}"></script>

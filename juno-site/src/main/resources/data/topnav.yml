@@ -272,6 +272,8 @@ items:
       - title: "I2C Motor Driver (TB6612FNG)"
         path: "/third-parties/grove-system/i2c-motor-driver-tb6612fng"
         hidden: true
+  - title: "Inventory"
+    path: "/inventory"
   - title: "Blog"
     path: "/blog"
     children:

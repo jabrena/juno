@@ -1,0 +1,947 @@
+# Everything a Juno program can use, one entry per thing rather than per class: the rows of /inventory.
+#
+#   name        what a reader looks for
+#   what        one line on what it reads, shows or does
+#   type        Board, Expansion, Sensor, Input, Display, Actuator, Storage, Connectivity, Internet, MCU,
+#               AI or Utility; the page shows types in the order they first appear here
+#               ", MCU" follows the type of anything else the MCU class hands out, so both filters find it
+#   family      the maker or system, "Built in" for a part of the board, "Software" for a library
+#   connection  how the board reaches it; "" when that has no meaning
+#   path        its page on this site, "" when it has none yet
+#   classes     its Java classes, without the io.github.jabrena.juno prefix
+#   related     supporting classes: not shown, but a search for one finds the entry
+#   boards      boards confirmed by the compiler's capabilities, the documentation or an example's @Board, [] when
+#               none of them says; " (add-on)" marks a board that needs an extra module
+#
+# robotics.navigation and robotics.cv are left out on purpose.
+#
+# InventoryTest fails when a public juno-api class is missing here, or an entry names a class, page or board that
+# does not exist.
+items:
+  - name: "M5Stack CoreP4X"
+    what: "ESP32-P4, dual-core RISC-V, touch display, speaker, two microphones, IMU"
+    type: "Board"
+    family: "M5Stack"
+    connection: ""
+    path: "boards/esp32/m5stack-core-p4x"
+    classes: ["annotations.M5StackCoreP4xBoard"]
+    related: []
+    boards: ["CoreP4X"]
+  - name: "M5Stack Chain Captain"
+    what: "ESP32-S3, color display, three buttons, speaker, microphone, IMU"
+    type: "Board"
+    family: "M5Stack"
+    connection: ""
+    path: "boards/esp32/m5stack-chain-captain"
+    classes: ["annotations.M5StackChainCaptainBoard"]
+    related: []
+    boards: ["Chain Captain"]
+  - name: "M5Stack Cardputer"
+    what: "ESP32-S3, keyboard, color display, speaker, microSD"
+    type: "Board"
+    family: "M5Stack"
+    connection: ""
+    path: "boards/esp32/m5stack-cardputer"
+    classes: ["annotations.M5StackCardputerBoard"]
+    related: []
+    boards: ["Cardputer"]
+  - name: "LILYGO T-Display-S3"
+    what: "ESP32-S3, 1.9\" color display, two buttons"
+    type: "Board"
+    family: "LILYGO"
+    connection: ""
+    path: "boards/esp32/lilygo-t-display-s3"
+    classes: ["annotations.LilygoTDisplayS3Board"]
+    related: []
+    boards: ["T-Display-S3"]
+  - name: "AI Thinker ESP32-CAM"
+    what: "ESP32, OV2640 camera, microSD"
+    type: "Board"
+    family: "AI Thinker"
+    connection: ""
+    path: "boards/esp32/ai-thinker-esp32-cam"
+    classes: ["annotations.AiThinkerEsp32CamBoard"]
+    related: []
+    boards: ["ESP32-CAM"]
+  - name: "Arduino Portenta H7"
+    what: "STM32H747, Cortex-M7 and M4, Wi-Fi, Bluetooth LE"
+    type: "Board"
+    family: "Arduino"
+    connection: ""
+    path: "boards/arduino/arduino-portenta-h7"
+    classes: ["annotations.ArduinoPortentaH7Board"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "Arduino Nano ESP32"
+    what: "ESP32-S3 in the Nano form factor, Wi-Fi, Bluetooth LE"
+    type: "Board"
+    family: "Arduino"
+    connection: ""
+    path: "boards/arduino/arduino-nano-esp32"
+    classes: ["annotations.ArduinoNanoEsp32Board"]
+    related: []
+    boards: ["Nano ESP32"]
+  - name: "Arduino UNO Q"
+    what: "STM32U585, Cortex-M33, 13 × 8 LED matrix"
+    type: "Board"
+    family: "Arduino"
+    connection: ""
+    path: "boards/arduino/arduino-uno-q"
+    classes: ["annotations.ArduinoUnoQBoard"]
+    related: []
+    boards: ["UNO Q"]
+  - name: "Arduino UNO R4 WiFi"
+    what: "Renesas RA4M1, Cortex-M4, 12 × 8 LED matrix, Wi-Fi, Bluetooth LE"
+    type: "Board"
+    family: "Arduino"
+    connection: ""
+    path: "boards/arduino/arduino-uno-r4-wifi"
+    classes: ["annotations.ArduinoUnoR4WiFiBoard"]
+    related: []
+    boards: ["UNO R4 WiFi"]
+  - name: "Arduino UNO R3"
+    what: "ATmega328P, 8-bit AVR"
+    type: "Board"
+    family: "Arduino"
+    connection: ""
+    path: "boards/arduino/arduino-uno-r3"
+    classes: ["annotations.ArduinoUnoR3Board"]
+    related: []
+    boards: ["UNO R3"]
+  - name: "Raspberry Pi Pico 2 W"
+    what: "RP2350, dual-core Cortex-M33, Wi-Fi, Bluetooth LE"
+    type: "Board"
+    family: "Raspberry Pi"
+    connection: ""
+    path: "boards/others/raspberry-pi-pico-2-w"
+    classes: ["annotations.RaspberryPico2WifiBoard"]
+    related: []
+    boards: ["Pico 2 W"]
+  - name: "Grove Base Shield"
+    what: "Digital, analog, I2C and UART Grove sockets for the UNO"
+    type: "Expansion"
+    family: "Grove"
+    connection: "Board headers"
+    path: "third-parties/grove-system/grove-base-shield"
+    classes: ["hardware.device.grove.GroveBaseShield"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "Grove Base Hat for Raspberry Pi"
+    what: "Digital, PWM, I2C and UART Grove sockets, on the Portenta Hat Carrier"
+    type: "Expansion"
+    family: "Grove"
+    connection: "Board headers"
+    path: "third-parties/grove-system/grove-base-hat"
+    classes: ["hardware.device.grove.GroveBaseHat"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "Grove Shield for Pi Pico"
+    what: "Digital, analog, I2C, UART and SPI Grove sockets"
+    type: "Expansion"
+    family: "Grove"
+    connection: "Board headers"
+    path: "third-parties/grove-system/grove-shield-for-pi-pico"
+    classes: ["hardware.device.grove.GrovePicoShield"]
+    related: []
+    boards: ["Pico 2 W"]
+  - name: "Nano Connector Carrier"
+    what: "Four Grove sockets, Qwiic and a microSD slot"
+    type: "Expansion"
+    family: "Arduino"
+    connection: "Board headers"
+    path: "third-parties/grove-system/nano-connector-carrier"
+    classes: ["hardware.device.carrier.NanoConnectorCarrier"]
+    related: []
+    boards: ["Nano ESP32"]
+  - name: "Portenta Hat Carrier"
+    what: "Raspberry Pi header, microSD slot and USB-A host socket"
+    type: "Expansion"
+    family: "Arduino"
+    connection: "Board headers"
+    path: "third-parties/raspberry-pi-hats/portenta-hat-carrier"
+    classes: ["hardware.device.carrier.PortentaHatCarrier"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "Arduino USB Host Shield"
+    what: "MAX3421E USB host port for one device"
+    type: "Expansion"
+    family: "Arduino"
+    connection: "SPI"
+    path: "third-parties/arduino-shields/arduino-usb-host-shield"
+    classes: ["hardware.device.usb.UsbHostShield"]
+    related: ["hardware.device.usb.UsbHost"]
+    boards: ["UNO R4 WiFi"]
+  - name: "Stamp-AddOn C6"
+    what: "ESP32-C6 add-on that gives the CoreP4X Wi-Fi and Bluetooth LE scanning"
+    type: "Expansion"
+    family: "M5Stack"
+    connection: "Board headers"
+    path: "boards/esp32/m5stack-core-p4x#wi-fi-with-the-stamp-addon-c6"
+    classes: ["hardware.device.m5stack.StampAddOnC6"]
+    related: []
+    boards: ["CoreP4X"]
+  - name: "Cap LoRa-1262"
+    what: "LoRa radio and GPS receiver cap"
+    type: "Expansion"
+    family: "M5Stack"
+    connection: "SPI"
+    path: ""
+    classes: ["hardware.device.m5stack.CapLora1262"]
+    related: []
+    boards: ["Cardputer"]
+  - name: "Temperature and Humidity Sensor Pro (DHT22)"
+    what: "Temperature and humidity, in tenths"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Digital"
+    path: "third-parties/grove-system/temperature-and-humidity-sensor-pro-dht22"
+    classes: ["hardware.device.grove.sensors.GroveDht22"]
+    related: ["robotics.Thermometer"]
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "Temperature and Humidity Sensor (DHT11)"
+    what: "Whole-degree temperature and humidity"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Digital"
+    path: "third-parties/grove-system/temperature-and-humidity-sensor-dht11"
+    classes: ["hardware.device.grove.sensors.GroveDht11"]
+    related: []
+    boards: ["Portenta H7", "UNO R4 WiFi", "UNO R3"]
+  - name: "Temperature Sensor v1.2"
+    what: "Degrees Celsius from a thermistor"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Analog"
+    path: "third-parties/grove-system/temperature-sensor-v12"
+    classes: ["hardware.device.grove.sensors.GroveTemperatureV12"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "Light Sensor v1.2"
+    what: "Light level as a percentage"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Analog"
+    path: "third-parties/grove-system/light-sensor-v12"
+    classes: ["hardware.device.grove.sensors.GroveLightV12"]
+    related: ["robotics.LightDetector"]
+    boards: ["Nano ESP32", "UNO R4 WiFi", "UNO R3"]
+  - name: "Sound Sensor v1.6"
+    what: "Raw microphone level"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Analog"
+    path: "third-parties/grove-system/sound-sensor-v16"
+    classes: ["hardware.device.grove.sensors.GroveSoundV16"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "Gas sensor"
+    what: "Raw gas reading"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Analog"
+    path: "third-parties/grove-system/gas-sensor"
+    classes: ["hardware.device.grove.sensors.GroveAnalogGas"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "PIR Motion Sensor"
+    what: "Motion detected or not"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Digital"
+    path: "third-parties/grove-system/pir-motion-sensor"
+    classes: ["hardware.device.grove.sensors.GrovePirMotion"]
+    related: ["robotics.MotionDetector"]
+    boards: ["Nano ESP32", "UNO R4 WiFi", "UNO R3"]
+  - name: "Ultrasonic Ranger"
+    what: "Distance in metres"
+    type: "Sensor"
+    family: "Grove"
+    connection: "Digital"
+    path: "third-parties/grove-system/ultrasonic-ranger"
+    classes: ["hardware.device.grove.sensors.GroveUltrasonicRanger"]
+    related: ["robotics.RangeFinder"]
+    boards: ["Nano ESP32", "UNO R4 WiFi", "UNO R3"]
+  - name: "Magnetic Rotary Position Sensor (AS5600)"
+    what: "Rotary encoder: magnet angle in 4096 steps"
+    type: "Sensor"
+    family: "Grove"
+    connection: "I2C"
+    path: "third-parties/grove-system/magnetic-rotary-position-sensor-as5600"
+    classes: ["hardware.device.grove.sensors.GroveAs5600"]
+    related: ["robotics.Encoder"]
+    boards: ["Portenta H7"]
+  - name: "BMI088 accelerometer and gyroscope"
+    what: "IMU: acceleration, angular velocity and heading"
+    type: "Sensor"
+    family: "Grove"
+    connection: "I2C"
+    path: "third-parties/grove-system/bmi088-accelerometer-and-gyroscope"
+    classes: ["hardware.device.imu.Bmi088"]
+    related: ["robotics.BufferedGyroscope"]
+    boards: ["Nano ESP32"]
+  - name: "GPS (Air530)"
+    what: "Position, altitude, satellites and fix quality"
+    type: "Sensor"
+    family: "Grove"
+    connection: "UART"
+    path: "third-parties/grove-system/gps-air530"
+    classes: ["hardware.device.grove.sensors.GroveGpsAir530"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "Cap LoRa-1262"
+    what: "Its GPS receiver: position and time; the driver reads any NMEA 0183 receiver"
+    type: "Sensor"
+    family: "M5Stack"
+    connection: "UART"
+    path: ""
+    classes: ["hardware.device.gps.NmeaGps"]
+    related: []
+    boards: ["Cardputer"]
+  - name: "Arduino 9 Axis Motion Shield"
+    what: "BNO055 orientation sensor: heading, angular velocity, acceleration"
+    type: "Sensor"
+    family: "Arduino"
+    connection: "I2C"
+    path: "third-parties/arduino-shields/arduino-9-axis-motion-shield"
+    classes: ["hardware.device.imu.NineAxisMotionShield"]
+    related: ["robotics.DirectionFinder"]
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "Onboard accelerometer and gyroscope"
+    what: "The board's IMU, from MCU.getAccelerometer() and MCU.getGyroscope()"
+    type: "Sensor, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: ""
+    classes: ["robotics.Accelerometer", "robotics.Gyroscope"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain"]
+  - name: "Camera (OV2640)"
+    what: "JPEG frames into a caller-owned buffer"
+    type: "Sensor, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "boards/esp32/ai-thinker-esp32-cam"
+    classes: ["hardware.device.camera.Camera"]
+    related: ["hardware.device.camera.FrameSize"]
+    boards: ["ESP32-CAM"]
+  - name: "RPLIDAR A1"
+    what: "360° laser scanner"
+    type: "Sensor"
+    family: "Slamtec"
+    connection: "USB"
+    path: "third-parties/arduino-shields/arduino-usb-host-shield"
+    classes: ["hardware.device.lidar.RplidarA1"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "RPLIDAR A2"
+    what: "360° laser scanner"
+    type: "Sensor"
+    family: "Slamtec"
+    connection: "USB"
+    path: "third-parties/arduino-shields/arduino-usb-host-shield"
+    classes: ["hardware.device.lidar.RplidarA2"]
+    related: []
+    boards: ["Portenta H7", "UNO R4 WiFi"]
+  - name: "RPLIDAR S2"
+    what: "360° time-of-flight laser scanner"
+    type: "Sensor"
+    family: "Slamtec"
+    connection: "USB"
+    path: "third-parties/arduino-shields/arduino-usb-host-shield"
+    classes: ["hardware.device.lidar.RplidarS2"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "LEGO Powered Up sensors"
+    what: "Accelerometer, gyroscope and tilt of the Technic Hub"
+    type: "Sensor"
+    family: "LEGO"
+    connection: "Bluetooth LE"
+    path: "third-parties/lego-ecosystem/lego-powered-up"
+    classes: ["remote.lego.poweredup.PoweredUpAccelerometer", "remote.lego.poweredup.PoweredUpGyroscope", "remote.lego.poweredup.PoweredUpTilt"]
+    related: ["remote.lego.poweredup.BuiltInSensor", "robotics.SensorMode", "robotics.SensorModes", "robotics.SampleProvider"]
+    boards: ["T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi"]
+  - name: "LEGO Mindstorms RCX sensors"
+    what: "Touch, light, rotation and temperature sensors on the brick's inputs"
+    type: "Sensor"
+    family: "LEGO"
+    connection: "Infrared"
+    path: "third-parties/lego-ecosystem/lego-mindstorms-rcx"
+    classes: ["remote.lego.rcx.RcxTouchSensor", "remote.lego.rcx.RcxLightSensor", "remote.lego.rcx.RcxRotationSensor", "remote.lego.rcx.RcxTemperatureSensor"]
+    related: ["remote.lego.rcx.RcxSensor", "remote.lego.rcx.RcxSensorPort"]
+    boards: ["Nano ESP32", "UNO R4 WiFi"]
+  - name: "Dual Button"
+    what: "Two push buttons on one socket"
+    type: "Input"
+    family: "Grove"
+    connection: "Digital"
+    path: "third-parties/grove-system/dual-button"
+    classes: ["hardware.device.grove.sensors.GroveDualButton"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "JoyStick Shield V1.A"
+    what: "Two-axis thumbstick and six buttons"
+    type: "Input"
+    family: "Generic"
+    connection: "Analog"
+    path: "third-parties/arduino-shields/joystick-shield"
+    classes: ["hardware.device.joystick.JoystickShield"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "VR-PARK joystick"
+    what: "Bluetooth LE remote with a thumbstick and four buttons"
+    type: "Input"
+    family: "Generic"
+    connection: "Bluetooth LE"
+    path: "boards/esp32/m5stack-core-p4x#a-bluetooth-le-joystick"
+    classes: ["hardware.device.joystick.VrParkJoystick"]
+    related: []
+    boards: ["CoreP4X (add-on)"]
+  - name: "Onboard buttons"
+    what: "The board's own push buttons, from MCU.getButtons()"
+    type: "Input, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/input/buttons"
+    classes: ["hardware.button.Button"]
+    related: ["hardware.button.GpioButton"]
+    boards: ["Chain Captain", "T-Display-S3"]
+  - name: "Keyboard"
+    what: "The Cardputer's keys and modifiers"
+    type: "Input, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/input/keyboard"
+    classes: ["hardware.keyboard.Keyboard"]
+    related: []
+    boards: ["Cardputer"]
+  - name: "Onboard touch panel"
+    what: "Up to five fingers, from MCU.getTouchScreen()"
+    type: "Input, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/input/touch"
+    classes: ["hardware.touch.MultiTouchScreen"]
+    related: ["hardware.touch.TouchScreen"]
+    boards: ["CoreP4X"]
+  - name: "LEGO Mindstorms RCX remote control"
+    what: "The 9738 handset: each click arrives as an event"
+    type: "Input"
+    family: "LEGO"
+    connection: "Infrared"
+    path: "third-parties/lego-ecosystem/lego-mindstorms-rcx-remote-control"
+    classes: ["remote.lego.rcx.RemoteRcxControl"]
+    related: ["remote.lego.rcx.RcxRemoteControlButton"]
+    boards: ["UNO R4 WiFi"]
+  - name: "Microphone"
+    what: "16-bit capture, from MCU.getMicrophones()"
+    type: "Input, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/audio/microphone"
+    classes: ["hardware.audio.Microphone"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain"]
+  - name: "Onboard display"
+    what: "Color panel, from MCU.getDisplay()"
+    type: "Display, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/display/display"
+    classes: ["hardware.display.Display"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer"]
+  - name: "Onboard LED matrix"
+    what: "Monochrome matrix, from MCU.getDisplay()"
+    type: "Display, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/display/display"
+    classes: ["hardware.display.Display"]
+    related: ["hardware.fonts.AsciiFont"]
+    boards: ["UNO Q", "UNO R4 WiFi"]
+  - name: "OLED 0.96-inch (SSD1315)"
+    what: "128 × 64 yellow and blue OLED"
+    type: "Display"
+    family: "Grove"
+    connection: "I2C"
+    path: "third-parties/grove-system/oled-ssd1315"
+    classes: ["hardware.device.grove.display.GroveOledSsd1315"]
+    related: []
+    boards: ["Pico 2 W"]
+  - name: "TFT Touch Shield"
+    what: "ELEGOO 2.8\" color touch display with a microSD slot"
+    type: "Display"
+    family: "Generic"
+    connection: "Board headers"
+    path: "third-parties/arduino-shields/tft-touch-shield"
+    classes: ["hardware.device.tft.TftTouchShield"]
+    related: ["hardware.device.tft.ParallelBus"]
+    boards: ["UNO Q", "UNO R4 WiFi"]
+  - name: "MHS-3.5 TFT display"
+    what: "3.5\" 480 × 320 color touch display, on the Portenta Hat Carrier"
+    type: "Display"
+    family: "Raspberry Pi"
+    connection: "SPI"
+    path: "third-parties/raspberry-pi-hats/mhs-35-tft-display"
+    classes: ["hardware.device.tft.Mhs35TftDisplay"]
+    related: []
+    boards: ["Portenta H7"]
+  - name: "LCD Keypad Shield"
+    what: "16 × 2 character LCD and five buttons"
+    type: "Display"
+    family: "Generic"
+    connection: "Board headers"
+    path: "third-parties/arduino-shields/lcd-keypad-shield"
+    classes: ["hardware.device.lcd.LcdKeypadShield"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "I2C Motor Driver (TB6612FNG)"
+    what: "Two DC motor channels"
+    type: "Actuator"
+    family: "Grove"
+    connection: "I2C"
+    path: "third-parties/grove-system/i2c-motor-driver-tb6612fng"
+    classes: ["hardware.device.motor.GroveMotorDriverTb6612fng"]
+    related: ["robotics.DCMotor", "robotics.BaseMotor"]
+    boards: []
+  - name: "L298N motor driver"
+    what: "One DC motor channel of a dual H-bridge"
+    type: "Actuator"
+    family: "Generic"
+    connection: "PWM"
+    path: ""
+    classes: ["hardware.device.motor.L298nMotor"]
+    related: []
+    boards: []
+  - name: "Servo"
+    what: "A standard 3-wire hobby servo"
+    type: "Actuator"
+    family: "Generic"
+    connection: "PWM"
+    path: "boards/arduino/arduino-uno-r4-wifi"
+    classes: ["hardware.device.servo.Servo"]
+    related: []
+    boards: ["UNO R4 WiFi"]
+  - name: "PCA9685 PWM and Servo Shield"
+    what: "16 servo channels"
+    type: "Actuator"
+    family: "Generic"
+    connection: "I2C"
+    path: "third-parties/arduino-shields/pca9685-pwm-and-servo-shield"
+    classes: ["hardware.device.servo.PwmServoShield"]
+    related: []
+    boards: ["UNO R4 WiFi"]
+  - name: "Kasa smart plug"
+    what: "TP-Link HS100 and HS110: discovery, on and off"
+    type: "Actuator"
+    family: "TP-Link"
+    connection: "Wi-Fi"
+    path: ""
+    classes: ["hardware.device.kasa.KasaSmartPlug"]
+    related: []
+    boards: ["UNO R4 WiFi"]
+  - name: "LEGO Powered Up hub"
+    what: "Motors, lights and battery of a Powered Up hub"
+    type: "Actuator"
+    family: "LEGO"
+    connection: "Bluetooth LE"
+    path: "third-parties/lego-ecosystem/lego-powered-up"
+    classes: ["remote.lego.poweredup.RemotePoweredUpHub"]
+    related: ["remote.lego.poweredup.PoweredUpMotor", "remote.lego.poweredup.PoweredUpPort", "remote.lego.poweredup.HubPort", "remote.lego.poweredup.LinkedMotors", "remote.lego.poweredup.HubColor", "remote.lego.poweredup.PoweredUpBattery", "robotics.EncoderMotor"]
+    boards: ["T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi"]
+  - name: "LEGO Power Functions"
+    what: "Motors, lights and servos on an IR Receiver (8884)"
+    type: "Actuator"
+    family: "LEGO"
+    connection: "Infrared"
+    path: "third-parties/lego-ecosystem/lego-power-functions"
+    classes: ["remote.lego.pf.RemotePF"]
+    related: ["remote.lego.pf.PFMotor", "remote.lego.pf.PFChannel", "remote.lego.pf.PFPort", "remote.lego.pf.PFLink"]
+    boards: ["Nano ESP32", "UNO R4 WiFi"]
+  - name: "LEGO Mindstorms RCX"
+    what: "The programmable brick: motors, display, speaker, buttons and battery"
+    type: "Actuator"
+    family: "LEGO"
+    connection: "Infrared"
+    path: "third-parties/lego-ecosystem/lego-mindstorms-rcx"
+    classes: ["remote.lego.rcx.RemoteRcx"]
+    related: ["remote.lego.rcx.RcxMotor", "remote.lego.rcx.RcxMotorPort", "remote.lego.rcx.RcxLcd", "remote.lego.rcx.RcxAudio", "remote.lego.rcx.RcxLight", "remote.lego.rcx.RcxButtons", "remote.lego.rcx.RcxBattery", "remote.lego.rcx.RcxBrick", "remote.lego.rcx.RcxChannel", "remote.lego.rcx.RcxLink"]
+    boards: ["Nano ESP32", "UNO R4 WiFi"]
+  - name: "LEGO Mindstorms RCX regulated motors"
+    what: "Speed and position control on the brick itself"
+    type: "Actuator"
+    family: "LEGO"
+    connection: "Infrared"
+    path: "third-parties/lego-ecosystem/lego-mindstorms-rcx"
+    classes: ["remote.lego.rcx.RcxRegulatedPair"]
+    related: ["remote.lego.rcx.RcxRegulatedMotor", "remote.lego.rcx.RcxRegulatedState", "remote.lego.rcx.RcxRegulatedDiagnostics", "remote.lego.rcx.RcxRegulatedDifferentialDrive", "robotics.RegulatedMotor", "robotics.RegulatedPair"]
+    boards: ["Nano ESP32"]
+  - name: "Mould King 4.0 hub"
+    what: "Motors and lights on an MK4.0 module"
+    type: "Actuator"
+    family: "Mould King"
+    connection: "Bluetooth LE"
+    path: "third-parties/mould-king-40"
+    classes: ["remote.mouldking.RemoteMouldKing40"]
+    related: ["remote.mouldking.MKMotor", "remote.mouldking.MKChannel", "remote.mouldking.MKPort"]
+    boards: ["Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32"]
+  - name: "Speaker"
+    what: "Tones and 16-bit samples, from MCU.getAudio()"
+    type: "Actuator, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/audio/speaker"
+    classes: ["hardware.audio.Audio"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "Cardputer"]
+  - name: "Onboard microSD"
+    what: "The board's own slot, from MCU.getSdCard()"
+    type: "Storage, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/sdcard"
+    classes: ["hardware.device.sd.SdCard"]
+    related: []
+    boards: ["CoreP4X", "Cardputer", "ESP32-CAM"]
+  - name: "AZDelivery Data Logger Shield"
+    what: "microSD socket; Juno does not drive its real-time clock"
+    type: "Storage"
+    family: "Generic"
+    connection: "SPI"
+    path: "third-parties/arduino-shields/azdelivery-data-logger-shield"
+    classes: ["hardware.device.sd.DataLoggerShield"]
+    related: []
+    boards: ["UNO R4 WiFi", "UNO R3"]
+  - name: "SecretStore"
+    what: "Named Wi-Fi, API and email credentials"
+    type: "Storage, MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/secrets"
+    classes: ["hardware.security.SecretStore"]
+    related: ["hardware.security.Se050C2", "hardware.security.Pico2WTrustZoneStore", "hardware.security.Esp32Nvs", "hardware.security.AvrEeprom"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "External memory"
+    what: "Byte buffers and arrays in PSRAM or SDRAM"
+    type: "Storage"
+    family: "Built in"
+    connection: "On board"
+    path: "features/memory-model"
+    classes: ["hardware.memory.ExternalMemory"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "ESP32-CAM", "Portenta H7", "Nano ESP32"]
+  - name: "LEGO Mindstorms RCX firmware"
+    what: "Loads Juno's own firmware into the brick"
+    type: "Connectivity"
+    family: "LEGO"
+    connection: "Infrared"
+    path: "third-parties/lego-ecosystem/lego-mindstorms-rcx"
+    classes: ["remote.lego.rcx.RcxFirmware"]
+    related: []
+    boards: ["Nano ESP32", "UNO R4 WiFi"]
+  - name: "Wi-Fi"
+    what: "Joining a network or starting an access point"
+    type: "Connectivity, MCU"
+    family: "Built in"
+    connection: "Wi-Fi"
+    path: "apis/internet/wifi"
+    classes: ["hardware.net.Wifi"]
+    related: ["hardware.net.WifiProvisioner"]
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "Bluetooth LE"
+    what: "Scanning, connecting and exchanging messages"
+    type: "Connectivity, MCU"
+    family: "Built in"
+    connection: "Bluetooth LE"
+    path: "features/board-features"
+    classes: ["hardware.net.BluetoothLe"]
+    related: []
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "Bluetooth LE keyboard"
+    what: "The board acts as a wireless keyboard"
+    type: "Connectivity, MCU"
+    family: "Built in"
+    connection: "Bluetooth LE"
+    path: "features/board-features"
+    classes: ["hardware.hid.BluetoothKeyboard"]
+    related: []
+    boards: ["Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Nano ESP32"]
+  - name: "Bluetooth LE input devices"
+    what: "Pairs with a joystick or other input device and reads its reports"
+    type: "Connectivity"
+    family: "M5Stack"
+    connection: "Bluetooth LE"
+    path: "boards/esp32/m5stack-core-p4x#a-bluetooth-le-joystick"
+    classes: ["hardware.hid.BluetoothHidHost"]
+    related: []
+    boards: ["CoreP4X (add-on)"]
+  - name: "USB mouse"
+    what: "The board acts as a USB mouse"
+    type: "Connectivity, MCU"
+    family: "Built in"
+    connection: "USB"
+    path: "features/board-features"
+    classes: ["hardware.hid.Mouse"]
+    related: []
+    boards: ["Chain Captain", "T-Display-S3", "Cardputer", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "Grove LoRa Radio 433/868 MHz"
+    what: "Long-range radio link with raw packets"
+    type: "Connectivity"
+    family: "Grove"
+    connection: "UART"
+    path: "third-parties/grove-system#lora-radio"
+    classes: ["hardware.device.grove.radio.GroveLoraRadio"]
+    related: []
+    boards: ["Portenta H7", "Nano ESP32", "UNO R4 WiFi"]
+  - name: "SX1262 LoRa transceiver"
+    what: "Long-range radio, such as the Cap LoRa-1262's"
+    type: "Connectivity"
+    family: "Generic"
+    connection: "SPI"
+    path: ""
+    classes: ["hardware.device.lora.Sx1262Radio"]
+    related: []
+    boards: ["Cardputer"]
+  - name: "Grove infrared emitter and receiver"
+    what: "Infrared link to LEGO bricks"
+    type: "Connectivity"
+    family: "Grove"
+    connection: "Digital"
+    path: "third-parties/grove-system/infrared-emitter-and-receiver"
+    classes: ["hardware.device.grove.sensors.GroveInfraredEmitter", "hardware.device.grove.sensors.GroveInfraredReceiver"]
+    related: ["hardware.device.ir.Infrared", "hardware.device.ir.InfraredEmitter", "hardware.device.ir.InfraredReceiver", "hardware.device.ir.InfraredDriver"]
+    boards: ["Nano ESP32", "UNO R4 WiFi"]
+  - name: "HX-53 and HX-M121 infrared modules"
+    what: "Infrared emitter and 38 kHz receiver"
+    type: "Connectivity"
+    family: "Generic"
+    connection: "Digital"
+    path: ""
+    classes: ["hardware.device.ir.hx.HX53InfraredEmitter", "hardware.device.ir.hx.HXM121InfraredReceiver"]
+    related: []
+    boards: ["UNO R4 WiFi"]
+  - name: "CP210x USB-to-UART bridge"
+    what: "Serial port of a device on a USB host port"
+    type: "Connectivity"
+    family: "Generic"
+    connection: "USB"
+    path: "third-parties/arduino-shields/arduino-usb-host-shield"
+    classes: ["hardware.device.usb.Cp210xSerial"]
+    related: []
+    boards: ["Portenta H7", "UNO R4 WiFi"]
+  - name: "TI-84 Plus calculator"
+    what: "Sends lists to the calculator"
+    type: "Connectivity"
+    family: "Texas Instruments"
+    connection: "USB"
+    path: "third-parties/arduino-shields/arduino-usb-host-shield"
+    classes: ["hardware.device.ti.TiLink"]
+    related: []
+    boards: ["UNO R4 WiFi"]
+  - name: "HTTP client"
+    what: "HTTP and HTTPS requests with java.net.http"
+    type: "Internet"
+    family: "Software"
+    connection: "Wi-Fi"
+    path: "apis/internet/httpclient"
+    classes: ["java.net.http.HttpClient"]
+    related: ["hardware.net.http.HttpStatus", "hardware.net.http.HttpMethod"]
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "HTTP server"
+    what: "Serving HTTP, and HTTPS on every board here but the UNO R4 WiFi"
+    type: "Internet"
+    family: "Software"
+    connection: "Wi-Fi"
+    path: "apis/internet/httpserver"
+    classes: ["com.sun.net.httpserver.HttpServer"]
+    related: ["hardware.net.http.EventStreamWriter"]
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "JSON"
+    what: "Parsing and writing JSON"
+    type: "Internet"
+    family: "Software"
+    connection: ""
+    path: "apis/internet/httpclient"
+    classes: ["hardware.net.http.Json", "hardware.net.http.JsonWriter"]
+    related: ["hardware.net.http.JsonValue"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "Email"
+    what: "Sending over SMTP and reading over POP3"
+    type: "Internet"
+    family: "Software"
+    connection: "Wi-Fi"
+    path: "apis/internet/email"
+    classes: ["hardware.net.email.Smtp", "hardware.net.email.Pop3Client"]
+    related: []
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "Internet time (SNTP)"
+    what: "UTC from LocalDateTime.now()"
+    type: "Internet"
+    family: "Software"
+    connection: "Wi-Fi"
+    path: "apis/internet/time"
+    classes: ["hardware.net.udp.SntpClock"]
+    related: []
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+  - name: "Syslog"
+    what: "Log messages over UDP"
+    type: "Internet"
+    family: "Software"
+    connection: "Wi-Fi"
+    path: "apis/observability/syslog"
+    classes: ["hardware.net.udp.Syslog"]
+    related: []
+    boards: ["Nano ESP32"]
+  - name: "MCU"
+    what: "Entry point to the selected board's services"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "features/board-features#reading-the-board-services-through-mcu"
+    classes: ["hardware.MCU"]
+    related: ["hardware.BoardModel", "annotations.Board", "annotations.BoardSupported", "hardware.memory.BoardMemory"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "GPIO"
+    what: "Digital and analog pins"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/hardware/gpio"
+    classes: ["hardware.gpio.Gpio", "hardware.gpio.DigitalOutput"]
+    related: ["hardware.gpio.PortNoise"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "I2C"
+    what: "Register and raw access to an I2C bus"
+    type: "MCU"
+    family: "Built in"
+    connection: "I2C"
+    path: "apis/hardware/i2c"
+    classes: ["hardware.i2c.I2c"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "SPI"
+    what: "Full-duplex transfers on the board's bus"
+    type: "MCU"
+    family: "Built in"
+    connection: "SPI"
+    path: "features/board-features"
+    classes: ["hardware.spi.Spi"]
+    related: []
+    boards: []
+  - name: "UART"
+    what: "A carrier's, hat's or shield's serial port"
+    type: "MCU"
+    family: "Built in"
+    connection: "UART"
+    path: "apis/hardware/uart"
+    classes: ["hardware.serial.Uart"]
+    related: []
+    boards: ["Portenta H7", "Nano ESP32", "UNO R4 WiFi", "UNO R3"]
+  - name: "Serial"
+    what: "Text to the computer over USB"
+    type: "MCU"
+    family: "Built in"
+    connection: "USB"
+    path: "apis/observability/serial"
+    classes: ["hardware.serial.Serial"]
+    related: ["hardware.serial.BaudRate"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "Clock and Delay"
+    what: "Measuring intervals and pausing"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/hardware/clock"
+    classes: ["hardware.time.Clock", "util.Delay"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO Q", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "Real-time clock"
+    what: "Keeps date and time while the board is off"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: ""
+    classes: ["hardware.time.Rtc"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain"]
+  - name: "Battery"
+    what: "Level and voltage"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: ""
+    classes: ["hardware.power.Battery"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "Cardputer"]
+  - name: "Watchdog"
+    what: "Restarts a program that hangs"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "features/board-features"
+    classes: ["annotations.Watchdog"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "UNO R3", "Pico 2 W"]
+  - name: "Over-the-air updates"
+    what: "Writes new firmware from the running program"
+    type: "MCU"
+    family: "Built in"
+    connection: "On board"
+    path: "apis/ota"
+    classes: ["hardware.ota.Ota"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "Cardputer", "Portenta H7"]
+  - name: "Language model (JLM1)"
+    what: "A character-level transformer on the board"
+    type: "AI, MCU"
+    family: "Software"
+    connection: ""
+    path: "apis/ai/lm"
+    classes: ["ai.LanguageModel"]
+    related: ["ai.ModelStatus"]
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "ESP32-CAM", "Portenta H7", "Nano ESP32"]
+  - name: "Decision model (JEV1)"
+    what: "Picks one legal action for a state"
+    type: "AI, MCU"
+    family: "Software"
+    connection: ""
+    path: "apis/ai/jev"
+    classes: ["ai.DecisionModel"]
+    related: []
+    boards: ["CoreP4X", "Chain Captain", "T-Display-S3", "ESP32-CAM", "Portenta H7", "Nano ESP32"]
+  - name: "MVC"
+    what: "Multi-screen programs with views, a navigator and a router"
+    type: "Utility"
+    family: "Software"
+    connection: ""
+    path: "apis/utils/mvc"
+    classes: ["util.mvc.View", "util.mvc.ViewRouter", "util.mvc.ButtonView", "util.mvc.ButtonViewRouter", "util.mvc.KeyboardView", "util.mvc.KeyboardViewRouter", "util.mvc.Navigator", "util.mvc.Task"]
+    related: []
+    boards: []
+  - name: "QR codes"
+    what: "Encodes text, URLs and Wi-Fi join payloads"
+    type: "Utility"
+    family: "Software"
+    connection: ""
+    path: "apis/utils/qr-codes"
+    classes: ["util.qr.QrCode", "util.qr.QrErrorCorrection"]
+    related: []
+    boards: []
+  - name: "Images"
+    what: "Pictures for the TFT Touch Shield"
+    type: "Utility"
+    family: "Software"
+    connection: ""
+    path: "apis/utils/images"
+    classes: ["util.image.Drawable", "util.image.ArduinoNanoEsp32Image", "util.image.ArduinoUnoBoardImage", "util.image.JavaLogoImage", "util.image.M5StackCardputerImage"]
+    related: []
+    boards: ["UNO Q", "UNO R4 WiFi"]
+  - name: "Random numbers and UUIDs"
+    what: "Pseudorandom numbers and UUID conversion"
+    type: "Utility"
+    family: "Software"
+    connection: ""
+    path: ""
+    classes: ["util.Random", "util.UuidCodec"]
+    related: []
+    boards: []

@@ -1435,3 +1435,260 @@
     object-fit: contain;
     object-position: left center;
 }
+
+/* ===== Inventory: a searchable table that becomes a card per row on phones and tablets ===== */
+.juno-inventory [hidden] {
+    display: none !important;
+}
+
+.juno-inv-controls {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+}
+
+.juno-inv-controls input,
+.juno-inv-controls select,
+.juno-inv-controls button {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--lego-black);
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+.juno-inv-controls input {
+    width: 100%;
+    font-size: 1rem;
+}
+
+.juno-inv-controls button {
+    cursor: pointer;
+}
+
+.juno-inventory :is(input, select, button, a):focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 1px;
+}
+
+.juno-inv-chips,
+.juno-inv-bar,
+.juno-inv-selects {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.juno-inv-chips button {
+    min-height: 2.25rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.juno-inv-controls .juno-inv-chips button[aria-pressed="true"] {
+    border-color: var(--color-accent-900);
+    background: var(--color-accent-900);
+    color: white;
+}
+
+.juno-inv-controls .juno-inv-toggle {
+    display: none;
+}
+
+.juno-inv-count {
+    margin-left: auto;
+    font-size: 0.95rem;
+}
+
+.juno-docs .content-prose .juno-inv-table {
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+.juno-inv-table td {
+    vertical-align: top;
+}
+
+.juno-inv-item {
+    width: 31%;
+}
+
+.juno-inv-item > a,
+.juno-inv-item > strong {
+    font-weight: 600;
+}
+
+.juno-inv-what {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.juno-inv-classes code {
+    font-size: 0.8rem;
+}
+
+/* Class and board names never break in the middle; a list wraps between them. */
+.juno-inv-classes code,
+.juno-inv-boards span {
+    white-space: nowrap;
+}
+
+.juno-inv-controls .juno-inv-sort-select {
+    display: none;
+}
+
+.juno-inv-sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.juno-inv-sort::after {
+    margin-left: 0.35rem;
+    opacity: 0.45;
+    content: "↕";
+}
+
+th[aria-sort] .juno-inv-sort::after {
+    opacity: 1;
+    content: "↑";
+}
+
+th[aria-sort="descending"] .juno-inv-sort::after {
+    content: "↓";
+}
+
+.dark .juno-inv-controls input,
+.dark .juno-inv-controls select,
+.dark .juno-inv-controls button {
+    border-color: var(--color-neutral-700);
+    background: var(--color-neutral-800);
+    color: var(--color-neutral-200);
+}
+
+.dark .juno-inv-controls .juno-inv-chips button[aria-pressed="true"] {
+    border-color: var(--color-accent-300);
+    background: var(--color-accent-300);
+    color: var(--color-accent-950);
+}
+
+/* Below this width the six columns no longer fit, so tablets get the cards too, side by side. */
+@media (max-width: 1099px) {
+    /* One swipeable line of types; the other filters open under their button. */
+    .juno-inv-chips {
+        flex-wrap: nowrap;
+        margin: 0 -1.25rem;
+        padding: 0.2rem 1.25rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .juno-inv-chips button {
+        flex-shrink: 0;
+    }
+
+    .juno-inv-controls .juno-inv-toggle {
+        display: inline-block;
+    }
+
+    .juno-inv-selects {
+        display: none;
+        order: 1;
+        width: 100%;
+    }
+
+    .juno-inv-selects.open {
+        display: grid;
+    }
+
+    .juno-inv-controls .juno-inv-sort-select {
+        display: block;
+    }
+
+    /* 16px keeps iOS from zooming into a focused control. */
+    .juno-inv-controls select {
+        width: 100%;
+        font-size: 1rem;
+    }
+
+    .juno-docs .content-prose .juno-inv-table {
+        display: block;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+        overflow: visible;
+        font-size: 0.95rem;
+    }
+
+    .juno-inv-table thead {
+        display: none;
+    }
+
+    .juno-inv-table tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+        gap: 0.75rem;
+    }
+
+    .juno-docs .content-prose .juno-inv-table tr {
+        display: block;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--color-neutral-300);
+        border-radius: 0.75rem;
+        background: none;
+    }
+
+    .dark .juno-docs .content-prose .juno-inv-table tr {
+        border-color: var(--color-neutral-700);
+    }
+
+    .juno-docs .content-prose .juno-inv-table td {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .juno-docs .content-prose .juno-inv-table td:empty {
+        display: none;
+    }
+
+    .juno-inv-item > a,
+    .juno-inv-item > strong {
+        font-size: 1.05rem;
+    }
+
+    .juno-docs .content-prose .juno-inv-table .juno-inv-tag {
+        display: inline;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .juno-inv-tag + .juno-inv-tag:not(:empty)::before {
+        content: "· ";
+    }
+
+    .juno-docs .content-prose .juno-inv-table .juno-inv-classes {
+        margin-top: 0.4rem;
+    }
+
+    .juno-docs .content-prose .juno-inv-table .juno-inv-boards {
+        margin-top: 0.4rem;
+        font-size: 0.85rem;
+    }
+
+    .juno-inv-boards:not(:empty)::before {
+        content: "Boards: ";
+        font-weight: 600;
+    }
+}
