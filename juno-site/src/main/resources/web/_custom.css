@@ -1425,3 +1425,13 @@
         font-size: 1.25rem;
     }
 }
+
+/* Boards overview: each board's picture over its name, all in the same box whatever the picture's shape. */
+.juno-docs .content-prose .juno-board-thumb {
+    display: block;
+    width: 10rem;
+    height: 6.5rem;
+    margin: 0 0 0.4rem;
+    object-fit: contain;
+    object-position: left center;
+}
