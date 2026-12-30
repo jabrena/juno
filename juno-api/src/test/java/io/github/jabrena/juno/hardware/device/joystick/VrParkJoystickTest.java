@@ -16,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @DisplayName("VrParkJoystick: the VR-PARK Bluetooth LE remote")
@@ -51,6 +52,26 @@ class VrParkJoystickTest {
         assertThat(joystick.x()).isEqualTo(x);
         assertThat(joystick.y()).isEqualTo(y);
         assertThat(joystick.pressed()).isEqualTo(VrParkJoystick.NONE);
+    }
+
+    @ParameterizedTest(name = "{0} is x={1}, y={2} upright")
+    @CsvSource({"0200ef0000, 0, 17", "02000f0000, 0, -15", "020000ef00, -17, 0", "0200000f00, 15, 0"})
+    @DisplayName("Turns the stick with the remote held upright, and back")
+    void shouldTurnTheStickWhenHeldUpright(String report, int x, int y) {
+        send(report);
+        joystick.poll();
+        int sidewaysX = joystick.x();
+        int sidewaysY = joystick.y();
+
+        joystick.setOrientation(VrParkJoystick.Orientation.VERTICAL);
+
+        assertThat(joystick.x()).isEqualTo(x);
+        assertThat(joystick.y()).isEqualTo(y);
+
+        joystick.setOrientation(VrParkJoystick.Orientation.HORIZONTAL);
+
+        assertThat(joystick.x()).isEqualTo(sidewaysX);
+        assertThat(joystick.y()).isEqualTo(sidewaysY);
     }
 
     @ParameterizedTest(name = "{0} is button {2}")
@@ -123,6 +144,14 @@ class VrParkJoystickTest {
 
         assertThat(joystick.isConnected()).isTrue();
         assertThat(joystick.x()).isZero();
+    }
+
+    @Test
+    @DisplayName("Disconnects through its host")
+    void shouldDisconnect() {
+        joystick.disconnect();
+
+        verify(host).disconnect();
     }
 
     @Test

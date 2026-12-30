@@ -229,6 +229,10 @@ See [Getting Started](https://jabrena.github.io/juno/getting-started) for the fu
 - Keep the subject line short and imperative; use the body to explain *why*, not *what* (the diff
   already shows what changed).
 - One logical change per commit; avoid bundling unrelated compiler, example, and doc edits.
+- Before the first change of a task, ask whether to work in the local workspace (a branch checked out in this
+  repository's own folder) or in an isolated git worktree, unless the user has already said which. The local workspace
+  suits a single agent, because the changes show up in the user's IDE at once; a worktree keeps several agents, or an
+  agent and the user's own edits, apart.
 - `main` is the primary branch; open PRs against it. Never force-push or rewrite shared history
   without explicit confirmation.
 

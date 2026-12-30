@@ -25,6 +25,7 @@ final class CapabilityRequirements {
     private static final Map<String, Capability> MCU_SERVICE_CAPABILITIES = Map.ofEntries(
             Map.entry("Lio/github/jabrena/juno/hardware/hid/Mouse;", Capability.USB_HID),
             Map.entry("Lio/github/jabrena/juno/hardware/hid/BluetoothKeyboard;", Capability.BLUETOOTH_HID),
+            Map.entry("Lio/github/jabrena/juno/hardware/hid/BluetoothHidHost;", Capability.BLUETOOTH_HID_HOST),
             Map.entry("Lio/github/jabrena/juno/hardware/ota/Ota;", Capability.OTA),
             Map.entry("Lio/github/jabrena/juno/hardware/net/Wifi;", Capability.ONBOARD_WIFI),
             Map.entry("Lio/github/jabrena/juno/hardware/net/BluetoothLe;", Capability.BLUETOOTH_LE),

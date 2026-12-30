@@ -395,7 +395,7 @@ items:
     path: "boards/esp32/m5stack-core-p4x#a-bluetooth-le-joystick"
     classes: ["hardware.device.joystick.VrParkJoystick"]
     related: []
-    boards: ["CoreP4X (add-on)"]
+    boards: ["CoreP4X (add-on)", "UNO Q"]
   - name: "Onboard buttons"
     what: "The board's own push buttons, from MCU.getButtons()"
     type: "Input, MCU"
@@ -656,7 +656,7 @@ items:
     path: "features/board-features"
     classes: ["hardware.net.BluetoothLe"]
     related: []
-    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W"]
+    boards: ["CoreP4X (add-on)", "Chain Captain", "T-Display-S3", "Cardputer", "ESP32-CAM", "Portenta H7", "Nano ESP32", "UNO R4 WiFi", "Pico 2 W", "UNO Q"]
   - name: "Bluetooth LE keyboard"
     what: "The board acts as a wireless keyboard"
     type: "Connectivity, MCU"
@@ -674,7 +674,7 @@ items:
     path: "boards/esp32/m5stack-core-p4x#a-bluetooth-le-joystick"
     classes: ["hardware.hid.BluetoothHidHost"]
     related: []
-    boards: ["CoreP4X (add-on)"]
+    boards: ["CoreP4X (add-on)", "UNO Q"]
   - name: "USB mouse"
     what: "The board acts as a USB mouse"
     type: "Connectivity, MCU"

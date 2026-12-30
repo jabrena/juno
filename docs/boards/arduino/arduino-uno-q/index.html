@@ -318,8 +318,8 @@ document.addEventListener('DOMContentLoaded', function () {
 STM32U585 runs Arduino sketches under Zephyr for real-time I/O. Juno compiles for the STM32 with its Thumb-2 backend; it
 does not run programs on the Linux processor. The <code>MCU</code> facade is the entry point for the board's peripherals.</p>
 <p>Support for this board is being brought back in stages. The language, threads, local hardware, TCP and UDP
-sockets, and the HTTP and HTTPS servers and clients work today. The network belongs to the Linux side, and Juno reaches it
-through Arduino's router. Email and Bluetooth LE are not back yet.
+sockets, the HTTP and HTTPS servers and clients, and Bluetooth LE work today. The radios belong to the Linux side, and
+Juno reaches them through Arduino's router. Email is not back yet.
 <a href="https://github.com/jabrena/juno/issues/703">Issue #703</a> tracks the remaining work.</p>
 <img src="../../../images/boards/arduino-uno-q.png" alt="Arduino UNO Q" width="280">
 <h2 id="core-specification">Core specification</h2>
@@ -493,10 +493,16 @@ through Arduino's router. Email and Bluetooth LE are not back yet.
 <td></td>
 </tr>
 <tr>
-<td>Bluetooth LE</td>
-<td align="center">—</td>
-<td>Planned, through the Linux side.</td>
-<td></td>
+<td>Bluetooth LE joysticks and other input devices</td>
+<td align="center">✓</td>
+<td><code>MCU.getBluetoothHidHost()</code> pairs with the device and reads its reports. Tried with the VR-PARK joystick. See <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/VrParkJoystickTFT.java"><code>VrParkJoystickTFT</code></a>.</td>
+<td>The board</td>
+</tr>
+<tr>
+<td>Bluetooth LE scan and connections</td>
+<td align="center">✓</td>
+<td><code>MCU.getBluetoothLe()</code>, with the <code>ArduinoBLE</code> library. Advertising is not available.</td>
+<td>The build</td>
 </tr>
 <tr>
 <td><code>SecretStore</code></td>
@@ -582,6 +588,34 @@ while d:=c.recv(64): c.sendall(d)'
 </code></pre>
 <p>The program prints <code>tcp exchange match=1</code> every five seconds. If it stays at <code>connecting to the echo server</code>, the
 computer's firewall is dropping the connection or the address is wrong.</p>
+<h2 id="bluetooth-le">Bluetooth LE</h2>
+<p>A Juno program takes the Bluetooth radio over from Linux while it uses it, so Linux has no Bluetooth meanwhile. Nothing
+needs setting up on the Linux side.</p>
+<p><code>MCU.getBluetoothHidHost()</code> pairs with an input device by the name it advertises, as a phone would, and reads its
+reports. <code>VrParkJoystick</code> turns those of the VR-PARK joystick into directions and buttons:</p>
+<pre><code class="language-java">VrParkJoystick joystick = new VrParkJoystick(MCU.getBluetoothHidHost());
+joystick.setOrientation(VrParkJoystick.Orientation.VERTICAL);
+if (joystick.connect(15_000)) {
+    while (joystick.isConnected()) {
+        if (joystick.poll()) {
+            Serial.println(joystick.y());
+            Serial.println(joystick.pressed());
+        }
+    }
+}
+</code></pre>
+<ul>
+<li><code>HORIZONTAL</code>, the default, is the joystick held sideways with the stick on the right; <code>VERTICAL</code> is upright with the
+stick on top. <code>x()</code> and <code>y()</code> follow the way it is held: left and up are negative.</li>
+<li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/VrParkJoystickTFT.java"><code>VrParkJoystickTFT</code></a> shows the joystick on the TFT Touch Shield. A touch turns the view, and
+its Connect and Disconnect buttons let another board take over the joystick.</li>
+<li>The <a href="../../boards/esp32/m5stack-core-p4x#a-bluetooth-le-joystick">CoreP4X page</a> explains the joystick's modes and what
+its buttons send.</li>
+<li>The program pairs again on each connection and stores no keys.</li>
+<li>Use either <code>getBluetoothHidHost()</code> or <code>getBluetoothLe()</code> in a program: there is only one radio.</li>
+<li>Every packet from the radio takes about 10 ms to cross from Linux. A scan therefore reports a device once, with the
+signal strength it had at that moment.</li>
+</ul>
 <h2 id="build-and-run">Build and run</h2>
 <p>Install the Zephyr core and the <code>Arduino_RouterBridge</code> library once. Every UNO Q program needs both, even one that uses
 no network. Juno is checked with version 1.1.0 of the core:</p>

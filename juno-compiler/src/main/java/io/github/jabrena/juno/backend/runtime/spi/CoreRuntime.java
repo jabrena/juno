@@ -505,6 +505,11 @@ public interface CoreRuntime {
         return BleNames.ARDUINO_BLE;
     }
 
+    /** Whether {@code BluetoothLe.scan} hears a device's every advertisement, or only its first and its scan response. */
+    default boolean bleScansWithDuplicates() {
+        return true;
+    }
+
     /**
      * The header of this core's own color display panel, or empty for the M5Stack Cardputer's, which the shim reaches
      * through the {@code M5Cardputer} library.
@@ -589,12 +594,15 @@ public interface CoreRuntime {
         throw new IllegalStateException("This core has no BLE HID keyboard; the linker should have rejected it");
     }
 
-    /** Core-specific headers of the BLE input-device host; only the CoreP4X's core provides one. */
+    /** Core-specific headers of the BLE input-device host; only the CoreP4X's and the UNO Q's cores provide one. */
     default String bleHidHostIncludes() {
         throw new IllegalStateException("This core cannot host a BLE input device; the linker should have rejected it");
     }
 
-    /** Core-specific BLE input-device host behind the {@code juno_ble_hid_host_*} bindings; only the CoreP4X's core. */
+    /**
+     * Core-specific BLE input-device host behind the {@code juno_ble_hid_host_*} bindings; only the CoreP4X's and the
+     * UNO Q's cores.
+     */
     default String bleHidHostHelpers() {
         throw new IllegalStateException("This core cannot host a BLE input device; the linker should have rejected it");
     }

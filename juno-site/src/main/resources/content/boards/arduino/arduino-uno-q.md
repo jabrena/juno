@@ -9,8 +9,8 @@ STM32U585 runs Arduino sketches under Zephyr for real-time I/O. Juno compiles fo
 does not run programs on the Linux processor. The `MCU` facade is the entry point for the board's peripherals.
 
 Support for this board is being brought back in stages. The language, threads, local hardware, TCP and UDP
-sockets, and the HTTP and HTTPS servers and clients work today. The network belongs to the Linux side, and Juno reaches it
-through Arduino's router. Email and Bluetooth LE are not back yet.
+sockets, the HTTP and HTTPS servers and clients, and Bluetooth LE work today. The radios belong to the Linux side, and
+Juno reaches them through Arduino's router. Email is not back yet.
 [Issue #703](https://github.com/jabrena/juno/issues/703) tracks the remaining work.
 
 <img src="../../../images/boards/arduino-uno-q.png" alt="Arduino UNO Q" width="280">
@@ -50,7 +50,8 @@ through Arduino's router. Email and Bluetooth LE are not back yet.
 | HTTPS client | ✓ | Linux does the TLS and checks the certificate. See [`JdkHttpsCertificates`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsCertificates.java). | The board |
 | UDP, internet time | ✓ | `java.net.DatagramSocket` and `LocalDateTime.now()`, through the Linux side. See [`QSocketDatagramEcho`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/QSocketDatagramEcho.java). | The board |
 | Email | — | Planned, through the Linux side. | |
-| Bluetooth LE | — | Planned, through the Linux side. | |
+| Bluetooth LE joysticks and other input devices | ✓ | `MCU.getBluetoothHidHost()` pairs with the device and reads its reports. Tried with the VR-PARK joystick. See [`VrParkJoystickTFT`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/VrParkJoystickTFT.java). | The board |
+| Bluetooth LE scan and connections | ✓ | `MCU.getBluetoothLe()`, with the `ArduinoBLE` library. Advertising is not available. | The build |
 | `SecretStore` | — | The board has no store Juno can use. | |
 | USB HID mouse | — | The Zephyr core has no `HID.h`. | |
 | `@Watchdog` | — | The Zephyr firmware does not enable its watchdog subsystem. | |
@@ -128,6 +129,38 @@ while d:=c.recv(64): c.sendall(d)'
 
 The program prints `tcp exchange match=1` every five seconds. If it stays at `connecting to the echo server`, the
 computer's firewall is dropping the connection or the address is wrong.
+
+## Bluetooth LE
+
+A Juno program takes the Bluetooth radio over from Linux while it uses it, so Linux has no Bluetooth meanwhile. Nothing
+needs setting up on the Linux side.
+
+`MCU.getBluetoothHidHost()` pairs with an input device by the name it advertises, as a phone would, and reads its
+reports. `VrParkJoystick` turns those of the VR-PARK joystick into directions and buttons:
+
+```java
+VrParkJoystick joystick = new VrParkJoystick(MCU.getBluetoothHidHost());
+joystick.setOrientation(VrParkJoystick.Orientation.VERTICAL);
+if (joystick.connect(15_000)) {
+    while (joystick.isConnected()) {
+        if (joystick.poll()) {
+            Serial.println(joystick.y());
+            Serial.println(joystick.pressed());
+        }
+    }
+}
+```
+
+- `HORIZONTAL`, the default, is the joystick held sideways with the stick on the right; `VERTICAL` is upright with the
+  stick on top. `x()` and `y()` follow the way it is held: left and up are negative.
+- [`VrParkJoystickTFT`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/device/joystick/VrParkJoystickTFT.java) shows the joystick on the TFT Touch Shield. A touch turns the view, and
+  its Connect and Disconnect buttons let another board take over the joystick.
+- The [CoreP4X page](../../boards/esp32/m5stack-core-p4x#a-bluetooth-le-joystick) explains the joystick's modes and what
+  its buttons send.
+- The program pairs again on each connection and stores no keys.
+- Use either `getBluetoothHidHost()` or `getBluetoothLe()` in a program: there is only one radio.
+- Every packet from the radio takes about 10 ms to cross from Linux. A scan therefore reports a device once, with the
+  signal strength it had at that moment.
 
 ## Build and run
 

@@ -1212,6 +1212,50 @@ class JunoCompilerTest {
                     .isInstanceOf(CompileException.class);
         }
 
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"ArduinoUnoQBoard, true", "ArduinoNanoEsp32Board, false"})
+        @DisplayName("Reads a Bluetooth LE input device through MCU only on a board with its own host")
+        void shouldReadAnInputDeviceThroughMcu(String board, boolean supported) throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.CoreJoystick", JOYSTICK.formatted(board)
+                    .replace("new StampAddOnC6()", "io.github.jabrena.juno.hardware.MCU"));
+
+            if (!supported) {
+                assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreJoystick"))
+                        .isInstanceOf(CompileException.class).hasMessageContaining("only the UNO Q can");
+                return;
+            }
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.CoreJoystick");
+
+            assertThat(result.runtimeShim()).containsOnlyOnce("#include <Arduino_RouterBridge.h>")
+                    .contains("juno_ble_hid_host_connect(const char* name, int32_t timeoutMillis)",
+                            "static bool juno_ble_hid_host_pair()")
+                    .doesNotContain("ArduinoBLE.h", "${JUNO_");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({"ArduinoUnoQBoard, false", "ArduinoUnoR4WiFiBoard, true"})
+        @DisplayName("Scans without repeated advertisements on the UNO Q, whose radio packets cross the bridge one by one")
+        void shouldScanWithoutRepeatedAdvertisementsOnTheUnoQ(String board, boolean duplicates) throws Exception {
+            String source = """
+                    package demo;
+                    import io.github.jabrena.juno.annotations.Board;
+                    import io.github.jabrena.juno.annotations.%1$s;
+                    import io.github.jabrena.juno.hardware.MCU;
+                    @Board(%1$s.class)
+                    public final class Scanner {
+                        public static void main(String[] args) {
+                            MCU.getBluetoothLe().scan(1000);
+                        }
+                    }
+                    """.formatted(board);
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.Scanner", source);
+
+            CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.Scanner");
+
+            assertThat(result.runtimeShim()).contains("#include <ArduinoBLE.h>", "BLE.scan(" + duplicates + ")")
+                    .doesNotContain("BLE.scan(" + !duplicates + ")");
+        }
+
         @Test
         @DisplayName("Starts the Stamp-AddOn C6 once when a program scans, reads an input device and uses threads")
         void shouldShareTheStampAddOnStartWithTheInputDeviceHost() throws Exception {

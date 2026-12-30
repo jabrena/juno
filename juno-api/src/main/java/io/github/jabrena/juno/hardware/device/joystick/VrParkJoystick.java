@@ -31,10 +31,19 @@ import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
  * }
  * }</pre>
  *
- * <p>Hold the remote with the stick on the left. The remote sends a press as a pulse of about 20 ms, so a program sees
- * presses and not how long a button is held.
+ * <p>Hold the remote sideways with the stick on the right, or upright with the stick on top: {@link #setOrientation}
+ * tells the driver which, so that {@link #x()} and {@link #y()} follow the hand. The remote sends a press as a pulse of
+ * about 20 ms, so a program sees presses and not how long a button is held.
  */
 public final class VrParkJoystick {
+    /** How the remote is held. */
+    public enum Orientation {
+        /** Sideways, with the stick on the right: C is above, B left, A right and D below. */
+        HORIZONTAL,
+        /** Upright, with the stick on top: A is above, C left, D right and B below. */
+        VERTICAL
+    }
+
     /** The name the remote advertises. */
     public static final String NAME = "VR-PARK";
 
@@ -62,7 +71,9 @@ public final class VrParkJoystick {
 
     private final BluetoothHidHost host;
     private final byte[] report = new byte[BluetoothHidHost.REPORT_CAPACITY];
+    private Orientation orientation = Orientation.HORIZONTAL;
     private int mouseButtons;
+    /** The pointer's movement as the remote sends it, which is the stick's with the remote held sideways. */
     private int x;
     private int y;
     private int pressed = NONE;
@@ -70,6 +81,14 @@ public final class VrParkJoystick {
     /** The remote read through {@code host}. */
     public VrParkJoystick(BluetoothHidHost host) {
         this.host = host;
+    }
+
+    /**
+     * Sets how the remote is held; {@link Orientation#HORIZONTAL} until this is called. It changes {@link #x()} and
+     * {@link #y()} at once, also while the remote is connected. The buttons keep their names.
+     */
+    public void setOrientation(Orientation orientation) {
+        this.orientation = orientation;
     }
 
     /**
@@ -88,6 +107,11 @@ public final class VrParkJoystick {
     /** Whether the remote is still connected. It switches itself off when it is not used for a while. */
     public boolean isConnected() {
         return host.isConnected();
+    }
+
+    /** Disconnects from the remote, which stays on, so that another board or a phone can connect to it. */
+    public void disconnect() {
+        host.disconnect();
     }
 
     /**
@@ -129,12 +153,12 @@ public final class VrParkJoystick {
 
     /** The stick's horizontal position: negative to the left, positive to the right, 0 when it is let go. */
     public int x() {
-        return x;
+        return orientation == Orientation.VERTICAL ? y : x;
     }
 
     /** The stick's vertical position: negative up, positive down, 0 when it is let go. */
     public int y() {
-        return y;
+        return orientation == Orientation.VERTICAL ? -x : y;
     }
 
     /** The button the last {@link #poll()} found pressed, {@link #A} to {@link #D}, or {@link #NONE}. */

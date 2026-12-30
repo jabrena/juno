@@ -562,6 +562,8 @@ if (joystick.connect(15_000)) {
 <li>Disconnect the joystick from the phone first: it only advertises while nothing is connected to it.</li>
 <li><code>pressed()</code> is <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> or <code>NONE</code>. The joystick sends a press as a short pulse, so a program sees that a
 button was pressed, not how long it is held.</li>
+<li><code>x()</code> and <code>y()</code> are for the joystick held sideways, with the stick on the right. For upright, with the stick on top,
+call <code>setOrientation(VrParkJoystick.Orientation.VERTICAL)</code>.</li>
 <li>The two buttons on the front edge send the same as <code>A</code> (left) and <code>B</code> (right), so a program cannot tell them apart.</li>
 <li>The <code>@</code> button sends nothing: it changes the joystick's own mode. When the stick does not answer, hold <code>@</code> and press
 <code>D</code> for the mouse mode, the one <code>VrParkJoystick</code> reads.</li>

@@ -4,6 +4,8 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <deque>
+#include <functional>
 #include <vector>
 #include "ArduinoBLE.h"
 #include "WiFiUdp.h"
@@ -64,3 +66,31 @@ struct BridgeUdpMeta {
   uint16_t port = 0;
   uint16_t size = 0;
 };
+
+// The raw Bluetooth controller: a test answers what the shim sends by queueing packets.
+namespace RouterBridge {
+struct FakeHci {
+  std::function<void(const uint8_t*, size_t)> onSend;
+  std::deque<std::vector<uint8_t>> packets;
+  bool available_ = true;
+  bool opened = false;
+
+  bool begin(const char*) { return opened = available_; }
+  void end() { opened = false; }
+  int send(const uint8_t* bytes, size_t length) {
+    if (!opened) return -1;
+    if (onSend) onSend(bytes, length);
+    return static_cast<int>(length);
+  }
+  int recv(uint8_t* bytes, size_t capacity) {
+    if (!opened) return -1;
+    if (packets.empty()) return 0;
+    std::vector<uint8_t> packet = packets.front();
+    packets.pop_front();
+    size_t count = packet.size() < capacity ? packet.size() : capacity;
+    for (size_t i = 0; i < count; i++) bytes[i] = packet[i];
+    return static_cast<int>(count);
+  }
+};
+inline FakeHci HCI;
+}

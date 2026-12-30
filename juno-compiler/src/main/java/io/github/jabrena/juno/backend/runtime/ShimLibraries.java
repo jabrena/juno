@@ -142,10 +142,18 @@ public final class ShimLibraries {
 
     /**
      * {@code BluetoothLe.scan} and its {@code scanned*} reads over the BLE central {@code names} of the core; needs
-     * {@link #bleCentralHelpers(boolean, CoreRuntime.BleNames)} first.
+     * {@link #bleCentralHelpers(boolean, CoreRuntime.BleNames)} first. Without {@code duplicates} each device is heard
+     * once, plus its scan response.
      */
-    String bleScanHelpers(CoreRuntime.BleNames names) {
-        return withBleNames(runtimeSource.load("common/ble-scan.cpp"), names);
+    String bleScanHelpers(CoreRuntime.BleNames names, boolean duplicates) {
+        String source = runtimeSource.load("common/ble-scan.cpp");
+        return withBleNames(duplicates ? source : source.replace("""
+                  // With duplicates, so each device's signal strength stays current and a late scan response still brings its name.
+                  if (!BLE.scan(true)) {
+                """, """
+                  // Without duplicates: this board fetches the packets more slowly than a busy room sends them.
+                  if (!BLE.scan(false)) {
+                """), names);
     }
 
     private String withBleNames(String source, CoreRuntime.BleNames names) {
