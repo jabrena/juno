@@ -23,6 +23,8 @@ var (
 func main() {
 	preinit()
 	clockScale.Set(mps2Frequency/1_000_000 - 1)
+	// Each chip's runtime starts its own console: with the UART's transmitter off, the first print waits forever.
+	initStdio()
 	run()
 	exit(0)
 }

@@ -47,7 +47,7 @@ var (
 	uartDivider = (*volatile.Register32)(unsafe.Pointer(uintptr(mps2UART + 0x10)))
 )
 
-// InitSerial starts the console; the runtime calls it.
+// InitSerial starts the console; Reset_Handler (runtime_mps2.go) calls it through initStdio.
 func InitSerial() {
 	uartDivider.Set(16)
 	uartControl.Set(1)
