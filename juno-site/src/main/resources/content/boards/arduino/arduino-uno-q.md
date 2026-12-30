@@ -117,6 +117,10 @@ adb shell 'ip -4 -br addr show wlan0'   # the board's address
 - Linux delivers a broadcast to the board's own socket too, so a program that answers broadcasts must not send its own to
   the port it listens on.
 - If a program restarts, Juno closes the listener and the UDP sockets that the one before left in Linux.
+- A thread of its own carries a `DatagramSocket`'s datagrams to and from Linux, so `send` and `receive` do not hold the
+  program while the bridge works. `send` returns before the datagram has left, and does not report that it was lost.
+  Up to four datagrams of 512 bytes wait on the board each way; longer ones work, but hold the program. The thread takes
+  about 8 KB of RAM, only in a program that opens a `DatagramSocket`.
 
 To try a socket, set `PEER` in `QSocketEcho` to your computer's address and start this echo server on the computer before
 you upload. It serves one connection:
