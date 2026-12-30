@@ -27,7 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("Wi-Fi provisioning access point")
-@Timeout(30)
+// In its own thread: the board's wait loop carries on when interrupted, so only abandoning it ends a hung test.
+@Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class WifiProvisionerTest {
     private static final String FORM_BODY = "ssid=Home+Net&password=p%40ss";
     private static final int CONNECT_TIMEOUT_MS = 15_000;
@@ -508,14 +509,26 @@ class WifiProvisionerTest {
         assertThat(Serial.output).contains("Credentials not stored\n");
     }
 
-    /** Sends the requests one after another from a phone, each form once the board is ready for one. */
+    /**
+     * Sends the requests one after another from a phone, each form once the board is ready for one. The server answers
+     * a form before it takes it, and ignores another one meanwhile, so after each form the phone waits until the board
+     * tries to join.
+     */
     private void script(Request... requests) {
+        FakeWifi board = wifi;
         phone = Thread.startVirtualThread(() -> {
+            int forms = 0;
             for (Request request : requests) {
                 while (joining()) {
                     pause();
                 }
                 responses.add(sendUnchecked(request));
+                if (request.method().equals(HttpMethod.POST)) {
+                    forms++;
+                    while (board.joins.size() < forms) {
+                        pause();
+                    }
+                }
             }
         });
     }
