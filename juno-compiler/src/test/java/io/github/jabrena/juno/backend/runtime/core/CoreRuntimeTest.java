@@ -564,6 +564,7 @@ class CoreRuntimeTest {
         // When & Then
         assertThat(runtime.yieldFunction())
                 .contains("void initVariant(void) {\n  juno_bridge_close_old_sockets();", "tcp/closeListener", "udp/close",
+                        "JUNO_BRIDGE_MESSAGE_BYTES = 256u", "sent < JUNO_BRIDGE_MESSAGE_BYTES",
                         "ARDUINO_ROUTER_SERIAL");
     }
 
