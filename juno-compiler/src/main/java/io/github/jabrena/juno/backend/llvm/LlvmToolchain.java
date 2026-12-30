@@ -31,8 +31,9 @@ public final class LlvmToolchain {
      * with clang's own diagnostics when it rejects the module.
      *
      * @param targetOptions further target options, after the CPU: the core's floating-point ABI and FPU
+     * @param functionSections whether each function gets its own section; without it they stay together, in order
      */
-    String compile(String module, String triple, String cpu, List<String> targetOptions) {
+    String compile(String module, String triple, String cpu, List<String> targetOptions, boolean functionSections) {
         validate(triple);
         try {
             Path directory = Files.createTempDirectory("juno-llvm");
@@ -45,7 +46,8 @@ public final class LlvmToolchain {
                         cpuOption + cpu));
                 // Without the core's float ABI clang emits an object whose EABI attributes the core's link rejects.
                 command.addAll(targetOptions);
-                command.addAll(List.of("-O2", "-ffp-contract=off", "-fno-addrsig", "-S", "-ffunction-sections",
+                command.addAll(List.of("-O2", "-ffp-contract=off", "-fno-addrsig", "-S",
+                        functionSections ? "-ffunction-sections" : "-fno-function-sections",
                         "-fdata-sections", "-fno-asynchronous-unwind-tables", "-fno-unwind-tables", "-x", "ir",
                         input.toString(), "-o", output.toString()));
                 Process process = new ProcessBuilder(command)

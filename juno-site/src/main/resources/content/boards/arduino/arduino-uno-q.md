@@ -55,7 +55,7 @@ Juno reaches them through Arduino's router. Email is not back yet.
 | `SecretStore` | — | The board has no store Juno can use. | |
 | USB HID mouse | — | The Zephyr core has no `HID.h`. | |
 | `@Watchdog` | — | The Zephyr firmware does not enable its watchdog subsystem. | |
-| LLVM backend | — | Planned. Use the default assembly backend. | |
+| [LLVM backend](#asm-and-llvm-speed) | ✓ | Optional; the assembly backend is the default. | The board |
 
 "The build" means the program compiles and links with the real Arduino core but has not been run on the board. A program
 that uses a feature marked — fails to compile, with a message that names the board and the missing capability.
@@ -161,6 +161,34 @@ if (joystick.connect(15_000)) {
 - Use either `getBluetoothHidHost()` or `getBluetoothLe()` in a program: there is only one radio.
 - Every packet from the radio takes about 10 ms to cross from Linux. A scan therefore reports a device once, with the
   signal strength it had at that moment.
+
+## ASM and LLVM speed
+
+Measured on the board with Juno's own benchmarks, each built with the assembly backend and with LLVM. A smaller time is
+better; each is the best of several runs. LLVM gains much less here than on the ESP32 boards, and some code is slower.
+
+| Benchmark | ASM | LLVM | LLVM is |
+|---|---:|---:|---:|
+| 12 queens, `int` recursion | 1,852 ms | 1,688 ms | 1.10× faster |
+| Sieve of Eratosthenes to 10,000 | 64.8 ms | 74.3 ms | 1.15× slower |
+| Interface call | 2,069 ns | 1,852 ns | 1.12× faster |
+| Virtual call | 1,600 ns | 1,762 ns | 1.10× slower |
+| Lambda call | 2,091 ns | 1,904 ns | 1.10× faster |
+| `instanceof` | 1,816 ns | 1,879 ns | 1.03× slower |
+| Two-dimensional array access | 1,987 ns | 1,861 ns | 1.07× faster |
+| Throw and catch | 4,997 ns | 4,909 ns | about the same |
+
+The nanosecond rows are the time per pass of the benchmark's loop, which does a little more than the operation it is
+named after.
+
+| Program | Flash, ASM | Flash, LLVM | Static RAM, both |
+|---|---:|---:|---:|
+| `IntBenchmark` | 29,236 bytes | 28,752 bytes | 73,572 bytes |
+| `ObjectModelBenchmark` | 33,284 bytes | 31,040 bytes | 73,568 bytes |
+
+The static RAM includes the default 64 KB arena. For the LLVM backend, add
+`-Djuno.backend=llvm -Djuno.llvm.home=<arm-clang>` to the commands below. It needs an
+[ARM clang](../../../features/juno-maven-plugin#installing-an-arm-clang).
 
 ## Build and run
 
