@@ -61,10 +61,10 @@ Each language runs on every Juno board it supports under emulation (`docker/boar
 | AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
 | M5Stack CoreP4X (ESP32-P4, RISC-V) | Espressif QEMU | Juno, C++, C |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
-| Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno (ASM), C++ |
-| Arduino UNO Q (Cortex-M33) | QEMU `mps2-an505` | Juno (ASM), C++ |
-| Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno (ASM), C++ |
-| Raspberry Pi Pico 2 W (Cortex-M33) | QEMU `mps2-an505` | Juno (ASM), C++ |
+| Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno, C++ |
+| Arduino UNO Q (Cortex-M33) | QEMU `mps2-an505` | Juno, C++ |
+| Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno, C++ |
+| Raspberry Pi Pico 2 W (Cortex-M33) | QEMU `mps2-an505` | Juno, C++ |
 
 On the ESP32 boards and the UNO R3, each language drives the LED Juno uses on the board. No emulator models the last
 four boards, so their sketches build for the small Arduino platform of Juno's Thumb-2 conformance harness
@@ -75,7 +75,8 @@ pins are kept in memory and the clock counts instructions.
   publishes (`JUNO_XTENSA_IMAGE`; built locally when unset), and UNO R3 sketches in the `avr` target of
   `docker/Dockerfile`. The Cortex-M boards use the `juno-qemu` image (`JUNO_QEMU_IMAGE`; built locally when unset).
   `juno-llvm` needs `JUNO_LLVM_HOME` (Espressif's esp-clang) for the ESP32 boards and the CoreP4X, and
-  `JUNO_AVR_LLVM_HOME` (avr-clang) for the UNO R3.
+  `JUNO_AVR_LLVM_HOME` (the upstream LLVM release, with its AVR and ARM targets) for the UNO R3 and the Cortex-M
+  boards.
 - **C, Rust, TinyGo and MicroPython** run in the targets of `docker/Dockerfile`
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
 - **MicroPython** runs only on the ESP32-CAM: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not

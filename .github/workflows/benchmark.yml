@@ -6,7 +6,8 @@ name: Benchmark
 #
 # Images: the Juno and C++ (Arduino) languages build ESP32 sketches in the juno-xtensa image maven.yaml publishes and
 # Cortex-M ones in its juno-qemu image, and
-# juno-llvm takes esp-clang and avr-clang from its juno-llvm and juno-llvm-avr images; maven.yaml passes those
+# juno-llvm takes esp-clang and avr-clang (upstream LLVM, which also builds for the Cortex-M boards) from its juno-llvm
+# and juno-llvm-avr images; maven.yaml passes those
 # references when it calls this workflow, otherwise they are derived with maven-images.yml's digest formula. The other
 # toolchains (and the UNO R3's Arduino core) are docker/Dockerfile targets, published to ghcr by the job that needs
 # each one with the same digest-tag pattern, so later runs pull them.
@@ -183,6 +184,7 @@ jobs:
           extract "$LLVM_AVR_IMAGE" juno-compiler/src/test/docker/llvm-avr /opt/avr-clang avr-clang
           "$RUNNER_TEMP/esp-clang/bin/clang" --version
           LD_LIBRARY_PATH="$RUNNER_TEMP/avr-clang/lib" "$RUNNER_TEMP/avr-clang/bin/clang" --target=avr --version
+          LD_LIBRARY_PATH="$RUNNER_TEMP/avr-clang/lib" "$RUNNER_TEMP/avr-clang/bin/clang" --target=arm-none-eabi --version
           {
             echo "LD_LIBRARY_PATH=$RUNNER_TEMP/avr-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
             echo "JUNO_LLVM_HOME=$RUNNER_TEMP/esp-clang"

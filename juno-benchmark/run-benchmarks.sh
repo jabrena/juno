@@ -10,8 +10,7 @@
 # Boards (docker/boards.sh): the ESP32 boards (Nano ESP32, Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) and the
 # RISC-V CoreP4X boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, UNO Q, Portenta H7, Pico 2 W)
 # run on the QEMU machine with their CPU, on a clock that counts instructions. Each language runs on every board it supports unless --boards narrows the list:
-#   juno-asm, cpp-arduino                       all eleven
-#   juno-llvm                                   the ESP32 boards, the CoreP4X and the UNO R3
+#   juno-asm, juno-llvm, cpp-arduino            all eleven
 #   tinygo                                      the ESP32 boards and the UNO R3
 #   c-idf                                       the ESP32 boards and the CoreP4X
 #   rust                                        the ESP32 boards
@@ -20,7 +19,7 @@
 #                                               QEMU (see the README); --boards still runs them, to retry a new build
 #
 # Toolchains: juno-llvm needs JUNO_LLVM_HOME (Espressif's esp-clang) for the ESP32 boards and the CoreP4X, and JUNO_AVR_LLVM_HOME
-# (avr-clang) for the UNO R3. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
+# (upstream LLVM with its AVR and ARM targets) for the UNO R3 and the Cortex-M boards. Images: the ESP32 Arduino builds use JUNO_XTENSA_IMAGE (the juno-xtensa image maven.yaml
 # publishes), the Cortex-M ones JUNO_QEMU_IMAGE (its juno-qemu image), the rest BENCHMARK_IMAGE_TEMPLATE, a printf template with one %s for the docker/Dockerfile target; unset
 # or not pullable, each image is built locally. QEMU runs on the host CPU: compare its rows with each other, not with a
 # real board. simavr counts the UNO R3's own cycles, so its times are the board's. The Cortex-M clock advances 16 ns per
@@ -53,8 +52,7 @@ done
 
 supported_boards() {
     case "$1" in
-        juno-asm | cpp-arduino) echo "$BOARDS" ;;
-        juno-llvm) echo "$ESP32_BOARDS $RISCV_BOARDS arduino-uno-r3" ;;
+        juno-asm | juno-llvm | cpp-arduino) echo "$BOARDS" ;;
         tinygo) echo "$ESP32_BOARDS arduino-uno-r3" ;;
         c-idf) echo "$ESP32_BOARDS $RISCV_BOARDS" ;;
         rust) echo "$ESP32_BOARDS" ;;
@@ -143,9 +141,13 @@ run_juno_asm() {
 run_juno_llvm() {
     local home
     board_settings "$1"
-    if [ "$CHIP" = avr ]; then home="${JUNO_AVR_LLVM_HOME:-}"; else home="${JUNO_LLVM_HOME:-}"; fi
+    # Espressif's clang has no AVR or ARM target; the upstream LLVM release has both.
+    case "$CHIP" in
+        avr | arm) home="${JUNO_AVR_LLVM_HOME:-}" ;;
+        *) home="${JUNO_LLVM_HOME:-}" ;;
+    esac
     if [ -z "$home" ]; then
-        echo "run-benchmarks.sh: juno-llvm on $1 needs JUNO_LLVM_HOME (esp-clang) or JUNO_AVR_LLVM_HOME (avr-clang)" >&2
+        echo "run-benchmarks.sh: juno-llvm on $1 needs JUNO_LLVM_HOME (esp-clang) or JUNO_AVR_LLVM_HOME (upstream LLVM: AVR, ARM)" >&2
         return 1
     fi
     run_juno "$1" -Djuno.backend=llvm -Djuno.llvm.home="$home"
