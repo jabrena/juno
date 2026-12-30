@@ -87,6 +87,26 @@ final class ZephyrCoreRuntime implements CoreRuntime {
                         + "SD_SCK_MHZ(25), &SPI)))");
     }
 
+    /**
+     * ArduinoBLE goes through the bridge too. The radio's packets come one round trip through Linux at a time, slower
+     * than a busy room's repeated advertisements arrive, and ArduinoBLE polls until none waits: the controller has to
+     * leave the repeated ones out.
+     */
+    @Override
+    public boolean bleScansWithDuplicates() {
+        return false;
+    }
+
+    @Override
+    public String bleHidHostIncludes() {
+        return runtimeSource.load("zephyr/bridge.cpp");
+    }
+
+    @Override
+    public String bleHidHostHelpers() {
+        return runtimeSource.load("zephyr/ble-hid-host.cpp");
+    }
+
     @Override
     public String wifiHelpers() {
         return runtimeSource.load("zephyr/wifi.cpp");

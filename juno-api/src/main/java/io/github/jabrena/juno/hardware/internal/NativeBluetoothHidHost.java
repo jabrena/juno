@@ -3,7 +3,7 @@ package io.github.jabrena.juno.hardware.internal;
 import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
 
 /**
- * The CoreP4X add-on's {@link BluetoothHidHost}: each method is an intrinsic over the core's BLE library, so it has no
+ * The UNO Q's and the CoreP4X add-on's {@link BluetoothHidHost}: each method is an intrinsic, so it has no
  * Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link BluetoothHidHost} instead.
  */
 public final class NativeBluetoothHidHost implements BluetoothHidHost {

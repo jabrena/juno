@@ -140,7 +140,8 @@ public enum Board {
      * random-number generator and structured concurrency. The network is Linux's: TCP and UDP sockets, the HTTP server and
      * the HTTP and HTTPS clients reach it through {@code Arduino_RouterBridge}, while Linux chooses the Wi-Fi network,
      * so a program can neither scan nor open an access point. Linux also does the HTTPS client's TLS; the HTTPS
-     * server's runs on the microcontroller, with BearSSL. Bluetooth LE is not wired yet.
+     * server's runs on the microcontroller, with BearSSL. Bluetooth LE takes Linux's radio over while a program uses it:
+     * it scans, connects as a central and reads input devices.
      *
      * <p>The sketch is linked statically, so its code runs from flash as on every other board. The core's default,
      * dynamic linking, loads the code into the same 256 KB of RAM as the arena, and a program that leaves too little
@@ -152,7 +153,8 @@ public enum Board {
             EnumSet.of(Capability.CLASS_INHERITANCE, Capability.UUID_RANDOM, Capability.SECURE_ENTROPY,
                     Capability.LED_MATRIX, Capability.DISPLAY, Capability.WIFI, Capability.ONBOARD_WIFI,
                     Capability.HTTP_CLIENT, Capability.HTTPS_CLIENT, Capability.JDK_HTTP_CLIENT, Capability.HTTP_SERVER,
-                    Capability.HTTPS_SERVER, Capability.JSON, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS,
+                    Capability.HTTPS_SERVER, Capability.JSON, Capability.BLUETOOTH_LE, Capability.BLUETOOTH_SCAN,
+                    Capability.BLUETOOTH_HID_HOST, Capability.STRUCTURED_CONCURRENCY, Capability.BIG_NUMBERS,
                     Capability.DOUBLE_MATH)),
     /**
      * M5Stack CoreP4X: an ESP32-P4, whose two cores are RISC-V, with 32 MB of PSRAM. It runs GPIO, delays, USB serial,

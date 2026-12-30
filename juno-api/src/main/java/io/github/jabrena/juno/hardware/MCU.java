@@ -9,6 +9,7 @@ import io.github.jabrena.juno.hardware.device.camera.Camera;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.gpio.Gpio;
+import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
 import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
 import io.github.jabrena.juno.hardware.hid.Mouse;
 import io.github.jabrena.juno.hardware.i2c.I2c;
@@ -16,6 +17,7 @@ import io.github.jabrena.juno.hardware.internal.JlmLanguageModel;
 import io.github.jabrena.juno.hardware.internal.NativeAccelerometer;
 import io.github.jabrena.juno.hardware.internal.NativeAudio;
 import io.github.jabrena.juno.hardware.internal.NativeBattery;
+import io.github.jabrena.juno.hardware.internal.NativeBluetoothHidHost;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothKeyboard;
 import io.github.jabrena.juno.hardware.internal.NativeBluetoothLe;
 import io.github.jabrena.juno.hardware.internal.NativeBoardMemory;
@@ -93,6 +95,17 @@ public final class MCU {
      */
     public static BluetoothKeyboard getBluetoothKeyboard() {
         return NativeBluetoothKeyboard.bluetoothKeyboard();
+    }
+
+    /**
+     * The selected board as the host of a Bluetooth LE input device, such as a joystick. The UNO Q has one; the CoreP4X
+     * gets its own from its add-on,
+     * {@link io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6#getBluetoothHidHost()}.
+     *
+     * @return the board's input-device host
+     */
+    public static BluetoothHidHost getBluetoothHidHost() {
+        return NativeBluetoothHidHost.bluetoothHidHost();
     }
 
     /**

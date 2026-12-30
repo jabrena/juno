@@ -6,8 +6,10 @@ package io.github.jabrena.juno.hardware.hid;
  * depends on the device, so a driver such as
  * {@link io.github.jabrena.juno.hardware.device.joystick.VrParkJoystick} decodes them.
  *
- * <p>It exists on the M5Stack CoreP4X, from
- * {@link io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6#getBluetoothHidHost()}. A unit test passes
+ * <p>It exists on the UNO Q, from {@link io.github.jabrena.juno.hardware.MCU#getBluetoothHidHost()}, and on the
+ * M5Stack CoreP4X, from
+ * {@link io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6#getBluetoothHidHost()}. The UNO Q has one radio
+ * for it and {@code BluetoothLe}, so a program there uses one of the two. A unit test passes
  * {@code mock(BluetoothHidHost.class)} instead. It holds one device at a time, and its calls allocate nothing.
  */
 public interface BluetoothHidHost {

@@ -417,7 +417,7 @@ public final class RuntimeShim {
             shim.append(core.bleHelpers());
             shim.append(shimLibraries.bleCentralHelpers(uses(ShimFeature.THREADS), core.bleNames()));
             if (uses(ShimFeature.BLUETOOTH_LE_SCAN)) {
-                shim.append(shimLibraries.bleScanHelpers(core.bleNames()));
+                shim.append(shimLibraries.bleScanHelpers(core.bleNames(), core.bleScansWithDuplicates()));
             }
             if (uses(ShimFeature.BLUETOOTH_LE_ADVERTISING)) {
                 shim.append(core.bleAdvertiserHelpers());

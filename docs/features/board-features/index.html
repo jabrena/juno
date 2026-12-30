@@ -526,7 +526,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">✓</td>
-<td align="center">—</td>
+<td align="center">✓</td>
 <td align="center">✓</td>
 <td align="center">—</td>
 </tr>
@@ -550,7 +550,7 @@ language itself, see the <a href="../java-subset">Java subset</a> page.</p>
 <td align="center">—</td>
 <td align="center">—</td>
 <td align="center">—</td>
-<td align="center">—</td>
+<td align="center">✓</td>
 <td align="center">—</td>
 <td align="center">—</td>
 </tr>
@@ -878,7 +878,12 @@ mocks.</p>
 <tr>
 <td><code>getBluetoothLe()</code></td>
 <td><code>BluetoothLe</code></td>
-<td>Every board except UNO R3, UNO Q and M5Stack CoreP4X, which only scans, through <code>StampAddOnC6</code></td>
+<td>Every board except UNO R3 and M5Stack CoreP4X, which only scans, through <code>StampAddOnC6</code></td>
+</tr>
+<tr>
+<td><code>getBluetoothHidHost()</code></td>
+<td><code>BluetoothHidHost</code></td>
+<td>UNO Q; M5Stack CoreP4X gets it from <code>StampAddOnC6</code></td>
 </tr>
 <tr>
 <td><code>getMouse()</code></td>

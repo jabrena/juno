@@ -2652,6 +2652,245 @@ class GeneratedAsmToolchainTest {
         assertThat(run.exitValue()).as("runtime exit code (the failing check); output: " + output).isEqualTo(0);
     }
 
+    /**
+     * Runs the UNO Q's Bluetooth LE input-device host on this computer against a simulated controller and joystick:
+     * it finds the joystick by its name, pairs, reads each report's identifier, queues the reports in order, and
+     * notices a lost connection.
+     */
+    @Test
+    @DisplayName("The UNO Q's input-device host pairs with a simulated joystick and reads its reports")
+    void shouldReadASimulatedJoystickThroughTheUnoQsHost() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+                import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import io.github.jabrena.juno.hardware.MCU;
+                import io.github.jabrena.juno.hardware.device.joystick.VrParkJoystick;
+                @Board(ArduinoUnoQBoard.class)
+                public final class HidHostRuntime {
+                    public static void main(String[] args) {
+                        VrParkJoystick joystick = new VrParkJoystick(MCU.getBluetoothHidHost());
+                        joystick.connect(1000);
+                        while (joystick.isConnected()) {
+                            joystick.poll();
+                        }
+                        MCU.getBluetoothHidHost().disconnect();
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.HidHostRuntime", source);
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.HidHostRuntime");
+        Path sketch = temporaryDirectory.resolve("HidHostRuntime.cpp");
+        Files.writeString(sketch, result.runtimeShim() + SIMULATED_JOYSTICK, StandardCharsets.UTF_8);
+        Path executable = temporaryDirectory.resolve("hid-host-runtime");
+
+        // When
+        Process compile = new ProcessBuilder(compiler, "-std=c++17", "-x", "c++", "-Isrc/test/resources/include",
+                sketch.toString(), "-o", executable.toString()).redirectErrorStream(true).start();
+        String diagnostics = new String(compile.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(compile.waitFor()).as(diagnostics).isZero();
+        Process run = new ProcessBuilder(executable.toString()).redirectErrorStream(true).start();
+        boolean finished = run.waitFor(20, TimeUnit.SECONDS);
+        run.destroyForcibly();
+
+        // Then
+        assertThat(finished).as("the host stopped waiting for the simulated joystick").isTrue();
+        assertThat(run.exitValue()).as("the failing check").isZero();
+    }
+
+    private static final String SIMULATED_JOYSTICK = """
+
+            // Provided by the generated entry-point assembly on a board.
+            extern "C" {
+              uintptr_t juno_gc_stack_top;
+              uint8_t juno_gc_static_start;
+              uint8_t juno_gc_static_end;
+            }
+
+            using Bytes = std::vector<uint8_t>;
+            static const uint8_t JOYSTICK[6] = {1, 2, 3, 4, 5, 6};
+            static const uint8_t BOARD[6] = {9, 8, 7, 6, 5, 4};
+            static bool refusesPairing = false;
+            static bool encrypted = false;
+            static int subscriptions = 0;
+            static uint8_t pairingRequest[7];
+            static uint8_t pairingResponse[7] = {0x02, 0x03, 0x00, 0x01, 16, 0x00, 0x01};
+            static uint8_t theirRandom[16] = {3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3};
+            static uint8_t boardConfirm[16];
+            static uint8_t boardRandom[16];
+
+            static void event(Bytes bytes) {
+              bytes.insert(bytes.begin(), {0x04, bytes[0], static_cast<uint8_t>(bytes.size() - 1)});
+              bytes.erase(bytes.begin() + 3);
+              RouterBridge::HCI.packets.push_back(bytes);
+            }
+
+            // In two packets, as a controller with short buffers hands it over.
+            static void message(uint8_t channel, const Bytes& payload) {
+              Bytes all = {static_cast<uint8_t>(payload.size()), 0, channel, 0};
+              all.insert(all.end(), payload.begin(), payload.end());
+              size_t first = all.size() > 10 ? 10 : all.size();
+              Bytes start = {0x02, 0x40, 0x20, static_cast<uint8_t>(first), 0};
+              start.insert(start.end(), all.begin(), all.begin() + first);
+              RouterBridge::HCI.packets.push_back(start);
+              if (first == all.size()) return;
+              Bytes rest = {0x02, 0x40, 0x10, static_cast<uint8_t>(all.size() - first), 0};
+              rest.insert(rest.end(), all.begin() + first, all.end());
+              RouterBridge::HCI.packets.push_back(rest);
+            }
+
+            // Stands in for AES: any function of both inputs shows whether the two sides mix the same values.
+            static void mix(const uint8_t* key, const uint8_t* plain, uint8_t* out) {
+              uint8_t last = 0x5A;
+              for (int i = 0; i < 16; i++) out[i] = last = static_cast<uint8_t>((plain[i] ^ key[i]) * 7 + last + i);
+            }
+
+            static void confirm(const uint8_t* random, uint8_t* out) {
+              const uint8_t zero[16] = {};
+              uint8_t block[16] = {0, 1};
+              memcpy(block + 2, pairingRequest, 7);
+              memcpy(block + 9, pairingResponse, 7);
+              for (int i = 0; i < 16; i++) block[i] ^= random[i];
+              uint8_t mixed[16];
+              mix(zero, block, mixed);
+              for (int i = 0; i < 6; i++) mixed[i] ^= JOYSTICK[i];
+              for (int i = 0; i < 6; i++) mixed[6 + i] ^= BOARD[i];
+              mix(zero, mixed, out);
+            }
+
+            static void advertise(uint8_t address, const char* name) {
+              Bytes report = {0x3E, 0x02, 1, 0x04, 1, address, 2, 3, 4, 5, 6, static_cast<uint8_t>(strlen(name) + 2 + 3),
+                  2, 0x01, 0x06, static_cast<uint8_t>(strlen(name) + 1), 0x09};
+              report.insert(report.end(), name, name + strlen(name));
+              report.push_back(0xC0);
+              event(report);
+            }
+
+            static void onCommand(const uint8_t* packet) {
+              uint8_t low = packet[1];
+              uint8_t high = packet[2];
+              const uint8_t* parameters = packet + 4;
+              if (low == 0x0D && high == 0x20) {
+                event({0x0F, 0, 1, low, high});
+                bool right = parameters[5] == 1 && memcmp(parameters + 6, JOYSTICK, 6) == 0;
+                event({0x3E, 0x01, right ? uint8_t(0) : uint8_t(0x3E), 0x40, 0x00, 0, 1, 1, 2, 3, 4, 5, 6});
+                return;
+              }
+              if (low == 0x19 && high == 0x20) {
+                event({0x0F, 0, 1, low, high});
+                const uint8_t zero[16] = {};
+                uint8_t key[16];
+                uint8_t halves[16];
+                memcpy(halves, boardRandom, 8);
+                memcpy(halves + 8, theirRandom, 8);
+                mix(zero, halves, key);
+                encrypted = memcmp(key, parameters + 12, 16) == 0;
+                event({0x08, 0, 0x40, 0x00, 1});
+                return;
+              }
+              if (low == 0x06 && high == 0x04) {
+                event({0x0F, 0, 1, low, high});
+                event({0x05, 0, 0x40, 0x00, 0x16});
+                return;
+              }
+              Bytes answer = {0x0E, 1, low, high, 0};
+              if (low == 0x09 && high == 0x10) answer.insert(answer.end(), BOARD, BOARD + 6);
+              if (low == 0x18 && high == 0x20) answer.insert(answer.end(), {8, 7, 6, 5, 4, 3, 2, 1});
+              if (low == 0x17 && high == 0x20) {
+                uint8_t out[16];
+                mix(parameters, parameters + 16, out);
+                answer.insert(answer.end(), out, out + 16);
+              }
+              event(answer);
+              if (low == 0x0C && high == 0x20 && parameters[0] == 1) {
+                advertise(7, "VR-PARK 2");
+                advertise(1, "VR-PARK");
+              }
+            }
+
+            static void onPairing(const uint8_t* bytes) {
+              if (bytes[0] == 0x01) {
+                memcpy(pairingRequest, bytes, 7);
+                message(6, refusesPairing ? Bytes{0x05, 0x05} : Bytes(pairingResponse, pairingResponse + 7));
+              } else if (bytes[0] == 0x03) {
+                memcpy(boardConfirm, bytes + 1, 16);
+                Bytes answer(17, 0x03);
+                confirm(theirRandom, answer.data() + 1);
+                message(6, answer);
+              } else if (bytes[0] == 0x04) {
+                uint8_t expected[16];
+                memcpy(boardRandom, bytes + 1, 16);
+                confirm(bytes + 1, expected);
+                if (memcmp(expected, boardConfirm, 16) != 0) {
+                  message(6, {0x05, 0x04});
+                  return;
+                }
+                Bytes answer(17, 0x04);
+                memcpy(answer.data() + 1, theirRandom, 16);
+                message(6, answer);
+              }
+            }
+
+            // The HID service holds handles 0x10 to 0x1A: a mouse report, its value at 0x12, and a volume report at 0x17.
+            static void onRequest(const uint8_t* bytes) {
+              uint8_t first = bytes[1];
+              if (bytes[0] == 0x06) {
+                message(4, {0x07, 0x10, 0, 0x1A, 0});
+              } else if (bytes[0] == 0x08 && first <= 0x11) {
+                message(4, {0x09, 7, 0x11, 0, 0x12, 0x12, 0, 0x4D, 0x2A, 0x16, 0, 0x12, 0x17, 0, 0x4D, 0x2A});
+              } else if (bytes[0] == 0x04 && (first == 0x13 || first == 0x18)) {
+                message(4, {0x05, 1, first, 0, 0x02, 0x29, static_cast<uint8_t>(first + 1), 0, 0x08, 0x29});
+              } else if (bytes[0] == 0x0A) {
+                message(4, {0x0B, first == 0x14 ? uint8_t(2) : uint8_t(3), 1});
+              } else if (bytes[0] == 0x12) {
+                subscriptions++;
+                message(4, {0x13});
+              } else {
+                message(4, {0x01, bytes[0], first, 0, 0x0A});
+              }
+            }
+
+            static void onSend(const uint8_t* packet, size_t) {
+              if (packet[0] == 0x01) onCommand(packet);
+              if (packet[0] == 0x02 && packet[7] == 6) onPairing(packet + 9);
+              if (packet[0] == 0x02 && packet[7] == 4) onRequest(packet + 9);
+            }
+
+            int main() {
+              uint8_t stackTopMarker;
+              juno_gc_stack_top = reinterpret_cast<uintptr_t>(&stackTopMarker);
+              RouterBridge::HCI.onSend = onSend;
+              uint8_t report[21];
+
+              RouterBridge::HCI.available_ = false;
+              if (juno_ble_hid_host_connect("VR-PARK", 1000) != 0) return 1;
+              RouterBridge::HCI.available_ = true;
+              if (juno_ble_hid_host_connect("VR-PARK", 1000) != 1 || !encrypted || subscriptions != 2) return 2;
+              if (juno_ble_hid_host_read(report, 21) != 0) return 3;
+
+              message(4, {0x1B, 0x12, 0, 1, 0, 0, 0});
+              message(4, {0x1B, 0x40, 0, 9});
+              message(4, {0x1B, 0x17, 0, 0xE9, 0});
+              if (juno_ble_hid_host_read(report, 21) != 5 || report[0] != 2 || report[1] != 1) return 4;
+              if (juno_ble_hid_host_read(report, 21) != 3 || report[0] != 3 || report[1] != 0xE9) return 5;
+              message(4, {0x1B, 0x12, 0, 8, 0, 0, 0});
+              if (juno_ble_hid_host_read(report, 2) != 2 || report[1] != 8) return 6;
+
+              // The joystick switches itself off.
+              event({0x05, 0, 0x40, 0x00, 0x08});
+              if (juno_ble_hid_host_read(report, 21) != 0 || juno_ble_hid_host_is_connected() != 0) return 7;
+
+              // One that refuses to pair is still read, and disconnecting gives Linux its radio back.
+              refusesPairing = true;
+              if (juno_ble_hid_host_connect("VR-PARK", 1000) != 1 || subscriptions != 4) return 8;
+              juno_ble_hid_host_disconnect();
+              return juno_ble_hid_host_is_connected() != 0 || RouterBridge::HCI.opened ? 9 : 0;
+            }
+            """;
+
     /** Reaches every supported {@code java.lang.Math} overload, so the shim carries all of their helpers. */
     private static final String MATH_EVERYTHING = """
             package demo;

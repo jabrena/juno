@@ -4,24 +4,29 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.M5StackCoreP4xBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.device.joystick.VrParkJoystick;
+import io.github.jabrena.juno.hardware.device.joystick.VrParkJoystick.Orientation;
 import io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
+import io.github.jabrena.juno.hardware.touch.TouchScreen;
 import io.github.jabrena.juno.util.Delay;
 
 /**
  * Shows a VR-PARK Bluetooth LE joystick on the CoreP4X's display, through its Stamp-AddOn C6: a white square follows
  * the stick, and the buttons A, B, C and D light up where they are on the joystick, with the last two digits of the
- * count of their presses. The joystick sends the same bytes for its front left button (L) as for A, and for its front
- * right one (R) as for B, so the example cannot know which was pressed and lights up both. Its @ button only changes
- * the joystick's mode: hold @ and press D when the square does not follow the stick. Disconnect the joystick from the
- * phone first, then switch it off and on; the example waits for it, and connects again after the joystick has switched
- * itself off. Every movement and press is also reported on USB serial.
+ * count of their presses. Touch the screen to say how the joystick is held, sideways or upright: the stick's
+ * directions and the buttons' places turn with it. The joystick sends the same bytes for its front left button (L) as
+ * for A, and for its front right one (R) as for B, so the example cannot know which was pressed and lights up both. Its
+ * @ button only changes the joystick's mode: hold @ and press D when the square does not follow the stick. Disconnect
+ * the joystick from the phone first, switch it off and on, and touch Connect: the board leaves the joystick alone until
+ * then, so several boards can take turns with it. Disconnect, at the top right, hands the joystick over to the next
+ * one. Every movement and press is also reported on USB serial.
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xVrParkJoystick {
     private static final int CONNECT_MILLIS = 15_000;
+    private static final int NOT_FOUND_MILLIS = 1500;
     private static final int LIGHT_MILLIS = 250;
 
     private static final int PAD_X = 20;
@@ -32,8 +37,12 @@ public final class CoreP4xVrParkJoystick {
     private static final int GRAY = 0x4208;
 
     private static final int BUTTON_SIZE = 70;
-    private static final int[] BUTTON_X = {325, 325, 245, 405};
-    private static final int[] BUTTON_Y = {135, 295, 215, 215};
+    /** The four places around the middle of the joystick's buttons: above, below, left and right. */
+    private static final int[] PLACE_X = {325, 325, 245, 405};
+    private static final int[] PLACE_Y = {135, 295, 215, 215};
+    /** The place of A, B, C and D when the joystick is held sideways, and when it is held upright. */
+    private static final int[] SIDEWAYS = {3, 2, 0, 1};
+    private static final int[] UPRIGHT = {0, 1, 2, 3};
     private static final int[] BUTTON_COLOR = {Display.GREEN, Display.RED, Display.CYAN, Display.YELLOW};
 
     private static final int FRONT_Y = 395;
@@ -42,16 +51,29 @@ public final class CoreP4xVrParkJoystick {
     private static final int FRONT_LEFT_X = 20;
     private static final int FRONT_RIGHT_X = 170;
 
-    private static final int[] PRESSES = new int[BUTTON_X.length];
+    private static final int CONNECT_X = 90;
+    private static final int CONNECT_Y = 190;
+    private static final int CONNECT_WIDTH = 300;
+    private static final int CONNECT_HEIGHT = 110;
+
+    private static final int DISCONNECT_X = 345;
+    private static final int DISCONNECT_Y = 40;
+    private static final int DISCONNECT_WIDTH = 130;
+    private static final int DISCONNECT_HEIGHT = 60;
+
+    private static final int[] PRESSES = new int[BUTTON_COLOR.length];
+
+    private static boolean upright;
 
     private CoreP4xVrParkJoystick() {
     }
 
-    /** Waits for the joystick, then shows it until it disconnects, and starts over. */
+    /** Waits for a touch on Connect, then shows the joystick until it disconnects, and starts over. */
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(1000);
         Display display = MCU.getDisplay();
+        TouchScreen touch = MCU.getTouchScreen();
         StampAddOnC6 addOn = new StampAddOnC6();
         VrParkJoystick joystick = new VrParkJoystick(addOn.getBluetoothHidHost());
         while (true) {
@@ -61,26 +83,43 @@ public final class CoreP4xVrParkJoystick {
                 continue;
             }
             status(display, "Switch joystick on", Display.YELLOW);
+            waitForConnect(display, touch);
+            status(display, "Searching...", Display.CYAN);
             if (joystick.connect(CONNECT_MILLIS)) {
-                status(display, "Connected", Display.GREEN);
-                follow(display, joystick);
+                Serial.println("Connected");
+                follow(display, touch, joystick);
+                Serial.println("Disconnected");
+            } else {
+                status(display, "Joystick not found", Display.RED);
+                Delay.millis(NOT_FOUND_MILLIS);
             }
         }
     }
 
-    private static void follow(Display display, VrParkJoystick joystick) {
-        display.fillRect(PAD_X, PAD_Y, PAD_SIZE, PAD_SIZE, GRAY);
+    /** Draws the Connect button and returns once it is touched. */
+    private static void waitForConnect(Display display, TouchScreen touch) {
+        display.fillRect(CONNECT_X, CONNECT_Y, CONNECT_WIDTH, CONNECT_HEIGHT, Display.BLUE);
+        display.setTextSize(5);
+        display.setTextColor(Display.WHITE, Display.BLUE);
+        display.setCursor(CONNECT_X + 45, CONNECT_Y + 35);
+        display.print("Connect");
+        while (true) {
+            if (touch.readTouch() && touch.touchX() >= CONNECT_X && touch.touchX() < CONNECT_X + CONNECT_WIDTH
+                    && touch.touchY() >= CONNECT_Y && touch.touchY() < CONNECT_Y + CONNECT_HEIGHT) {
+                return;
+            }
+            Delay.millis(10);
+        }
+    }
+
+    private static void follow(Display display, TouchScreen touch, VrParkJoystick joystick) {
+        for (int button = 0; button < PRESSES.length; button++) {
+            PRESSES[button] = 0;
+        }
+        hold(display, joystick);
         int shownX = 0;
         int shownY = 0;
-        stick(display, shownX, shownY, Display.WHITE);
-        for (int button = 0; button < BUTTON_X.length; button++) {
-            PRESSES[button] = 0;
-            button(display, button, false);
-        }
-        display.setTextSize(2);
-        display.setTextColor(Display.WHITE, Display.BLACK);
-        display.setCursor(20, 105);
-        display.print("Stick stuck? Hold @, press D");
+        boolean touched = true;
         int lit = VrParkJoystick.NONE;
         int litFor = 0;
         while (joystick.isConnected()) {
@@ -116,6 +155,41 @@ public final class CoreP4xVrParkJoystick {
                 button(display, lit, false);
                 lit = VrParkJoystick.NONE;
             }
+            boolean touching = touch.readTouch();
+            if (touching && !touched) {
+                if (touch.touchX() >= DISCONNECT_X && touch.touchY() < DISCONNECT_Y + DISCONNECT_HEIGHT) {
+                    joystick.disconnect();
+                    return;
+                }
+                upright = !upright;
+                hold(display, joystick);
+                shownX = 0;
+                shownY = 0;
+                lit = VrParkJoystick.NONE;
+            }
+            touched = touching;
+        }
+    }
+
+    /** Draws everything for the way the joystick is held, and tells the joystick's driver. */
+    private static void hold(Display display, VrParkJoystick joystick) {
+        joystick.setOrientation(upright ? Orientation.VERTICAL : Orientation.HORIZONTAL);
+        status(display, upright ? "Held upright" : "Held sideways", Display.GREEN);
+        display.setTextSize(2);
+        display.setTextColor(Display.WHITE, Display.BLACK);
+        display.setCursor(20, 95);
+        display.print("Touch to turn");
+        display.setCursor(20, 118);
+        display.print("Stuck? Hold @, press D");
+        display.fillRect(PAD_X, PAD_Y, PAD_SIZE, PAD_SIZE, GRAY);
+        stick(display, 0, 0, Display.WHITE);
+        display.fillRect(DISCONNECT_X, DISCONNECT_Y, DISCONNECT_WIDTH, DISCONNECT_HEIGHT, Display.RED);
+        display.setTextSize(2);
+        display.setTextColor(Display.WHITE, Display.RED);
+        display.setCursor(DISCONNECT_X + 5, DISCONNECT_Y + 22);
+        display.print("Disconnect");
+        for (int button = 0; button < PRESSES.length; button++) {
+            button(display, button, false);
         }
     }
 
@@ -144,8 +218,9 @@ public final class CoreP4xVrParkJoystick {
     private static void button(Display display, int button, boolean lit) {
         int background = lit ? BUTTON_COLOR[button] : GRAY;
         int foreground = lit ? Display.BLACK : Display.WHITE;
-        int x = BUTTON_X[button];
-        int y = BUTTON_Y[button];
+        int place = upright ? UPRIGHT[button] : SIDEWAYS[button];
+        int x = PLACE_X[place];
+        int y = PLACE_Y[place];
         display.fillRect(x, y, BUTTON_SIZE, BUTTON_SIZE, background);
         display.setTextColor(foreground, background);
         display.setTextSize(4);

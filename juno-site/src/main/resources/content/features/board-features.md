@@ -27,9 +27,9 @@ language itself, see the [Java subset](../java-subset) page.
 | Onboard microSD (`MCU.getSdCard()`) | — | — | ✓ | ✓ | ✓ | — | — | — | — |
 | Email over TLS (`Smtp.sendTls`, `Pop3Client`) | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | ✓ | — |
 | Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | Add-on | — | ✓ | — | — | ✓ | — |
-| Bluetooth LE | ✓ | ✓ | Add-on, scan only | ✓ | ✓ | ✓ | — | ✓ | — |
+| Bluetooth LE | ✓ | ✓ | Add-on, scan only | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | USB HID mouse | ✓ | ✓ | — | ✓ | — | ✓ | — | ✓ | — |
-| Bluetooth LE input devices (`BluetoothHidHost`) | — | — | Add-on | — | — | — | — | — | — |
+| Bluetooth LE input devices (`BluetoothHidHost`) | — | — | Add-on | — | — | — | ✓ | — | — |
 | Bluetooth LE HID keyboard (`MCU.getBluetoothKeyboard()`) | — | ✓ | — | ✓ | ✓ | — | — | — | — |
 | Onboard LED matrix | — | — | — | — | — | — | ✓ | ✓ | — |
 | Camera (`MCU.getCamera()`) | — | — | — | — | ✓ | — | — | — | — |
@@ -115,7 +115,8 @@ mocks.
 | `getBoardModel()` | `BoardModel` | Every board |
 | `getBoardMemory()` | `BoardMemory` | Every board |
 | `getWifi()` | `Wifi` | Every board except UNO R3 and M5Stack CoreP4X, which gets it from `StampAddOnC6` |
-| `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3, UNO Q and M5Stack CoreP4X, which only scans, through `StampAddOnC6` |
+| `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3 and M5Stack CoreP4X, which only scans, through `StampAddOnC6` |
+| `getBluetoothHidHost()` | `BluetoothHidHost` | UNO Q; M5Stack CoreP4X gets it from `StampAddOnC6` |
 | `getMouse()` | `Mouse` | Portenta H7, Nano ESP32, M5Stack Cardputer, Raspberry Pi Pico 2 W and UNO R4 WiFi |
 | `getBluetoothKeyboard()` | `BluetoothKeyboard` | Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM and LILYGO T-Display-S3 |
 | `getCamera()` | `Camera` | AI Thinker ESP32-CAM |

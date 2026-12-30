@@ -212,8 +212,8 @@ public enum Capability {
     BLUETOOTH_HID_HOST("BluetoothHidHost") {
         @Override
         public String unsupportedReason(Board board) {
-            return board.displayName() + " cannot read a Bluetooth LE input device; only the M5Stack CoreP4X can, "
-                    + "through new StampAddOnC6().getBluetoothHidHost()";
+            return board.displayName() + " cannot read a Bluetooth LE input device; only the UNO Q can, and "
+                    + "the M5Stack CoreP4X through new StampAddOnC6().getBluetoothHidHost()";
         }
     },
     /**
