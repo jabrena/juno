@@ -112,7 +112,7 @@ adb shell 'ip -4 -br addr show wlan0'   # the board's address
   with an EC or RSA key. A new connection is answered in about 400 to 600 ms, the next requests on it in about 40 ms.
   A client that connects and says nothing holds the others up for three seconds.
 - `HttpsServer` takes about 46 kB more RAM than the plain server, besides the arena. The Maven plugin brings BearSSL with it, so there is no
-  library to install, but the first build of such a program compiles all of it and takes several minutes.
+  library to install, but the first build of such a program compiles all of it and takes a minute or more longer.
 - Linux delivers a broadcast to the board's own socket too, so a program that answers broadcasts must not send its own to
   the port it listens on.
 - If a program restarts, Juno closes the listener and the UDP sockets that the one before left in Linux.

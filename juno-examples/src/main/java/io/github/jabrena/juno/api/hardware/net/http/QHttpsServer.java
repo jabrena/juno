@@ -6,8 +6,6 @@ import com.sun.net.httpserver.HttpsServer;
 import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.hardware.MCU;
-import io.github.jabrena.juno.hardware.device.sd.SdCard;
-import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
@@ -36,14 +34,15 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * Linux side accepts the connections and only carries their bytes; the TLS session, and with it the private key, stay on
  * the microcontroller. Linux has joined the network already, so the program needs no Wi-Fi credentials.
  *
- * <p>The certificate and its key are read at startup from {@code server.crt} and {@code server.key}, both PEM text, in
- * the root of the microSD card of a {@link TftTouchShield}. The key is an unencrypted EC key. Create them once on a
- * computer, and call the server with the certificate it must show:
+ * <p>The Maven plugin builds the certificate and its unencrypted EC key, both PEM files, into the program. Whoever can read
+ * the board's flash can read the key, so make a pair for this board alone. Create it once on a computer, and call the
+ * server with the certificate it must show:
  * <pre>{@code
  * openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
  *   -subj /CN=juno.local -addext subjectAltName=DNS:juno.local -keyout server.key -out server.crt
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
- *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.QHttpsServer -Djuno.board=arduino-uno-q
+ *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.QHttpsServer -Djuno.board=arduino-uno-q \
+ *   -Djuno.tls.certificate=server.crt -Djuno.tls.privateKey=server.key
  * curl --cacert server.crt --resolve juno.local:443:<board address> https://juno.local/status
  * }</pre>
  */
@@ -60,12 +59,7 @@ public final class QHttpsServer {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
 
-        SdCard sdCard = new TftTouchShield().getSdCard();
-        if (!sdCard.begin()) {
-            Serial.println("microSD card not found");
-            return;
-        }
-        SSLContext identity = loadIdentity(sdCard);
+        SSLContext identity = loadIdentity();
         awaitNetwork();
 
         HttpsServer server = HttpsServer.create(new InetSocketAddress(HTTPS_PORT), 4);
@@ -99,10 +93,10 @@ public final class QHttpsServer {
         }
     }
 
-    /** Builds the SSL context from {@code server.crt} and {@code server.key} on the card. */
-    private static SSLContext loadIdentity(SdCard sdCard) throws IOException, GeneralSecurityException {
-        Certificate certificate = loadCertificate(sdCard);
-        PrivateKey privateKey = loadPrivateKey(sdCard);
+    /** Builds the SSL context from the certificate and key that the Maven plugin built in. */
+    private static SSLContext loadIdentity() throws IOException, GeneralSecurityException {
+        Certificate certificate = loadCertificate();
+        PrivateKey privateKey = loadPrivateKey();
         // This store exists only in memory, so it needs no password.
         char[] password = new char[0];
         KeyStore identity = KeyStore.getInstance("PKCS12");
@@ -115,16 +109,16 @@ public final class QHttpsServer {
         return context;
     }
 
-    private static Certificate loadCertificate(SdCard sdCard) throws IOException, GeneralSecurityException {
-        try (InputStream input = sdCard.open("server.crt")) {
+    private static Certificate loadCertificate() throws IOException, GeneralSecurityException {
+        try (InputStream input = QHttpsServer.class.getResourceAsStream("/juno/tls/server.crt")) {
             if (input == null) throw new IOException("server.crt is missing");
             return CertificateFactory.getInstance("X.509").generateCertificate(input);
         }
     }
 
-    private static PrivateKey loadPrivateKey(SdCard sdCard) throws IOException, GeneralSecurityException {
+    private static PrivateKey loadPrivateKey() throws IOException, GeneralSecurityException {
         String base64;
-        try (InputStream input = sdCard.open("server.key")) {
+        try (InputStream input = QHttpsServer.class.getResourceAsStream("/juno/tls/server.key")) {
             if (input == null) throw new IOException("server.key is missing");
             base64 = readPemBody(input);
         }

@@ -163,6 +163,18 @@ wipes the key, so the program does not hold it afterwards. On the Portenta H7 th
 [`Mailbox`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/server/Mailbox.java)
 server reads them from the root of the Hat Carrier's microSD card.
 
+### Building the certificate into the program
+
+Without an SD card, let the Maven plugin put both files into the program:
+
+```bash
+./mvnw compile juno:flash -Djuno.main=<class> -Djuno.board=<board> \
+  -Djuno.tls.certificate=server.crt -Djuno.tls.privateKey=server.key
+```
+
+The program opens them with `getResourceAsStream("/juno/tls/server.crt")` and `"/juno/tls/server.key"`. Whoever can read
+the board's flash can read the key, so make a pair for that board alone, and keep the generated sketch private too.
+
 ### Testing the server
 
 Find the board's address on the serial monitor, then call it from a computer that trusts the certificate. Pass
@@ -188,7 +200,7 @@ with `-Djuno.Xss=5120 -Djuno.Xmx=4096`. Check the build's `Arena:` line and `JUN
   credentials and the certificate on the SD card. The Cardputer, ESP32-CAM, UNO R4 WiFi and Portenta H7 have the same
   pair or its HTTP half.
 - [`QHttpsServer`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/QHttpsServer.java)
-  serves `GET /status` over HTTPS on the UNO Q, with the certificate on the microSD card of a TFT Touch Shield.
+  serves `GET /status` over HTTPS on the UNO Q, with the certificate built into the program.
 - [`HttpServerHeader`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerHeader.java)
   greets the caller by a request header.
 - [`HttpServerBacklight`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerBacklight.java)
