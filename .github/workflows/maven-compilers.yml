@@ -414,6 +414,96 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  llvm-uno-q:
+    name: Compile UNO Q examples with the LLVM backend
+    if: inputs.arduino == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.llvm_avr_image }}
+      - name: Extract the pinned ARM LLVM toolchain
+        # The same upstream LLVM 22.1.4 as the UNO R4 job: built with every target, ARM included.
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          container="$(docker create "${{ inputs.llvm_avr_image }}")"
+          docker cp "$container:/opt/avr-clang" "$RUNNER_TEMP/arm-clang"
+          docker rm "$container"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/arm-clang/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --version
+          printf 'int f(void) { return 0; }\n' > "$RUNNER_TEMP/arm-clang/probe.c"
+          "$RUNNER_TEMP/arm-clang/bin/clang" --target=arm-none-eabi -mcpu=cortex-m33 -mfloat-abi=hard \
+            -mfpu=fpv5-sp-d16 -c "$RUNNER_TEMP/arm-clang/probe.c" -o "$RUNNER_TEMP/arm-clang/probe.o"
+      - uses: ./.github/actions/restore-integration-build
+        with:
+          artifact-name: integration-build-${{ github.sha }}
+      - name: Run the UNO Q LLVM backend tests with the real toolchain
+        timeout-minutes: 20
+        env:
+          JUNO_RENESAS_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -pl juno-compiler test
+          -Dtest=LlvmBackendTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+      - name: Compile every UNO Q example with -Djuno.backend=llvm
+        timeout-minutes: 45
+        run: .github/scripts/llvm-compile-examples.sh "$RUNNER_TEMP/arm-clang" "$RUNNER_TEMP/llvm-uno-q-reports" arduino-uno-q ArduinoUnoQBoard.class 4
+      - name: Generate UNO Q LLVM sketches
+        timeout-minutes: 20
+        env:
+          ARM_LLVM_HOME: ${{ runner.temp }}/arm-clang
+        run: |
+          set -euo pipefail
+          for example in VirtualThreads MathFunctionsDoublePrecision; do
+            ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml compile juno:compile \
+              -Djuno.main="io.github.jabrena.juno.language.$example" \
+              -Djuno.board=arduino-uno-q -Djuno.backend=llvm -Djuno.llvm.home="$ARM_LLVM_HOME" \
+              -Djuno.outputDirectory="$RUNNER_TEMP/uno-q-sketches"
+          done
+      - uses: ./.github/actions/pull-docker-image
+        with:
+          image: ${{ inputs.arduino_cli_image }}
+      - name: Compile the UNO Q LLVM sketches in Docker
+        timeout-minutes: 45
+        env:
+          ARDUINO_CLI_IMAGE: ${{ inputs.arduino_cli_image }}
+        run: |
+          set -euo pipefail
+          # The static link mode, the one Juno uploads: the core's default mode loads the sketch as a Zephyr module.
+          for sketch in VirtualThreadsAsm MathFunctionsDoublePrecisionAsm; do
+            docker run --rm -v "$RUNNER_TEMP/uno-q-sketches:/sketches:ro" "$ARDUINO_CLI_IMAGE" \
+              arduino-cli compile --fqbn arduino:zephyr:unoq:link_mode=static "/sketches/$sketch"
+          done
+      - name: Publish the UNO Q LLVM compile summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/llvm-uno-q-reports/summary.md" ]]; then
+            cat "$RUNNER_TEMP/llvm-uno-q-reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish UNO Q LLVM compile logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: llvm-uno-q-compile-logs
+          path: ${{ runner.temp }}/llvm-uno-q-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
   arduino:
     name: Compile ${{ matrix.language }}
     if: inputs.other_arduino == 'true'
