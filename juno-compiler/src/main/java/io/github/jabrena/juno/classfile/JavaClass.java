@@ -32,6 +32,18 @@ public record JavaClass(String name, int accessFlags, @Nullable String superClas
         bootstrapMethods = List.copyOf(bootstrapMethods);
     }
 
+    /** This class with another superclass and constant pool. */
+    public JavaClass withSuperClass(String newSuperClassName, ConstantPool newConstantPool) {
+        return new JavaClass(name, accessFlags, newSuperClassName, interfaces, newConstantPool, methods, fields,
+                boardApiClassNames, watchdogTimeoutMillis, bootstrapMethods);
+    }
+
+    /** This class with another constant pool. */
+    public JavaClass withConstantPool(ConstantPool newConstantPool) {
+        return newConstantPool == constantPool ? this : new JavaClass(name, accessFlags, superClassName, interfaces,
+                newConstantPool, methods, fields, boardApiClassNames, watchdogTimeoutMillis, bootstrapMethods);
+    }
+
     public BootstrapMethod bootstrapMethod(int index) {
         if (index < 0 || index >= bootstrapMethods.size()) {
             throw new io.github.jabrena.juno.CompileException("Invalid bootstrap method index " + index

@@ -597,6 +597,8 @@ public final class IntrinsicRegistry {
                     Intrinsic.CAMERA_SET_FRAME_SIZE),
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/NativeSdCard", "writeBytes",
                     "(Ljava/lang/String;[BI)Z"), Intrinsic.SD_WRITE_BYTES),
+            Map.entry(new MethodRef("io/github/jabrena/juno/hardware/internal/ProgramInputStreams", "isObject",
+                    "(Ljava/io/InputStream;)Z"), Intrinsic.INPUT_STREAM_IS_OBJECT),
             Map.entry(new MethodRef("java/io/InputStream", "available", "()I"),
                     Intrinsic.SD_FILE_AVAILABLE),
             Map.entry(new MethodRef("java/io/InputStream", "read", "()I"),

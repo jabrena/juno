@@ -567,6 +567,7 @@ public final class RuntimeShim {
                         throwableClasses.indexOf("java/io/IOException"),
                         throwableClasses.indexOf("java/lang/IllegalArgumentException"))),
                 new ShimFeatureBlock(ShimFeature.INPUT_STREAMS, shimLibraries::inputStreamHelpers),
+                new ShimFeatureBlock(ShimFeature.PROGRAM_INPUT_STREAMS, shimLibraries::programInputStreamHelpers),
                 new ShimFeatureBlock(ShimFeature.STRING_FROM_BYTES, shimLibraries::stringFromBytesHelpers)));
         if (usesAny(ShimFeature.HTTP, ShimFeature.HTTPS)) {
             shim.append(core.httpClientHelpers());

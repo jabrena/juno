@@ -447,6 +447,9 @@ the arena is reused rather than exhausted by objects that have been dropped.</p>
 <li>Classes with constructors, fields, inherited methods, overriding and virtual dispatch over the subclasses the program
 reaches.</li>
 <li>Interfaces implemented by final classes, including inherited and default methods.</li>
+<li>A program's own <code>InputStream</code> classes, on the boards with class inheritance. Implement <code>read()</code>; <code>read(byte[], int, int)</code>,
+<code>available()</code> and <code>close()</code> have the JDK's default behavior. Other <code>InputStream</code> methods are not supported, and
+<code>Properties.load</code> reads SD card files only.</li>
 <li>Objects live in the arena. A conservative garbage collector reclaims objects no longer reachable, so long-running
 programs do not run out of memory just because they allocate over time. Objects that are alive at the same moment must
 still fit in the arena.</li>
