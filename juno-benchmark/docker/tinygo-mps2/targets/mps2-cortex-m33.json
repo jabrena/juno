@@ -1,0 +1,7 @@
+{
+	"inherits": ["cortex-m33"],
+	"build-tags": ["mps2", "mps2_an505"],
+	"serial": "mps2",
+	"linkerscript": "targets/mps2-an505.ld",
+	"extra-files": ["targets/cortex-m-qemu.s"]
+}

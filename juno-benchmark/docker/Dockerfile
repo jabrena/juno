@@ -1,8 +1,8 @@
 # Toolchain images for the benchmark's non-Juno implementations (see ../run-benchmarks.sh); the Juno and C++ (Arduino)
 # implementations run in the juno-xtensa image that maven.yaml publishes. The runner scripts are not copied in: they are
 # mounted at /benchmark, so a script change never rebuilds an image, and the benchmark workflow tags every image with
-# the digest of this file and fetch-nuget.sh alone. C, Rust and TinyGo boot on the same pinned Espressif QEMU as Juno;
-# MicroPython and Espruino on its classic ESP32 machine; NanoFramework's ESP32 firmware on both machines.
+# the digest of this file, fetch-nuget.sh and micropython/ alone. C, Rust and TinyGo boot on the same pinned Espressif QEMU as Juno;
+# MicroPython on every ESP32 machine and Espruino on the classic one; NanoFramework's ESP32 firmware on both machines.
 #
 # The UNO R3 runs on simavr, a cycle-accurate ATmega328P simulator, in the avr image (Juno, C++) and the tinygo image.
 #
@@ -28,6 +28,22 @@ RUN case "$(dpkg --print-architecture)" in \
     && rm /tmp/qemu.tar.xz
 ENV PATH=/opt/qemu/bin:$PATH
 WORKDIR /work
+
+# --- Espressif QEMU for the CoreP4X's ESP32-P4, the first release with that chip, as in the juno-xtensa image ---------
+FROM qemu AS qemu-riscv32
+ARG QEMU_RISCV32_RELEASE=esp-develop-9.2.2-20261109
+ARG QEMU_RISCV32_VERSION=9.2.2_20261109
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) asset=x86_64-linux-gnu; sha256=afa59465495295b8aa4f804768983fa30b0bbf33d0f68a047f9caa436b9164c0 ;; \
+        arm64) asset=aarch64-linux-gnu; sha256=4038e03d6e312b2372106516855a2c72eda02b49f6480917c55e56e04d958781 ;; \
+        *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/qemu.tar.xz \
+        "https://github.com/espressif/qemu/releases/download/${QEMU_RISCV32_RELEASE}/qemu-riscv32-softmmu-esp_develop_${QEMU_RISCV32_VERSION}-${asset}.tar.xz" \
+    && echo "${sha256}  /tmp/qemu.tar.xz" | sha256sum -c - \
+    && mkdir /opt/qemu-riscv32 \
+    && tar -xJf /tmp/qemu.tar.xz -C /opt/qemu-riscv32 --strip-components=1 \
+    && rm /tmp/qemu.tar.xz
 
 # --- UNO R3: arduino-cli with the AVR core, and simavr ---------------------------------------------------------------
 FROM debian:bookworm-slim AS avr
@@ -62,19 +78,7 @@ ENV IDF_PATH=/opt/esp-idf
 # The CoreP4X's ESP32-P4: the RISC-V build of a later QEMU release, the first with that chip, as in the juno-xtensa image.
 # It emulates chip revision 3, which ESP-IDF v5.5 does not build for, so this chip alone uses v5.5.4, the release
 # M5Stack's Arduino core is built on. Its tools live apart, so they never change the other boards' toolchains.
-ARG QEMU_RISCV32_RELEASE=esp-develop-9.2.2-20261109
-ARG QEMU_RISCV32_VERSION=9.2.2_20261109
-RUN case "$(dpkg --print-architecture)" in \
-        amd64) asset=x86_64-linux-gnu; sha256=afa59465495295b8aa4f804768983fa30b0bbf33d0f68a047f9caa436b9164c0 ;; \
-        arm64) asset=aarch64-linux-gnu; sha256=4038e03d6e312b2372106516855a2c72eda02b49f6480917c55e56e04d958781 ;; \
-        *) echo "unsupported architecture" >&2; exit 1 ;; \
-    esac \
-    && curl -fsSL -o /tmp/qemu.tar.xz \
-        "https://github.com/espressif/qemu/releases/download/${QEMU_RISCV32_RELEASE}/qemu-riscv32-softmmu-esp_develop_${QEMU_RISCV32_VERSION}-${asset}.tar.xz" \
-    && echo "${sha256}  /tmp/qemu.tar.xz" | sha256sum -c - \
-    && mkdir /opt/qemu-riscv32 \
-    && tar -xJf /tmp/qemu.tar.xz -C /opt/qemu-riscv32 --strip-components=1 \
-    && rm /tmp/qemu.tar.xz
+COPY --from=qemu-riscv32 /opt/qemu-riscv32 /opt/qemu-riscv32
 ARG IDF_P4_VERSION=v5.5.4
 ENV IDF_P4_PATH=/opt/esp-idf-p4 IDF_P4_TOOLS_PATH=/opt/espressif-p4
 RUN git clone --depth 1 --branch "${IDF_P4_VERSION}" --recursive --shallow-submodules \
@@ -109,20 +113,68 @@ ENV PATH=/opt/qemu/bin:$PATH
 FROM tinygo/tinygo:0.45.0 AS tinygo
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 simavr libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 \
+    && apt-get install -y --no-install-recommends python3 qemu-system-arm simavr libglib2.0-0 libpixman-1-0 libgcrypt20 libslirp0 \
         libsdl2-2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=qemu /opt/qemu /opt/qemu
+COPY --from=qemu-riscv32 /opt/qemu-riscv32 /opt/qemu-riscv32
 ENV PATH=/opt/qemu/bin:$PATH
 
-# --- MicroPython v1.26.0 (the version of the FlintVN reference), classic ESP32 firmware -----------------------------
-# The ESP32-S3 builds keep the REPL on native USB, which QEMU does not model, so their UART stays silent.
+# --- MicroPython v1.29.0 ------------------------------------------------------------------------------------------
+# The ESP32 and ESP32-S3 boards boot the released firmware (micropython/skip-adc-calibration.py says what changes for the
+# ESP32-S3 under QEMU). The CoreP4X's is built from source: the released one refuses the chip revision QEMU emulates. The
+# Cortex-M boards run MicroPython's own QEMU port, with a board for the Cortex-M33 and a Pin class (micropython/).
+FROM c-idf AS micropython-p4
+ARG MICROPYTHON_VERSION=v1.29.0
+COPY micropython/emulator /emulator
+# DIO flash: QEMU does not take the QIO commands of this chip's bootloader.
+RUN git clone --depth 1 --branch "${MICROPYTHON_VERSION}" https://github.com/micropython/micropython.git /micropython \
+    && cd /micropython/ports/esp32 \
+    && sed -i 's/^CONFIG_FLASHMODE_QIO=y$/CONFIG_FLASHMODE_DIO=y/' boards/sdkconfig.p4 \
+    && grep -q '^CONFIG_FLASHMODE_DIO=y$' boards/sdkconfig.p4 \
+    && export IDF_PATH="${IDF_P4_PATH}" IDF_TOOLS_PATH="${IDF_P4_TOOLS_PATH}" \
+    && . "${IDF_P4_PATH}/export.sh" \
+    && make -C /micropython/mpy-cross \
+    && make BOARD=ESP32_GENERIC_P4 submodules \
+    && make BOARD=ESP32_GENERIC_P4 USER_C_MODULES=/emulator/micropython.cmake
+
+FROM debian:bookworm-slim AS micropython-arm
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates gcc gcc-arm-none-eabi git libc6-dev \
+        libnewlib-arm-none-eabi make python3 \
+    && rm -rf /var/lib/apt/lists/*
+ARG MICROPYTHON_VERSION=v1.29.0
+RUN git clone --depth 1 --branch "${MICROPYTHON_VERSION}" https://github.com/micropython/micropython.git /micropython
+COPY micropython/boards /micropython/ports/qemu/boards
+COPY micropython/modmachine_pin.c /tmp/
+RUN cd /micropython/ports/qemu \
+    && cat /tmp/modmachine_pin.c >> modmachine.c \
+    && sed -i 's/((UART_t \*)(0x40004000))/((UART_t *)(MPS2_UART0))/' uart.c \
+    && grep -q MPS2_UART0 uart.c \
+    && make -C /micropython/mpy-cross \
+    && make BOARD=JUNO_AN500 submodules \
+    && make BOARD=JUNO_AN500 \
+    && make BOARD=JUNO_AN505
+
 FROM qemu AS micropython
-ARG MICROPYTHON_FIRMWARE=ESP32_GENERIC-20250809-v1.26.0.bin
-ARG MICROPYTHON_SHA256=5a0544986700b51a61f69414566979a937bb7861ef9a44752bd48791c0fd30a4
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends qemu-system-arm \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=qemu-riscv32 /opt/qemu-riscv32 /opt/qemu-riscv32
+COPY micropython/skip-adc-calibration.py /tmp/
 RUN mkdir -p /opt/firmware \
-    && curl -fsSL -o /opt/firmware/micropython.bin "https://micropython.org/resources/firmware/${MICROPYTHON_FIRMWARE}" \
-    && echo "${MICROPYTHON_SHA256}  /opt/firmware/micropython.bin" | sha256sum -c -
+    && for entry in \
+        ESP32_GENERIC:esp32:e67ad6015a0a504c1fec9aa9bbf589d0432ed28e62546f4f8dd8a147f8bd95f6 \
+        ESP32_GENERIC_S3:esp32s3-released:1dd9dcd27ba2d6a1cb7f7b49a063f46d3d807d68b0151161233920228285e300; do \
+        board="${entry%%:*}"; rest="${entry#*:}"; name="${rest%%:*}"; sha256="${rest#*:}"; \
+        curl -fsSL -o "/opt/firmware/$name.bin" \
+            "https://micropython.org/resources/firmware/$board-20260824-v1.29.0.bin" \
+        && echo "$sha256  /opt/firmware/$name.bin" | sha256sum -c - || exit 1; \
+    done \
+    && python3 /tmp/skip-adc-calibration.py /opt/firmware/esp32s3-released.bin /opt/firmware/esp32s3.bin
+COPY --from=micropython-p4 /micropython/ports/esp32/build-ESP32_GENERIC_P4/firmware.bin /opt/firmware/esp32p4.bin
+COPY --from=micropython-arm /micropython/ports/qemu/build-JUNO_AN500/firmware.elf /opt/firmware/mps2-an500.elf
+COPY --from=micropython-arm /micropython/ports/qemu/build-JUNO_AN505/firmware.elf /opt/firmware/mps2-an505.elf
 
 # --- JavaScript on Espruino 2v29, built from source without Bluetooth ---------------------------------------------
 # The published firmware starts the Bluetooth controller at boot, which QEMU does not model: the ESP32 build panics on
