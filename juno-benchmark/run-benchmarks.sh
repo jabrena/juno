@@ -8,12 +8,13 @@
 #
 # Languages: juno-asm juno-llvm cpp-arduino c-idf rust tinygo micropython espruino nanoframework.
 # Boards (docker/boards.sh): the ESP32 boards (Nano ESP32, Cardputer, T-Display-S3, Chain Captain, ESP32-CAM) and the
-# RISC-V CoreP4X boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, Portenta H7, Pico 2 W)
+# RISC-V CoreP4X boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, UNO Q, Portenta H7, Pico 2 W)
 # run on the QEMU machine with their CPU, on a clock that counts instructions. Each language runs on every board it supports unless --boards narrows the list:
-#   juno-asm, cpp-arduino                       all ten
+#   juno-asm, cpp-arduino                       all eleven
 #   juno-llvm                                   the ESP32 boards, the CoreP4X and the UNO R3
 #   tinygo                                      the ESP32 boards and the UNO R3
-#   c-idf, rust                                 the ESP32 boards
+#   c-idf                                       the ESP32 boards and the CoreP4X
+#   rust                                        the ESP32 boards
 #   micropython                                 the ESP32-CAM (its ESP32-S3 firmware keeps the REPL on native USB)
 #   espruino, nanoframework                     none: their firmware does not run the program on any of them under
 #                                               QEMU (see the README); --boards still runs them, to retry a new build
@@ -55,7 +56,8 @@ supported_boards() {
         juno-asm | cpp-arduino) echo "$BOARDS" ;;
         juno-llvm) echo "$ESP32_BOARDS $RISCV_BOARDS arduino-uno-r3" ;;
         tinygo) echo "$ESP32_BOARDS arduino-uno-r3" ;;
-        c-idf | rust) echo "$ESP32_BOARDS" ;;
+        c-idf) echo "$ESP32_BOARDS $RISCV_BOARDS" ;;
+        rust) echo "$ESP32_BOARDS" ;;
         espruino | nanoframework) echo "" ;;
         micropython) echo "ai-thinker-esp32-cam" ;;
         *) return 1 ;;
@@ -256,7 +258,10 @@ board_table() {
     echo
     echo "| Language | Platform | for loop (10M) | while loop (10M) | GPIO toggle frequency |"
     echo "|---|---|---|---|---|"
-    row "$directory/c-idf.log" C "IDF v5.5.0"
+    # run-c-idf.sh builds the CoreP4X with a later release.
+    local idf="IDF v5.5.0"
+    [ "$1" != m5stack-core-p4x ] || idf="IDF v5.5.4"
+    row "$directory/c-idf.log" C "$idf"
     row "$directory/cpp-arduino.log" "C++" "Arduino core"
     row "$directory/rust.log" Rust "esp-hal 1.2.3"
     row "$directory/tinygo.log" Go "TinyGo 0.45.0"
@@ -277,6 +282,7 @@ board_name() {
         m5stack-core-p4x) echo "CoreP4X" ;;
         arduino-uno-r3) echo "UNO R3" ;;
         arduino-uno-r4-wifi) echo "UNO R4 WiFi" ;;
+        arduino-uno-q) echo "UNO Q" ;;
         arduino-portenta-h7) echo "Portenta H7" ;;
         raspberry-pi-pico-2-w) echo "Pico 2 W" ;;
         *) echo "$1" ;;
@@ -339,14 +345,15 @@ coverage_table() {
     board_table m5stack-core-p4x "M5Stack CoreP4X (ESP32-P4, QEMU: instruction counts)"
     board_table arduino-uno-r3 "Arduino UNO R3 (ATmega328P at 16 MHz, simavr: board timings)"
     board_table arduino-uno-r4-wifi "Arduino UNO R4 WiFi (Cortex-M4, QEMU: instruction counts)"
+    board_table arduino-uno-q "Arduino UNO Q (Cortex-M33, QEMU: instruction counts)"
     board_table arduino-portenta-h7 "Arduino Portenta H7 (Cortex-M7, QEMU: instruction counts)"
     board_table raspberry-pi-pico-2-w "Raspberry Pi Pico 2 W (Cortex-M33, QEMU: instruction counts)"
     echo
     echo "QEMU runs the ESP32 boards on the CI host's CPU: compare those rows with each other, not with a real board."
     echo "simavr counts the UNO R3's own cycles, so its rows are the board's timings."
-    echo "The UNO R4 WiFi, Portenta H7 and Pico 2 W run on QEMU machines that share only their CPU, with a clock that"
-    echo "advances 16 ns per instruction and pins kept in memory: compare the rows of one board as instruction counts,"
-    echo "never as the board's speed or its GPIO frequency. The CoreP4X's clock counts instructions too, 8 ns each."
+    echo "The UNO R4 WiFi, UNO Q, Portenta H7 and Pico 2 W run on QEMU machines that share only their CPU, with a clock"
+    echo "that advances 16 ns per instruction and pins kept in memory: compare the rows of one board as instruction"
+    echo "counts, never as the board's speed or its GPIO frequency. The CoreP4X's clock counts instructions too, 8 ns each."
 } | tee "$results/RESULTS.md"
 
 exit "$failed"

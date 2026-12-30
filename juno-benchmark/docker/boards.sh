@@ -6,12 +6,12 @@
 # ARDUINO_PROPERTIES, SKETCH_EXTRA (files copied into the sketch), LIBRARIES (installed before the build) and
 # NANOFRAMEWORK_FIRMWARE (the nanoFramework image matching the board's chip and PSRAM). The ESP32 settings follow
 # juno-compiler/src/test/docker/xtensa/run.sh, the conformance harness. The UNO R3 runs on simavr, which simulates the
-# ATmega328P cycle by cycle at the board's 16 MHz. No emulator models the UNO R4 WiFi, Portenta H7 or Pico 2 W: MACHINE
+# ATmega328P cycle by cycle at the board's 16 MHz. No emulator models the UNO R4 WiFi, UNO Q, Portenta H7 or Pico 2 W: MACHINE
 # is the QEMU machine with the board's Cortex-M CPU, and the FQBN the emulated Arduino platform of the Thumb-2
 # conformance harness (juno-compiler/src/test/docker/qemu), whose run.sh holds the same machines.
 ESP32_BOARDS="arduino-nano-esp32 m5stack-cardputer lilygo-t-display-s3 m5stack-chain-captain ai-thinker-esp32-cam"
 RISCV_BOARDS="m5stack-core-p4x"
-ARM_BOARDS="arduino-uno-r4-wifi arduino-portenta-h7 raspberry-pi-pico-2-w"
+ARM_BOARDS="arduino-uno-r4-wifi arduino-uno-q arduino-portenta-h7 raspberry-pi-pico-2-w"
 BOARDS="$ESP32_BOARDS $RISCV_BOARDS arduino-uno-r3 $ARM_BOARDS"
 
 # ESP-IDF 5 calibrates the ADC at start-up and waits for an event QEMU never raises: the sketch's SKETCH_EXTRA shim
@@ -111,6 +111,11 @@ board_settings() {
             CHIP=arm
             MACHINE=mps2-an386
             FQBN=juno:emulated:arduino-uno-r4-wifi
+            ;;
+        arduino-uno-q)
+            CHIP=arm
+            MACHINE=mps2-an505
+            FQBN=juno:emulated:arduino-uno-q
             ;;
         arduino-portenta-h7)
             CHIP=arm

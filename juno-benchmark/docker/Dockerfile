@@ -47,7 +47,7 @@ RUN case "$(dpkg --print-architecture)" in \
     && arduino-cli core install "${AVR_CORE}"
 WORKDIR /work
 
-# --- C on ESP-IDF v5.5 (the version of the FlintVN reference), toolchains for the boards' two chips ------------------
+# --- C on ESP-IDF v5.5 (the version of the FlintVN reference), toolchains for the ESP32 and ESP32-S3 boards ----------
 FROM qemu AS c-idf
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git wget flex bison gperf cmake ninja-build ccache libffi-dev \
@@ -59,6 +59,28 @@ RUN git clone --depth 1 --branch "${IDF_VERSION}" --recursive --shallow-submodul
     && /opt/esp-idf/install.sh esp32,esp32s3 \
     && rm -rf /root/.espressif/dist
 ENV IDF_PATH=/opt/esp-idf
+# The CoreP4X's ESP32-P4: the RISC-V build of a later QEMU release, the first with that chip, as in the juno-xtensa image.
+# It emulates chip revision 3, which ESP-IDF v5.5 does not build for, so this chip alone uses v5.5.4, the release
+# M5Stack's Arduino core is built on. Its tools live apart, so they never change the other boards' toolchains.
+ARG QEMU_RISCV32_RELEASE=esp-develop-9.2.2-20261109
+ARG QEMU_RISCV32_VERSION=9.2.2_20261109
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) asset=x86_64-linux-gnu; sha256=afa59465495295b8aa4f804768983fa30b0bbf33d0f68a047f9caa436b9164c0 ;; \
+        arm64) asset=aarch64-linux-gnu; sha256=4038e03d6e312b2372106516855a2c72eda02b49f6480917c55e56e04d958781 ;; \
+        *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/qemu.tar.xz \
+        "https://github.com/espressif/qemu/releases/download/${QEMU_RISCV32_RELEASE}/qemu-riscv32-softmmu-esp_develop_${QEMU_RISCV32_VERSION}-${asset}.tar.xz" \
+    && echo "${sha256}  /tmp/qemu.tar.xz" | sha256sum -c - \
+    && mkdir /opt/qemu-riscv32 \
+    && tar -xJf /tmp/qemu.tar.xz -C /opt/qemu-riscv32 --strip-components=1 \
+    && rm /tmp/qemu.tar.xz
+ARG IDF_P4_VERSION=v5.5.4
+ENV IDF_P4_PATH=/opt/esp-idf-p4 IDF_P4_TOOLS_PATH=/opt/espressif-p4
+RUN git clone --depth 1 --branch "${IDF_P4_VERSION}" --recursive --shallow-submodules \
+        https://github.com/espressif/esp-idf.git "${IDF_P4_PATH}" \
+    && IDF_PATH="${IDF_P4_PATH}" IDF_TOOLS_PATH="${IDF_P4_TOOLS_PATH}" "${IDF_P4_PATH}/install.sh" esp32p4 \
+    && rm -rf "${IDF_P4_TOOLS_PATH}/dist"
 
 # --- Rust on esp-hal: Espressif's Xtensa Rust toolchain (espup), QEMU and espflash -----------------------------------
 FROM espressif/idf-rust:all_1.95.0.0 AS rust

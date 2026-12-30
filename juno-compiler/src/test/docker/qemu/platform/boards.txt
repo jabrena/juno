@@ -34,6 +34,20 @@ raspberry-pi-pico-2-w.build.ram_origin=0x38000000
 raspberry-pi-pico-2-w.build.uart=0x50200000
 raspberry-pi-pico-2-w.build.fpgaio=0x50302000
 
+# For the benchmark (juno-benchmark) only: the conformance harness does not run this board yet, because a threaded
+# program needs a stand-in for Zephyr's threads. cores/emulator/soc.h and zephyr/kernel.h stand in for what the shim of
+# every UNO Q program names.
+arduino-uno-q.name=UNO Q CPU on MPS2 AN505
+arduino-uno-q.build.board=UNO_Q
+arduino-uno-q.build.mcu=cortex-m33
+arduino-uno-q.build.fpu=-mfpu=fpv5-sp-d16
+arduino-uno-q.build.float-abi=-mfloat-abi=hard
+arduino-uno-q.build.clock=20000000
+arduino-uno-q.build.code_origin=0x10000000
+arduino-uno-q.build.ram_origin=0x38000000
+arduino-uno-q.build.uart=0x50200000
+arduino-uno-q.build.fpgaio=0x50302000
+
 # The same for every board.
 arduino-uno-r4-wifi.build.core=emulator
 arduino-uno-r4-wifi.build.variant=mps2
@@ -47,3 +61,7 @@ raspberry-pi-pico-2-w.build.core=emulator
 raspberry-pi-pico-2-w.build.variant=mps2
 raspberry-pi-pico-2-w.upload.maximum_size=2097152
 raspberry-pi-pico-2-w.upload.maximum_data_size=2097152
+arduino-uno-q.build.core=emulator
+arduino-uno-q.build.variant=mps2
+arduino-uno-q.upload.maximum_size=2097152
+arduino-uno-q.upload.maximum_data_size=2097152
