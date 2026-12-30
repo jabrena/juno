@@ -29,6 +29,7 @@ files:
     - path: juno-api/target/juno-api-{{projectVersion}}.jar
     - path: juno-compiler/target/juno-compiler-{{projectVersion}}.jar
     - path: juno-maven-plugin/target/juno-maven-plugin-{{projectVersion}}.jar
+    - path: juno-third-parties/juno-bearssl/target/juno-bearssl-{{projectVersion}}.jar
     - path: juno-third-parties/juno-pico-secure/target/juno-pico-secure-{{projectVersion}}.jar
     - path: juno-third-parties/juno-rcx-firmware/target/juno-rcx-firmware-{{projectVersion}}.jar
     - path: juno-ai/juno-lm/target/juno-lm-{{projectVersion}}.jar

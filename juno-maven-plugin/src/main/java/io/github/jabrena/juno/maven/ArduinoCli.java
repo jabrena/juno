@@ -1,9 +1,11 @@
 package io.github.jabrena.juno.maven;
 
 import io.github.jabrena.juno.board.Fqbn;
+import io.github.jabrena.juno.thirdparty.bearssl.BearSslLibrary;
 import io.github.jabrena.juno.thirdparty.pico.secure.PicoSecureFirmware;
 import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.function.Consumer;
 
 /** The {@code arduino-cli} commands the Maven goals run, behind a {@link CommandExecutor}. */
 final class ArduinoCli {
+    private static final String UNO_Q_FQBN = "arduino:zephyr:unoq";
     private static final String PORTENTA_H7_FQBN = "arduino:mbed_portenta:envie_m7";
     /** The Portenta H7 menu option that builds the M4 coprocessor image, which never uses SdFat. */
     private static final String PORTENTA_M4_OPTION = "target_core=cm4";
@@ -22,6 +25,7 @@ final class ArduinoCli {
     private final String executable;
     private final CommandExecutor executor;
     private final Consumer<String> output;
+    private final BearSslLibrary bearSsl = new BearSslLibrary();
     private final BoardListJsonParser boardListParser = new BoardListJsonParser();
     /** How long {@code board list} waits for ports, such as {@code 10s}; {@code null} keeps Arduino CLI's default. */
     private final @Nullable String discoveryTimeout;
@@ -65,10 +69,23 @@ final class ArduinoCli {
         Fqbn target = Fqbn.of(requiredFqbn);
         if (PORTENTA_H7_FQBN.equals(target.board()) && !target.hasOption(PORTENTA_M4_OPTION)) {
             arguments.addAll(List.of("--build-property", SDFAT_BLOCK_DEVICE_INTERFACE));
+        } else if (UNO_Q_FQBN.equals(target.board())) {
+            // The Zephyr core has no TLS server; arduino-cli compiles the library only into sketches that include it.
+            arguments.addAll(List.of("--library", absolute(bundledBearSsl(sketchDirectory))));
         }
         arguments.addAll(List.of("--output-dir", absolute(binariesDirectory(sketchDirectory))));
         arguments.add(absolute(sketchDirectory));
         run(captured(arguments.toArray(String[]::new)));
+    }
+
+    /** Installs BearSSL beside the generated sketches ({@code target/juno/libraries}), once per version. */
+    private Path bundledBearSsl(Path sketchDirectory) {
+        Path libraries = sketchDirectory.toAbsolutePath().normalize().resolveSibling("libraries");
+        try {
+            return bearSsl.installInto(libraries);
+        } catch (IOException exception) {
+            throw new ArduinoCliException("Could not install " + BearSslLibrary.NAME + " into " + libraries, exception);
+        }
     }
 
     /** Where {@link #compile} leaves a sketch's binaries: its {@code build} folder, which Arduino CLI never compiles. */

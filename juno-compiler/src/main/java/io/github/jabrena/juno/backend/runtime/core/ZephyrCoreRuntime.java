@@ -109,7 +109,16 @@ final class ZephyrCoreRuntime implements CoreRuntime {
 
     @Override
     public String httpServerTransport() {
-        return tcpClientHelpers() + runtimeSource.load("zephyr/http-server-transport.cpp");
+        return tcpClientHelpers() + runtimeSource.load("zephyr/http-server-listener.cpp")
+                + runtimeSource.load("zephyr/http-server-transport.cpp");
+    }
+
+    /** The listener on Linux carries the bytes, and BearSSL ends the TLS session on the MCU. */
+    @Override
+    public String httpsServerTransport() {
+        return tcpClientHelpers() + "#define JUNO_HTTP_ACCEPTOR_STACK_BYTES 8192\n"
+                + runtimeSource.load("zephyr/http-server-listener.cpp")
+                + runtimeSource.load("zephyr/https-server-transport.cpp");
     }
 
     @Override
