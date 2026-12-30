@@ -5,6 +5,10 @@ set -eu
 . /benchmark/boards.sh
 board_settings "$1"
 limit="$2"
+# QEMU emulates a revision 3 ESP32-P4, which ESP-IDF v5.5 rejects: that chip has a later release of its own.
+if [ "$CHIP" = esp32p4 ]; then
+    export IDF_PATH="$IDF_P4_PATH" IDF_TOOLS_PATH="$IDF_P4_TOOLS_PATH"
+fi
 # shellcheck disable=SC1091
 . "$IDF_PATH/export.sh" >/dev/null
 cp -r /src /tmp/project

@@ -8,7 +8,7 @@ same workloads has its own folder:
 |---|---|---|
 | `Juno/` | Java | Juno (Maven module `juno-benchmark`), ASM and LLVM backends |
 | `CPP-Arduino/` | C++ | the Arduino core Juno's programs build on |
-| `C-IDF/` | C | ESP-IDF v5.5 |
+| `C-IDF/` | C | ESP-IDF v5.5 (v5.5.4 on the CoreP4X) |
 | `Rust/` | Rust | esp-hal 1.2 (no_std) |
 | `TinyGo/` | Go | TinyGo 0.45 |
 | `MicroPython/` | Python | MicroPython v1.26.0 |
@@ -59,14 +59,15 @@ Each language runs on every Juno board it supports under emulation (`docker/boar
 | LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
 | M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
 | AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
-| M5Stack CoreP4X (ESP32-P4, RISC-V) | Espressif QEMU | Juno, C++ |
+| M5Stack CoreP4X (ESP32-P4, RISC-V) | Espressif QEMU | Juno, C++, C |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
 | Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno (ASM), C++ |
+| Arduino UNO Q (Cortex-M33) | QEMU `mps2-an505` | Juno (ASM), C++ |
 | Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno (ASM), C++ |
 | Raspberry Pi Pico 2 W (Cortex-M33) | QEMU `mps2-an505` | Juno (ASM), C++ |
 
 On the ESP32 boards and the UNO R3, each language drives the LED Juno uses on the board. No emulator models the last
-three boards, so their sketches build for the small Arduino platform of Juno's Thumb-2 conformance harness
+four boards, so their sketches build for the small Arduino platform of Juno's Thumb-2 conformance harness
 (`juno-compiler/src/test/docker/qemu`), not for the board's own core. Its machines share only the board's CPU: the
 pins are kept in memory and the clock counts instructions.
 
@@ -100,18 +101,22 @@ QEMU runs the ESP32 boards on the host CPU: those times compare the implementati
 board, and QEMU does not model what tells boards of the same chip apart (clock, flash cache, PSRAM). simavr
 simulates the ATmega328P cycle by cycle at 16 MHz, so the UNO R3 times are the board's own.
 
-On the UNO R4 WiFi, Portenta H7 and Pico 2 W the clock advances 16 ns per executed instruction, so a time is an
+On the UNO R4 WiFi, UNO Q, Portenta H7 and Pico 2 W the clock advances 16 ns per executed instruction, so a time is an
 instruction count (milliseconds x 62,500) and is the same on every run and host. It compares implementations on one
 board. It says nothing about the board's speed: a 480 MHz Portenta H7 and a 48 MHz UNO R4 advance at the same rate, and
 the GPIO frequency is the cost of the call, not of a pin. Run the benchmark on the board for real timings.
 
 The CoreP4X runs on Espressif's QEMU like the other ESP32 boards, but its clock also counts instructions, 8 ns each
-(milliseconds x 125,000): on the host's clock, the interrupt watchdog fires while the second core starts. C, Rust and
-TinyGo do not run on it here: their images hold no emulator for the ESP32-P4.
+(milliseconds x 125,000): on the host's clock, the interrupt watchdog fires while the second core starts. C
+uses ESP-IDF v5.5.4 there, because QEMU emulates a revision 3 ESP32-P4, which v5.5 does not build for. Rust and TinyGo
+do not run on it here: their images hold no emulator for the ESP32-P4.
+
+The UNO Q's emulated core has an empty `yield()`. Juno calls it on every loop pass, and on
+the real board a pass took about 1.4 µs, so do not read the emulated times as the board's.
 
 The `Benchmark` GitHub Actions workflow (`.github/workflows/benchmark.yml`) runs each language in its own job, on every
 board it supports, each board in its own folded section of the job log. The run's summary starts with a coverage table
-(every language against all ten Juno boards: passed, failed or not supported), then one results table
+(every language against all eleven Juno boards: passed, failed or not supported), then one results table
 per board. It runs on pull requests that change this
 folder, on demand, and nightly from `maven.yaml`, which passes it the `juno-xtensa`, `juno-qemu`, `juno-llvm` and `juno-llvm-avr`
 images it has just published. The other toolchain images are published to ghcr under a tag derived from

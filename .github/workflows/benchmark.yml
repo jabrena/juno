@@ -1,7 +1,7 @@
 name: Benchmark
 
 # The cross-language loop and GPIO benchmark (juno-benchmark, issue #690): one job per language runs it on every
-# emulated Juno board that language supports (five ESP32 boards, the CoreP4X and three Cortex-M boards on QEMU, the UNO R3 on simavr), and
+# emulated Juno board that language supports (five ESP32 boards, the CoreP4X and four Cortex-M boards on QEMU, the UNO R3 on simavr), and
 # the report job publishes one results table per board as the run's summary.
 #
 # Images: the Juno and C++ (Arduino) languages build ESP32 sketches in the juno-xtensa image maven.yaml publishes and
