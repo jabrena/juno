@@ -187,6 +187,8 @@ with `-Djuno.Xss=5120 -Djuno.Xmx=4096`. Check the build's `Arena:` line and `JUN
   serve `GET /api/status` and `POST /api/led?state=on|off` over HTTP and HTTPS on the Nano ESP32, with the Wi-Fi
   credentials and the certificate on the SD card. The Cardputer, ESP32-CAM, UNO R4 WiFi and Portenta H7 have the same
   pair or its HTTP half.
+- [`QHttpsServer`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/QHttpsServer.java)
+  serves `GET /status` over HTTPS on the UNO Q, with the certificate on the microSD card of a TFT Touch Shield.
 - [`HttpServerHeader`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerHeader.java)
   greets the caller by a request header.
 - [`HttpServerBacklight`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerBacklight.java)

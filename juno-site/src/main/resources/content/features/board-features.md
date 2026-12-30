@@ -23,7 +23,7 @@ language itself, see the [Java subset](../java-subset) page.
 | HTTP client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | HTTPS client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | HTTP server | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| HTTPS server | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | — | — |
+| HTTPS server | ✓ | ✓ | Add-on | ✓ | — | ✓ | ✓ | — | — |
 | Onboard microSD (`MCU.getSdCard()`) | — | — | ✓ | ✓ | ✓ | — | — | — | — |
 | Email over TLS (`Smtp.sendTls`, `Pop3Client`) | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | ✓ | — |
 | Email over STARTTLS (`Smtp.send`) | ✓ | ✓ | Add-on | — | ✓ | — | — | ✓ | — |

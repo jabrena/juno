@@ -1819,6 +1819,48 @@ class GeneratedAsmToolchainTest {
     }
 
     @Test
+    @DisplayName("An HTTPS server program has a valid C++ shim on the UNO Q, against BearSSL's own header")
+    void shouldCompileAnHttpsServerProgramsShimForTheUnoQWithACppCompiler() throws Exception {
+        // Given
+        String compiler = availableCppCompiler();
+        Assumptions.assumeTrue(compiler != null, "No C++ compiler available");
+        String source = """
+                package demo;
+
+                import com.sun.net.httpserver.HttpsConfigurator;
+                import com.sun.net.httpserver.HttpsServer;
+                import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
+                import io.github.jabrena.juno.annotations.Board;
+                import java.net.InetSocketAddress;
+                import javax.net.ssl.SSLContext;
+
+                @Board(ArduinoUnoQBoard.class)
+                public final class AsmUnoQHttpsServer {
+                    public static void main(String[] args) throws Exception {
+                        HttpsServer server = HttpsServer.create(new InetSocketAddress(443), 4);
+                        server.setHttpsConfigurator(new HttpsConfigurator(SSLContext.getInstance("TLS")));
+                        server.createContext("/", exchange -> {
+                            exchange.sendResponseHeaders(200, 0);
+                            exchange.getResponseBody().flush();
+                            exchange.getResponseBody().close();
+                        });
+                        server.start();
+                    }
+                }
+                """;
+        CompilerTestSupport.compileJava(temporaryDirectory, "demo.AsmUnoQHttpsServer", source);
+
+        // When
+        CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.AsmUnoQHttpsServer");
+        Path shim = temporaryDirectory.resolve("AsmUnoQHttpsServerShim.cpp");
+        Files.writeString(shim, result.runtimeShim());
+
+        // Then
+        assertThat(result.runtimeShim()).contains("#include <bearssl.h>", "juno_http_server_begin_tls_with_backlog(");
+        syntaxCheckCpp(compiler, shim);
+    }
+
+    @Test
     @DisplayName("An HTTPS program with its own certificate authority has a valid C++ shim on the UNO Q")
     void shouldCompileACustomTrustProgramsShimForTheUnoQWithACppCompiler() throws Exception {
         // Given
@@ -2903,9 +2945,13 @@ class GeneratedAsmToolchainTest {
         return new ProcessBuilder(executable.toString()).redirectErrorStream(true).start();
     }
 
+    /** The real headers of the library that the Maven plugin gives arduino-cli for the UNO Q's HTTPS server. */
+    private static final String BEARSSL_HEADERS =
+            "../juno-third-parties/juno-bearssl/src/main/resources/arduino-libraries/JunoBearSSL/src";
+
     private void syntaxCheckCpp(String compiler, Path shim) throws Exception {
         Process process = new ProcessBuilder(compiler, "-std=c++17", "-fsyntax-only", "-x", "c++",
-                "-Isrc/test/resources/include", shim.toString())
+                "-Isrc/test/resources/include", "-I" + BEARSSL_HEADERS, shim.toString())
                 .redirectErrorStream(true)
                 .start();
         boolean finished = process.waitFor(20, TimeUnit.SECONDS);

@@ -217,6 +217,7 @@ class BoardTest {
                 arguments(Board.UNO_Q, Capability.WIFI, true),
                 arguments(Board.UNO_Q, Capability.WIFI_ACCESS_POINT, false),
                 arguments(Board.UNO_Q, Capability.HTTP_SERVER, true),
+                arguments(Board.UNO_Q, Capability.HTTPS_SERVER, true),
                 arguments(Board.UNO_Q, Capability.HTTP_CLIENT, true),
                 arguments(Board.UNO_Q, Capability.HTTPS_CLIENT, true),
                 arguments(Board.UNO_Q, Capability.JDK_HTTP_CLIENT, true),

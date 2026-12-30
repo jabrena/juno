@@ -41,6 +41,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   fake process executor and never touch hardware.
 - `juno-third-parties/juno-rcx-firmware/` – the independent H8/300 RCX firmware generator, its generated S-record and its generated
   Java image; it depends on neither `juno-api` nor `juno-compiler`.
+- `juno-third-parties/juno-bearssl/` – BearSSL 0.6 (MIT), unmodified, as the Arduino library `JunoBearSSL`: the Maven
+  plugin copies it beside the UNO Q's sketches and hands it to `arduino-cli --library` for the HTTPS server. Never edit
+  the C sources.
 - `juno-ai/` – the umbrella for every AI module that runs on the build machine; an aggregating pom with no
   classes of its own.
 - `juno-ai/juno-lm/` – the independent JLM1 model builder: trains a character-level transformer (designed after TINY 2.1)

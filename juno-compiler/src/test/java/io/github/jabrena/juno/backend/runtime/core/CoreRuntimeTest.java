@@ -531,6 +531,19 @@ class CoreRuntimeTest {
     }
 
     @Test
+    @DisplayName("The Zephyr core ends TLS on the MCU with BearSSL, over the same listener, and shakes hands on its thread")
+    void shouldServeHttpsWithBearSslOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.httpsServerTransport())
+                .contains("#include <bearssl.h>", "class JunoBridgeServer", "#define JUNO_HTTP_ACCEPTOR_STACK_BYTES 8192",
+                        "BR_OPT_NO_RENEGOTIATION", "take(juno_https_configured ? juno_https_shake_hands : nullptr)");
+        assertThat(runtime.httpServerTransport()).contains("class JunoBridgeServer").doesNotContain("bearssl", "JunoHttpsServerClient");
+    }
+
+    @Test
     @DisplayName("The Zephyr core's UDP sockets remember their numbers, each in its own slot, for the next program")
     void shouldRememberTheUdpSocketsOnZephyr() {
         // Given
