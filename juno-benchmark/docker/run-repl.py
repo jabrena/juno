@@ -6,7 +6,7 @@ Usage (inside juno-benchmark/micropython or juno-benchmark/espruino, with the pr
 Boots the interpreter's firmware with its UART on a TCP socket, waits for the prompt, sends the program and copies
 the output to stdout until the round's last line ("gpio-frequency"). The board's LED GPIO is defined ahead of the
 program (LED_PIN, BENCHMARK_LED_PIN). The QEMU machine, PSRAM, flash size and LED come from boards.sh. MicroPython
-runs only on the classic ESP32: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not model. Espruino
+runs on every ESP32 chip and, as the .elf of its QEMU port, on the Cortex-M7 and Cortex-M33 machines. Espruino
 runs on every ESP32 board, from the Bluetooth-less builds of the espruino image (docker/Dockerfile), consoles on UART0.
 """
 import shutil
@@ -28,7 +28,10 @@ class Interpreter:
         self.end_markers = end_markers
 
 
-MICROPYTHON = Interpreter(b">>> ", "/src/main.py", {"esp32": ["0x1000=/opt/firmware/micropython.bin"]},
+MICROPYTHON = Interpreter(b">>> ", "/src/main.py",
+                          {"esp32": ["0x1000=/opt/firmware/esp32.bin"],
+                           "esp32s3": ["0x0=/opt/firmware/esp32s3.bin"],
+                           "esp32p4": ["0x2000=/opt/firmware/esp32p4.bin"]},
                           [b"\x04>", b"Traceback"])
 ESPRUINO = Interpreter(b"\n>", "/src/main.js",
                        {"esp32": ["0x1000=/opt/firmware/esp32/bootloader.bin",
@@ -42,7 +45,7 @@ ESPRUINO = Interpreter(b"\n>", "/src/main.js",
 
 def board_settings(board):
     """The board's settings from boards.sh, the file every runner sources."""
-    names = ["CHIP", "MACHINE", "QEMU_ARGS", "TIMER", "FLASH_MIB", "LED_GPIO"]
+    names = ["CHIP", "EMULATOR", "MACHINE", "QEMU_ARGS", "TIMER", "FLASH_MIB", "LED_GPIO"]
     script = '. /benchmark/boards.sh && board_settings "$1" && printf "%s\\n" ' + " ".join(
         '"$%s"' % name for name in names)
     values = subprocess.run(["sh", "-c", script, "sh", board], check=True, capture_output=True,
@@ -59,7 +62,26 @@ def connect(deadline):
     raise TimeoutError("QEMU serial socket never opened")
 
 
-def read_until(connection, marker, deadline, end_markers=()):
+def flash_command(interpreter, settings, directory):
+    """QEMU for an ESP32 board, booting the firmware from a flash image."""
+    image = directory + "/flash.bin"
+    # 16 MiB for every ESP32-S3: MicroPython's flash driver does not start on QEMU's 8 MiB chip.
+    size = "16" if interpreter is MICROPYTHON and settings["CHIP"] == "esp32s3" else settings["FLASH_MIB"]
+    subprocess.run([sys.executable, "/benchmark/pad-flash.py", image, size]
+                   + interpreter.flash_parts[settings["CHIP"]], check=True)
+    # The board's PSRAM, as QEMU_ARGS in boards.sh.
+    return ([settings["EMULATOR"], "-machine", settings["MACHINE"]] + settings["QEMU_ARGS"].split()
+            + ["-global", "driver=%s,property=wdt_disable,value=true" % settings["TIMER"],
+               "-drive", "file=%s,if=mtd,format=raw" % image])
+
+
+def arm_command(settings):
+    """QEMU for a Cortex-M board, with run-qemu-arm.sh's clock: 16 ns per instruction."""
+    return ["qemu-system-arm", "-M", settings["MACHINE"], "-icount", "shift=4,align=off,sleep=off",
+            "-semihosting-config", "enable=on,target=native", "-kernel", "/opt/firmware/%s.elf" % settings["MACHINE"]]
+
+
+def read_until(connection, marker, deadline, end_markers=(), interrupt_on=None):
     """Reads and echoes the UART until marker arrives; fails at once when the program reports its end or an error."""
     received = b""
     while marker not in received:
@@ -74,6 +96,9 @@ def read_until(connection, marker, deadline, end_markers=()):
         sys.stdout.write(chunk.decode("utf-8", "replace").replace("\x04", "<EOT>"))
         sys.stdout.flush()
         received += chunk
+        if interrupt_on is not None and interrupt_on in received:
+            connection.sendall(b"\x03")
+            interrupt_on = None
         for end in end_markers:
             if end in received:
                 raise RuntimeError("the program stopped (%r) before %r" % (end, marker))
@@ -119,24 +144,21 @@ def main():
     language, board, limit = sys.argv[1], sys.argv[2], int(sys.argv[3])
     interpreter = {"micropython": MICROPYTHON, "espruino": ESPRUINO}[language]
     settings = board_settings(board)
-    if settings["CHIP"] not in interpreter.flash_parts:
+    arm = interpreter is MICROPYTHON and settings["CHIP"] == "arm"
+    if not arm and settings["CHIP"] not in interpreter.flash_parts:
         print("run-repl.py: no %s firmware for %s (%s)" % (language, board, settings["CHIP"]), file=sys.stderr)
         return 2
-    led = int(settings["LED_GPIO"])
+    # The Cortex-M boards keep their pins in memory: any number does.
+    led = int(settings["LED_GPIO"] or 13)
     deadline = time.monotonic() + limit
     directory = tempfile.mkdtemp()
-    image = directory + "/flash.bin"
-    subprocess.run([sys.executable, "/benchmark/pad-flash.py", image, settings["FLASH_MIB"]]
-                   + interpreter.flash_parts[settings["CHIP"]], check=True)
-    # The board's PSRAM, as QEMU_ARGS in boards.sh.
-    qemu = subprocess.Popen(["qemu-system-xtensa", "-machine", settings["MACHINE"]] + settings["QEMU_ARGS"].split()
-                            + ["-display", "none", "-monitor", "none",
-                               "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT,
-                               "-global", "driver=%s,property=wdt_disable,value=true" % settings["TIMER"],
-                               "-drive", "file=%s,if=mtd,format=raw" % image])
+    command = arm_command(settings) if arm else flash_command(interpreter, settings, directory)
+    qemu = subprocess.Popen(command + ["-display", "none", "-monitor", "none",
+                                       "-serial", "tcp:127.0.0.1:%d,server=on,wait=on" % PORT])
     try:
         connection = connect(time.monotonic() + 30)
-        read_until(connection, interpreter.prompt, time.monotonic() + 120)
+        # On QEMU's ESP32-S3 the empty file system reads as a corrupted one, whose message repeats until Ctrl-C.
+        read_until(connection, interpreter.prompt, time.monotonic() + 120, interrupt_on=b"filesystem appears")
         print("\n[run-repl] prompt reached", flush=True)
         if interpreter is MICROPYTHON:
             run_micropython(connection, led, deadline)

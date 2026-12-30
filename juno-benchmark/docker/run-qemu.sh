@@ -28,7 +28,16 @@ while true; do
     IFS= read -r -t "$idle" line || rc=$?
     if [ "$rc" -ne 0 ]; then
         # Above 128: the read timed out; otherwise the emulator closed its output.
-        if [ "$rc" -gt 128 ]; then reason="no UART output for ${idle} s"; fi
+        if [ "$rc" -gt 128 ]; then
+            reason="no UART output for ${idle} s"
+        else
+            # timeout exits with 124 when the limit expired; anything else is the emulator's own end, such as a crash.
+            exited=0
+            wait "$qemu" || exited=$?
+            if [ "$exited" -ne 124 ]; then
+                reason="the emulator exited with status ${exited} before a complete round"
+            fi
+        fi
         break
     fi
     printf '%s\n' "$line"

@@ -11,10 +11,10 @@
 # RISC-V CoreP4X boot on Espressif's QEMU; the UNO R3 runs on simavr, cycle by cycle; the Cortex-M boards (UNO R4 WiFi, UNO Q, Portenta H7, Pico 2 W)
 # run on the QEMU machine with their CPU, on a clock that counts instructions. Each language runs on every board it supports unless --boards narrows the list:
 #   juno-asm, juno-llvm, cpp-arduino            all eleven
-#   tinygo                                      the ESP32 boards and the UNO R3
+#   tinygo                                      all but the Portenta H7, which TinyGo has no target for
 #   c-idf                                       the ESP32 boards and the CoreP4X
 #   rust                                        the ESP32 boards
-#   micropython                                 the ESP32-CAM (its ESP32-S3 firmware keeps the REPL on native USB)
+#   micropython                                 all but the UNO R3 and the UNO R4 WiFi, which it has no port for
 #   espruino, nanoframework                     none: their firmware does not run the program on any of them under
 #                                               QEMU (see the README); --boards still runs them, to retry a new build
 #
@@ -53,11 +53,11 @@ done
 supported_boards() {
     case "$1" in
         juno-asm | juno-llvm | cpp-arduino) echo "$BOARDS" ;;
-        tinygo) echo "$ESP32_BOARDS arduino-uno-r3" ;;
+        tinygo) echo "$ESP32_BOARDS $RISCV_BOARDS arduino-uno-r3 arduino-uno-r4-wifi arduino-uno-q raspberry-pi-pico-2-w" ;;
         c-idf) echo "$ESP32_BOARDS $RISCV_BOARDS" ;;
         rust) echo "$ESP32_BOARDS" ;;
         espruino | nanoframework) echo "" ;;
-        micropython) echo "ai-thinker-esp32-cam" ;;
+        micropython) echo "$ESP32_BOARDS $RISCV_BOARDS arduino-uno-q arduino-portenta-h7 raspberry-pi-pico-2-w" ;;
         *) return 1 ;;
     esac
 }
@@ -269,7 +269,7 @@ board_table() {
     row "$directory/tinygo.log" Go "TinyGo 0.45.0"
     row "$directory/juno-asm.log" Java "Juno $juno_version, ASM backend"
     row "$directory/juno-llvm.log" Java "Juno $juno_version, LLVM backend"
-    row "$directory/micropython.log" MicroPython "MicroPython v1.26.0"
+    row "$directory/micropython.log" MicroPython "MicroPython v1.29.0"
     row "$directory/espruino.log" JavaScript "Espruino 2v29 (no Bluetooth)"
     row "$directory/nanoframework.log" "C#" "nanoFramework 1.18 (ESP32 firmware)"
 }

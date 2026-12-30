@@ -1,0 +1,7 @@
+{
+	"inherits": ["cortex-m4"],
+	"build-tags": ["mps2", "mps2_an386"],
+	"serial": "mps2",
+	"linkerscript": "targets/mps2-an386.ld",
+	"extra-files": ["targets/cortex-m-qemu.s"]
+}

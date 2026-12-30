@@ -11,7 +11,7 @@ same workloads has its own folder:
 | `C-IDF/` | C | ESP-IDF v5.5 (v5.5.4 on the CoreP4X) |
 | `Rust/` | Rust | esp-hal 1.2 (no_std) |
 | `TinyGo/` | Go | TinyGo 0.45 |
-| `MicroPython/` | Python | MicroPython v1.26.0 |
+| `MicroPython/` | Python | MicroPython v1.29.0 |
 | `Espruino/` | JavaScript | Espruino 2v29 (not benchmarked: does not boot under QEMU, see below) |
 | `NanoFramework/` | C# | .NET nanoFramework (not benchmarked: does not run under QEMU, see below) |
 
@@ -54,17 +54,17 @@ Each language runs on every Juno board it supports under emulation (`docker/boar
 
 | Board | Emulator | Languages |
 |---|---|---|
-| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
-| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo |
+| Arduino Nano ESP32 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
+| M5Stack Cardputer (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
+| LILYGO T-Display-S3 (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
+| M5Stack Chain Captain (ESP32-S3) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
 | AI Thinker ESP32-CAM (ESP32) | Espressif QEMU | Juno, C++, C, Rust, TinyGo, MicroPython |
-| M5Stack CoreP4X (ESP32-P4, RISC-V) | Espressif QEMU | Juno, C++, C |
+| M5Stack CoreP4X (ESP32-P4, RISC-V) | Espressif QEMU | Juno, C++, C, TinyGo, MicroPython |
 | Arduino UNO R3 (ATmega328P) | simavr | Juno, C++, TinyGo |
-| Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno, C++ |
-| Arduino UNO Q (Cortex-M33) | QEMU `mps2-an505` | Juno, C++ |
-| Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno, C++ |
-| Raspberry Pi Pico 2 W (Cortex-M33) | QEMU `mps2-an505` | Juno, C++ |
+| Arduino UNO R4 WiFi (Cortex-M4) | QEMU `mps2-an386` | Juno, C++, TinyGo |
+| Arduino UNO Q (Cortex-M33) | QEMU `mps2-an505` | Juno, C++, TinyGo, MicroPython |
+| Arduino Portenta H7 (Cortex-M7) | QEMU `mps2-an500` | Juno, C++, MicroPython |
+| Raspberry Pi Pico 2 W (Cortex-M33) | QEMU `mps2-an505` | Juno, C++, TinyGo, MicroPython |
 
 On the ESP32 boards and the UNO R3, each language drives the LED Juno uses on the board. No emulator models the last
 four boards, so their sketches build for the small Arduino platform of Juno's Thumb-2 conformance harness
@@ -79,8 +79,14 @@ pins are kept in memory and the clock counts instructions.
   boards.
 - **C, Rust, TinyGo and MicroPython** run in the targets of `docker/Dockerfile`
   (`BENCHMARK_IMAGE_TEMPLATE`; built locally when unset). The runner scripts in `docker/` are mounted, never baked in.
-- **MicroPython** runs only on the ESP32-CAM: its ESP32-S3 firmware keeps the REPL on native USB, which QEMU does not
-  model.
+- **TinyGo** has a target for every board but the Portenta H7. On the UNO R4 WiFi, UNO Q and Pico 2 W, which no
+  emulator models, the program is built for the QEMU machine with their CPU: `docker/tinygo-mps2` adds that machine's
+  clock, console and in-memory pins to TinyGo.
+- **MicroPython** has no port for the UNO R3 or the UNO R4 WiFi. The ESP32 and ESP32-S3 boards boot the released
+  firmware; on the ESP32-S3 its ADC calibration, which never ends under QEMU, is patched out
+  (`docker/micropython/skip-adc-calibration.py`), and the flash image is 16 MiB on every board. The CoreP4X's firmware
+  is built from source, because the released one refuses the chip revision QEMU emulates. The Portenta H7, UNO Q and
+  Pico 2 W run MicroPython's own QEMU port, with the board and the in-memory `Pin` of `docker/micropython`.
 - **Rust** is paused in the workflow, which has no Rust job for now: on the ESP32-S3 boards the esp-hal program
   prints nothing after the bootloader loads it under QEMU, while it runs on the ESP32-CAM (built with
   `ESP_HAL_CONFIG_MIN_CHIP_REVISION=0`, since QEMU's ESP32 reports chip revision v0.0). `run-benchmarks.sh rust`
@@ -109,8 +115,8 @@ the GPIO frequency is the cost of the call, not of a pin. Run the benchmark on t
 
 The CoreP4X runs on Espressif's QEMU like the other ESP32 boards, but its clock also counts instructions, 8 ns each
 (milliseconds x 125,000): on the host's clock, the interrupt watchdog fires while the second core starts. C
-uses ESP-IDF v5.5.4 there, because QEMU emulates a revision 3 ESP32-P4, which v5.5 does not build for. Rust and TinyGo
-do not run on it here: their images hold no emulator for the ESP32-P4.
+uses ESP-IDF v5.5.4 there, because QEMU emulates a revision 3 ESP32-P4, which v5.5 does not build for. Rust
+does not run on it here: its image holds no emulator for the ESP32-P4.
 
 The UNO Q's emulated core has an empty `yield()`. Juno calls it on every loop pass, and on
 the real board a pass took about 1.4 µs, so do not read the emulated times as the board's.
