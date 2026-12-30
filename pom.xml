@@ -358,25 +358,6 @@
                     <bottom>Copyright &#169; 2026 Juan Antonio Breña Moral. Licensed under the Apache License 2.0.</bottom>
                 </configuration>
             </plugin>
-            <plugin>
-                <groupId>org.cyclonedx</groupId>
-                <artifactId>cyclonedx-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>generate-maven-dependency-sbom</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>makeAggregateBom</goal>
-                        </goals>
-                        <configuration>
-                            <outputFormat>json</outputFormat>
-                            <outputName>maven-dependencies</outputName>
-                            <outputDirectory>${project.build.directory}/cyclonedx</outputDirectory>
-                            <includeBomSerialNumber>false</includeBomSerialNumber>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
         </plugins>
     </build>
 
@@ -598,6 +579,27 @@
             </properties>
             <build>
                 <plugins>
+                    <plugin>
+                        <!-- Only here: makeAggregateBom is an aggregator goal, which Maven runs alone, so in every
+                             module of a parallel build it makes all the others wait. -->
+                        <groupId>org.cyclonedx</groupId>
+                        <artifactId>cyclonedx-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>generate-maven-dependency-sbom</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>makeAggregateBom</goal>
+                                </goals>
+                                <configuration>
+                                    <outputFormat>json</outputFormat>
+                                    <outputName>maven-dependencies</outputName>
+                                    <outputDirectory>${project.build.directory}/cyclonedx</outputDirectory>
+                                    <includeBomSerialNumber>false</includeBomSerialNumber>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
                     <plugin>
                         <!-- Replaces maven-deploy-plugin: deploy collects every module into one bundle and uploads it
                              to the Central Portal with the token stored as server "central" in ~/.m2/settings.xml. -->
