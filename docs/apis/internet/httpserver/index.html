@@ -491,6 +491,13 @@ public certificate that clients trust. A certificate signed by your own CA works
 wipes the key, so the program does not hold it afterwards. On the Portenta H7 the
 <a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/mailbox/server/Mailbox.java"><code>Mailbox</code></a>
 server reads them from the root of the Hat Carrier's microSD card.</p>
+<h3 id="building-the-certificate-into-the-program">Building the certificate into the program</h3>
+<p>Without an SD card, let the Maven plugin put both files into the program:</p>
+<pre><code class="language-bash">./mvnw compile juno:flash -Djuno.main=&lt;class&gt; -Djuno.board=&lt;board&gt; \
+  -Djuno.tls.certificate=server.crt -Djuno.tls.privateKey=server.key
+</code></pre>
+<p>The program opens them with <code>getResourceAsStream(&quot;/juno/tls/server.crt&quot;)</code> and <code>&quot;/juno/tls/server.key&quot;</code>. Whoever can read
+the board's flash can read the key, so make a pair for that board alone, and keep the generated sketch private too.</p>
 <h3 id="testing-the-server">Testing the server</h3>
 <p>Find the board's address on the serial monitor, then call it from a computer that trusts the certificate. Pass
 <code>--cacert</code> the CA's certificate when a CA signed <code>server.crt</code>:</p>
@@ -509,7 +516,7 @@ serve <code>GET /api/status</code> and <code>POST /api/led?state=on|off</code> o
 credentials and the certificate on the SD card. The Cardputer, ESP32-CAM, UNO R4 WiFi and Portenta H7 have the same
 pair or its HTTP half.</li>
 <li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/QHttpsServer.java"><code>QHttpsServer</code></a>
-serves <code>GET /status</code> over HTTPS on the UNO Q, with the certificate on the microSD card of a TFT Touch Shield.</li>
+serves <code>GET /status</code> over HTTPS on the UNO Q, with the certificate built into the program.</li>
 <li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerHeader.java"><code>HttpServerHeader</code></a>
 greets the caller by a request header.</li>
 <li><a href="https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerBacklight.java"><code>HttpServerBacklight</code></a>
