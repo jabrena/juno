@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Test-only stand-in for the board's {@link Wifi}. An access point comes up listening; a join succeeds or fails in the
@@ -12,7 +13,7 @@ import java.util.List;
  */
 final class FakeWifi implements Wifi {
     /** Each attempted join, as {@code ssid|password}, in order. */
-    final List<String> joins = new ArrayList<>();
+    final List<String> joins = new CopyOnWriteArrayList<>();
     /** Whether each join attempt succeeds, consumed in order; an empty queue means the join fails. */
     final Deque<Boolean> joinOutcomes = new ArrayDeque<>();
     /** Runs while a join is under way, before its outcome is known. */
