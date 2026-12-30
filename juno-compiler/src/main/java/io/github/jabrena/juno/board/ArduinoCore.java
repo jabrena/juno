@@ -74,7 +74,7 @@ public enum ArduinoCore {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("atmega328p");
             case RENESAS_UNO -> Optional.of("cortex-m4");
-            case RP2350 -> Optional.of("cortex-m33");
+            case RP2350, ZEPHYR -> Optional.of("cortex-m33");
             case MBED_PORTENTA -> Optional.of("cortex-m7");
             case ESP32, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, ESP32_S3 -> Optional.of("esp32s3");
             case ESP32_CAM -> Optional.of("esp32");
@@ -95,14 +95,15 @@ public enum ArduinoCore {
     /**
      * The floating-point ABI and FPU options clang needs so its object links with the core's own objects: the
      * Renesas core is built for the hard-float Cortex-M4 ABI, the RP2350 core for {@code softfp} with its Cortex-M33
-     * single-precision FPU, the Portenta H7's Mbed core for {@code softfp} with the Cortex-M7's double-precision FPU,
-     * or with two carriers the Cortex-M4's single-precision one. The ESP32-P4 core passes floats in FP registers
-     * ({@code ilp32f}). None elsewhere.
+     * single-precision FPU, the UNO Q's Zephyr core for {@code hard} with the same FPU, the Portenta H7's Mbed core
+     * for {@code softfp} with the Cortex-M7's double-precision FPU, or with two carriers the Cortex-M4's
+     * single-precision one. The ESP32-P4 core passes floats in FP registers ({@code ilp32f}). None elsewhere.
      */
     public List<String> llvmFloatOptions(int carrierCount) {
         return switch (this) {
             case RENESAS_UNO -> List.of("-mfloat-abi=hard", "-mfpu=fpv4-sp-d16");
             case RP2350 -> List.of("-mfloat-abi=softfp", "-mfpu=fpv5-sp-d16");
+            case ZEPHYR -> List.of("-mfloat-abi=hard", "-mfpu=fpv5-sp-d16");
             case MBED_PORTENTA -> List.of("-mfloat-abi=softfp", carrierCount > 1 ? "-mfpu=fpv4-sp-d16" : "-mfpu=fpv5-d16");
             case M5STACK_ESP32_P4 -> List.of("-mabi=ilp32f");
             default -> List.of();
@@ -113,7 +114,7 @@ public enum ArduinoCore {
     public Optional<String> llvmTriple() {
         return switch (this) {
             case CLASSIC_AVR -> Optional.of("avr");
-            case RENESAS_UNO, RP2350, MBED_PORTENTA -> Optional.of("arm-none-eabi");
+            case RENESAS_UNO, RP2350, MBED_PORTENTA, ZEPHYR -> Optional.of("arm-none-eabi");
             case ESP32, ESP32_CAM, M5STACK_ESP32, M5STACK_CHAIN_CAPTAIN, ESP32_S3 -> Optional.of("xtensa-esp-elf");
             case M5STACK_ESP32_P4 -> Optional.of("riscv32-esp-elf");
             default -> Optional.empty();
