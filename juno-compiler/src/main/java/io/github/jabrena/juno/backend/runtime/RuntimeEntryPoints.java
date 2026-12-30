@@ -30,15 +30,16 @@ public final class RuntimeEntryPoints {
 
     /**
      * Where the program's {@code InputStream} calls go: through the registered-stream table when it registers a
-     * board-side stream (an HTTP server's request body, an HTTP client's response body), straight to the socket when that is its only stream, and
-     * otherwise to the SD card's files.
+     * board-side stream (an HTTP server's request body, an HTTP client's response body) or has a stream class of its
+     * own, straight to the socket when that is its only stream, and otherwise to the SD card's files.
      */
     public InputStreamRoute inputStreamRoute(IrProgram program) {
         boolean registersStream = program.methods().stream().anyMatch(method -> method.blocks().stream()
                 .flatMap(block -> block.instructions().stream())
                 .anyMatch(instruction -> instruction instanceof IrInstruction.IntrinsicCall call
                         && (call.intrinsic() == Intrinsic.HTTP_SERVER_REQUEST_STREAM
-                                || call.intrinsic() == Intrinsic.HTTP_RESPONSE_STREAM)));
+                                || call.intrinsic() == Intrinsic.HTTP_RESPONSE_STREAM
+                                || call.intrinsic() == Intrinsic.INPUT_STREAM_IS_OBJECT)));
         registersStream |= program.methods().stream().anyMatch(method -> method.blocks().stream()
                 .flatMap(block -> block.instructions().stream())
                 .anyMatch(instruction -> instruction instanceof IrInstruction.IntrinsicCall call

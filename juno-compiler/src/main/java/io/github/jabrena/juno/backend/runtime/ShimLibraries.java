@@ -293,6 +293,11 @@ public final class ShimLibraries {
         return runtimeSource.load("common/streams.cpp");
     }
 
+    /** The check that tells a program's own {@code InputStream} objects from the board's stream handles. */
+    String programInputStreamHelpers() {
+        return runtimeSource.load("common/program-streams.cpp");
+    }
+
     /**
      * {@code Json.rawText}: a byte range copied into a new arena {@code String} by {@link #runtimeStringHelpers()}'s
      * {@code juno_string_copy}, so it needs those helpers already declared.

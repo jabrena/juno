@@ -267,6 +267,8 @@ public enum Intrinsic {
     SOCKET_OUTPUT_STREAM_INIT,
     /** {@code new InputStream()} from a board-side subclass's constructor: nothing to set up. */
     INPUT_STREAM_INIT,
+    /** Whether an {@code InputStream} is an object, not a runtime handle, in a program with a stream class of its own. */
+    INPUT_STREAM_IS_OBJECT,
     CLASS_GET_RESOURCE_AS_STREAM,
     SOCKET_OUTPUT_STREAM_WRITE_BYTE,
     SOCKET_OUTPUT_STREAM_CLOSE,

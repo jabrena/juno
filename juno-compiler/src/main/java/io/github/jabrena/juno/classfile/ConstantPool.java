@@ -2,6 +2,15 @@ package io.github.jabrena.juno.classfile;
 
 import io.github.jabrena.juno.CompileException;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 public final class ConstantPool {
     public record ClassEntry(int nameIndex) {
     }
@@ -25,9 +34,55 @@ public final class ConstantPool {
     }
 
     private final Object[] entries;
+    /** The entries {@link #withMethods} appended, which no instruction of the class file names. */
+    private final Map<MethodRef, Integer> addedMethods;
 
     ConstantPool(Object[] entries) {
+        this(entries, Map.of());
+    }
+
+    private ConstantPool(Object[] entries, Map<MethodRef, Integer> addedMethods) {
         this.entries = entries;
+        this.addedMethods = addedMethods;
+    }
+
+    /** This pool with a reference to each of {@code methods} appended; every existing index keeps its entry. */
+    public ConstantPool withMethods(Collection<MethodRef> methods) {
+        Set<MethodRef> missing = new LinkedHashSet<>(methods);
+        missing.removeAll(addedMethods.keySet());
+        if (missing.isEmpty()) {
+            return this;
+        }
+        List<Object> extended = new ArrayList<>(Arrays.asList(entries));
+        Map<MethodRef, Integer> added = new LinkedHashMap<>(addedMethods);
+        for (MethodRef method : missing) {
+            int first = extended.size();
+            extended.add(method.owner());
+            extended.add(new ClassEntry(first));
+            extended.add(method.name());
+            extended.add(method.descriptor());
+            extended.add(new NameAndTypeEntry(first + 2, first + 3));
+            extended.add(new RefEntry(first + 1, first + 4));
+            added.put(method, first + 5);
+        }
+        return new ConstantPool(extended.toArray(), Map.copyOf(added));
+    }
+
+    /** The index of each method {@link #withMethods} appended. */
+    public Map<MethodRef, Integer> addedMethods() {
+        return addedMethods;
+    }
+
+    /** Every method the class file refers to, in constant pool order. */
+    public List<MethodRef> methodRefs() {
+        List<MethodRef> methods = new ArrayList<>();
+        for (int index = 1; index < entries.length; index++) {
+            if (entries[index] instanceof RefEntry ref && entry(ref.nameAndTypeIndex()) instanceof NameAndTypeEntry type
+                    && utf8(type.descriptorIndex()).startsWith("(")) {
+                methods.add(methodRef(index));
+            }
+        }
+        return methods;
     }
 
     public String utf8(int index) {

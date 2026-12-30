@@ -86,6 +86,8 @@ public enum ShimFeature {
     SOCKET,
     /** Board-side {@code InputStream}s, such as an HTTP server's request body: {@code common/streams.cpp}. */
     INPUT_STREAMS,
+    /** Telling a program's own {@code InputStream} objects from runtime handles: {@code common/program-streams.cpp}. */
+    PROGRAM_INPUT_STREAMS,
     SD,
     /** {@code java.io.RandomAccessFile} over the SD open-file table; raises JDK exceptions, so it needs {@link #EXCEPTIONS}. */
     RANDOM_ACCESS_FILE,

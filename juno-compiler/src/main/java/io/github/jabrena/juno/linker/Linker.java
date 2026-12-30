@@ -67,6 +67,8 @@ public final class Linker {
 
     private final InvokeDynamicSupport invokeDynamicSupport = new InvokeDynamicSupport();
 
+    private final ProgramInputStreamSupport programInputStreamSupport = new ProgramInputStreamSupport();
+
     private final HttpLinkScan httpLinkScan = new HttpLinkScan();
     private final HttpQueryFolding httpQueryFolding = new HttpQueryFolding();
 
@@ -83,6 +85,17 @@ public final class Linker {
      * would make the build depend on declaration order.
      */
     public Program link(Map<String, JavaClass> classes, String mainClassName, Optional<String> requestedBoardId) {
+        Map<String, JavaClass> prepared = programInputStreamSupport.withProgramStreams(classes);
+        Program program = linkPrepared(prepared, mainClassName, requestedBoardId);
+        // Only what is reachable shows whether the program creates a stream of its own: if it does, link it again with
+        // its InputStream calls able to reach that stream's methods.
+        return programInputStreamSupport.createsProgramStream(program)
+                ? linkPrepared(programInputStreamSupport.withBridgedCalls(prepared), mainClassName, requestedBoardId)
+                : program;
+    }
+
+    private Program linkPrepared(Map<String, JavaClass> classes, String mainClassName,
+            Optional<String> requestedBoardId) {
         String internalName = mainClassName.replace('.', '/');
         JavaClass mainClass = classes.get(internalName);
         if (mainClass == null) {
@@ -185,7 +198,7 @@ public final class Linker {
         }
         validateMethod(method, entryPoint, classes.keySet(), owner);
         BoardQueryFolding boardQueryFolding = new BoardQueryFolding(classes, decoder);
-        List<Instruction> decoded = decoder.decode(method);
+        List<Instruction> decoded = programInputStreamSupport.redirect(decoder.decode(method), owner);
         JavaMethod linkedMethod = new RecordPatternHandlers(classes).strip(method, decoded, owner);
         boolean handlersDropped = linkedMethod.exceptionHandlers().size() != method.exceptionHandlers().size();
         BoardQueryFolding.Folded folded = httpQueryFolding.foldAfter(
@@ -339,7 +352,7 @@ public final class Linker {
                 && descriptor.returnsVoid();
         boolean generatedRecordEquals = owner.isRecord() && method.name().equals("equals")
                 && method.descriptor().equals("(Ljava/lang/Object;)Z");
-        if (!conventionalMain && !generatedRecordEquals
+        if (!conventionalMain && !generatedRecordEquals && !programInputStreamSupport.isBridge(method.reference())
                 && !BoardJdkClasses.acceptsMethod(owner, descriptor, referenceClassNames)
                 && !throwableTypes.acceptsDescriptor(descriptor, referenceClassNames)
                 && !ClojureSupport.acceptsFunctionDescriptor(owner.superClassName(), descriptor)

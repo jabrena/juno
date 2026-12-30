@@ -816,6 +816,8 @@ public final class IntrinsicLowering {
                 List.of(literal(0)), ShimFeature.INPUT_STREAMS);
         shim(Intrinsic.INPUT_STREAM_INIT, "juno_input_stream_init", Result.NONE, List.of(RECEIVER),
                 ShimFeature.INPUT_STREAMS);
+        shim(Intrinsic.INPUT_STREAM_IS_OBJECT, "juno_input_stream_is_object", Result.WORD, List.of(arg(0)),
+                ShimFeature.INPUT_STREAMS, ShimFeature.PROGRAM_INPUT_STREAMS);
         if (inputStreamRoute == InputStreamRoute.STREAMS) {
             shim(Intrinsic.SD_FILE_AVAILABLE, "juno_input_stream_available", Result.WORD, List.of(RECEIVER),
                     ShimFeature.INPUT_STREAMS);
