@@ -132,7 +132,7 @@ RUN git clone --depth 1 --branch "${MICROPYTHON_VERSION}" https://github.com/mic
     && cd /micropython/ports/esp32 \
     && sed -i 's/^CONFIG_FLASHMODE_QIO=y$/CONFIG_FLASHMODE_DIO=y/' boards/sdkconfig.p4 \
     && grep -q '^CONFIG_FLASHMODE_DIO=y$' boards/sdkconfig.p4 \
-    && export IDF_PATH="${IDF_P4_PATH}" IDF_TOOLS_PATH="${IDF_P4_TOOLS_PATH}" \
+    && export IDF_PATH="${IDF_P4_PATH}" IDF_PATH_FORCE=1 IDF_TOOLS_PATH="${IDF_P4_TOOLS_PATH}" \
     && . "${IDF_P4_PATH}/export.sh" \
     && make -C /micropython/mpy-cross \
     && make BOARD=ESP32_GENERIC_P4 submodules \
