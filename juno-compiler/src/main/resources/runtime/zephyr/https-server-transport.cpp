@@ -2,6 +2,7 @@
 // HttpsServer on the UNO Q. The listener on Linux only carries bytes, so the TLS session runs here on the MCU, with the
 // BearSSL library (JunoBearSSL) that the Maven plugin hands to arduino-cli, over the accepted bridge connection.
 #include <bearssl.h>
+#include <stdio.h>
 
 static constexpr unsigned long JUNO_HTTPS_HANDSHAKE_MILLIS = 10000;
 // A client that sends nothing for this long during its handshake is dropped: the others wait behind it.

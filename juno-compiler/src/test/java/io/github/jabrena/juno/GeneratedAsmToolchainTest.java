@@ -1856,7 +1856,8 @@ class GeneratedAsmToolchainTest {
         Files.writeString(shim, result.runtimeShim());
 
         // Then
-        assertThat(result.runtimeShim()).contains("#include <bearssl.h>", "juno_http_server_begin_tls_with_backlog(");
+        assertThat(result.runtimeShim()).contains("#include <bearssl.h>", "#include <stdio.h>",
+                "juno_http_server_begin_tls_with_backlog(");
         syntaxCheckCpp(compiler, shim);
     }
 
