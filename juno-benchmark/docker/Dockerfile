@@ -125,6 +125,10 @@ ENV PATH=/opt/qemu/bin:$PATH
 # ESP32-S3 under QEMU). The CoreP4X's is built from source: the released one refuses the chip revision QEMU emulates. The
 # Cortex-M boards run MicroPython's own QEMU port, with a board for the Cortex-M33 and a Pin class (micropython/).
 FROM c-idf AS micropython-p4
+# ESP-IDF needs neither: make drives MicroPython's ports, and gcc builds mpy-cross, which runs on the host.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc libc6-dev make \
+    && rm -rf /var/lib/apt/lists/*
 ARG MICROPYTHON_VERSION=v1.29.0
 COPY micropython/emulator /emulator
 # DIO flash: QEMU does not take the QIO commands of this chip's bootloader.
