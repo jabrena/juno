@@ -1,6 +1,7 @@
 package io.github.jabrena.juno.language;
 
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
@@ -20,8 +21,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * keep one in); that cost, the collections it causes included, is the same for both backends. The operands come from an array seeded from an analog read, and every result feeds the
  * printed checksum, so an optimizing code generator can neither fold a loop at compile time nor drop it.
  */
-@Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
-        M5StackCoreP4xBoard.class})
+@Board({ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class,
+        M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
 public final class ObjectModelBenchmark {
     private static final int RUNS = 5;
     private static final int ITERATIONS = 20_000;
