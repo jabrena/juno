@@ -24,9 +24,9 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
 - **External toolchain:** Arduino CLI with the `arduino:renesas_uno` (UNO R4 WiFi), `arduino:mbed_portenta`
   (Portenta H7), `arduino:zephyr` (UNO Q, linked with `link_mode=static`) and the other boards' cores, used to actually compile/upload generated sketches to real hardware; not a Maven dependency.
   The experimental LLVM backend uses installed binaries for local development, never Docker: Espressif's `esp-clang`
-  is the toolchain for the ESP32 boards, Xtensa and RISC-V (CoreP4X), while UNO R4 and Portenta H7 require a separate installed ARM-capable
+  is the toolchain for the ESP32 boards, Xtensa and RISC-V (CoreP4X), while UNO R4, UNO Q and Portenta H7 require a separate installed ARM-capable
   clang (upstream LLVM 22.1.4) selected with `-Djuno.llvm.home=<llvm-home>` (target `arm-none-eabi`; CPU `cortex-m4`
-  for the UNO R4, `cortex-m7` for the Portenta H7, or `cortex-m4` for its two-carrier code, which the M4 also runs).
+  for the UNO R4, `cortex-m33` for the UNO Q, `cortex-m7` for the Portenta H7, or `cortex-m4` for its two-carrier code, which the M4 also runs).
   An LLVM binary supporting Xtensa does not automatically support ARM.
 
 ## File structure
@@ -144,7 +144,8 @@ java -cp juno-ai/juno-lm/target/classes io.github.jabrena.juno.lm.cli.JlmBuilder
 
 # Generate an example with the experimental LLVM backend (UNO R4 WiFi). It needs an installed ARM-capable clang;
 # the backend adds the Renesas core ABI flags (-mfloat-abi=hard -mfpu=fpv4-sp-d16) for arm-none-eabi automatically.
-# With JUNO_RENESAS_LLVM_HOME set, LlvmBackendTest also runs its UNO R4 and Portenta H7 real-toolchain cases.
+# The UNO Q takes the same clang with -Djuno.board=arduino-uno-q (Zephyr core: -mfloat-abi=hard -mfpu=fpv5-sp-d16).
+# With JUNO_RENESAS_LLVM_HOME set, LlvmBackendTest also runs its UNO R4, UNO Q and Portenta H7 real-toolchain cases.
 ./mvnw -f juno-examples/pom.xml compile juno:compile \
   -Djuno.main=io.github.jabrena.juno.api.hardware.gpio.Blink \
   -Djuno.board=arduino-uno-r4-wifi -Djuno.backend=llvm -Djuno.llvm.home=<arm-clang>
