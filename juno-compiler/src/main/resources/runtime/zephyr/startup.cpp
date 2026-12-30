@@ -10,6 +10,7 @@ static constexpr uint32_t JUNO_KEPT_LISTENER = 0u;
 static constexpr uint32_t JUNO_KEPT_UDP = 1u;
 static constexpr uint32_t JUNO_KEPT_SNTP = 2u;
 static constexpr uint32_t JUNO_KEPT_SLOTS = 3u;
+static constexpr uint32_t JUNO_BRIDGE_MESSAGE_BYTES = 256u;
 static constexpr uint32_t JUNO_KEPT_MARK = 0x4A550000u;  // "JU", above the 16-bit number
 
 static volatile uint32_t& juno_bridge_kept(uint32_t slot) {
@@ -37,8 +38,9 @@ static void juno_bridge_close_old_sockets() {
     if (!closing) {
       closing = true;
       ARDUINO_ROUTER_SERIAL.begin(115200);
-      // Text first, as the bridge's own greeting does: it ends a message the old program may have left half sent.
-      ARDUINO_ROUTER_SERIAL.print("Juno closes its old sockets");
+      // Text first, as the bridge's own greeting does: it ends a message the old program may have left half sent. As
+      // long as the bridge's longest message, or the rest of that one would take in the requests below as well.
+      for (uint32_t sent = 0u; sent < JUNO_BRIDGE_MESSAGE_BYTES; sent++) ARDUINO_ROUTER_SERIAL.print(" ");
     }
     // A MessagePack-RPC request: [0, slot, method, [number]].
     const char* method = slot == JUNO_KEPT_LISTENER ? "tcp/closeListener" : "udp/close";

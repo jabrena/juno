@@ -11,6 +11,9 @@ struct k_thread {
 struct k_sem {
   int unused;
 };
+struct k_mutex {
+  int unused;
+};
 struct k_timeout_t {
   int64_t ticks;
 };
@@ -41,6 +44,9 @@ inline void k_thread_abort(struct k_thread*) {}
 inline int k_sem_init(struct k_sem*, unsigned int, unsigned int) { return 0; }
 inline void k_sem_give(struct k_sem*) {}
 inline int k_sem_take(struct k_sem*, k_timeout_t) { return 0; }
+inline int k_mutex_init(struct k_mutex*) { return 0; }
+inline int k_mutex_lock(struct k_mutex*, k_timeout_t) { return 0; }
+inline int k_mutex_unlock(struct k_mutex*) { return 0; }
 inline void k_timer_init(struct k_timer*, k_timer_expiry_t, k_timer_stop_t) {}
 inline void k_timer_start(struct k_timer*, k_timeout_t, k_timeout_t) {}
 inline k_tid_t k_current_get() { return nullptr; }
