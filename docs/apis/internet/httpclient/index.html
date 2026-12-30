@@ -325,7 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <p>A Juno program sends HTTP and HTTPS requests with the JDK's own client, <code>java.net.http.HttpClient</code>, once the board is
 connected to Wi-Fi. The program is written and compiled against the JDK. On the board, Juno runs its own implementation
 of the same classes, which fits in the board's memory.</p>
-<p><code>java.net.http</code> runs on the UNO R4 WiFi, Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, Raspberry Pi Pico 2 W and
+<p><code>java.net.http</code> runs on the UNO R4 WiFi, UNO Q, Nano ESP32, AI Thinker ESP32-CAM, M5Stack Cardputer, Raspberry Pi Pico 2 W and
 Portenta H7, and on the M5Stack CoreP4X with its Stamp-AddOn C6. The UNO R4 WiFi is the smallest board that can run it, so the compiler rejects it on the UNO R3.</p>
 <h2 id="making-a-get-request">Making a GET request</h2>
 <pre><code class="language-java">HttpClient client = HttpClient.newHttpClient();
@@ -607,6 +607,12 @@ host name against the board's trusted root certificates. A certificate that fail
 <td>Yes, after the first HTTPS connection sets the clock over SNTP.</td>
 </tr>
 <tr>
+<td>UNO Q</td>
+<td>The root certificates of the board's Linux side, which also runs the TLS.</td>
+<td>Supported.</td>
+<td>Yes, with the Linux clock.</td>
+</tr>
+<tr>
 <td>Portenta H7</td>
 <td>Juno's root bundle, through Mbed TLS.</td>
 <td>Not supported.</td>
@@ -638,8 +644,8 @@ boards that support their own trust anchors.</p>
   | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der \
   | openssl dgst -sha256 -binary | base64
 </code></pre>
-<p>SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W and
-other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
+<p>SPKI pinning is supported by the Nano ESP32, ESP32-CAM, M5Stack Cardputer and Portenta H7 runtimes. The Pico 2 W, UNO Q
+and other runtimes fail closed when pins are configured because their TLS library does not expose the peer certificate in a
 form Juno can inspect. See <code>HttpsSpkiPinning</code> for a complete example; the pins must be provisioned for the endpoint
 before deploying it.</p>
 <h3 id="trusting-your-own-certificate">Trusting your own certificate</h3>

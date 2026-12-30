@@ -8,6 +8,14 @@
 #define O_WRITE 2
 #define O_CREAT 8
 #define O_APPEND 16
+#define SHARED_SPI 0
+#define USER_SPI_BEGIN 2
+#define SD_SCK_MHZ(mhz) (mhz)
+
+struct SdSpiConfig {
+  template <typename Bus>
+  SdSpiConfig(int32_t, int, int, Bus*) {}
+};
 
 class File32 {
 public:
@@ -41,6 +49,7 @@ public:
 class SdFat32 {
 public:
   bool begin(int32_t) { return true; }
+  bool begin(SdSpiConfig) { return true; }
   bool exists(const char*) { return true; }
   bool mkdir(const char*, bool) { return true; }
   File32 open(const char*, int) { return File32(); }

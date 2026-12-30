@@ -491,23 +491,67 @@ class CoreRuntimeTest {
         assertThat(zephyr).contains("JUNO_THREAD_STACK_BYTES = 1536u");
     }
 
-    static Stream<Consumer<CoreRuntime>> networkFeatures() {
-        return Stream.of(runtime -> runtime.wifiIncludes(true), CoreRuntime::wifiHelpers,
-                CoreRuntime::httpServerTransport, CoreRuntime::udpDeclaration, CoreRuntime::httpsInclude,
-                CoreRuntime::httpsHelpers, CoreRuntime::httpsClientDeclaration);
-    }
-
-    @ParameterizedTest
-    @MethodSource("networkFeatures")
-    @DisplayName("The Zephyr core generates no network code, which the linker rejects first")
-    void shouldGenerateNoNetworkCodeOnZephyr(Consumer<CoreRuntime> use) {
+    @Test
+    @DisplayName("The Zephyr core connects web clients on threads of their own, since the router answers only at the end")
+    void shouldConnectWebClientsOnThreadsOfTheirOwnOnZephyr() {
         // Given
         CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
 
         // When & Then
-        assertThatThrownBy(() -> use.accept(runtime))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("The Zephyr core has no network support");
+        assertThat(runtime.httpClientHelpers())
+                .contains("class JunoTcpClient", "K_THREAD_STACK_ARRAY_DEFINE(juno_bridge_connector_stacks",
+                        "\"tcp/connect\"", "\"tcp/connectSSL\"",
+                        "using " + runtime.httpClientType() + " = JunoBridgeWebClient<false>;");
+        assertThat(runtime.httpsClientDeclaration()).isEqualTo("JunoBridgeHttpsClient client;");
+        assertThat(runtime.httpsInclude() + runtime.httpsHelpers()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("The Zephyr core hands the program's certificates to Linux and refuses key pins it cannot check")
+    void shouldGiveLinuxTheCertificatesOfTheProgramOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.httpsTrustHelpers())
+                .contains("juno_runtime_trusted_ca = reinterpret_cast<const char*>(certificate)")
+                .containsPattern("juno_http_set_spki_pins\\([^)]*\\) \\{\\s*return 0;");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core accepts HTTP clients on its own thread, and only once a connection is queued")
+    void shouldAcceptHttpClientsOnAThreadOfItsOwnOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.httpServerTransport())
+                .contains("class JunoTcpClient", "K_THREAD_STACK_DEFINE(juno_http_acceptor_stack", "tcp/accept",
+                        "bool hasClient() const", "juno_bridge_remember(JUNO_KEPT_LISTENER, listener)", "if (!ownQueued && !queueOwn())");
+    }
+
+    @Test
+    @DisplayName("The Zephyr core's UDP sockets remember their numbers, each in its own slot, for the next program")
+    void shouldRememberTheUdpSocketsOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.udpDeclaration())
+                .contains("juno_bridge_remember(slot, socket)", "static JunoBridgeUdp juno_udp(JUNO_KEPT_UDP);");
+        assertThat(runtime.sntpUdpDeclaration()).contains("static JunoBridgeUdp juno_sntp_udp(JUNO_KEPT_SNTP);");
+    }
+
+    @Test
+    @DisplayName("Every Zephyr program closes the listener a restart left in Linux before Serial starts the bridge")
+    void shouldCloseTheListenerLeftByTheProgramBeforeOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.yieldFunction())
+                .contains("void initVariant(void) {\n  juno_bridge_close_old_sockets();", "tcp/closeListener", "udp/close",
+                        "ARDUINO_ROUTER_SERIAL");
     }
 
     @Test

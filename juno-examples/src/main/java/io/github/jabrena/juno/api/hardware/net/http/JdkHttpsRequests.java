@@ -3,12 +3,14 @@ package io.github.jabrena.juno.api.hardware.net.http;
 import io.github.jabrena.juno.annotations.AiThinkerEsp32CamBoard;
 import io.github.jabrena.juno.annotations.ArduinoNanoEsp32Board;
 import io.github.jabrena.juno.annotations.ArduinoPortentaH7Board;
+import io.github.jabrena.juno.annotations.ArduinoUnoQBoard;
 import io.github.jabrena.juno.annotations.ArduinoUnoR4WiFiBoard;
 import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.annotations.LilygoTDisplayS3Board;
 import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.annotations.M5StackChainCaptainBoard;
 import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
+import io.github.jabrena.juno.hardware.BoardModel;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
@@ -35,7 +37,7 @@ import java.time.Duration;
  * Expected: {@code status=200} for all three; a 302 for {@code REDIRECT} would mean it was not followed.
  */
 @Board({
-    ArduinoUnoR4WiFiBoard.class,
+    ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class,
     ArduinoNanoEsp32Board.class,
     AiThinkerEsp32CamBoard.class,
     M5StackCardputerBoard.class,
@@ -100,7 +102,12 @@ public final class JdkHttpsRequests {
     }
 
     private static boolean connectWifi() {
-        WIFI.begin(MCU.getSecretStore().getString("wifi.ssid"), MCU.getSecretStore().getString("wifi.password"));
+        if (MCU.getBoardModel() == BoardModel.UNO_Q) {
+            // Its Linux side has joined the network already, and keeps the credentials.
+            WIFI.begin("", "");
+        } else {
+            WIFI.begin(MCU.getSecretStore().getString("wifi.ssid"), MCU.getSecretStore().getString("wifi.password"));
+        }
         int attempts = 0;
         while (WIFI.status() != Wifi.STATUS_CONNECTED && attempts < MAX_CONNECTION_ATTEMPTS) {
             Delay.millis(1000);

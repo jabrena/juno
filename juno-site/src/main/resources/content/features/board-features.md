@@ -18,11 +18,11 @@ language itself, see the [Java subset](../java-subset) page.
 | Primitive arrays in external memory (`ExternalMemory.newShortArray` and friends) | ✓ | ✓ | ✓ | — | — | — | — | — | — |
 | Double-precision `Math` functions | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | — |
 | Threads, `synchronized`, locks, `StructuredTaskScope`, `ScopedValue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| Wi-Fi station | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | — | ✓ | — |
+| Wi-Fi station | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | Linux side | ✓ | — |
 | Wi-Fi access point | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | ✓ | — |
-| HTTP client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | — | ✓ | — |
-| HTTPS client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | — | ✓ | — |
-| HTTP server | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | — | ✓ | — |
+| HTTP client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| HTTPS client | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| HTTP server | ✓ | ✓ | Add-on | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | HTTPS server | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | — | — |
 | Onboard microSD (`MCU.getSdCard()`) | — | — | ✓ | ✓ | ✓ | — | — | — | — |
 | Email over TLS (`Smtp.sendTls`, `Pop3Client`) | ✓ | ✓ | Add-on | ✓ | — | ✓ | — | ✓ | — |
@@ -54,8 +54,8 @@ best-effort identities, never for secrets, tokens or authentication values.
 The UNO R4 WiFi serves HTTP but not HTTPS: its ESP32-S3 coprocessor's firmware offers TLS only to clients, and the
 RA4M1 has no room for a software TLS server.
 
-The UNO Q has no network features yet: its Wi-Fi and Bluetooth belong to the board's Linux side, which Juno does not reach
-for now. It also has no secret store, USB HID or watchdog support.
+**Linux side** means the board's Linux processor joins the Wi-Fi network and Juno uses its connection: see the
+[UNO Q page](../../boards/arduino/arduino-uno-q#network). The UNO Q has no secret store, USB HID or watchdog support.
 
 The compiler checks this table for you: a program that uses an API its target board does not support fails with a
 `CompileException` naming the board and the missing capability. Some cells are compiled support that has not yet been run
@@ -114,7 +114,7 @@ mocks.
 | `getClock()` | `Clock` | Every board |
 | `getBoardModel()` | `BoardModel` | Every board |
 | `getBoardMemory()` | `BoardMemory` | Every board |
-| `getWifi()` | `Wifi` | Every board except UNO R3, UNO Q and M5Stack CoreP4X, which gets it from `StampAddOnC6` |
+| `getWifi()` | `Wifi` | Every board except UNO R3 and M5Stack CoreP4X, which gets it from `StampAddOnC6` |
 | `getBluetoothLe()` | `BluetoothLe` | Every board except UNO R3, UNO Q and M5Stack CoreP4X, which only scans, through `StampAddOnC6` |
 | `getMouse()` | `Mouse` | Portenta H7, Nano ESP32, M5Stack Cardputer, Raspberry Pi Pico 2 W and UNO R4 WiFi |
 | `getBluetoothKeyboard()` | `BluetoothKeyboard` | Nano ESP32, M5Stack Cardputer, AI Thinker ESP32-CAM and LILYGO T-Display-S3 |

@@ -8,8 +8,9 @@ The UNO Q combines two processors on one UNO-form-factor board. A Qualcomm Drago
 STM32U585 runs Arduino sketches under Zephyr for real-time I/O. Juno compiles for the STM32 with its Thumb-2 backend; it
 does not run programs on the Linux processor. The `MCU` facade is the entry point for the board's peripherals.
 
-Support for this board is being brought back in stages. The language, threads and local hardware work today. Networking
-does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno does not reach them for now.
+Support for this board is being brought back in stages. The language, threads, local hardware, TCP and UDP
+sockets, the HTTP server and the HTTP and HTTPS client work today. The network belongs to the Linux side, and Juno reaches it
+through Arduino's router. The HTTPS server, email and Bluetooth LE are not back yet.
 [Issue #703](https://github.com/jabrena/juno/issues/703) tracks the remaining work.
 
 <img src="../../../images/boards/arduino-uno-q.png" alt="Arduino UNO Q" width="280">
@@ -42,7 +43,12 @@ does not yet: the board's Wi-Fi and Bluetooth belong to the Linux side, and Juno
 | `BigInteger`, `BigDecimal`, `MathContext`, JSON | ✓ | | The build |
 | `SdCard` | ✓ | On a shield's microSD slot. | The board |
 | TFT Touch Shield | ✓ | Draws through Zephyr's raw GPIO port API; touch works too. | The board |
-| Wi-Fi, `java.net.http`, HTTP server, UDP, email | — | Planned, through the Linux side. | |
+| TCP sockets | ✓ | `java.net.Socket`, through the Linux side. See [`QSocketEcho`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/QSocketEcho.java). | The board |
+| HTTP server | ✓ | One connection at a time, through the Linux side. See [`HttpServerStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/HttpServerStatus.java). | The board |
+| HTTP client | ✓ | `java.net.http`, through the Linux side. See [`JdkHttpRequests`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpRequests.java). | The board |
+| HTTPS client | ✓ | Linux does the TLS and checks the certificate. See [`JdkHttpsCertificates`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/http/JdkHttpsCertificates.java). | The board |
+| UDP, internet time | ✓ | `java.net.DatagramSocket` and `LocalDateTime.now()`, through the Linux side. See [`QSocketDatagramEcho`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/socket/QSocketDatagramEcho.java). | The board |
+| HTTPS server, email | — | Planned, through the Linux side. | |
 | Bluetooth LE | — | Planned, through the Linux side. | |
 | `SecretStore` | — | The board has no store Juno can use. | |
 | USB HID mouse | — | The Zephyr core has no `HID.h`. | |
@@ -75,6 +81,48 @@ for (int column = 0; column < display.width(); column++) {
 }
 ```
 
+## Network
+
+Linux joins the Wi-Fi network and keeps its password, so a Juno program needs neither. Join once, from a computer with the
+board on USB, using the `adb` that the Zephyr core installs:
+
+```bash
+adb shell "nmcli device wifi connect '<WIFI_SSID>' password '<PASSWORD>'"
+adb shell 'ip -4 -br addr show wlan0'   # the board's address
+```
+
+- `MCU.getWifi().begin("", "")` starts the bridge to Linux; its arguments are not used. `status()` then reports a
+  connection as soon as the bridge runs: the router does not say whether Linux is online, so opening a socket is the
+  real check, as [`QWifiStatus`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/api/hardware/net/wifi/QWifiStatus.java) does.
+- `localIP`, `gatewayIP` and `macAddress` return zeros, and a scan fails, because only Linux knows them.
+- An answer from the HTTP server takes about 50 ms on an open connection. Every exchange crosses a 115200 baud serial
+  link inside the board, so large bodies are slow.
+- For HTTPS, Linux does the handshake and checks the certificate chain, host name and dates against its own root
+  certificates. A program can [trust its own certificate](../../apis/internet/httpclient#trusting-your-own-certificate)
+  instead. SPKI pins are refused, because Linux does not show Juno the server's key.
+- A request waits at most 15 seconds for its connection, even when its timeout is longer. Bodies arrive at about 7 KB
+  per second.
+- The router does one thing at a time for the board since version 0.7.0. While Linux tries to reach a host that does not
+  answer, up to about two minutes, every other request and `Serial` wait too, even after the request itself has timed
+  out. A host that refuses the connection answers at once.
+- To see new clients without that wait, the HTTP server connects to its own port several times a second. A new
+  connection is answered in about 180 ms.
+- Linux delivers a broadcast to the board's own socket too, so a program that answers broadcasts must not send its own to
+  the port it listens on.
+- If a program restarts, Juno closes the listener and the UDP sockets that the one before left in Linux.
+
+To try a socket, set `PEER` in `QSocketEcho` to your computer's address and start this echo server on the computer before
+you upload. It serves one connection:
+
+```bash
+python3 -c 'import socket
+s=socket.create_server(("",7007)); c,_=s.accept()
+while d:=c.recv(64): c.sendall(d)'
+```
+
+The program prints `tcp exchange match=1` every five seconds. If it stays at `connecting to the echo server`, the
+computer's firewall is dropping the connection or the address is wrong.
+
 ## Build and run
 
 Install the Zephyr core and the `Arduino_RouterBridge` library once. Every UNO Q program needs both, even one that uses
@@ -82,7 +130,19 @@ no network. Juno is checked with version 1.1.0 of the core:
 
 ```bash
 arduino-cli core install arduino:zephyr@1.1.0
-arduino-cli lib install Arduino_RouterBridge
+arduino-cli lib install Arduino_RouterBridge Arduino_RPClite
+```
+
+`Arduino_RPClite`, which the bridge uses, must be 0.4.0 or later. An older one stops for good, with `Serial`, if Linux
+answers a request that the program before had made.
+
+A program that uses the network also needs version 0.8.0 or later of the router on the Linux side; Juno is checked with
+0.11.0. Older versions have no UDP, and a long certificate error stops them. Update the board's Arduino packages, which also
+removes unused App Lab containers and images, and check the version:
+
+```bash
+adb shell -t 'arduino-app-cli system update --only-arduino --yes'
+adb shell 'dpkg -l arduino-router'
 ```
 
 Then compile and upload an example:

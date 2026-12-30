@@ -2,6 +2,7 @@ package io.github.jabrena.juno.api.hardware.net.http;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import io.github.jabrena.juno.hardware.BoardModel;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.memory.BoardMemory;
 import io.github.jabrena.juno.hardware.net.Wifi;
@@ -115,7 +116,12 @@ public final class HttpServerStatus {
 
     private void connectWifi() {
         Serial.println("Starting WiFi");
-        WIFI.begin(MCU.getSecretStore().getString("wifi.ssid"), MCU.getSecretStore().getString("wifi.password"));
+        if (MCU.getBoardModel() == BoardModel.UNO_Q) {
+            // Its Linux side has joined the network already, and keeps the credentials.
+            WIFI.begin("", "");
+        } else {
+            WIFI.begin(MCU.getSecretStore().getString("wifi.ssid"), MCU.getSecretStore().getString("wifi.password"));
+        }
         while (WIFI.status() != Wifi.STATUS_CONNECTED) {
             Delay.millis(500);
         }
@@ -123,6 +129,10 @@ public final class HttpServerStatus {
     }
 
     private void printLocalIP() {
+        if (MCU.getBoardModel() == BoardModel.UNO_Q) {
+            Serial.println("IP: the one of the board's Linux side");
+            return;
+        }
         int[] ip = new int[4];
         WIFI.localIP(ip);
         Serial.print("IP: ");
