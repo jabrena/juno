@@ -30,7 +30,7 @@ layout: page
     <tbody>
       {#for item in cdi:inventory.items}
       <tr role="row" data-type="{item.type}" data-family="{item.family}" data-connection="{item.connection}" data-related="{#for c in item.related}{c} {/for}">
-        <td role="cell" class="juno-inv-item">{#if item.path}<a href="{site.url(item.path)}">{item.name}</a>{#else}<strong>{item.name}</strong>{/if}<span class="juno-inv-what">{item.what}</span></td>
+        <td role="cell" class="juno-inv-item">{#if item.path}<a href="{site.url(item.path.pagePath)}{item.path.pageSection}">{item.name}</a>{#else}<strong>{item.name}</strong>{/if}<span class="juno-inv-what">{item.what}</span></td>
         <td role="cell" class="juno-inv-tag">{item.type}</td>
         <td role="cell" class="juno-inv-tag">{item.family}</td>
         <td role="cell" class="juno-inv-tag">{item.connection}</td>

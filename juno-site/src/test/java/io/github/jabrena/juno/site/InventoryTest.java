@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Keeps {@code data/inventory.yml} in step with juno-api and with the site's own pages. */
@@ -57,6 +58,18 @@ class InventoryTest {
                     .extract().asString();
             if (parts.length > 1) {
                 assertTrue(page.contains("id=\"" + parts[1] + "\""), "no such section: " + path);
+            }
+        }
+    }
+
+    @Test
+    void linksToASectionKeepTheirFragment() throws IOException {
+        String inventory = RestAssured.given().when().get("/inventory/").then().statusCode(200).extract().asString();
+
+        assertFalse(inventory.contains("%23"), "a section's # was encoded into the page's address");
+        for (String path : values("path")) {
+            if (path.contains("#")) {
+                assertTrue(inventory.contains(path + "\""), "no link to " + path);
             }
         }
     }
