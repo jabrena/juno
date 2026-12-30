@@ -551,8 +551,19 @@ class CoreRuntimeTest {
 
         // When & Then
         assertThat(runtime.udpDeclaration())
-                .contains("juno_bridge_remember(slot, socket)", "static JunoBridgeUdp juno_udp(JUNO_KEPT_UDP);");
+                .contains("juno_bridge_remember(slot, socket)", "static JunoBackgroundUdp juno_udp(JUNO_KEPT_UDP);");
         assertThat(runtime.sntpUdpDeclaration()).contains("static JunoBridgeUdp juno_sntp_udp(JUNO_KEPT_SNTP);");
+    }
+
+    @Test
+    @DisplayName("On the Zephyr core a thread of its own carries a program's datagrams, but not SNTP's")
+    void shouldCarryDatagramsOnAThreadOnZephyr() {
+        // Given
+        CoreRuntime runtime = coreRuntimes.of(ArduinoCore.ZEPHYR);
+
+        // When & Then
+        assertThat(runtime.udpDeclaration()).contains("K_THREAD_STACK_DEFINE(juno_udp_stack", "k_thread_create(&thread");
+        assertThat(runtime.sntpUdpDeclaration()).doesNotContain("JunoBackgroundUdp");
     }
 
     @Test

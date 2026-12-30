@@ -141,9 +141,11 @@ final class ZephyrCoreRuntime implements CoreRuntime {
                 + runtimeSource.load("zephyr/https-server-transport.cpp");
     }
 
+    /** A program's socket, which a Zephyr thread serves: a call of the bridge would hold every Juno thread. */
     @Override
     public String udpDeclaration() {
-        return runtimeSource.load("zephyr/udp.cpp") + "static JunoBridgeUdp juno_udp(JUNO_KEPT_UDP);";
+        return runtimeSource.load("zephyr/udp.cpp") + runtimeSource.load("zephyr/udp-background.cpp")
+                + "static JunoBackgroundUdp juno_udp(JUNO_KEPT_UDP);";
     }
 
     @Override

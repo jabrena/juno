@@ -61,11 +61,11 @@ class JunoBridgeUdp {
     return Bridge.call("udp/endPacket", socket).result(sent) ? 1 : 0;
   }
 
-  // Waits one millisecond in Linux, since zero would wait for ever. A new datagram replaces an unread one there.
-  int parsePacket() {
+  // Waits in Linux for as long as it is told; zero would wait for ever. A new datagram replaces an unread one there.
+  int parsePacket(uint32_t waitMillis = 1u) {
     if (socket == 0u) return 0;
     BridgeUdpMeta packet;
-    if (!Bridge.call("udp/awaitPacket", socket, 1u).result(packet)) return 0;
+    if (!Bridge.call("udp/awaitPacket", socket, waitMillis).result(packet)) return 0;
     if (!source.fromString(packet.host)) source = IPAddress(0, 0, 0, 0);
     sourcePort = packet.port;
     return packet.size;
