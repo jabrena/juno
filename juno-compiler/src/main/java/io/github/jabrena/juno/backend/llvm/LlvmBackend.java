@@ -71,9 +71,11 @@ import java.util.Set;
  * With two carriers a {@code volatile} access is preceded by a {@code fence}, and a {@code long}/{@code double} field
  * goes through the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, as on the assembly backends.
  * A core whose tick preempts at any instruction (the UNO R4's) needs no safepoints; every other core gets them as
- * above, the Portenta H7's Mbed core included. That tick finds generated code by its address, between the two symbols
- * of {@link RuntimeEntryPoints#preemptibleCode}, so there all functions share one section: in sections of their own the
- * linker would place them outside the two symbols and no thread would ever be preempted.
+ * above, the Portenta H7's Mbed core included. With that tick a thread can lose the carrier between any two memory
+ * accesses, so on one carrier a {@code volatile} access stands between two compiler-only fences. The tick finds
+ * generated code by its address, between the two symbols of {@link RuntimeEntryPoints#preemptibleCode}, so there all
+ * functions share one section: in sections of their own the linker would place them outside the two symbols and no
+ * thread would ever be preempted.
  *
  * <h2>The Portenta H7's two carriers</h2>
  * The Cortex-M4 runs the Cortex-M7 image's code, so with two carriers that code is generated for the Cortex-M4
@@ -230,7 +232,8 @@ public final class LlvmBackend implements AsmBackend {
                 coreRuntime.doubleHelpers(imageCarriers).isPresent());
         String allocationFunction = board.core().architecture() == Architecture.AVR ? "juno_avr_alloc" : "juno_alloc";
         memory = new LlvmMemoryLowering(llvm, layout, new LlvmCarrierAccess(llvm, dualCarrier,
-                coreRuntime.volatileLoadAcquireFunction(imageCarriers)), allocationFunction);
+                usesThreads && !preemptsAtSafepoints(), coreRuntime.volatileLoadAcquireFunction(imageCarriers)),
+                allocationFunction);
         lambdas = new LlvmLambdaLowering(llvm, layout, memory, functionLabels);
         String leaveClobber = dualCarrier ? leaveClobber(board.core().architecture()) : "";
         avrShimCalls = board.core().architecture() == Architecture.AVR ? new LlvmAvrShimCalls() : null;

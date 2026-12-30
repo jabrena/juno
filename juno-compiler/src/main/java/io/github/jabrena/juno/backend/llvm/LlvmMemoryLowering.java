@@ -119,7 +119,9 @@ final class LlvmMemoryLowering {
             return wide;
         }
         carrierAccess.loadBarrier(output, volatileWord);
-        return load(output, address, LlvmEmitter.slotType(target), volatileWord);
+        String word = load(output, address, LlvmEmitter.slotType(target), volatileWord);
+        carrierAccess.barrierAfter(output, volatileWord);
+        return word;
     }
 
     private String load(StringBuilder output, String address, String type, boolean volatileWord) {
@@ -138,6 +140,7 @@ final class LlvmMemoryLowering {
         carrierAccess.barrier(output, volatileWord);
         output.append("  store ").append(volatileWord ? "volatile " : "").append(LlvmEmitter.slotType(value))
                 .append(' ').append(operand).append(", ptr ").append(address).append(", align 4\n");
+        carrierAccess.barrierAfter(output, volatileWord);
     }
 
     private void storeWord(StringBuilder output, String address, String word, boolean volatileWord) {
