@@ -17,6 +17,7 @@ public abstract class ProgramInputStream extends InputStream {
      */
     int marker;
 
+    /** Marks the object as one of the program's own streams. */
     protected ProgramInputStream() {
         marker = MARKER;
     }

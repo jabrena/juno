@@ -13,19 +13,23 @@ public final class ProgramInputStreams {
     private ProgramInputStreams() {
     }
 
+    /** {@code stream.read()}. */
     public static int read(InputStream stream) throws IOException {
         return isProgramStream(stream) ? ((ProgramInputStream) stream).read() : stream.read();
     }
 
+    /** {@code stream.read(buffer, offset, length)}. */
     public static int read(InputStream stream, byte[] buffer, int offset, int length) throws IOException {
         return isProgramStream(stream) ? ((ProgramInputStream) stream).read(buffer, offset, length)
                 : stream.read(buffer, offset, length);
     }
 
+    /** {@code stream.available()}. */
     public static int available(InputStream stream) throws IOException {
         return isProgramStream(stream) ? ((ProgramInputStream) stream).available() : stream.available();
     }
 
+    /** {@code stream.close()}. */
     public static void close(InputStream stream) throws IOException {
         if (isProgramStream(stream)) {
             ((ProgramInputStream) stream).close();
