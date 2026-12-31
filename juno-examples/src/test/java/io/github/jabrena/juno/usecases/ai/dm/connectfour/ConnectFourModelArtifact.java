@@ -1,13 +1,13 @@
 package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
-import io.github.jabrena.juno.dm.JevModelCodec;
-import io.github.jabrena.juno.dm.SharedWeightJevTrainer;
+import io.github.jabrena.juno.dm.JdmModelCodec;
+import io.github.jabrena.juno.dm.SharedWeightJdmTrainer;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** The reproducible JEV1 artifact for the trained Connect Four model, {@code juno-examples/src/main/resources/ai/dm/CONNECT_FOUR.JEV}. */
+/** The reproducible JDM1 artifact for the trained Connect Four model, {@code juno-examples/src/main/resources/ai/dm/CONNECT_FOUR.JDM1}. */
 public final class ConnectFourModelArtifact {
     /** The oracle's search depth for the training labels. */
     public static final int ORACLE_DEPTH = 6;
@@ -28,8 +28,8 @@ public final class ConnectFourModelArtifact {
     public static byte[] encoded() {
         var factory = new ConnectFourModelFactory(
                 new ConnectFourFeatures(),
-                new SharedWeightJevTrainer(ConnectFourPosition.COLUMNS, ConnectFourFeatures.PER_COLUMN, EPOCHS));
-        return new JevModelCodec().write(factory.quantizedModel(dataset()));
+                new SharedWeightJdmTrainer(ConnectFourPosition.COLUMNS, ConnectFourFeatures.PER_COLUMN, EPOCHS));
+        return new JdmModelCodec().write(factory.quantizedModel(dataset()));
     }
 
     /** Writes the artifact to the path in {@code arguments[0]}. */

@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
-import io.github.jabrena.juno.dm.JevModelCodec;
-import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.dm.JdmModelCodec;
+import io.github.jabrena.juno.dm.QuantizedJdmInference;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -18,14 +18,14 @@ class ConnectFourModelTest {
     private static final ConnectFourFeatures FEATURES = new ConnectFourFeatures();
     private static ConnectFourDataset training;
     private static ConnectFourDataset heldOut;
-    private static QuantizedJevInference model;
+    private static QuantizedJdmInference model;
 
     @BeforeAll
     static void loadTrackedModel() throws IOException {
         training = ConnectFourModelArtifact.dataset();
         heldOut = ConnectFourDataset.generate(
                 new ConnectFourOracle(ConnectFourModelArtifact.ORACLE_DEPTH), 2L, 100, ConnectFourModelArtifact.EXPLORATION);
-        model = new QuantizedJevInference(new JevModelCodec().read(trackedArtifact()));
+        model = new QuantizedJdmInference(new JdmModelCodec().read(trackedArtifact()));
     }
 
     @Test
@@ -182,6 +182,6 @@ class ConnectFourModelTest {
     }
 
     private static byte[] trackedArtifact() throws IOException {
-        return Files.readAllBytes(Path.of("src/main/resources/ai/dm/CONNECT_FOUR.JEV"));
+        return Files.readAllBytes(Path.of("src/main/resources/ai/dm/CONNECT_FOUR.JDM1"));
     }
 }

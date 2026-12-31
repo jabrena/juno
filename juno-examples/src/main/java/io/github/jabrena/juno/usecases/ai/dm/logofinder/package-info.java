@@ -1,5 +1,5 @@
 /**
- * Logo finder: a JEV1 decision model searches a crowded icon scene for one logo on the LILYGO T-Display-S3, splitting
+ * Logo finder: a JDM1 decision model searches a crowded icon scene for one logo on the LILYGO T-Display-S3, splitting
  * the icons over a structured task scope, then draws the scene and marks where the logo is.
  *
  * <p>The model and the run-length scene are prepared on the host (see the test package
@@ -10,7 +10,7 @@
  * <h2>What the board links</h2>
  *
  * <ul>
- *   <li>{@code ai/dm/logofinder/LOGO.JEV}: the model, linked with {@code -Djuno.dm.model}. It has two actions,
+ *   <li>{@code ai/dm/logofinder/LOGO.JDM1}: the model, linked with {@code -Djuno.dm.model}. It has two actions,
  *       {@code 0} ("other icon") and {@code 1} ("logo"), and 576 features, one per cell of a 24x24 grid.</li>
  *   <li>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.model.SceneImage}: the scene at full resolution
  *       (1671x941) as pink-or-black run lengths, about 113 KB split over constant tables that stay in flash.</li>
@@ -22,8 +22,8 @@
  * <h2>Startup</h2>
  *
  * <ol>
- *   <li>The start view draws the scene, then the footer reads "Loading JEV model..." while
- *       {@code MCU.getDecisionModel().begin()} loads the linked {@code LOGO.JEV}.</li>
+ *   <li>The start view draws the scene, then the footer reads "Loading JDM1 model..." while
+ *       {@code MCU.getDecisionModel().begin()} loads the linked {@code LOGO.JDM1}.</li>
  *   <li>The footer reads "Extracting icons from the scene..." while
  *       {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconExtractor} reads the scene's runs row by row,
  *       joins runs at most 3 pixels apart into icons with a union-find, keeps the icons 12 to 70 pixels on a side,
@@ -46,7 +46,7 @@
  *       ink with one {@code fillRect}, so the black background costs nothing.</li>
  *   <li><b>Wait.</b> Presses made earlier are discarded, then both buttons are polled every 20 ms until one is
  *       pressed.</li>
- *   <li><b>Search.</b> The footer reads "Searching with JEV...", and the search below runs until it finds the logo,
+ *   <li><b>Search.</b> The footer reads "Searching with JDM1...", and the search below runs until it finds the logo,
  *       at most 5 times.</li>
  *   <li><b>Mark.</b> The panel shows the grid of the icon the model picked, enlarged in the corner away from it, and the
  *       footer reads "Found in N ms. Press to reset". While the board waits for the next press, a box and two circles

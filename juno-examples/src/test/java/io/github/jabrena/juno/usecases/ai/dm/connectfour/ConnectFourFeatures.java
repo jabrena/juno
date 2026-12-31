@@ -3,7 +3,7 @@ package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 import java.util.Arrays;
 
 /**
- * Encodes a Connect Four position as the JEV state vector: one block of {@value #PER_COLUMN} small integers per column,
+ * Encodes a Connect Four position as the JDM1 state vector: one block of {@value #PER_COLUMN} small integers per column,
  * describing what dropping a disc there would do for the player to move. A full column's block is all zero.
  *
  * <p>The layout, at {@code column × PER_COLUMN + k}, is the contract a board program reproduces:

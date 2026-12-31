@@ -23,7 +23,7 @@ class RunnerArchitectureTest {
 
         noClasses().that().resideInAnyPackage(RUNNER + ".model..", RUNNER + ".service..")
                 .should().dependOnClassesThat().resideInAPackage(RUNNER + ".ai..")
-                .because("the game must play the same whether or not a JEV model is linked")
+                .because("the game must play the same whether or not a JDM1 model is linked")
                 .check(runner);
     }
 }

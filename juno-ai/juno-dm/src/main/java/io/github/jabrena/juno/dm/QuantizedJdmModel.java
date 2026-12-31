@@ -1,23 +1,23 @@
 package io.github.jabrena.juno.dm;
 
-/** An INT8-weight JEV model with one dequantization scale per action. */
-public final class QuantizedJevModel {
+/** An INT8-weight JDM1 model with one dequantization scale per action. */
+public final class QuantizedJdmModel {
     private final byte[][] weights;
     private final float[] scales;
     private final float[] biases;
 
-    private QuantizedJevModel(byte[][] weights, float[] scales, float[] biases) {
+    private QuantizedJdmModel(byte[][] weights, float[] scales, float[] biases) {
         if (weights.length == 0 || weights.length != scales.length || weights.length != biases.length) {
-            throw new JevModelException("quantized model dimensions must agree and contain an action");
+            throw new JdmModelException("quantized model dimensions must agree and contain an action");
         }
         int featureCount = weights[0].length;
         if (featureCount == 0) {
-            throw new JevModelException("quantized model must contain a feature");
+            throw new JdmModelException("quantized model must contain a feature");
         }
         this.weights = new byte[weights.length][];
         for (int action = 0; action < weights.length; action++) {
             if (weights[action].length != featureCount || scales[action] <= 0f) {
-                throw new JevModelException("quantized model rows must have equal width and positive scales");
+                throw new JdmModelException("quantized model rows must have equal width and positive scales");
             }
             this.weights[action] = weights[action].clone();
         }
@@ -25,7 +25,7 @@ public final class QuantizedJevModel {
         this.biases = biases.clone();
     }
 
-    public static QuantizedJevModel from(JevModel model) {
+    public static QuantizedJdmModel from(JdmModel model) {
         byte[][] weights = new byte[model.actionCount()][model.featureCount()];
         float[] scales = new float[model.actionCount()];
         float[] biases = new float[model.actionCount()];
@@ -41,11 +41,11 @@ public final class QuantizedJevModel {
                 weights[action][feature] = (byte) Math.round(model.weight(action, feature) / scale);
             }
         }
-        return new QuantizedJevModel(weights, scales, biases);
+        return new QuantizedJdmModel(weights, scales, biases);
     }
 
-    static QuantizedJevModel encoded(byte[][] weights, float[] scales, float[] biases) {
-        return new QuantizedJevModel(weights, scales, biases);
+    static QuantizedJdmModel encoded(byte[][] weights, float[] scales, float[] biases) {
+        return new QuantizedJdmModel(weights, scales, biases);
     }
 
     public int actionCount() {
@@ -70,11 +70,11 @@ public final class QuantizedJevModel {
 
     float score(int action, float[] features, int featureCount) {
         if (featureCount != featureCount() || features.length < featureCount) {
-            throw new JevModelException(
+            throw new JdmModelException(
                     "feature count must be %d, not %d".formatted(featureCount(), featureCount));
         }
         if (action < 0 || action >= actionCount()) {
-            throw new JevModelException("action must be between 0 and %d, not %d".formatted(actionCount() - 1, action));
+            throw new JdmModelException("action must be between 0 and %d, not %d".formatted(actionCount() - 1, action));
         }
         float score = biases[action];
         for (int feature = 0; feature < featureCount; feature++) {

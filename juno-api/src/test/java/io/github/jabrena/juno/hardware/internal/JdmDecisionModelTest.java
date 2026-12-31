@@ -16,12 +16,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@DisplayName("JEV1 decision-model engine")
-class JevDecisionModelTest {
-    private static final String PATH = "/MODEL.JEV";
+@DisplayName("JDM1 decision-model engine")
+class JdmDecisionModelTest {
+    private static final String PATH = "/MODEL.JDM1";
 
     private final FakeRuntime runtime = new FakeRuntime();
-    private final JevDecisionModel engine = new JevDecisionModel(runtime);
+    private final JdmDecisionModel engine = new JdmDecisionModel(runtime);
     private final SdCard card = mock(SdCard.class);
 
     @Test

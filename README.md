@@ -157,7 +157,7 @@ After uploading the program, you could monitor what happen in the board using th
   -Djuno.board=arduino-uno-r4-wifi
 ```
 
-### AI web examples: JEV and JLM1
+### AI web examples: JDM1 and JLM1
 
 [`LanguageModelSecretStoreChat`](juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/lm/LanguageModelSecretStoreChat.java)
 runs JLM1, a small language model that answers questions about Juno, on the board itself. It loads `JUNO.BIN`,
@@ -206,7 +206,7 @@ curl -X POST --data 'What is Juno?' http://<address>/api/chat
 The model is a 96 × 4 × 256 character-level transformer (366,528 parameters, 382 KB), trained in pure Java by
 [`juno-lm`](juno-ai/juno-lm) and run by an engine written in Java.
 
-The JEV decision-model examples use the same pattern with `TIC_TAC_TOE.JEV` or `CONNECT_FOUR.JEV`.
+The JDM1 decision-model examples use the same pattern with `TIC_TAC_TOE.JDM1` or `CONNECT_FOUR.JDM1`.
 
 ## Maven plugin
 
@@ -295,10 +295,10 @@ This is a multi-module Maven build:
 - [`juno-ai/`](juno-ai) — the build-machine AI parent, with independent modules for training and
   running Juno's model formats:
   - [`juno-lm/`](juno-ai/juno-lm) builds and runs JLM1 character-level language models.
-  - [`juno-dm/`](juno-ai/juno-dm) trains, quantizes and runs JEV1 decision models.
+  - [`juno-dm/`](juno-ai/juno-dm) trains, quantizes and runs JDM1 decision models.
 - [`juno-examples/`](juno-examples) — example Java programs written against `juno-api`, built
   like any other Maven module so they're checked for compile errors on every build. It also tracks the
-  models the AI examples link, under `src/main/resources/ai/` (`lm/JUNO.BIN` and the `dm/*.JEV` files).
+  models the AI examples link, under `src/main/resources/ai/` (`lm/JUNO.BIN` and the `dm/*.JDM1` files).
 - [`juno-site/`](juno-site) — the [Roq](https://iamroq.dev)/Quarkus static site generator behind
   the [documentation site](https://jabrena.github.io/juno/). `docs/` is entirely generated from
   Markdown under `juno-site/src/main/resources/content/` — see

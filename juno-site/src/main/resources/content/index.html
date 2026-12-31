@@ -149,10 +149,10 @@ public final class ConnectFourWebGame {
     public static void main(String[] args) throws IOException {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
-        Serial.println("JEV Connect Four starting");
+        Serial.println("JDM1 Connect Four starting");
         ModelStatus status = MODEL.begin();
         if (status != ModelStatus.OK) {
-            Serial.print("JEV Connect Four could not load its model: ");
+            Serial.print("JDM1 Connect Four could not load its model: ");
             Serial.println(status.ordinal());
             return;
         }
@@ -162,7 +162,7 @@ public final class ConnectFourWebGame {
         String ssid = secrets.getString("wifi.ssid");
         String password = secrets.getString("wifi.password");
         if (ssid == null || password == null) {
-            Serial.println("JEV Connect Four needs wifi credentials");
+            Serial.println("JDM1 Connect Four needs wifi credentials");
             return;
         }
         wifi.begin(ssid, password);
@@ -317,18 +317,18 @@ public final class ConnectFourWebGame {
 }|}</code></pre>
             </div>
             <ol class="juno-steps">
-              <li><h3>Generate</h3><p>Link the Connect Four JEV1 model into the Java program.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:compile \
+              <li><h3>Generate</h3><p>Link the Connect Four JDM1 model into the Java program.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:compile \
   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
-  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV</code></pre></li>
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JDM1</code></pre></li>
               <li><h3>Verify</h3><p>Compile the web game and its embedded decision model.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:verify \
   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
-  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV</code></pre></li>
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JDM1</code></pre></li>
               <li><h3>Deploy</h3><p>Open the board-hosted game and play against the model.</p><pre><code>./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 \
-  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JDM1
 ./mvnw -f juno-examples/pom.xml juno:monitor \
   -Djuno.board=arduino-nano-esp32</code></pre></li>
             </ol>
@@ -338,7 +338,7 @@ public final class ConnectFourWebGame {
       <div class="juno-example-controls" role="tablist" aria-label="Juno examples">
         <button class="juno-example-dot is-active" type="button" role="tab" aria-selected="true" aria-label="Show Blink example" data-juno-example-dot="0"></button>
         <button class="juno-example-dot" type="button" role="tab" aria-selected="false" aria-label="Show temperature email example" data-juno-example-dot="1"></button>
-        <button class="juno-example-dot" type="button" role="tab" aria-selected="false" aria-label="Show Connect Four JEV example" data-juno-example-dot="2"></button>
+        <button class="juno-example-dot" type="button" role="tab" aria-selected="false" aria-label="Show Connect Four JDM1 example" data-juno-example-dot="2"></button>
       </div>
     </div>
     <div class="juno-hero-actions juno-try-actions">
@@ -514,7 +514,7 @@ public final class ConnectFourWebGame {
         <p>Turn checked Java bytecode into board-specific firmware with no JVM on the device and predictable memory use at runtime.</p>
         <span>Review the Java subset <i class="fa-solid fa-arrow-right"></i></span>
       </a>
-      <a class="juno-card" href="blog/2026-11-25-jev-decision-models">
+      <a class="juno-card" href="blog/2026-11-25-jdm1-decision-models">
         <i class="fa-solid fa-brain"></i>
         <h3>AI at the edge</h3>
         <p>Run compact language and decision models in Java on supported boards for responsive, private and efficient embedded intelligence.</p>

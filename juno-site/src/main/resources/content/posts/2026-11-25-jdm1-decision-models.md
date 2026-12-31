@@ -1,28 +1,28 @@
 ---
-title: "JEV: decision models that run on the board"
-description: "How Juno stores a decision model as a JEV1 file, picks the best legal action on ESP32 and Portenta boards, builds a perfect tic-tac-toe player and trains a Connect Four player."
+title: "JDM1: decision models that run on the board"
+description: "How Juno stores a decision model as a JDM1 file, picks the best legal action on ESP32 and Portenta boards, builds a perfect tic-tac-toe player and trains a Connect Four player."
 date: 2026-11-25
 layout: post
-link: /blog/2026-11-25-jev-decision-models/
+link: /blog/2026-11-25-jdm1-decision-models/
 tags: [ai]
 blogVisible: true
 ---
 
 A language model answers questions; a decision model chooses. Given the state of a game or a machine and the actions
-that are allowed right now, a JEV model returns the one it scores highest. Juno builds these models on the build
-machine in pure Java, stores each one in a single JEV1 file, and evaluates it on the board without allocating. This
+that are allowed right now, a JDM1 model returns the one it scores highest. Juno builds these models on the build
+machine in pure Java, stores each one in a single JDM1 file, and evaluates it on the board without allocating. This
 article explains the format, how the board uses it, and the first two models: a tic-tac-toe player that never loses, and a
 trained Connect Four player.
 
 | Field | Value |
 |---|---|
-| Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm) (datasets, oracles), [`ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm) (tracked `.JEV` files), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm) (examples) |
-| Boards supported | [`Nano ESP32`](../../boards/arduino/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/esp32/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino/arduino-portenta-h7); linked JEV models run from flash |
+| Sources | [`juno-dm`](https://github.com/jabrena/juno/tree/main/juno-ai/juno-dm) (format, trainer, reference inference), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/test/java/io/github/jabrena/juno/usecases/ai/dm) (datasets, oracles), [`ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/resources/ai/dm) (tracked `.JDM1` files), [`usecases/ai/dm`](https://github.com/jabrena/juno/tree/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm) (examples) |
+| Boards supported | [`Nano ESP32`](../../boards/arduino/arduino-nano-esp32), [`AI Thinker ESP32-CAM`](../../boards/esp32/ai-thinker-esp32-cam) and [`Portenta H7`](../../boards/arduino/arduino-portenta-h7); linked JDM1 models run from flash |
 | Features used | `MCU.getDecisionModel()`, flash tables, Secret Store, Wi-Fi, JDK `HttpServer` |
 
-## What a JEV model computes
+## What a JDM1 model computes
 
-JEV stands for *Juno EValuation*. A model has a fixed number of **actions** (the moves it can choose between) and a
+JDM1 stands for *Juno Decision Model, version 1*. A model has a fixed number of **actions** (the moves it can choose between) and a
 fixed number of **features** (the numbers that describe a state). Every action owns one row of weights and a bias, and
 its score for a state is a dot product:
 
@@ -35,19 +35,21 @@ best one, keeping the first on a tie. An illegal action can never be chosen, bec
 whole engine: no layers, no activation functions, no sampling. What makes a model good is entirely in its features and
 its weights, and both are decided on the build machine.
 
-## The JEV1 file
+## The JDM1 file
 
-A JEV1 file is big-endian and has no padding:
+The format was called JEV1 when this article was first published.
+
+A JDM1 file is big-endian and has no padding:
 
 | Bytes | Content |
 |---|---|
-| 4 | The magic `JEV1` |
+| 4 | The magic `JDM1` |
 | 1 | Version, `1` |
 | 2 | Action count |
 | 2 | Feature count |
 | per action | a 32-bit float scale, a 32-bit float bias, then one signed byte per feature |
 
-A weight is `byte × scale`, with one scale per action: `QuantizedJevModel.from(model)` picks the scale so that the
+A weight is `byte × scale`, with one scale per action: `QuantizedJdmModel.from(model)` picks the scale so that the
 row's largest weight becomes ±127. The size is therefore exact and predictable, `9 + actions × (8 + features)` bytes,
 and both the compiler and the board check it before using a file.
 
@@ -62,7 +64,7 @@ ModelStatus status = model.begin();          // the model -Djuno.dm.model linked
 int move = model.evaluate(STATE, LEGAL_ACTIONS);
 ```
 
-- `begin()` uses the JEV1 file that the build names with `-Djuno.dm.model`. The compiler reads it, checks its header
+- `begin()` uses the JDM1 file that the build names with `-Djuno.dm.model`. The compiler reads it, checks its header
   and length, and emits it as a `const` table, so it lives in flash and one `juno:flash` uploads the program and its
   model together. A program that calls `begin()` without the option fails to build, on the laptop rather than on the
   board.
@@ -79,7 +81,7 @@ non-zero for any position.
 
 ## The first model: tic-tac-toe
 
-The `usecases.ai.dm` package in `juno-examples`' test sources holds the datasets and oracles that turn a problem into a JEV1 file. The tic-tac-toe model is built in
+The `usecases.ai.dm` package in `juno-examples`' test sources holds the datasets and oracles that turn a problem into a JDM1 file. The tic-tac-toe model is built in
 three steps, all deterministic:
 
 1. `TicTacToeDataset.exhaustive()` walks the game tree from the empty board and keeps every reachable position that is
@@ -91,13 +93,13 @@ three steps, all deterministic:
 
 Because exactly one feature is set, a move's score is simply its minimax value, and choosing the highest-scoring legal
 move is playing perfectly. Every weight is `-1`, `0` or `1`, so quantization is lossless: each row's scale is `1/127`
-and its bytes are `-127`, `0` or `127`. The file, `TIC_TAC_TOE.JEV`, is 9 actions × 4,520 features, which is
+and its bytes are `-127`, `0` or `127`. The file, `TIC_TAC_TOE.JDM1`, is 9 actions × 4,520 features, which is
 `9 + 9 × (8 + 4,520) = 40,761` bytes.
 
 This is a lookup table dressed as a model, and that is deliberate: it is small enough to verify completely, so it
 tests the format, the quantization and the board evaluator rather than a learning algorithm. `TicTacToeOptimalityTest`
 in `juno-dm` and `TicTacToeModelTest` in `juno-examples` check every one of the 4,520 positions against the oracle, for
-the float model and the quantized one, and the tracked `TIC_TAC_TOE.JEV` must match the factory's output byte for
+the float model and the quantized one, and the tracked `TIC_TAC_TOE.JDM1` must match the factory's output byte for
 byte.
 
 The price of a one-hot model is that the program must know which feature a position is. `TicTacToeWebGame` keeps a
@@ -109,7 +111,7 @@ finds it. A computer move then takes about 80 ms on a Nano ESP32.
 `TicTacToeWebGame` joins Wi-Fi with the credentials in the board's Secret Store and serves a game page; you play `O`,
 the model plays `X`:
 
-<img src="../../images/ia/tic-tac-toe.png" alt="Juno JEV tic-tac-toe web game showing a drawn board" width="460">
+<img src="../../images/ia/tic-tac-toe.png" alt="Juno JDM1 tic-tac-toe web game showing a drawn board" width="460">
 
 ```bash
 ./mvnw -f juno-examples/pom.xml juno:secret -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> -Djuno.secret.key=wifi.ssid
@@ -117,7 +119,7 @@ the model plays `X`:
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
-  -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JDM1
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port>
 ```
 
@@ -128,11 +130,11 @@ move on the serial port every five seconds.
 
 The same web example is supported on the AI Thinker ESP32-CAM and Portenta H7. Provision `wifi.ssid` and
 `wifi.password` with `juno:secret` on the selected board. The Portenta stores the credentials in its SE050 Secret Store;
-it does not use an SD card for Wi-Fi or for these linked JEV models.
+it does not use an SD card for Wi-Fi or for these linked JDM1 models.
 
 ## Training instead of solving: Connect Four
 
-Not every problem fits in a table. Connect Four has about 4.5 trillion positions, so `CONNECT_FOUR.JEV` is trained
+Not every problem fits in a table. Connect Four has about 4.5 trillion positions, so `CONNECT_FOUR.JDM1` is trained
 instead. It is 457 bytes: 7 actions, one per column, and 56 features, a block of 8 per column that describes what
 dropping a disc there would do for the player to move:
 
@@ -157,11 +159,11 @@ The weights are learned in three deterministic steps:
 2. `ConnectFourOracle`, a depth-6 negamax search with alpha-beta pruning and an open-line heuristic, labels every
    position with its preferred column. It does not solve the game: that needs a far deeper search than a training run
    can afford for every position.
-3. `SharedWeightJevTrainer` in `juno-dm`, an averaged perceptron, learns one set of 8 weights that every column
-   shares, because a winning or blocking move means the same in every column. The result is still an ordinary JEV
+3. `SharedWeightJdmTrainer` in `juno-dm`, an averaged perceptron, learns one set of 8 weights that every column
+   shares, because a winning or blocking move means the same in every column. The result is still an ordinary JDM1
    model: each action's row holds the shared weights on its own block and zeros elsewhere.
 
-Sharing the weights is what makes it work. `JevTrainer`, a plain perceptron with an independent row per column,
+Sharing the weights is what makes it work. `JdmTrainer`, a plain perceptron with an independent row per column,
 agreed with the oracle on only 33% of new positions, took 42 of 118 available wins and won 19 of 200 games against the
 depth-4 search below; with shared weights the model takes every win. The held-out positions below come from 100
 seeded games the model never trained on, the ones `ConnectFourModelTest` checks; every match starts from two random
@@ -175,7 +177,7 @@ moves so the games differ:
 | Against a random player, 100 games with each colour | 199 wins, 1 loss |
 | Against a depth-4 search that plays a random move one time in ten, 200 games | 90 wins, 17 draws, 93 losses |
 
-That is the trade a JEV model makes: its features look one reply ahead, and it plays about as well as a four-move
+That is the trade a JDM1 model makes: its features look one reply ahead, and it plays about as well as a four-move
 search for the cost of 7 × 56 multiply-adds; a better player needs better features rather than a bigger engine.
 
 ## Try it: ConnectFourWebGame
@@ -185,13 +187,13 @@ allocated once; `ConnectFourGameTest` replays 300 random games and checks every 
 `ConnectFourFeatures`, so the board feeds the model exactly what it was trained on. `ConnectFourWebGame` serves the
 game with the same Secret Store Wi-Fi as the tic-tac-toe example:
 
-<img src="../../images/ia/connect-four.png" alt="Juno JEV Connect Four web game showing the model winning" width="560">
+<img src="../../images/ia/connect-four.png" alt="Juno JDM1 Connect Four web game showing the model winning" width="560">
 
 ```bash
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
-  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JDM1
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> -Djuno.baudRate=115200
 ```
 
@@ -209,7 +211,7 @@ about 60 ms.
 
 ## What to expect
 
-A JEV model is as good as the features it is given: the evaluator is linear and looks one decision ahead, so it does
+A JDM1 model is as good as the features it is given: the evaluator is linear and looks one decision ahead, so it does
 not search. In exchange it is tiny, its cost is known in advance (one pass over the legal actions' rows), and it never
 allocates, which is what a microcontroller can afford inside a control loop. Build a new model on the laptop, pass the
 file to `-Djuno.dm.model` and flash again, or copy it to an SD card and load it with `begin(card, path)`.

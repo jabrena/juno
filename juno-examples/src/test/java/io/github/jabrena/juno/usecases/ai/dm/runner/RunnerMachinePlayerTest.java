@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.runner;
 
-import io.github.jabrena.juno.dm.JevModelCodec;
-import io.github.jabrena.juno.dm.QuantizedJevModel;
+import io.github.jabrena.juno.dm.JdmModelCodec;
+import io.github.jabrena.juno.dm.QuantizedJdmModel;
 import io.github.jabrena.juno.usecases.ai.dm.runner.ai.RunnerFeatures;
 import io.github.jabrena.juno.usecases.ai.dm.runner.model.Obstacles;
 import io.github.jabrena.juno.usecases.ai.dm.runner.model.Robot;
@@ -18,12 +18,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Runner machine player")
 class RunnerMachinePlayerTest {
     /** The tracked model the board links with {@code -Djuno.dm.model}, from juno-examples' working directory. */
-    private static final Path TRACKED = Path.of("src/main/resources/ai/dm/RUNNER.JEV");
+    private static final Path TRACKED = Path.of("src/main/resources/ai/dm/RUNNER.JDM1");
 
     @Test
-    @DisplayName("The tracked RUNNER.JEV is what the training produces today")
+    @DisplayName("The tracked RUNNER.JDM1 is what the training produces today")
     void shouldMatchTheTrainedModel() throws IOException {
-        byte[] trained = new JevModelCodec().write(RunnerJevTraining.train());
+        byte[] trained = new JdmModelCodec().write(RunnerJdmTraining.train());
 
         assertThat(Files.readAllBytes(TRACKED))
                 .as("regenerate it with RunnerModelArtifact after changing the game or the features")
@@ -33,7 +33,7 @@ class RunnerMachinePlayerTest {
     @Test
     @DisplayName("The model has the board's two actions over the runner's one-hot features")
     void shouldMatchTheBoardEncoding() throws IOException {
-        QuantizedJevModel model = tracked();
+        QuantizedJdmModel model = tracked();
 
         assertThat(model.actionCount()).isEqualTo(RunnerFeatures.ACTIONS);
         assertThat(model.featureCount()).isEqualTo(RunnerFeatures.COUNT);
@@ -42,7 +42,7 @@ class RunnerMachinePlayerTest {
     @Test
     @DisplayName("The machine survives long runs at every speed, where never jumping dies at the first obstacle")
     void shouldSurviveLongRuns() throws IOException {
-        int machine = RunnerJevTraining.meanScore(tracked(), 10, 20_000);
+        int machine = RunnerJdmTraining.meanScore(tracked(), 10, 20_000);
 
         assertThat(machine).isGreaterThanOrEqualTo(9_000);
         assertThat(neverJumping()).isLessThan(100);
@@ -62,7 +62,7 @@ class RunnerMachinePlayerTest {
     @Test
     @DisplayName("Encoding sets exactly one feature and clears the one set before")
     void shouldSetOneFeature() {
-        RunnerModel game = new RunnerModel(RunnerJevTraining.FIELD_WIDTH);
+        RunnerModel game = new RunnerModel(RunnerJdmTraining.FIELD_WIDTH);
         RunnerFeatures features = new RunnerFeatures();
         game.start();
 
@@ -81,12 +81,12 @@ class RunnerMachinePlayerTest {
     @Test
     @DisplayName("A copied run meets the same future as the original")
     void shouldPlayACopyLikeTheOriginal() {
-        RunnerModel original = new RunnerModel(RunnerJevTraining.FIELD_WIDTH);
+        RunnerModel original = new RunnerModel(RunnerJdmTraining.FIELD_WIDTH);
         original.start();
         for (int frame = 0; frame < 50; frame++) {
             original.step(frame == 10, frame < 14);
         }
-        RunnerModel copy = new RunnerModel(RunnerJevTraining.FIELD_WIDTH);
+        RunnerModel copy = new RunnerModel(RunnerJdmTraining.FIELD_WIDTH);
 
         copy.copyFrom(original);
         while (original.isRunning()) {
@@ -99,9 +99,9 @@ class RunnerMachinePlayerTest {
     }
 
     /** The highest peak of the machine's jumps over each kind of obstacle, in pixels, over one long run. */
-    private static int[] peakPerKind(QuantizedJevModel model) {
-        RunnerJevTraining.MachinePolicy policy = new RunnerJevTraining.MachinePolicy(model);
-        RunnerModel game = new RunnerModel(RunnerJevTraining.FIELD_WIDTH);
+    private static int[] peakPerKind(QuantizedJdmModel model) {
+        RunnerJdmTraining.MachinePolicy policy = new RunnerJdmTraining.MachinePolicy(model);
+        RunnerModel game = new RunnerModel(RunnerJdmTraining.FIELD_WIDTH);
         int[] peaks = new int[Obstacles.KINDS];
         game.start();
         boolean pressed = false;
@@ -139,12 +139,12 @@ class RunnerMachinePlayerTest {
         return next < 0 ? -1 : obstacles.kind(next);
     }
 
-    private static QuantizedJevModel tracked() throws IOException {
-        return new JevModelCodec().read(Files.readAllBytes(TRACKED));
+    private static QuantizedJdmModel tracked() throws IOException {
+        return new JdmModelCodec().read(Files.readAllBytes(TRACKED));
     }
 
     private static int neverJumping() {
-        RunnerModel game = new RunnerModel(RunnerJevTraining.FIELD_WIDTH);
+        RunnerModel game = new RunnerModel(RunnerJdmTraining.FIELD_WIDTH);
         game.start();
         while (game.isRunning()) {
             game.step(false, false);

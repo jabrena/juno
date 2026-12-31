@@ -1,6 +1,6 @@
 ---
-title: "JEV decision models"
-description: "Use JEV1 decision models from Java programs running on a Juno board."
+title: "JDM1 decision models"
+description: "Use JDM1 decision models from Java programs running on a Juno board."
 layout: page
 ---
 
@@ -8,9 +8,9 @@ layout: page
 action. Load a model once with `MCU.getDecisionModel().begin()`, then call `evaluate(state, legalActions)` whenever the
 application needs a decision.
 
-## What is a JEV model?
+## What is a JDM1 model?
 
-JEV means **Juno EValuation**. It is a compact, quantized decision model for problems where the program supplies a
+JDM1 means **Juno Decision Model, version 1**. It is a compact, quantized decision model for problems where the program supplies a
 fixed-length feature vector and a list of currently legal actions. Each action has one row of weights and a bias; the
 model computes a score for every legal action and returns the highest-scoring one. An illegal action is never scored.
 
@@ -18,13 +18,13 @@ model computes a score for every legal action and returns the highest-scoring on
 score(action) = bias[action] + Σ weight[action][feature] × state[feature]
 ```
 
-JEV is not a general neural-network runtime: it has no layers, activation functions or sampling. The quality of the
+JDM1 is not a general neural-network runtime: it has no layers, activation functions or sampling. The quality of the
 decision comes from the features and weights produced on the build machine. The board evaluator reads caller-owned
 `int[]` buffers and allocates nothing during `evaluate`.
 
-## JEV1 files
+## JDM1 files
 
-The build-time `juno-dm` module trains or constructs a model and writes one deterministic `JEV1` file. Its header stores
+The build-time `juno-dm` module trains or constructs a model and writes one deterministic `JDM1` file. Its header stores
 the version, action count and feature count, followed by one float scale, one float bias and one signed-byte weight per
 feature for each action. The weight is `byte × scale`, so the file size is predictable:
 
@@ -33,12 +33,15 @@ feature for each action. The weight is `byte × scale`, so the file size is pred
 ```
 
 The compiler validates the header and file length, embeds a linked model in flash, and rejects a missing or malformed
-model before the board is flashed. The tracked models currently include `TIC_TAC_TOE.JEV` and `CONNECT_FOUR.JEV` in
+model before the board is flashed. The tracked models currently include `TIC_TAC_TOE.JDM1` and `CONNECT_FOUR.JDM1` in
 `juno-examples/src/main/resources/ai/dm/`.
+
+JDM1 was called JEV1 in Juno 0.2.0 and earlier. Only the name and the first four bytes of the file changed, from `JEV1`
+to `JDM1`; a file with the old header is rejected, so rebuild it with the current `juno-dm`.
 
 ## Modeling a problem
 
-A JEV model is a table of weights: one row per action, one column per feature. Training finds the weights that give
+A JDM1 model is a table of weights: one row per action, one column per feature. Training finds the weights that give
 the best action the highest score in each state. Before writing any code, answer four design questions:
 
 | Question | What to decide | Why it matters |
@@ -61,13 +64,13 @@ The datasets, oracles and model factories for the tracked models live in the `us
 | [AI Thinker ESP32-CAM](../../../boards/esp32/ai-thinker-esp32-cam) | Flash for linked models; SD-card loading into PSRAM |
 | [Portenta H7](../../../boards/arduino/arduino-portenta-h7) | Flash for linked models; SD-card loading into SDRAM |
 
-JEV models do not require PSRAM or SDRAM when linked from flash. The optional `begin(card, path)` overload loads the
+JDM1 models do not require PSRAM or SDRAM when linked from flash. The optional `begin(card, path)` overload loads the
 model into external memory, so it needs a board with PSRAM or SDRAM and an SD card.
 
 ## Connect Four example
 
 [`ConnectFourWebGame`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/connectfour/ConnectFourWebGame.java)
-serves a Connect Four game in the browser, and the linked `CONNECT_FOUR.JEV` model chooses the board's moves. The
+serves a Connect Four game in the browser, and the linked `CONNECT_FOUR.JDM1` model chooses the board's moves. The
 human plays yellow and the model plays red; two buttons start a new game with either side moving first.
 
 The model answers the four questions this way:
@@ -81,7 +84,7 @@ The model answers the four questions this way:
 
 The resulting file is 457 bytes: 9 + 7 × (8 + 56). The model plays a reasonable game but does not solve Connect Four.
 
-<img src="../../../images/ia/connect-four.png" alt="Juno JEV Connect Four web game showing the model winning" width="420">
+<img src="../../../images/ia/connect-four.png" alt="Juno JDM1 Connect Four web game showing the model winning" width="420">
 
 ### Launching it on a board
 
@@ -95,7 +98,7 @@ The game reads `wifi.ssid` and `wifi.password` from the board's secret store, so
 ./mvnw -f juno-examples/pom.xml compile juno:flash \
   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame \
   -Djuno.board=arduino-nano-esp32 -Djuno.port=<port> \
-  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
+  -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JDM1
 
 ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.port=<port>
 ```
@@ -103,13 +106,13 @@ The game reads `wifi.ssid` and `wifi.password` from the board's secret store, so
 The board loads the model, runs two self-test positions, joins Wi-Fi and prints its address:
 
 ```text
-JEV Connect Four starting
+JDM1 Connect Four starting
 model: 7 actions, 56 features
 self-test block: column 0
 self-test win: column 3
-JEV Connect Four connecting
+JDM1 Connect Four connecting
 WiFi connected
-JEV Connect Four web game: http://192.168.1.50/
+JDM1 Connect Four web game: http://192.168.1.50/
 ```
 
 Open that address in a browser on the same network to play. Any board from the table above works: change
@@ -122,8 +125,8 @@ The other tracked models are in `juno-examples/src/main/resources/ai/dm/`; each 
 
 | Example | Model | What the model decides |
 |---|---|---|
-| [`TicTacToeWebGame`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/tictactoe/TicTacToeWebGame.java) | `TIC_TAC_TOE.JEV` | The computer's move in a browser tic-tac-toe game. The model is trained on the answers of an exhaustive search of the game. |
-| [`TicTacToeDecisionModel`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/tictactoe/TicTacToeDecisionModel.java) | `TIC_TAC_TOE.JEV` | The opening move from an empty board, printed on Serial: the smallest program that loads and runs a model. |
-| [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java) | `RUNNER.JEV` | When the robot jumps in an endless runner, in MACHINE mode; in HUMAN mode the buttons do. |
-| [`LogoFinder`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/logofinder/LogoFinder.java) | `LOGO.JEV` | "Logo or other?" for each of about 1,500 icons, to find the one hidden logo, split over the subtasks of a `StructuredTaskScope`. It is built with `-Djuno.Xmx=192k` and the LLVM backend. |
+| [`TicTacToeWebGame`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/tictactoe/TicTacToeWebGame.java) | `TIC_TAC_TOE.JDM1` | The computer's move in a browser tic-tac-toe game. The model is trained on the answers of an exhaustive search of the game. |
+| [`TicTacToeDecisionModel`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/tictactoe/TicTacToeDecisionModel.java) | `TIC_TAC_TOE.JDM1` | The opening move from an empty board, printed on Serial: the smallest program that loads and runs a model. |
+| [`Runner`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/runner/Runner.java) | `RUNNER.JDM1` | When the robot jumps in an endless runner, in MACHINE mode; in HUMAN mode the buttons do. |
+| [`LogoFinder`](https://github.com/jabrena/juno/blob/main/juno-examples/src/main/java/io/github/jabrena/juno/usecases/ai/dm/logofinder/LogoFinder.java) | `LOGO.JDM1` | "Logo or other?" for each of about 1,500 icons, to find the one hidden logo, split over the subtasks of a `StructuredTaskScope`. It is built with `-Djuno.Xmx=192k` and the LLVM backend. |
 

@@ -523,10 +523,10 @@ Juno reaches them through Arduino's router. Email is not back yet.
 <td></td>
 </tr>
 <tr>
-<td>LLVM backend</td>
-<td align="center">—</td>
-<td>Planned. Use the default assembly backend.</td>
-<td></td>
+<td><a href="#asm-and-llvm-speed">LLVM backend</a></td>
+<td align="center">✓</td>
+<td>Optional; the assembly backend is the default.</td>
+<td>The board</td>
 </tr>
 </tbody>
 </table>
@@ -579,6 +579,10 @@ library to install, but the first build of such a program compiles all of it and
 <li>Linux delivers a broadcast to the board's own socket too, so a program that answers broadcasts must not send its own to
 the port it listens on.</li>
 <li>If a program restarts, Juno closes the listener and the UDP sockets that the one before left in Linux.</li>
+<li>A thread of its own carries a <code>DatagramSocket</code>'s datagrams to and from Linux, so <code>send</code> and <code>receive</code> do not hold the
+program while the bridge works. <code>send</code> returns before the datagram has left, and does not report that it was lost.
+Up to four datagrams of 512 bytes wait on the board each way; longer ones work, but hold the program. The thread takes
+about 8 KB of RAM, only in a program that opens a <code>DatagramSocket</code>.</li>
 </ul>
 <p>To try a socket, set <code>PEER</code> in <code>QSocketEcho</code> to your computer's address and start this echo server on the computer before
 you upload. It serves one connection:</p>
@@ -616,6 +620,98 @@ its buttons send.</li>
 <li>Every packet from the radio takes about 10 ms to cross from Linux. A scan therefore reports a device once, with the
 signal strength it had at that moment.</li>
 </ul>
+<h2 id="asm-and-llvm-speed">ASM and LLVM speed</h2>
+<p>Measured on the board with Juno's own benchmarks, each built with the assembly backend and with LLVM. A smaller time is
+better; each is the best of several runs. LLVM gains much less here than on the ESP32 boards, and some code is slower.</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th align="right">ASM</th>
+<th align="right">LLVM</th>
+<th align="right">LLVM is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 queens, <code>int</code> recursion</td>
+<td align="right">1,852 ms</td>
+<td align="right">1,688 ms</td>
+<td align="right">1.10× faster</td>
+</tr>
+<tr>
+<td>Sieve of Eratosthenes to 10,000</td>
+<td align="right">64.8 ms</td>
+<td align="right">74.3 ms</td>
+<td align="right">1.15× slower</td>
+</tr>
+<tr>
+<td>Interface call</td>
+<td align="right">2,069 ns</td>
+<td align="right">1,852 ns</td>
+<td align="right">1.12× faster</td>
+</tr>
+<tr>
+<td>Virtual call</td>
+<td align="right">1,600 ns</td>
+<td align="right">1,762 ns</td>
+<td align="right">1.10× slower</td>
+</tr>
+<tr>
+<td>Lambda call</td>
+<td align="right">2,091 ns</td>
+<td align="right">1,904 ns</td>
+<td align="right">1.10× faster</td>
+</tr>
+<tr>
+<td><code>instanceof</code></td>
+<td align="right">1,816 ns</td>
+<td align="right">1,879 ns</td>
+<td align="right">1.03× slower</td>
+</tr>
+<tr>
+<td>Two-dimensional array access</td>
+<td align="right">1,987 ns</td>
+<td align="right">1,861 ns</td>
+<td align="right">1.07× faster</td>
+</tr>
+<tr>
+<td>Throw and catch</td>
+<td align="right">4,997 ns</td>
+<td align="right">4,909 ns</td>
+<td align="right">about the same</td>
+</tr>
+</tbody>
+</table>
+<p>The nanosecond rows are the time per pass of the benchmark's loop, which does a little more than the operation it is
+named after.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th align="right">Flash, ASM</th>
+<th align="right">Flash, LLVM</th>
+<th align="right">Static RAM, both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IntBenchmark</code></td>
+<td align="right">29,236 bytes</td>
+<td align="right">28,752 bytes</td>
+<td align="right">73,572 bytes</td>
+</tr>
+<tr>
+<td><code>ObjectModelBenchmark</code></td>
+<td align="right">33,284 bytes</td>
+<td align="right">31,040 bytes</td>
+<td align="right">73,568 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>The static RAM includes the default 64 KB arena. For the LLVM backend, add
+<code>-Djuno.backend=llvm -Djuno.llvm.home=&lt;arm-clang&gt;</code> to the commands below. It needs an
+<a href="../../../features/juno-maven-plugin#installing-an-arm-clang">ARM clang</a>.</p>
 <h2 id="build-and-run">Build and run</h2>
 <p>Install the Zephyr core and the <code>Arduino_RouterBridge</code> library once. Every UNO Q program needs both, even one that uses
 no network. Juno is checked with version 1.1.0 of the core:</p>

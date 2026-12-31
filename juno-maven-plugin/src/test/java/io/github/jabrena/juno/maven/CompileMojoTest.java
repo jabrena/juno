@@ -232,8 +232,8 @@ class CompileMojoTest extends AbstractMojoTestCase {
     @DisplayName("Links the juno.dm.model file into a program that calls DecisionModel.begin()")
     void shouldLinkTheDecisionModelFile() throws Exception {
         // Given
-        Path model = Files.createDirectories(Path.of("target/juno-mojo-test/dm-model")).resolve("TINY.JEV");
-        Files.write(model, tinyJevModel());
+        Path model = Files.createDirectories(Path.of("target/juno-mojo-test/dm-model")).resolve("TINY.JDM1");
+        Files.write(model, tinyJdmModel());
         CompileMojo mojo = lookupEmptyMojo("compile", new File("."));
         mojo = configureMojo(mojo, configuration()
                 .set("arduinoCli", "arduino-cli")
@@ -374,10 +374,10 @@ class CompileMojoTest extends AbstractMojoTestCase {
                 .hasMessageContaining("-Djuno.lm.model=<file>");
     }
 
-    /** A 2-action, 3-feature JEV1 model: 9 header bytes, then per action a scale, a bias and 3 weights. */
-    private static byte[] tinyJevModel() {
+    /** A 2-action, 3-feature JDM1 model: 9 header bytes, then per action a scale, a bias and 3 weights. */
+    private static byte[] tinyJdmModel() {
         ByteBuffer model = ByteBuffer.allocate(31);
-        model.put(new byte[] {'J', 'E', 'V', '1', 1}).putShort((short) 2).putShort((short) 3);
+        model.put(new byte[] {'J', 'D', 'M', '1', 1}).putShort((short) 2).putShort((short) 3);
         model.putFloat(0.5f).putFloat(0f).put(new byte[] {1, 2, 3});
         model.putFloat(0.25f).putFloat(1f).put(new byte[] {3, 2, 1});
         return model.array();

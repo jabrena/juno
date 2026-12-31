@@ -174,11 +174,11 @@ public enum ShimFeature {
     LANGUAGE_MODEL,
     /** {@code Serial.write(int)}: one raw byte, emitted only for a program that writes bytes. */
     SERIAL_WRITE,
-    /** {@code MCU.getDecisionModel()}: the JEV1 evaluator, which works on whichever model it was pointed at. */
+    /** {@code MCU.getDecisionModel()}: the JDM1 evaluator, which works on whichever model it was pointed at. */
     DECISION_MODEL,
-    /** {@code DecisionModel.begin()}: the JEV1 file named by {@code juno.dm.model}, linked in as a flash table. */
+    /** {@code DecisionModel.begin()}: the JDM1 file named by {@code juno.dm.model}, linked in as a flash table. */
     DECISION_MODEL_LINKED,
-    /** {@code DecisionModel.begin(SdCard, String)}: pointing the evaluator at a JEV1 copy in a PSRAM buffer. */
+    /** {@code DecisionModel.begin(SdCard, String)}: pointing the evaluator at a JDM1 copy in a PSRAM buffer. */
     DECISION_MODEL_PSRAM,
     /**
      * Spills the registers to the stack ({@code CoreRuntime.registerSpill}: the Xtensa register windows, or the

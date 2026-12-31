@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
 /**
- * A Connect Four board for the JEV model, with every buffer allocated once: the 7 × 6 cells, the 56 model features and
+ * A Connect Four board for the JDM1 model, with every buffer allocated once: the 7 × 6 cells, the 56 model features and
  * the 7 legal actions. Cell {@code column × 6 + row} holds {@link #EMPTY}, {@link #FIRST} or {@link #SECOND}, row 0 at
  * the bottom; {@link #FIRST} moves first.
  *

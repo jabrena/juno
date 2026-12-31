@@ -1,20 +1,16 @@
 package io.github.jabrena.juno.dm;
 
-/** Selects the highest-scoring legal action without allocating during evaluation. */
-public final class JevInference {
-    private final JevModel model;
+/** Selects legal actions using an INT8-weight JDM1 model without allocating during evaluation. */
+public final class QuantizedJdmInference {
+    private final QuantizedJdmModel model;
 
-    public JevInference(JevModel model) {
+    public QuantizedJdmInference(QuantizedJdmModel model) {
         this.model = model;
     }
 
-    /**
-     * Returns the highest-scoring action from the first {@code legalActionCount} entries of
-     * {@code legalActions}. Ties preserve the first legal action.
-     */
     public int evaluate(float[] features, int[] legalActions, int legalActionCount) {
         if (legalActionCount <= 0 || legalActionCount > legalActions.length) {
-            throw new JevModelException("legal action count must be positive and within the action buffer");
+            throw new JdmModelException("legal action count must be positive and within the action buffer");
         }
         int bestAction = legalActions[0];
         float bestScore = model.score(bestAction, features, model.featureCount());

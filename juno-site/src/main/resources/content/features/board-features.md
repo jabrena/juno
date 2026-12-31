@@ -128,4 +128,4 @@ mocks.
 | `getBattery()` | `Battery` | The M5Stack boards |
 | `getSecretStore()` | `SecretStore` | Every board except UNO Q; the backing store differs by board |
 | `getLanguageModel()` | `LanguageModel` | When a compatible JLM1 model is linked for the target board |
-| `getDecisionModel()` | `DecisionModel` | When a compatible JEV1 model is linked for the target board |
+| `getDecisionModel()` | `DecisionModel` | When a compatible JDM1 model is linked for the target board |

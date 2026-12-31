@@ -9,7 +9,7 @@ public enum ModelStatus {
     OK,
     /** The engine lost track of the PSRAM copy it was given; a correct program never sees it. */
     INVALID_HANDLE,
-    /** {@code begin}: the model is not a complete JLM1 (language) or JEV1 (decision) file the engine accepts. */
+    /** {@code begin}: the model is not a complete JLM1 (language) or JDM1 (decision) file the engine accepts. */
     INVALID_MODEL,
     /** {@code begin}: PSRAM has no room for the model (and, for a language model, its attention cache). */
     EXHAUSTED,

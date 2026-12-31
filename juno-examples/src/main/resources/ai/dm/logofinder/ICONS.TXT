@@ -1,4 +1,4 @@
-; Logo finder icon catalog: every scene icon as the JEV model sees it. Convert with IconCatalogConverter into ICONS.BIN.
+; Logo finder icon catalog: every scene icon as the JDM1 model sees it. Convert with IconCatalogConverter into ICONS.BIN.
 scene 1671 941
 grid 24
 icon 0 58 17

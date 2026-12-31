@@ -21,13 +21,13 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
 
 /**
  * Finds one logo hidden among about 1,500 pink icons on the T-Display-S3. The board first shows the Typesafe logo it
- * will look for and the Java logo, then the scene, and waits; a press of either button starts the search: a JEV1 model answers "logo or other?" for every icon, with the
+ * will look for and the Java logo, then the scene, and waits; a press of either button starts the search: a JDM1 model answers "logo or other?" for every icon, with the
  * icons split over the subtasks of a {@link java.util.concurrent.StructuredTaskScope}, and the panel marks the icon the
  * model picked, with an inset of the 24x24 grid it saw, and the footer shows how many milliseconds the search took.
  * Another press shows the bare scene again, and the next one searches again. The screens are the
  * {@code TypesafeLogo}, {@code JavaLogo}, {@code StartView} and {@code ResultView} of a {@link ButtonViewRouter}, which polls the buttons and switches views.
  *
- * <p>On the first screen the board loads the model ({@code LOGO.JEV}) and extracts the icons itself, showing each step
+ * <p>On the first screen the board loads the model ({@code LOGO.JDM1}) and extracts the icons itself, showing each step
  * on the footer: {@code SceneImage} holds the scene at full resolution as a two-color run-length image in flash, and
  * {@code IconExtractor} finds its icons and turns each into the 24x24 grid the model reads, on structured subtasks: one
  * labels the scene, then four sample the grids. The 110 KB catalog it builds lives in PSRAM; the labeling tables and
@@ -39,7 +39,7 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinder -Djuno.board=lilygo-t-display-s3 \
- *   -Djuno.dm.model=src/main/resources/ai/dm/logofinder/LOGO.JEV -Djuno.Xmx=192k -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
+ *   -Djuno.dm.model=src/main/resources/ai/dm/logofinder/LOGO.JDM1 -Djuno.Xmx=192k -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=lilygo-t-display-s3 -Djuno.baudRate=115200
  * }</pre>
  */

@@ -6,7 +6,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.StructuredTaskScope;
 
 /**
- * Asks the JEV model, icon by icon, "logo or other?". The parallel search splits the icons into one slice per
+ * Asks the JDM1 model, icon by icon, "logo or other?". The parallel search splits the icons into one slice per
  * subtask of a {@link StructuredTaskScope}; each slice has its own feature buffer, and the model is read-only. The
  * first slice that finds a logo publishes the winner so the other slices can stop cooperatively.
  */

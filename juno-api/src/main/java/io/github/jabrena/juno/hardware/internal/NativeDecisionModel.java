@@ -4,12 +4,12 @@ import io.github.jabrena.juno.ai.DecisionModel;
 import io.github.jabrena.juno.hardware.memory.ExternalMemory;
 
 /**
- * The board's {@link DecisionModelRuntime}: compiler intrinsics for the native JEV1 evaluator, which reads either the
+ * The board's {@link DecisionModelRuntime}: compiler intrinsics for the native JDM1 evaluator, which reads either the
  * table the build linked into flash or an external-memory copy of an SD-card file in place, and
  * {@link ExternalMemory} for that copy.
  */
 public final class NativeDecisionModel implements DecisionModelRuntime {
-    private static final DecisionModel INSTANCE = new JevDecisionModel(new NativeDecisionModel());
+    private static final DecisionModel INSTANCE = new JdmDecisionModel(new NativeDecisionModel());
 
     private NativeDecisionModel() {
     }
@@ -31,7 +31,7 @@ public final class NativeDecisionModel implements DecisionModelRuntime {
     @Override
     public native int featureCount();
 
-    /** Runs the loaded JEV1 model over caller-owned buffers. */
+    /** Runs the loaded JDM1 model over caller-owned buffers. */
     @Override
     public native int evaluate(int[] state, int[] legalActions);
 

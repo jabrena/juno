@@ -266,6 +266,18 @@ class JunoSiteTest {
     }
 
     @Test
+    void oldJevAddressesLeadToTheJdmPages() {
+        RestAssured.given().when().get("/apis/ai/jev/index.html").then().statusCode(200)
+                .body(containsString("url=../jdm/"));
+        RestAssured.given().when().get("/apis/ai/jdm/").then().statusCode(200)
+                .body(containsString("What is a JDM1 model?"));
+        RestAssured.given().when().get("/blog/2026-11-25-jev-decision-models/index.html").then().statusCode(200)
+                .body(containsString("url=../2026-11-25-jdm1-decision-models/"));
+        RestAssured.given().when().get("/blog/2026-11-25-jdm1-decision-models/").then().statusCode(200)
+                .body(containsString("What a JDM1 model computes"));
+    }
+
+    @Test
     void blogArticleRendersDetail() {
         RestAssured.given().when().get("/blog/2026-11-14-mailbox/").then().statusCode(200)
                 .body(containsString("Mailbox is a remote messaging system for Claude"))

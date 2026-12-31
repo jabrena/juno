@@ -27,9 +27,9 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
  * game, a title, a play and a game-over view draw it, and a {@link ButtonViewRouter} runs the frames and hands each
  * button press to the active view. Press either button to start and to jump, and hold it to jump higher; the run ends
  * when the robot hits an obstacle. Before each run KEY chooses between HUMAN and MACHINE and BOOT starts it; in a
- * machine run BOOT pauses, with the same two buttons to continue or go back to the title. MACHINE is a JEV1 decision
+ * machine run BOOT pauses, with the same two buttons to continue or go back to the title. MACHINE is a JDM1 decision
  * model trained to survive the game, linked at build time with
- * {@code -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JEV}.
+ * {@code -Djuno.dm.model=src/main/resources/ai/dm/RUNNER.JDM1}.
  *
  * <p>While a splash screen plays a time-lapse of the day, the board joins Wi-Fi with the {@code wifi.ssid} and {@code wifi.password} from its secret store,
  * geolocates its public IP and asks for the local time there; the scenery is then painted for the morning, the
@@ -63,7 +63,7 @@ public final class Runner {
         Clock clock = MCU.getClock();
         Stage stage = new Stage(display, model);
         MachinePlayer machine = new MachinePlayer(MCU.getDecisionModel());
-        Serial.println(machine.begin() ? "Machine player: RUNNER.JEV loaded" : "Machine player: no model linked");
+        Serial.println(machine.begin() ? "Machine player: RUNNER.JDM1 loaded" : "Machine player: no model linked");
         ButtonViewRouter router = new ButtonViewRouter(FRAME_MILLIS, buttons, clock);
         router.register(RunnerViews.SPLASH, new SplashView(router, stage, model));
         router.register(RunnerViews.TITLE, new TitleView(router, stage, model));

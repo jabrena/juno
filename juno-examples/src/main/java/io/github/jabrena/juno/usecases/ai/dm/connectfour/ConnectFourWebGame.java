@@ -23,14 +23,14 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 
 /**
- * Serves a browser Connect Four game whose computer moves are chosen by the trained JEV1 Connect Four model, linked
+ * Serves a browser Connect Four game whose computer moves are chosen by the trained JDM1 Connect Four model, linked
  * into the firmware at build time. {@link ConnectFourGame} computes the model's 56 features on the board. The board
  * prints its address on Serial; open it in a browser on the same network.
  *
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.connectfour.ConnectFourWebGame -Djuno.board=arduino-nano-esp32 \
- *   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JEV
+ *   -Djuno.dm.model=src/main/resources/ai/dm/CONNECT_FOUR.JDM1
  * }</pre>
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
@@ -49,10 +49,10 @@ public final class ConnectFourWebGame {
     public static void main(String[] args) throws IOException {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
-        Serial.println("JEV Connect Four starting");
+        Serial.println("JDM1 Connect Four starting");
         ModelStatus status = MODEL.begin();
         if (status != ModelStatus.OK) {
-            Serial.print("JEV Connect Four could not load its model: ");
+            Serial.print("JDM1 Connect Four could not load its model: ");
             Serial.println(status.ordinal());
             return;
         }
@@ -67,10 +67,10 @@ public final class ConnectFourWebGame {
         String ssid = secrets.getString("wifi.ssid");
         String password = secrets.getString("wifi.password");
         if (ssid == null || password == null) {
-            Serial.println("JEV Connect Four needs wifi.ssid and wifi.password in the Secret Store");
+            Serial.println("JDM1 Connect Four needs wifi.ssid and wifi.password in the Secret Store");
             return;
         }
-        Serial.println("JEV Connect Four connecting");
+        Serial.println("JDM1 Connect Four connecting");
         wifi.begin(ssid, password);
         while (wifi.status() != Wifi.STATUS_CONNECTED) {
             Serial.print("WiFi status: ");
@@ -89,7 +89,7 @@ public final class ConnectFourWebGame {
         // Repeat the address so a monitor attached after boot still finds the game.
         while (true) {
             wifi.localIP(IP);
-            Serial.print("JEV Connect Four web game: http://");
+            Serial.print("JDM1 Connect Four web game: http://");
             Serial.print(IP[0]); Serial.print("."); Serial.print(IP[1]); Serial.print("."); Serial.print(IP[2]);
             Serial.print("."); Serial.print(IP[3]); Serial.println("/");
             Delay.millis(10000);

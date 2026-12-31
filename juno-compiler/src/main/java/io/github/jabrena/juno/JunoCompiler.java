@@ -81,7 +81,7 @@ public final class JunoCompiler {
     }
 
     /**
-     * The JEV1 model {@code DecisionModel.begin()} uses, appended after the evaluator it calls, or nothing for a program
+     * The JDM1 model {@code DecisionModel.begin()} uses, appended after the evaluator it calls, or nothing for a program
      * that never calls it.
      */
     private String linkedDecisionModel(CompilationRequest request, CompilationReport report) {
@@ -89,7 +89,7 @@ public final class JunoCompiler {
             return "";
         }
         Path model = request.decisionModel().orElseThrow(() -> new CompileException(
-                "DecisionModel.begin() links the JEV1 model named by -Djuno.dm.model=<file>, and none was given; "
+                "DecisionModel.begin() links the JDM1 model named by -Djuno.dm.model=<file>, and none was given; "
                         + "pass it, or load the model from an SD card with DecisionModel.begin(SdCard, String)"));
         return LinkedDecisionModel.read(model).source();
     }

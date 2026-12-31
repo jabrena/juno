@@ -15,7 +15,7 @@ import java.util.Optional;
  *     more than one board.
  * @param runtimeConfig the arena and task-stack capacities of the generated runtime; {@link RuntimeConfig#DEFAULT}
  *     when not given.
- * @param decisionModel the JEV1 file {@code DecisionModel.begin()} links into the firmware ({@code juno.dm.model});
+ * @param decisionModel the JDM1 file {@code DecisionModel.begin()} links into the firmware ({@code juno.dm.model});
  *     required only by a program that calls that method.
  * @param languageModel the JLM1 file {@code LanguageModel.begin()} links into the firmware ({@code juno.lm.model});
  *     required only by a program that calls that method.

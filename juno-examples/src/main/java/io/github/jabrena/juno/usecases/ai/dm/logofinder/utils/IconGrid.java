@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder.utils;
 
 /**
- * Turns an icon into the JEV feature vector the board reads: a {@code size} by {@code size} grid over the icon's square
+ * Turns an icon into the JDM1 feature vector the board reads: a {@code size} by {@code size} grid over the icon's square
  * box, one 0/1 feature per cell (set when a third of the cell is ink, so thin outlines survive), packed one bit each.
  */
 public final class IconGrid {
