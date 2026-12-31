@@ -356,9 +356,10 @@ ${JUNO_HTTP_SERVER_HEADER_CAPTURE}      recent[0] = recent[1];
     // would be answered as if the client had asked for it, e.g. a 404 for a uuid that does exist.
     juno_http_server_request_keep_alive = false;
     client.stop();
-    juno_http_server_release();
+    // Cleared before the release: without a lease these name slot 0, whose request another worker may be reading.
     juno_http_server_method_buf[0] = '\0';
     juno_http_server_path_buf[0] = '\0';
+    juno_http_server_release();
     return -1;
   }
   juno_http_server_method_buf[methodLength] = '\0';

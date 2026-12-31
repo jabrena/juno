@@ -1197,6 +1197,9 @@ class JunoCompilerTest {
                     .containsSubsequence("#include <BLESecurity.h>", "static bool juno_add_on_begin()",
                             "if (!juno_add_on_begin()) return false;", "BLEDevice::init(",
                             "juno_ble_hid_host_connect(const char* name, int32_t timeoutMillis)")
+                    // The search sleeps as a Java thread, so that it does not stall the others on its carrier.
+                    .containsSubsequence("juno_ble_hid_host_wait(JunoNativeCall& call) {", "juno_native_return(call);",
+                            "juno_io_wait(10);", "juno_native_leave(call);", "juno_ble_hid_host_wait(call);")
                     .doesNotContain("${JUNO_", "WiFi.scanNetworks(");
             assertThat(result.assembly()).contains("juno_ble_hid_host_connect", "juno_ble_hid_host_read",
                     "juno_ble_hid_host_is_connected");

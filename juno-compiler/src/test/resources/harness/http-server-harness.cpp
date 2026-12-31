@@ -73,7 +73,13 @@ static uint32_t juno_http_server_current_device() { return juno_test_current_dev
 static void juno_http_server_set_current_device(uint32_t device) { juno_test_current_device = device; }
 static uint32_t juno_http_acquire(void*, void (*)(void*)) { return 1; }
 static void juno_http_release(uint32_t) {}
-static void juno_http_server_transport_release(uint32_t) { releases++; }
+// Another worker's request that lands in the slot the moment it is given back, as it does with two cores.
+static const char* juno_test_next_path = nullptr;
+static void juno_test_take_slot();
+static void juno_http_server_transport_release(uint32_t) {
+  releases++;
+  if (juno_test_next_path != nullptr) juno_test_take_slot();
+}
 
 static bool juno_http_server_next_client(uint32_t) { return juno_http_server_has_client; }
 
@@ -102,6 +108,11 @@ static int32_t accept(std::vector<std::string> segments, bool flaky, uint8_t* bo
 static const char* path() { return juno_http_server_path_buf; }
 
 static const char* method() { return juno_http_server_method_buf; }
+
+static void juno_test_take_slot() {
+  std::strcpy(juno_http_server_states[0].method, "PUT");
+  std::strcpy(juno_http_server_states[0].path, juno_test_next_path);
+}
 
 int main() {
   uint8_t body[64] = {};
@@ -140,7 +151,15 @@ int main() {
   assert(releases == 1);
   assert(std::strcmp(path(), "") == 0);
 
-  // So is one that leaves before the declared body arrived.
+  // Once it gave its slot back, the dropping worker leaves the request alone that another worker reads there.
+  juno_test_next_path = "/other";
+  length = accept({"GET ", uuidPath.substr(0, 20)}, false, body, sizeof(body));
+  assert(length == -1);
+  assert(std::strcmp(method(), "PUT") == 0);
+  assert(std::strcmp(path(), "/other") == 0);
+  juno_test_next_path = nullptr;
+
+  // A peer that leaves before the declared body arrived is dropped too.
   length = accept({"POST / HTTP/1.1\r\nContent-Length: 11\r\n\r\n{\"a\""}, false, body, sizeof(body));
   assert(length == -1);
   assert(juno_http_server_client(0).stopped);

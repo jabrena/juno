@@ -71,7 +71,15 @@ static bool juno_ble_hid_host_expired(uint32_t started, int32_t timeoutMillis) {
   return timeoutMillis > 0 && millis() - started >= static_cast<uint32_t>(timeoutMillis);
 }
 
-static bool juno_ble_hid_host_find(uint32_t started, int32_t timeoutMillis) {
+// Waiting for the device to advertise can take all of the timeout, so it sleeps as a Java thread does: a native delay
+// would keep this carrier, and with it every other thread placed there, such as a worker of the web server.
+static void juno_ble_hid_host_wait(JunoNativeCall& call) {
+  juno_native_return(call);
+  juno_io_wait(10);
+  juno_native_leave(call);
+}
+
+static bool juno_ble_hid_host_find(uint32_t started, int32_t timeoutMillis, JunoNativeCall& call) {
   delete juno_ble_hid_host_found;
   juno_ble_hid_host_found = nullptr;
   BLEScan* scan = BLEDevice::getScan();
@@ -80,7 +88,9 @@ static bool juno_ble_hid_host_find(uint32_t started, int32_t timeoutMillis) {
   // With duplicates: a device's name often comes in a later report than its first one.
   scan->setAdvertisedDeviceCallbacks(&juno_ble_hid_host_scan_callbacks, true);
   scan->start(0, nullptr, false);
-  while (juno_ble_hid_host_found == nullptr && !juno_ble_hid_host_expired(started, timeoutMillis)) delay(10);
+  while (juno_ble_hid_host_found == nullptr && !juno_ble_hid_host_expired(started, timeoutMillis)) {
+    juno_ble_hid_host_wait(call);
+  }
   scan->stop();
   scan->clearResults();
   // The scanner is shared: while it reports duplicates it keeps no results for BluetoothLe.scan().
@@ -111,12 +121,12 @@ static bool juno_ble_hid_host_subscribe() {
   return juno_ble_hid_host_reports > 0;
 }
 
-static bool juno_ble_hid_host_open(int32_t timeoutMillis) {
+static bool juno_ble_hid_host_open(int32_t timeoutMillis, JunoNativeCall& call) {
   if (!juno_ble_hid_host_begin()) return false;
   if (juno_ble_hid_host_client->isConnected()) juno_ble_hid_host_client->disconnect();
   uint32_t started = millis();
   while (!juno_ble_hid_host_expired(started, timeoutMillis)) {
-    if (!juno_ble_hid_host_find(started, timeoutMillis)) return false;
+    if (!juno_ble_hid_host_find(started, timeoutMillis, call)) return false;
     portENTER_CRITICAL(&juno_ble_hid_host_mux);
     juno_ble_hid_host_count = 0;
     portEXIT_CRITICAL(&juno_ble_hid_host_mux);
@@ -132,10 +142,10 @@ static bool juno_ble_hid_host_open(int32_t timeoutMillis) {
 extern "C" int32_t juno_ble_hid_host_connect(const char* name, int32_t timeoutMillis) {
   JunoIoGuard guard(JUNO_IO_BLE);
   strlcpy(juno_ble_hid_host_name, name, sizeof(juno_ble_hid_host_name));
-  // Finding and pairing take seconds inside the BLE library, so the other threads run meanwhile where they can.
+  // Pairing takes seconds inside the BLE library, so the other threads run meanwhile where they can.
   JunoNativeCall call;
   juno_native_leave(call);
-  bool connected = juno_ble_hid_host_open(timeoutMillis);
+  bool connected = juno_ble_hid_host_open(timeoutMillis, call);
   juno_native_return(call);
   return connected ? 1 : 0;
 }
