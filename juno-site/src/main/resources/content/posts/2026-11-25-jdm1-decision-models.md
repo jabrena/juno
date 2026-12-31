@@ -3,7 +3,7 @@ title: "JDM1: decision models that run on the board"
 description: "How Juno stores a decision model as a JDM1 file, picks the best legal action on ESP32 and Portenta boards, builds a perfect tic-tac-toe player and trains a Connect Four player."
 date: 2026-11-25
 layout: post
-link: /blog/2026-11-25-jdm-decision-models/
+link: /blog/2026-11-25-jdm1-decision-models/
 tags: [ai]
 blogVisible: true
 ---
