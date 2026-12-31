@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
-import io.github.jabrena.juno.dm.JevModelCodec;
-import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.dm.JdmModelCodec;
+import io.github.jabrena.juno.dm.QuantizedJdmInference;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.IconExtractor;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconBox;
@@ -150,8 +150,8 @@ class LogoFinderModelTest {
     /** Replays the board's search over the tracked artifacts: exactly one icon is the logo, the hidden one. */
     @Test
     void trackedModelFlagsOnlyTheHiddenLogo() throws IOException {
-        var model = new JevModelCodec().read(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/LOGO.JEV")));
-        var inference = new QuantizedJevInference(model);
+        var model = new JdmModelCodec().read(Files.readAllBytes(RESOURCES.resolve("ai/dm/logofinder/LOGO.JDM1")));
+        var inference = new QuantizedJdmInference(model);
         List<int[]> found = new ArrayList<>();
         try (InputStream file = Files.newInputStream(RESOURCES.resolve("ai/dm/logofinder/ICONS.BIN"));
                 DataInputStream in = new DataInputStream(file)) {

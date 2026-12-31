@@ -6,7 +6,7 @@ import io.github.jabrena.juno.util.mvc.ButtonView;
 import io.github.jabrena.juno.util.mvc.Navigator;
 
 /**
- * The scene view: the scene and a prompt. The first time it is shown it loads the JEV model; while the icons are still
+ * The scene view: the scene and a prompt. The first time it is shown it loads the JDM1 model; while the icons are still
  * being extracted on their virtual thread, the footer shows how far that has got, and presses wait. Once the icons are
  * ready, a press shows {@link LogoFinderViews#RESULT}, which runs the search.
  */
@@ -66,14 +66,14 @@ public final class StartView implements ButtonView {
         if (failed || prompt == null) {
             return;
         }
-        footer.show("Searching with JEV...");
+        footer.show("Searching with JDM1...");
         navigator.show(LogoFinderViews.RESULT);
     }
 
-    /** Loads the JEV model, showing it on the footer; leaves the failure there. */
+    /** Loads the JDM1 model, showing it on the footer; leaves the failure there. */
     private boolean loadModel() {
-        footer.show("Loading JEV model...");
-        // The build links LOGO.JEV and rejects an invalid one, so begin() fails only when PSRAM has no room for it.
+        footer.show("Loading JDM1 model...");
+        // The build links LOGO.JDM1 and rejects an invalid one, so begin() fails only when PSRAM has no room for it.
         ModelStatus status = model.loadModel();
         if (status != ModelStatus.OK) {
             footer.show("Model not loaded: status " + status.ordinal());

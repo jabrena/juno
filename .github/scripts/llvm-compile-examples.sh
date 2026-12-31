@@ -21,8 +21,8 @@ compile_one() {
   local main="$1" name model
   name="${main##*.}"
   case "$main" in
-    *ConnectFour*) model=CONNECT_FOUR.JEV ;;
-    *) model=TIC_TAC_TOE.JEV ;;
+    *ConnectFour*) model=CONNECT_FOUR.JDM1 ;;
+    *) model=TIC_TAC_TOE.JDM1 ;;
   esac
   if ./mvnw --batch-mode --no-transfer-progress -f juno-examples/pom.xml juno:compile \
       -Djuno.main="$main" -Djuno.board="$board" -Djuno.backend=llvm -Djuno.llvm.home="$llvm_home" \

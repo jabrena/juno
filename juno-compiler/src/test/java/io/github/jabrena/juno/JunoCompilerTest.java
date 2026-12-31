@@ -554,10 +554,10 @@ class JunoCompilerTest {
                     "ArduinoNanoEsp32Board", "NanoDecisionModel", "model.begin()"));
 
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoDecisionModel",
-                    jevModel("TINY.JEV", tinyJevModel()));
+                    jdmModel("TINY.JDM1", tinyJdmModel()));
 
             assertThat(result.runtimeShim()).contains(
-                    "juno_dm_linked_model[31]", "TINY.JEV, 31 bytes, 2 actions, 3 features",
+                    "juno_dm_linked_model[31]", "TINY.JDM1, 31 bytes, 2 actions, 3 features",
                     "extern \"C\" int32_t juno_dm_begin_linked()", "static int32_t juno_dm_use(",
                     "extern \"C\" int32_t juno_dm_evaluate(", "extern \"C\" void juno_dm_unload()")
                     .doesNotContain("juno_dm_begin_external_memory", "juno_dm_tic_tac_toe");
@@ -576,17 +576,32 @@ class JunoCompilerTest {
         }
 
         @Test
-        @DisplayName("Rejects a juno.dm.model file that is not a complete JEV1 model")
+        @DisplayName("Rejects a juno.dm.model file that is not a complete JDM1 model")
         void shouldRejectAnInvalidDecisionModel() throws Exception {
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoBrokenModel", decisionModelProgram(
                     "ArduinoNanoEsp32Board", "NanoBrokenModel", "model.begin()"));
-            byte[] truncated = Arrays.copyOf(tinyJevModel(), 30);
-            Path model = jevModel("BROKEN.JEV", truncated);
+            byte[] truncated = Arrays.copyOf(tinyJdmModel(), 30);
+            Path model = jdmModel("BROKEN.JDM1", truncated);
 
             assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoBrokenModel", model))
                     .isInstanceOf(CompileException.class)
-                    .hasMessageContaining("not a JEV1 model")
+                    .hasMessageContaining("not a JDM1 model")
                     .hasMessageContaining("need 31 bytes, not 30");
+        }
+
+        @Test
+        @DisplayName("Rejects a decision model with the former JEV1 header")
+        void shouldRejectAFormerJev1DecisionModel() throws Exception {
+            CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoFormerModel", decisionModelProgram(
+                    "ArduinoNanoEsp32Board", "NanoFormerModel", "model.begin()"));
+            byte[] former = tinyJdmModel();
+            former[1] = 'E';
+            former[2] = 'V';
+            Path model = jdmModel("FORMER.JEV", former);
+
+            assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoFormerModel", model))
+                    .isInstanceOf(CompileException.class)
+                    .hasMessageContaining("it does not start with a JDM1 version 1 header");
         }
 
         @Test
@@ -595,7 +610,7 @@ class JunoCompilerTest {
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.NanoSdDecisionModel", decisionModelProgram(
                     "ArduinoNanoEsp32Board", "NanoSdDecisionModel",
                     "model.begin(new io.github.jabrena.juno.hardware.device.carrier.NanoConnectorCarrier("
-                            + "MCU.getGpio()).getSdCard(), \"/MODEL.JEV\")"));
+                            + "MCU.getGpio()).getSdCard(), \"/MODEL.JDM1\")"));
 
             CompilationResult result = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.NanoSdDecisionModel");
 
@@ -611,10 +626,10 @@ class JunoCompilerTest {
             CompilerTestSupport.compileJava(temporaryDirectory, "demo.UnoSdDecisionModel", decisionModelProgram(
                     "ArduinoUnoR4WiFiBoard", "UnoSdDecisionModel",
                     "model.begin(new io.github.jabrena.juno.hardware.device.sd.DataLoggerShield().getSdCard(), "
-                            + "\"/MODEL.JEV\")"));
+                            + "\"/MODEL.JDM1\")"));
 
             CompilationResult linked = CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoDecisionModel",
-                    jevModel("TINY.JEV", tinyJevModel()));
+                    jdmModel("TINY.JDM1", tinyJdmModel()));
 
             assertThat(linked.runtimeShim()).contains("juno_dm_linked_model[31]");
             assertThatThrownBy(() -> CompilerTestSupport.compileJuno(temporaryDirectory, "demo.UnoSdDecisionModel"))
@@ -644,16 +659,16 @@ class JunoCompilerTest {
                     """.formatted(board, className, begin);
         }
 
-        /** A 2-action, 3-feature JEV1 model: 9 header bytes, then per action a scale, a bias and 3 weights. */
-        private static byte[] tinyJevModel() {
+        /** A 2-action, 3-feature JDM1 model: 9 header bytes, then per action a scale, a bias and 3 weights. */
+        private static byte[] tinyJdmModel() {
             ByteBuffer model = ByteBuffer.allocate(31);
-            model.put(new byte[] {'J', 'E', 'V', '1', 1}).putShort((short) 2).putShort((short) 3);
+            model.put(new byte[] {'J', 'D', 'M', '1', 1}).putShort((short) 2).putShort((short) 3);
             model.putFloat(0.5f).putFloat(0f).put(new byte[] {1, 2, 3});
             model.putFloat(0.25f).putFloat(1f).put(new byte[] {3, 2, 1});
             return model.array();
         }
 
-        private Path jevModel(String name, byte[] contents) throws IOException {
+        private Path jdmModel(String name, byte[] contents) throws IOException {
             return Files.write(temporaryDirectory.resolve(name), contents);
         }
 

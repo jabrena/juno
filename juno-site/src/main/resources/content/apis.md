@@ -8,7 +8,7 @@ Juno's APIs fall into eleven categories. Each category page lists its APIs with 
 
 | Category | APIs | Capability |
 |---|---|---|
-| [AI](ai) | [JEV decision models](ai/jev), [JLM language models](ai/lm) | Let the board make decisions on its own, such as the next move in a game, and answer questions in plain text, with no cloud service. |
+| [AI](ai) | [JDM1 decision models](ai/jdm), [JLM language models](ai/lm) | Let the board make decisions on its own, such as the next move in a game, and answer questions in plain text, with no cloud service. |
 | [Observability](observability) | [Serial](observability/serial), [Syslog](observability/syslog) | See what your program is doing: print messages over the USB cable, or send them over Wi-Fi when the board is out of reach. |
 | [SD Card](sdcard) | [SD Card](sdcard) | Read and write files on a microSD card, such as settings, logs or data collected by the board. |
 | [Secrets](secrets) | [SecretStore](secrets) | Keep passwords and API keys safe on the board, out of your code and off the SD card. |

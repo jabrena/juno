@@ -1,18 +1,18 @@
 /**
- * Builds the logo finder's JEV1 model and data on the host: given a crowded scene of about 1,500 pink icons
+ * Builds the logo finder's JDM1 model and data on the host: given a crowded scene of about 1,500 pink icons
  * ({@code scene.jpg}) and one reference logo ({@code logo.png}), train a model that the LILYGO T-Display-S3 can ask,
  * icon by icon, "is this the logo?". The board example is {@code io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinder}.
  *
  * <h2>The question the model answers</h2>
  *
- * <p>A JEV1 model is linear: each action has one weight per feature and a bias, and the board picks the legal action
+ * <p>A JDM1 model is linear: each action has one weight per feature and a bias, and the board picks the legal action
  * with the highest score. The logo finder has two actions, {@code 0} ("other icon") and {@code 1} ("logo"), so the
  * model is a linear classifier: an icon is the logo when the logo row outscores the other row. The board calls it once
  * per icon and keeps the icons it labels {@code 1}.
  *
  * <h2>The four design questions</h2>
  *
- * <p>Every JEV model answers four design questions (see
+ * <p>Every JDM1 model answers four design questions (see
  * <a href="https://www.javaadvent.com/2026/12/running-jev-models-on-microcontrollers-with-juno.html">Running JEV
  * models on microcontrollers with Juno</a>). For the logo finder:
  *
@@ -38,8 +38,8 @@
  *   </tr>
  *   <tr>
  *     <td>4. How do we turn the answers into weights?</td>
- *     <td>Iteratively: the {@code juno-dm} {@code JevTrainer} perceptron, in rounds of hard-negative mining, then
- *         quantization to INT8 weights with one scale per action, written as JEV1 by {@code JevModelCodec}.</td>
+ *     <td>Iteratively: the {@code juno-dm} {@code JdmTrainer} perceptron, in rounds of hard-negative mining, then
+ *         quantization to INT8 weights with one scale per action, written as JDM1 by {@code JdmModelCodec}.</td>
  *   </tr>
  * </table>
  *
@@ -53,8 +53,8 @@
  *       icon answered {@code 1}.</li>
  *   <li><b>Inputs, for training:</b> {@code scene.jpg} (the icons to label "other") and {@code logo.png} (the shape
  *       to label "logo").</li>
- *   <li><b>Output, of training:</b> {@code LOGO.JEV}, a table of 2 rows (actions) by 576 columns (features) plus a
- *       scale and a bias per row. By the JEV1 size formula, {@code 9 + actions * (8 + features)} =
+ *   <li><b>Output, of training:</b> {@code LOGO.JDM1}, a table of 2 rows (actions) by 576 columns (features) plus a
+ *       scale and a bias per row. By the JDM1 size formula, {@code 9 + actions * (8 + features)} =
  *       {@code 9 + 2 * (8 + 576)} = 1,177 bytes, the size of the tracked file.</li>
  * </ul>
  *
@@ -94,8 +94,8 @@
  * <h2>Training and hard-negative mining</h2>
  *
  * <p>{@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderModelFactory} trains in rounds with the
- * {@code juno-dm} {@code JevTrainer}, a deterministic multiclass perceptron (learning rate 0.05, 40 epochs over the
- * examples shuffled with a fixed seed), and quantizes the result to INT8 with {@code QuantizedJevModel}: the form the
+ * {@code juno-dm} {@code JdmTrainer}, a deterministic multiclass perceptron (learning rate 0.05, 40 epochs over the
+ * examples shuffled with a fixed seed), and quantizes the result to INT8 with {@code QuantizedJdmModel}: the form the
  * board runs, so every decision below is the board's decision.
  *
  * <p>After each round the quantized model scores every scene icon. An icon it calls the logo is either the logo or a
@@ -125,7 +125,7 @@
  * the reference image into {@code LOGO.TXT}. Both files are maintained in test resources and are consumed by the
  * training pipeline. {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.LogoFinderArtifacts} then runs the whole
  * pipeline and writes
- * {@code LOGO.JEV}, {@code ICONS.TXT}, {@code LOGO.TXT}, {@code ICONS.BIN} and {@code SCENE.565} (the scene shrunk to
+ * {@code LOGO.JDM1}, {@code ICONS.TXT}, {@code LOGO.TXT}, {@code ICONS.BIN} and {@code SCENE.565} (the scene shrunk to
  * the panel by {@link io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.SceneThumbnail}). Training is deterministic
  * (seed 42), so a rerun reproduces the tracked files. {@code LogoFinderModelTest} replays the board's search over the
  * tracked files with the quantized inference and requires exactly one match, at scene pixel (1186, 613), and checks

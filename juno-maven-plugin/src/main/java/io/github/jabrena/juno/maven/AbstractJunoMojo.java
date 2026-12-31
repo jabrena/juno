@@ -83,9 +83,9 @@ abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     private @Nullable String carrierCount;
 
     /**
-     * The JEV1 decision model that {@code DecisionModel.begin()} links into the firmware, so {@code juno:flash} uploads
+     * The JDM1 decision model that {@code DecisionModel.begin()} links into the firmware, so {@code juno:flash} uploads
      * the program and its model together (for example
-     * {@code -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV}). A relative path is resolved
+     * {@code -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JDM1}). A relative path is resolved
      * against the project's directory. Required only by a program that calls {@code begin()}; the build fails without
      * it, and a program that loads its model with {@code begin(SdCard, String)} needs none.
      */

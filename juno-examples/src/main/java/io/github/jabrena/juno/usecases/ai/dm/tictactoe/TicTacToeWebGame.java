@@ -23,13 +23,13 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 
 /**
- * Serves a browser game whose computer moves are selected by the exhaustive JEV1 tic-tac-toe model, linked into the
+ * Serves a browser game whose computer moves are selected by the exhaustive JDM1 tic-tac-toe model, linked into the
  * firmware at build time. The board prints its address on Serial; open it in a browser on the same network.
  *
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeWebGame -Djuno.board=arduino-nano-esp32 \
- *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
+ *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JDM1
  * }</pre>
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
@@ -50,10 +50,10 @@ public final class TicTacToeWebGame {
     public static void main(String[] args) throws IOException {
         Serial.begin(BaudRate.BAUD_115200);
         Delay.millis(2000);
-        Serial.println("JEV web game starting");
+        Serial.println("JDM1 web game starting");
         ModelStatus status = MODEL.begin();
         if (status != ModelStatus.OK) {
-            Serial.print("JEV web game could not load its model: ");
+            Serial.print("JDM1 web game could not load its model: ");
             Serial.println(status.ordinal());
             return;
         }
@@ -63,10 +63,10 @@ public final class TicTacToeWebGame {
         String ssid = secrets.getString("wifi.ssid");
         String password = secrets.getString("wifi.password");
         if (ssid == null || password == null) {
-            Serial.println("JEV web game needs wifi.ssid and wifi.password in the Secret Store");
+            Serial.println("JDM1 web game needs wifi.ssid and wifi.password in the Secret Store");
             return;
         }
-        Serial.println("JEV web game connecting");
+        Serial.println("JDM1 web game connecting");
         wifi.begin(ssid, password);
         while (wifi.status() != Wifi.STATUS_CONNECTED) {
             Serial.print("WiFi status: ");
@@ -85,7 +85,7 @@ public final class TicTacToeWebGame {
         // Repeat the address so a monitor attached after boot still finds the game.
         while (true) {
             wifi.localIP(IP);
-            Serial.print("JEV tic-tac-toe web game: http://");
+            Serial.print("JDM1 tic-tac-toe web game: http://");
             Serial.print(IP[0]); Serial.print("."); Serial.print(IP[1]); Serial.print("."); Serial.print(IP[2]);
             Serial.print("."); Serial.print(IP[3]); Serial.println("/");
             Delay.millis(10000);

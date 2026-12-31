@@ -6,17 +6,17 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class JevInferenceTest {
+class JdmInferenceTest {
     @Test
     void selectsTheHighestScoringLegalAction() {
-        var model = new JevModel(
+        var model = new JdmModel(
                 new float[][] {
                     {1f, 0f},
                     {0f, 2f},
                     {5f, 5f}
                 },
                 new float[] {0f, 0f, 0f});
-        var inference = new JevInference(model);
+        var inference = new JdmInference(model);
 
         int selected = inference.evaluate(new float[] {1f, 1f}, new int[] {0, 1}, 2);
 
@@ -25,14 +25,14 @@ class JevInferenceTest {
 
     @Test
     void ignoresAHigherScoringIllegalAction() {
-        var model = new JevModel(
+        var model = new JdmModel(
                 new float[][] {
                     {1f, 0f},
                     {0f, 2f},
                     {5f, 5f}
                 },
                 new float[] {0f, 0f, 0f});
-        var inference = new JevInference(model);
+        var inference = new JdmInference(model);
 
         int selected = inference.evaluate(new float[] {1f, 1f}, new int[] {0, 1}, 2);
 
@@ -41,14 +41,14 @@ class JevInferenceTest {
 
     @Test
     void quantizedInferencePreservesTheSelectedAction() {
-        var model = new JevModel(
+        var model = new JdmModel(
                 new float[][] {
                     {0.25f, 0.5f},
                     {0.5f, 0.75f},
                     {4f, 4f}
                 },
                 new float[] {0f, 0.1f, 0f});
-        var inference = new QuantizedJevInference(QuantizedJevModel.from(model));
+        var inference = new QuantizedJdmInference(QuantizedJdmModel.from(model));
 
         int selected = inference.evaluate(new float[] {1f, 1f}, new int[] {0, 1}, 2);
 
@@ -57,11 +57,11 @@ class JevInferenceTest {
 
     @Test
     void trainerLearnsASeparableTwoActionProblem() {
-        var trainer = new JevTrainer(2, 2, 0.5f, 10);
+        var trainer = new JdmTrainer(2, 2, 0.5f, 10);
         var model = trainer.train(List.of(
-                new JevTrainingExample(new float[] {1f, 0f}, new int[] {0, 1}, 0),
-                new JevTrainingExample(new float[] {0f, 1f}, new int[] {0, 1}, 1)));
-        var inference = new JevInference(model);
+                new JdmTrainingExample(new float[] {1f, 0f}, new int[] {0, 1}, 0),
+                new JdmTrainingExample(new float[] {0f, 1f}, new int[] {0, 1}, 1)));
+        var inference = new JdmInference(model);
 
         assertThat(inference.evaluate(new float[] {1f, 0f}, new int[] {0, 1}, 2)).isEqualTo(0);
         assertThat(inference.evaluate(new float[] {0f, 1f}, new int[] {0, 1}, 2)).isEqualTo(1);

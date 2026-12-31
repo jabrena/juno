@@ -13,14 +13,14 @@ import java.io.InputStream;
  * PSRAM, and the runtime evaluates. Only {@link #begin(SdCard, String)} allocates PSRAM, so a program that links its
  * model also builds for boards without PSRAM.
  */
-public final class JevDecisionModel implements DecisionModel {
+public final class JdmDecisionModel implements DecisionModel {
     private static final int CHUNK_BYTES = 1024;
 
     private final DecisionModelRuntime runtime;
     private final byte[] chunk = new byte[CHUNK_BYTES];
 
     /** An engine with no model loaded, over {@code runtime}: the board's {@link NativeDecisionModel} or a test double. */
-    public JevDecisionModel(DecisionModelRuntime runtime) {
+    public JdmDecisionModel(DecisionModelRuntime runtime) {
         this.runtime = runtime;
     }
 

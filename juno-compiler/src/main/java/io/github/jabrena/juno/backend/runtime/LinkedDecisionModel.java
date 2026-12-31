@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * The JEV1 model that {@code DecisionModel.begin()} uses: the file named by {@code juno.dm.model}, written into the
+ * The JDM1 model that {@code DecisionModel.begin()} uses: the file named by {@code juno.dm.model}, written into the
  * runtime shim as a flash table and the {@code juno_dm_begin_linked} function that points the evaluator at it. Only a
  * program that calls {@code begin()} carries the model, and the file is checked here, so a broken model fails the build
  * instead of {@code begin()} on the board.
@@ -26,7 +26,7 @@ public final class LinkedDecisionModel {
         this.model = model;
     }
 
-    /** Reads {@code file} and checks that it is a complete JEV1 model. */
+    /** Reads {@code file} and checks that it is a complete JDM1 model. */
     public static LinkedDecisionModel read(Path file) {
         byte[] model;
         try {
@@ -53,7 +53,7 @@ public final class LinkedDecisionModel {
     /** The flash table and the function that points the evaluator at it, for the runtime shim. */
     public String source() {
         StringBuilder table = new StringBuilder(model.length * 4 + 512);
-        table.append("\n// The linked JEV1 decision model (").append(file.getFileName()).append(", ")
+        table.append("\n// The linked JDM1 decision model (").append(file.getFileName()).append(", ")
                 .append(model.length).append(" bytes, ").append(actions()).append(" actions, ").append(features())
                 .append(" features), linked in because the program calls DecisionModel.begin().\n")
                 .append("static const uint8_t juno_dm_linked_model[").append(model.length).append("] = {");
@@ -71,9 +71,9 @@ public final class LinkedDecisionModel {
     }
 
     private void check() {
-        if (model.length < HEADER_BYTES || model[0] != 'J' || model[1] != 'E' || model[2] != 'V' || model[3] != '1'
+        if (model.length < HEADER_BYTES || model[0] != 'J' || model[1] != 'D' || model[2] != 'M' || model[3] != '1'
                 || model[4] != VERSION) {
-            throw invalid("it does not start with a JEV1 version " + VERSION + " header");
+            throw invalid("it does not start with a JDM1 version " + VERSION + " header");
         }
         if (actions() == 0 || features() == 0) {
             throw invalid("its action and feature counts must be positive");
@@ -86,7 +86,7 @@ public final class LinkedDecisionModel {
     }
 
     private CompileException invalid(String reason) {
-        return new CompileException("The decision model " + file + " (juno.dm.model) is not a JEV1 model: " + reason);
+        return new CompileException("The decision model " + file + " (juno.dm.model) is not a JDM1 model: " + reason);
     }
 
     private int unsignedShort(int offset) {

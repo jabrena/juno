@@ -27,9 +27,9 @@ import java.util.stream.IntStream;
 @SuppressWarnings("PMD.CyclomaticComplexity")
 public final class RuntimeShim {
     /**
-     * The JEV1 decision-model evaluator, the same for every model: {@code juno_dm_use} checks a model's header and
-     * length, and evaluation reads the bytes in place, wherever they are (a flash table or a PSRAM buffer). A JEV1 file
-     * is big-endian: "JEV1", version 1, the action and feature counts, then per action a float scale, a float bias and
+     * The JDM1 decision-model evaluator, the same for every model: {@code juno_dm_use} checks a model's header and
+     * length, and evaluation reads the bytes in place, wherever they are (a flash table or a PSRAM buffer). A JDM1 file
+     * is big-endian: "JDM1", version 1, the action and feature counts, then per action a float scale, a float bias and
      * one signed byte per feature. The status values are {@code ModelStatus} ordinals.
      */
     private static final String DECISION_MODEL_ENGINE = """
@@ -60,10 +60,10 @@ public final class RuntimeShim {
               juno_dm_feature_count = 0;
             }
 
-            // Points the evaluator at size JEV1 bytes once their header and length check out.
+            // Points the evaluator at size JDM1 bytes once their header and length check out.
             static int32_t juno_dm_use(const uint8_t* model, int32_t size) {
               juno_dm_unload();
-              if (model == nullptr || size < JUNO_DM_HEADER_BYTES || memcmp(model, "JEV1", 4) != 0 || model[4] != 1) {
+              if (model == nullptr || size < JUNO_DM_HEADER_BYTES || memcmp(model, "JDM1", 4) != 0 || model[4] != 1) {
                 return JUNO_DM_INVALID_MODEL;
               }
               int32_t actions = (static_cast<int32_t>(model[5]) << 8) | model[6];
@@ -451,7 +451,7 @@ public final class RuntimeShim {
         if (uses(ShimFeature.DECISION_MODEL_PSRAM)) {
             shim.append("""
 
-                    // DecisionModel.begin(SdCard, String): the evaluator reads the JEV1 copy in place, in PSRAM. Once it is
+                    // DecisionModel.begin(SdCard, String): the evaluator reads the JDM1 copy in place, in PSRAM. Once it is
                     // accepted the engine owns the buffer and frees it on unload; a refused buffer stays the caller's.
                     static int32_t juno_dm_psram_handle = 0;
 

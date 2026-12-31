@@ -18,7 +18,7 @@ class TicTacToeOptimalityTest {
     void referenceModelSelectsAnOptimalMoveForEveryReachablePosition() {
         var positions = ReachablePositions.all();
         var model = ReferenceModel.create(positions);
-        var inference = new JevInference(model);
+        var inference = new JdmInference(model);
         var features = new float[positions.size()];
 
         assertThat(positions).hasSize(4520);
@@ -37,8 +37,8 @@ class TicTacToeOptimalityTest {
     @Test
     void int8QuantizationPreservesOptimalityForEveryReachablePosition() {
         var positions = ReachablePositions.all();
-        var model = QuantizedJevModel.from(ReferenceModel.create(positions));
-        var inference = new QuantizedJevInference(model);
+        var model = QuantizedJdmModel.from(ReferenceModel.create(positions));
+        var inference = new QuantizedJdmInference(model);
         var features = new float[positions.size()];
 
         for (int index = 0; index < positions.size(); index++) {
@@ -165,7 +165,7 @@ class TicTacToeOptimalityTest {
     private static final class ReferenceModel {
         private ReferenceModel() {}
 
-        static JevModel create(List<Position> positions) {
+        static JdmModel create(List<Position> positions) {
             float[][] weights = new float[BOARD_SIZE][positions.size()];
             for (int feature = 0; feature < positions.size(); feature++) {
                 Position position = positions.get(feature);
@@ -173,7 +173,7 @@ class TicTacToeOptimalityTest {
                     weights[action][feature] = position.utility(action);
                 }
             }
-            return new JevModel(weights, new float[BOARD_SIZE]);
+            return new JdmModel(weights, new float[BOARD_SIZE]);
         }
     }
 }

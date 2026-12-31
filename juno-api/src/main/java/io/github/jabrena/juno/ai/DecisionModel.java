@@ -3,25 +3,25 @@ package io.github.jabrena.juno.ai;
 import io.github.jabrena.juno.hardware.device.sd.SdCard;
 
 /**
- * The board's embedded decision-model engine: a JEV1 model that picks one action among the legal ones for a state.
+ * The board's embedded decision-model engine: a JDM1 model that picks one action among the legal ones for a state.
  *
  * <p>Take the engine from its board once, at startup, with
- * {@link io.github.jabrena.juno.hardware.MCU#getDecisionModel()}, and {@link #begin()} it: the build links the JEV1
+ * {@link io.github.jabrena.juno.hardware.MCU#getDecisionModel()}, and {@link #begin()} it: the build links the JDM1
  * file named by {@code -Djuno.dm.model} into the firmware, so one {@code juno:flash} uploads the program and its model
- * together. {@link #begin(SdCard, String)} loads another JEV1 file from an SD card into PSRAM instead, so a model can
+ * together. {@link #begin(SdCard, String)} loads another JDM1 file from an SD card into PSRAM instead, so a model can
  * change without reflashing. Then {@link #evaluate(int[], int[])} as often as needed: evaluation reads the caller-owned
  * state and legal-action buffers and allocates nothing.
  */
 public interface DecisionModel {
     /**
-     * Uses the JEV1 model the build linked into the firmware, replacing any model loaded before. A program that calls
+     * Uses the JDM1 model the build linked into the firmware, replacing any model loaded before. A program that calls
      * this method must be built with {@code -Djuno.dm.model=<file>}, or the build fails. Returns
      * {@link ModelStatus#OK}, or {@link ModelStatus#INVALID_MODEL} when the engine refuses the linked file.
      */
     ModelStatus begin();
 
     /**
-     * Loads the JEV1 file at {@code path} on {@code card}, which must already be mounted with its own
+     * Loads the JDM1 file at {@code path} on {@code card}, which must already be mounted with its own
      * {@link SdCard#begin()}, into PSRAM, replacing any model loaded before. The file is copied through a 1 KiB buffer,
      * so call it once, at startup; it needs a board with PSRAM. Returns {@link ModelStatus#OK},
      * {@link ModelStatus#UNREADABLE} for a missing or unreadable file, {@link ModelStatus#EXHAUSTED} when PSRAM has no

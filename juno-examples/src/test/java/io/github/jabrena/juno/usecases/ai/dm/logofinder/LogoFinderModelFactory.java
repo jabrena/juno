@@ -1,10 +1,10 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
-import io.github.jabrena.juno.dm.JevModel;
-import io.github.jabrena.juno.dm.JevTrainer;
-import io.github.jabrena.juno.dm.JevTrainingExample;
-import io.github.jabrena.juno.dm.QuantizedJevInference;
-import io.github.jabrena.juno.dm.QuantizedJevModel;
+import io.github.jabrena.juno.dm.JdmModel;
+import io.github.jabrena.juno.dm.JdmTrainer;
+import io.github.jabrena.juno.dm.JdmTrainingExample;
+import io.github.jabrena.juno.dm.QuantizedJdmInference;
+import io.github.jabrena.juno.dm.QuantizedJdmModel;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.ForegroundMask;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconGrid;
 
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Trains the two-action JEV1 logo detector: action {@link #OTHER} for any icon, {@link #LOGO} for the logo.
+ * Trains the two-action JDM1 logo detector: action {@link #OTHER} for any icon, {@link #LOGO} for the logo.
  *
  * <p>Positives are augmented renderings of the reference logo. Negatives are the scene's own icons: the logo is one
  * icon among about 1,500, so labelling all of them "other" costs almost nothing. After each round, every scene icon
@@ -41,26 +41,26 @@ public final class LogoFinderModelFactory {
         this.seed = seed;
     }
 
-    public QuantizedJevModel train(List<int[]> sceneIcons, ForegroundMask logo) {
+    public QuantizedJdmModel train(List<int[]> sceneIcons, ForegroundMask logo) {
         Random random = new Random(seed);
         LogoAugmenter augmenter = new LogoAugmenter(logo, grid, random);
         int[] clean = augmenter.clean();
-        List<JevTrainingExample> base = new ArrayList<>();
+        List<JdmTrainingExample> base = new ArrayList<>();
         for (int[] icon : sceneIcons) {
             base.add(example(icon, OTHER));
         }
         for (int index = 0; index < sceneIcons.size(); index++) {
             base.add(example(augmenter.next(), LOGO));
         }
-        List<JevTrainingExample> hard = new ArrayList<>();
-        QuantizedJevModel model = null;
+        List<JdmTrainingExample> hard = new ArrayList<>();
+        QuantizedJdmModel model = null;
         for (int round = 0; round < ROUNDS; round++) {
-            List<JevTrainingExample> examples = new ArrayList<>(base);
+            List<JdmTrainingExample> examples = new ArrayList<>(base);
             examples.addAll(hard);
             Collections.shuffle(examples, new Random(seed + round));
-            JevModel trained = new JevTrainer(LEGAL.length, grid.features(), LEARNING_RATE, EPOCHS).train(examples);
-            model = QuantizedJevModel.from(trained);
-            QuantizedJevInference inference = new QuantizedJevInference(model);
+            JdmModel trained = new JdmTrainer(LEGAL.length, grid.features(), LEARNING_RATE, EPOCHS).train(examples);
+            model = QuantizedJdmModel.from(trained);
+            QuantizedJdmInference inference = new QuantizedJdmInference(model);
             int flagged = 0;
             int mined = 0;
             for (int[] icon : sceneIcons) {
@@ -93,7 +93,7 @@ public final class LogoFinderModelFactory {
         return same / (double) first.length;
     }
 
-    private static JevTrainingExample example(int[] features, int action) {
-        return new JevTrainingExample(IconGrid.asFloats(features), LEGAL, action);
+    private static JdmTrainingExample example(int[] features, int action) {
+        return new JdmTrainingExample(IconGrid.asFloats(features), LEGAL, action);
     }
 }

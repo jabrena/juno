@@ -13,7 +13,7 @@
     <artifactId>juno-ai</artifactId>
     <packaging>pom</packaging>
     <name>Juno AI</name>
-    <description>Parent of Juno's build-machine AI modules: the JLM1 language-model builder, the JEV decision-model builder and the decision models built with it</description>
+    <description>Parent of Juno's build-machine AI modules: the JLM1 language-model builder, the JDM1 decision-model builder and the decision models built with it</description>
 
     <!-- An aggregating pom with no classes of its own; its modules run PIT themselves. -->
     <properties>

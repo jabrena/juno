@@ -51,12 +51,12 @@ You are a senior Java engineer specializing in compiler and toolchain developmen
   alphabet, then signed-byte weights), runs it exactly as the board engine does, and converts TINY 2.1 TNY2 files; the tracked `juno-examples/src/main/resources/ai/lm/JUNO.BIN` is the model the language-model examples link with
   `-Djuno.lm.model` (`LanguageModel.begin()` links the file that option names; `juno-compiler` has no default model).
   It depends on neither `juno-api` nor `juno-compiler`.
-- `juno-ai/juno-dm/` – the independent JEV1 decision-model core: trains, quantizes, encodes and runs JEV models
+- `juno-ai/juno-dm/` – the independent JDM1 decision-model core: trains, quantizes, encodes and runs JDM1 models
   (a learned evaluation over a feature vector) exactly as the board evaluator does. It depends on neither `juno-api`
   nor `juno-compiler`.
 - `juno-examples/` – example programs buildable with `arduino-cli`, including the RCX firmware downloader; depends
   on `juno-api` and the generated image from `juno-third-parties/juno-rcx-firmware`. It also tracks the models the
-  AI examples link: `JUNO.BIN` in `src/main/resources/ai/lm/` (`-Djuno.lm.model`) and the `.JEV` files in
+  AI examples link: `JUNO.BIN` in `src/main/resources/ai/lm/` (`-Djuno.lm.model`) and the `.JDM1` files in
   `src/main/resources/ai/dm/` (`-Djuno.dm.model`), built with `juno-dm` by the datasets, oracles and factories in the
   `usecases.ai.dm` test package.
 - `juno-benchmark/` – cross-language benchmarks (issue #690, after FlintVN/ESP32-Perfomance): the Juno program in the

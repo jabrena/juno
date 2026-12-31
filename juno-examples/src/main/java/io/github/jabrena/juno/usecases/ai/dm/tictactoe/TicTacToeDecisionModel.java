@@ -12,13 +12,13 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
 /**
- * Runs the exhaustive tic-tac-toe JEV1 model on a Nano ESP32: {@link DecisionModel#begin()} uses the model the build
+ * Runs the exhaustive tic-tac-toe JDM1 model on a Nano ESP32: {@link DecisionModel#begin()} uses the model the build
  * linked into the firmware, and the first feature is the empty board, so the model prints its opening move.
  *
  * <pre>{@code
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeDecisionModel -Djuno.board=arduino-nano-esp32 \
- *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JEV
+ *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JDM1
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.baudRate=115200
  * }</pre>
  */

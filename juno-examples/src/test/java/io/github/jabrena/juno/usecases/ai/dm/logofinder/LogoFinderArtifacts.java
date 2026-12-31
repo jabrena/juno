@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder;
 
-import io.github.jabrena.juno.dm.JevModelCodec;
-import io.github.jabrena.juno.dm.QuantizedJevModel;
+import io.github.jabrena.juno.dm.JdmModelCodec;
+import io.github.jabrena.juno.dm.QuantizedJdmModel;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.IconCatalogConverter;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.LogoFinderSceneArtifacts;
 import io.github.jabrena.juno.usecases.ai.dm.logofinder.utils.PaletteImageSource;
@@ -23,7 +23,7 @@ import javax.imageio.ImageIO;
  *   <li>{@code LOGO.TXT} (test resources): the reference logo on the same grid;</li>
  *   <li>{@code ai/dm/logofinder/ICONS.BIN}: {@code ICONS.TXT} converted for the board;</li>
  *   <li>{@code ai/dm/logofinder/SCENE.565}: {@code scene.jpg} shrunk to the panel, in RGB565;</li>
- *   <li>{@code ai/dm/logofinder/LOGO.JEV}: the trained detector.</li>
+ *   <li>{@code ai/dm/logofinder/LOGO.JDM1}: the trained detector.</li>
  * </ul>
  *
  * <pre>{@code
@@ -109,10 +109,10 @@ public final class LogoFinderArtifacts {
         Path resources = Path.of(args[2]);
         System.out.println("scene icons: " + scene.features().size());
 
-        QuantizedJevModel model = new LogoFinderModelFactory(scene.grid(), SEED).train(scene.features(), logo.mask());
+        QuantizedJdmModel model = new LogoFinderModelFactory(scene.grid(), SEED).train(scene.features(), logo.mask());
 
-        byte[] jev = new JevModelCodec().write(model);
-        Path jevFile = resources.resolve("ai/dm/logofinder/LOGO.JEV");
+        byte[] jdm = new JdmModelCodec().write(model);
+        Path jdmFile = resources.resolve("ai/dm/logofinder/LOGO.JDM1");
         Path catalogFile = resources.resolve("ai/dm/logofinder/ICONS.BIN");
         Path catalogTextFile = resources.resolve("ai/dm/logofinder/ICONS.TXT");
         Path sceneFile = resources.resolve("ai/dm/logofinder/SCENE.565");
@@ -122,7 +122,7 @@ public final class LogoFinderArtifacts {
         Files.writeString(catalogTextFile, scene.catalogText());
         Files.writeString(debug.resolve("LOGO.TXT"), logo.text());
         byte[] catalog = IconCatalogConverter.convert(scene.catalogText());
-        Files.write(jevFile, jev);
+        Files.write(jdmFile, jdm);
         Files.write(catalogFile, catalog);
         Files.write(sceneFile, new SceneThumbnail(PANEL_WIDTH, PANEL_HEIGHT).write(scene.image()));
         Path sceneImageFile = resources.resolveSibling("java").resolve(SCENE_IMAGE_SOURCE);
@@ -130,7 +130,7 @@ public final class LogoFinderArtifacts {
         Path logoImageFile = resources.resolveSibling("java").resolve(LOGO_IMAGE_SOURCE);
         Files.writeString(logoImageFile, logoImageSource(readImage(Path.of(args[1]))));
         Files.writeString(resources.resolveSibling("java").resolve(JAVA_IMAGE_SOURCE), javaImageSource());
-        System.out.println(jevFile + ": " + jev.length + " bytes; " + catalogFile + ": " + catalog.length + " bytes");
+        System.out.println(jdmFile + ": " + jdm.length + " bytes; " + catalogFile + ": " + catalog.length + " bytes");
     }
 
     private static BufferedImage readImage(Path path) throws IOException {

@@ -5,7 +5,7 @@ import io.github.jabrena.juno.ai.ModelStatus;
 import io.github.jabrena.juno.usecases.ai.dm.runner.model.RunnerModel;
 
 /**
- * The machine player: the board's JEV1 engine running {@code RUNNER.JEV}, which the build links with
+ * The machine player: the board's JDM1 engine running {@code RUNNER.JDM1}, which the build links with
  * {@code -Djuno.dm.model}. Each frame it encodes the run with {@link RunnerFeatures}, exactly as the training did, and
  * the model answers whether the button is down. The buffers are allocated once, so deciding allocates nothing.
  */

@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.tictactoe;
 
-import io.github.jabrena.juno.dm.JevInference;
-import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.dm.JdmInference;
+import io.github.jabrena.juno.dm.QuantizedJdmInference;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -53,7 +53,7 @@ class TicTacToeModelTest {
         var dataset = TicTacToeDataset.exhaustive();
         var oracle = new TicTacToeOracle();
         var model = new TicTacToeModelFactory(oracle).referenceModel(dataset);
-        var inference = new JevInference(model);
+        var inference = new JdmInference(model);
         var features = new float[dataset.size()];
 
         for (int index = 0; index < dataset.size(); index++) {
@@ -73,7 +73,7 @@ class TicTacToeModelTest {
         var dataset = TicTacToeDataset.exhaustive();
         var oracle = new TicTacToeOracle();
         var model = new TicTacToeModelFactory(oracle).quantizedModel(dataset);
-        var inference = new QuantizedJevInference(model);
+        var inference = new QuantizedJdmInference(model);
         var features = new float[dataset.size()];
 
         for (int index = 0; index < dataset.size(); index++) {
@@ -90,7 +90,7 @@ class TicTacToeModelTest {
 
     @Test
     void trackedArtifactMatchesTheCanonicalModelFactory() throws Exception {
-        byte[] artifact = Files.readAllBytes(Path.of("src/main/resources/ai/dm/TIC_TAC_TOE.JEV"));
+        byte[] artifact = Files.readAllBytes(Path.of("src/main/resources/ai/dm/TIC_TAC_TOE.JDM1"));
         assertThat(Arrays.equals(TicTacToeModelArtifact.encoded(), artifact)).isTrue();
     }
 }

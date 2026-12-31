@@ -23,7 +23,7 @@ public final class IconCatalogText {
 
     public String write(IconCatalogData catalog) {
         StringBuilder text = new StringBuilder();
-        text.append("; Logo finder icon catalog: every scene icon as the JEV model sees it. ")
+        text.append("; Logo finder icon catalog: every scene icon as the JDM1 model sees it. ")
                 .append("Convert with IconCatalogConverter into ICONS.BIN.\n");
         text.append("scene ").append(catalog.sceneWidth()).append(' ').append(catalog.sceneHeight()).append('\n');
         text.append("grid ").append(catalog.grid()).append('\n');

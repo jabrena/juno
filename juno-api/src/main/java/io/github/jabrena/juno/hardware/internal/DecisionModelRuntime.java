@@ -1,16 +1,16 @@
 package io.github.jabrena.juno.hardware.internal;
 
 /**
- * What the decision-model engine needs from the board: the native JEV1 evaluator, which works on whichever model it
+ * What the decision-model engine needs from the board: the native JDM1 evaluator, which works on whichever model it
  * was pointed at, and PSRAM buffers for a model loaded from an SD card. The begin methods return {@code ModelStatus}
  * ordinals.
  */
 public interface DecisionModelRuntime {
-    /** Points the evaluator at the JEV1 table the build linked into flash. */
+    /** Points the evaluator at the JDM1 table the build linked into flash. */
     int beginLinked();
 
     /**
-     * Points the evaluator at the {@code size} JEV1 bytes in PSRAM buffer {@code handle}, which the runtime then owns
+     * Points the evaluator at the {@code size} JDM1 bytes in PSRAM buffer {@code handle}, which the runtime then owns
      * and frees on {@link #unload()}. A refused buffer stays the caller's.
      */
     int beginExternalMemory(int handle, int size);

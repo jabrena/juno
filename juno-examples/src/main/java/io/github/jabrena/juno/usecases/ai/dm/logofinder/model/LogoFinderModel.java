@@ -10,7 +10,7 @@ import java.util.concurrent.StructuredTaskScope;
 
 /**
  * The logo-finder model: extracts the icons from {@link SceneImage} on a virtual thread started at boot, so the work
- * overlaps the opening views; loads the JEV model; then runs the decision-model search over the icons. The start view
+ * overlaps the opening views; loads the JDM1 model; then runs the decision-model search over the icons. The start view
  * shows the extraction's progress until it is done.
  *
  * <p>The extraction runs in {@link StructuredTaskScope}s: one subtask labels the scene, so the labeler's tables are
@@ -40,7 +40,7 @@ public final class LogoFinderModel implements Search {
         Thread.startVirtualThread(this::extractIcons);
     }
 
-    /** Loads the linked JEV model into PSRAM. */
+    /** Loads the linked JDM1 model into PSRAM. */
     public ModelStatus loadModel() {
         return decisionModel.begin();
     }

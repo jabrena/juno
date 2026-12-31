@@ -1,7 +1,7 @@
 package io.github.jabrena.juno.usecases.ai.dm.connectfour;
 
-import io.github.jabrena.juno.dm.JevModelCodec;
-import io.github.jabrena.juno.dm.QuantizedJevInference;
+import io.github.jabrena.juno.dm.JdmModelCodec;
+import io.github.jabrena.juno.dm.QuantizedJdmInference;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -46,7 +46,7 @@ class ConnectFourGameTest {
 
     @Test
     void theSelfTestPositionsBlockAndWin() throws IOException {
-        var model = new QuantizedJevInference(new JevModelCodec().read(model()));
+        var model = new QuantizedJdmInference(new JdmModelCodec().read(model()));
         var game = new ConnectFourGame();
         play(game, 1, 0, 2, 0, 6, 0);
         assertThat(choose(model, game)).isEqualTo(0);
@@ -67,7 +67,7 @@ class ConnectFourGameTest {
         assertThat(game.turn()).isEqualTo(ConnectFourGame.FIRST);
     }
 
-    private static int choose(QuantizedJevInference model, ConnectFourGame game) {
+    private static int choose(QuantizedJdmInference model, ConnectFourGame game) {
         int[] state = game.encode();
         float[] features = new float[state.length];
         for (int index = 0; index < state.length; index++) features[index] = state[index];
@@ -80,8 +80,8 @@ class ConnectFourGameTest {
     }
 
     private static byte[] model() throws IOException {
-        try (InputStream file = ConnectFourFeatures.class.getResourceAsStream("/ai/dm/CONNECT_FOUR.JEV")) {
-            return Objects.requireNonNull(file, "ai/dm/CONNECT_FOUR.JEV").readAllBytes();
+        try (InputStream file = ConnectFourFeatures.class.getResourceAsStream("/ai/dm/CONNECT_FOUR.JDM1")) {
+            return Objects.requireNonNull(file, "ai/dm/CONNECT_FOUR.JDM1").readAllBytes();
         }
     }
 }
