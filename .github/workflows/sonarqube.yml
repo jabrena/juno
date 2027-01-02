@@ -1,0 +1,83 @@
+name: Weekly SonarQube review
+
+# Reviews main every week, so that its technical debt can be reduced gradually: the report compares itself with the
+# previous one and suggests a small batch of issues to fix. It analyzes the whole project on a SonarQube Community server that lives only for this run (docker-compose.sonar.yml), so
+# it needs no account and no secret. Findings never fail the run; they go to the job summary and the sonarqube-report
+# artifact. Only a broken build or analysis fails it.
+
+on:
+  schedule:
+    # Mondays, after the nightly CI build has started. GitHub runs schedules from the default branch only.
+    - cron: "37 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    # A change to the pipeline itself is the only pull request that runs it.
+    paths:
+      - '.github/workflows/sonarqube.yml'
+      - '.github/scripts/sonar-report.py'
+      - 'docker-compose.sonar.yml'
+      - 'docker/sonar/**'
+      - 'scripts/sonar.sh'
+
+permissions:
+  contents: read
+  # To download the previous report.
+  actions: read
+
+concurrency:
+  group: sonarqube-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze every module
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+          # The full history lets SonarQube date each line.
+          fetch-depth: 0
+          submodules: true
+      - uses: ./.github/actions/setup-maven
+        with:
+          cache-read-only: 'true'
+      - name: Raise the memory map limit for SonarQube's search engine
+        run: sudo sysctl -w vm.max_map_count=524288
+      - name: Build, test and analyze
+        # The sonar profile leaves out the examples and the benchmark, which this review includes. Board programs need
+        # hardware to run, so they do not count towards coverage.
+        run: >-
+          ./scripts/sonar.sh analyze
+          -Dsonar.exclusions= -Dsonar.test.exclusions=
+          "-Dsonar.coverage.exclusions=juno-examples/**,juno-benchmark/**"
+      - name: Fetch the previous report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list --workflow sonarqube.yml --branch main --status success --limit 20 --json databaseId,event \
+            --jq '[.[] | select(.event != "pull_request")][0].databaseId // empty' || true)"
+          if [[ -z "$run_id" ]] || ! gh run download "$run_id" --name sonarqube-report --dir previous-report; then
+            echo "::notice::No earlier report to compare with"
+          fi
+      - name: Write the report
+        run: |
+          set -euo pipefail
+          . .sonar/sonar.env
+          echo "::add-mask::$SONAR_TOKEN"
+          SONAR_TOKEN="$SONAR_TOKEN" python3 .github/scripts/sonar-report.py \
+            --url http://localhost:9000 --project juno \
+            --task-file target/sonar/report-task.txt --output sonarqube-report \
+            --previous previous-report
+          cat sonarqube-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sonarqube-report
+          path: sonarqube-report
+          if-no-files-found: error
+          retention-days: 90
+      - name: Show the SonarQube log
+        if: failure()
+        run: docker compose -f docker-compose.sonar.yml logs --tail 200

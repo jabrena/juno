@@ -137,6 +137,17 @@ Stop the local instance when finished:
 docker compose -f docker-compose.sonar.yml down
 ```
 
+### Weekly SonarQube review
+
+The `Weekly SonarQube review` workflow (`.github/workflows/sonarqube.yml`) analyzes the whole `main` branch every
+Monday, to reduce its technical debt gradually. It runs on a temporary SonarQube Community server, so it needs no account
+or secret. Unlike the local analysis, it includes `juno-examples` and `juno-benchmark`. Start it by hand with
+`gh workflow run sonarqube.yml`.
+
+The run's summary says how many issues were resolved and added since the previous review, suggests ten issues to fix
+this week, and counts the findings by severity, module and rule. The `sonarqube-report` artifact holds every finding as
+CSV files for 90 days. Findings do not fail the run.
+
 The Scala examples (`juno-examples/src/main/scala/.../language/scala`) are compiled to Java 27 bytecode
 (`-java-output-version:27`), the same release as the Java examples. The pinned Scala 3.10.0 is needed: Scala 3.8.1 rejects
 27 as an output version. Each example is a `final class` with a companion `object` whose `main` is `@static`, which gives the
