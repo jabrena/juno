@@ -33,14 +33,15 @@ import org.apache.commons.csv.CSVRecord;
 
 /**
  * Waits for a SonarQube analysis to be processed, then writes its findings as {@code summary.md}, {@code issues.csv}
- * and {@code hotspots.csv}. The summary suggests a small batch of issues to fix, and says what changed since an
- * earlier report.
+ * and {@code hotspots.csv}. The summary says what changed since an earlier report, and lists the issues of each module
+ * by severity.
  *
  * <p>Usage, from the repository root and with the token in {@code SONAR_TOKEN}:
  * {@code jbang SonarReport.java <server url> <project key> <report-task.txt> <output directory> [<earlier report>]}.
  */
 public final class SonarReport {
-    private static final int SUGGESTED_ISSUES = 10;
+    /** Keeps the summary below the 1 MiB that GitHub accepts; the CSV file holds every issue. */
+    private static final int LISTED_ISSUES = 100;
     private static final int LISTED_RULES = 20;
     private static final Duration PROCESSING_TIMEOUT = Duration.ofMinutes(15);
 
@@ -78,7 +79,7 @@ public final class SonarReport {
             found.items().forEach(item -> issues.add(Issue.of(item, severity, modules)));
             missing += found.missing();
         }
-        issues.sort(Issue.BY_PRIORITY);
+        issues.sort(Issue.BY_SEVERITY);
         Findings foundSpots = sonar.search("hotspots/search", "hotspots",
                 Map.of("project", project, "status", "TO_REVIEW"));
         List<Hotspot> hotspots = foundSpots.items().stream().map(item -> Hotspot.of(item, modules)).toList();
@@ -120,11 +121,6 @@ public final class SonarReport {
         } else {
             page.text("There is no earlier report to compare with.");
         }
-        page.heading("## Suggested for this week");
-        page.text("Bugs and vulnerabilities first, then the most severe code smells.");
-        page.table(List.of("Severity", "Type", "Rule", "Location", "Message", "Effort"),
-                issues.stream().limit(SUGGESTED_ISSUES).map(Issue::suggestion).toList());
-
         List<String> severities = Arrays.stream(Severity.values()).map(Severity::label).toList();
         page.heading("## Issues by severity");
         page.table(prepend("Severity", Arrays.stream(Type.values()).map(Type::label).toList()),
@@ -138,12 +134,35 @@ public final class SonarReport {
                 prepend(name, Arrays.stream(Severity.values()).map(severity -> count(issues,
                         issue -> issue.severity() == severity && issue.module().equals(name))).toList()),
                 count(hotspots, spot -> spot.module().equals(name)))).toList());
+        names.forEach(name -> module(page, name, issues.stream().filter(issue -> issue.module().equals(name)).toList()));
         page.heading("## Most frequent rules (up to " + LISTED_RULES + ")");
         page.table(List.of("Rule", "Issues"), counts(issues.stream().map(Issue::rule).toList()).entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
                 .limit(LISTED_RULES).map(rule -> List.<Object>of(rule.getKey(), rule.getValue())).toList());
         page.text("Every finding is in `issues.csv` and `hotspots.csv`, in this run's `sonarqube-report` artifact.");
         return page.toString();
+    }
+
+    /** One collapsed section, with a table for each severity the module has issues of. */
+    private static void module(Markdown page, String name, List<Issue> issues) {
+        if (issues.isEmpty()) {
+            return;
+        }
+        page.heading("### " + name);
+        page.text("<details><summary>Issues: " + issues.size() + "</summary>");
+        for (Severity severity : Severity.values()) {
+            List<Issue> found = issues.stream().filter(issue -> issue.severity() == severity).toList();
+            if (found.isEmpty()) {
+                continue;
+            }
+            page.heading("#### " + severity.label() + " (" + found.size() + ")");
+            page.table(List.of("Type", "Rule", "Location", "Message", "Effort"),
+                    found.stream().limit(LISTED_ISSUES).map(Issue::details).toList());
+            if (found.size() > LISTED_ISSUES) {
+                page.text((found.size() - LISTED_ISSUES) + " more in `issues.csv`.");
+            }
+        }
+        page.text("</details>");
     }
 
     private static <T> long count(List<T> items, Predicate<T> condition) {
@@ -208,9 +227,8 @@ public final class SonarReport {
     private record Issue(Severity severity, Type type, String rule, String module, String file, int line,
             String message, String effort) {
         static final String[] HEADER = {"severity", "type", "rule", "module", "file", "line", "message", "effort"};
-        /** Bugs and vulnerabilities first, then the most severe, then by rule so that a batch stays focused. */
-        static final Comparator<Issue> BY_PRIORITY = Comparator
-                .comparing((Issue issue) -> issue.type() == Type.CODE_SMELL).thenComparing(Issue::severity)
+        /** The most severe first, then by type and rule so that similar issues stay together. */
+        static final Comparator<Issue> BY_SEVERITY = Comparator.comparing(Issue::severity).thenComparing(Issue::type)
                 .thenComparing(Issue::rule).thenComparing(Issue::file).thenComparingInt(Issue::line);
 
         static Issue of(JsonNode item, Severity severity, Modules modules) {
@@ -228,8 +246,8 @@ public final class SonarReport {
             return List.of(severity, type.label(), rule, module, file, line == 0 ? "" : line, message, effort);
         }
 
-        List<Object> suggestion() {
-            return List.of(severity.label(), type.label(), rule, "`" + file + (line == 0 ? "" : ":" + line) + "`",
+        List<Object> details() {
+            return List.of(type.label(), rule, "`" + file + (line == 0 ? "" : ":" + line) + "`",
                     message, effort);
         }
     }
