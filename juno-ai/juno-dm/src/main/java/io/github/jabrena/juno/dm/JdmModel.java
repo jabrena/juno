@@ -2,7 +2,11 @@ package io.github.jabrena.juno.dm;
 
 import java.util.Arrays;
 
-/** A dense linear decision model whose rows score actions from a fixed feature vector. */
+/**
+ * A dense linear decision model whose rows score actions from a fixed feature vector.
+ *
+ * @since 0.3.0
+ */
 public final class JdmModel {
     private final float[][] weights;
     private final float[] biases;

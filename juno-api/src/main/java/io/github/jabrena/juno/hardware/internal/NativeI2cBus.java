@@ -8,6 +8,8 @@ import io.github.jabrena.juno.hardware.i2c.I2c;
  * ({@link io.github.jabrena.juno.hardware.MCU#getI2c()}). A number the board lacks behaves as a bus where no device
  * answers. The static methods are intrinsics, so this class cannot run, or be mocked, on a desktop JVM; mock
  * {@link I2c} instead.
+ *
+ * @since 0.3.0
  */
 public final class NativeI2cBus implements I2c {
     private final int bus;

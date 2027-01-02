@@ -36,6 +36,7 @@ import java.util.SplittableRandom;
  * @param heldOut facts whose questions are not in training, scored at every checkpoint to keep the model that
  *     generalizes best, or {@code null} to write the last model
  * @param minHeldOutAccuracy fraction of held-out questions, 0 to 1, the written model must answer exactly
+ * @since 0.1.0
  */
 public record TrainCommand(Path facts, Path output, JlmConfig config, TrainingOptions options, long seed,
         @Nullable Path resume, double minAccuracy, @Nullable Path heldOut, double minHeldOutAccuracy)

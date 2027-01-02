@@ -13,6 +13,8 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.C;
  * {@code int} arithmetic, conversions and comparisons. RISC-V already does what Java asks for: a shift takes its amount
  * from the low five bits of the register, and {@code MIN_VALUE / -1} is {@code MIN_VALUE} with remainder 0. There are
  * no condition flags: a comparison is a compare-and-branch, so {@link #emitBranchUnless} jumps on the inverse condition.
+ *
+ * @since 0.3.0
  */
 final class RiscvIntArithmeticLowering {
     private final RiscvEmitter riscv;

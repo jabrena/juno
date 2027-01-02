@@ -14,6 +14,8 @@ import static io.github.jabrena.juno.backend.xtensa.XtensaEmitter.C;
  * ({@code mull}, {@code quos}, {@code rems}) and {@code sext}; a shift takes its amount from the low five bits of the
  * {@code SAR} setup instruction, which is exactly Java's {@code & 31}. Xtensa has no condition flags: a comparison is
  * a compare-and-branch, so {@link #emitBranchUnless} jumps on the inverse condition.
+ *
+ * @since 0.1.0
  */
 final class XtensaIntArithmeticLowering {
     private final XtensaEmitter xtensa;

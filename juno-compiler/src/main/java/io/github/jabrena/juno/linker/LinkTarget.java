@@ -3,7 +3,11 @@ package io.github.jabrena.juno.linker;
 import io.github.jabrena.juno.board.Board;
 import io.github.jabrena.juno.board.Capability;
 
-/** The board a program is linked for, and whether the program uses the board's radio add-on. */
+/**
+ * The board a program is linked for, and whether the program uses the board's radio add-on.
+ *
+ * @since 0.3.0
+ */
 record LinkTarget(Board board, boolean addOnUsed) {
 
     boolean supports(Capability capability) {

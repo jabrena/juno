@@ -24,6 +24,8 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * <p>The plain and volatile totals depend on how the threads interleave, so they can fall short of the expected value
  * on any run. The other three always reach it.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

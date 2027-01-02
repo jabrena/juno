@@ -14,6 +14,8 @@ import java.io.OutputStream;
  * Large response byte-array writes use the transport's bulk path, which can bypass the response staging buffer.
  * Context handlers and the exchange are allocated when the server is configured; request polling reuses its body
  * buffer and exchange object.
+ *
+ * @since 0.1.0
  */
 public class HttpServer {
     static final int DEFAULT_BODY_CAPACITY = 512;

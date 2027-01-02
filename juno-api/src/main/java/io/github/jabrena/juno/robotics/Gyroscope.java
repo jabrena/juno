@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.robotics;
 
-/** The minimal contract for a gyroscope. */
+/**
+ * The minimal contract for a gyroscope.
+ *
+ * @since 0.1.0
+ */
 public interface Gyroscope {
 
     /**

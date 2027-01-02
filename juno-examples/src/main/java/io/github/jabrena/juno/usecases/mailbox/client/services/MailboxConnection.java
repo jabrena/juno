@@ -9,6 +9,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * Follows the Wi-Fi join that {@code main} started, one cheap status poll per frame, so the cover and settings stay
  * responsive while the board connects. The ESP32 keeps retrying a join on its own; a join that takes longer than
  * {@link #SLOW_JOIN_MILLIS} is only reported as slow.
+ *
+ * @since 0.1.0
  */
 public final class MailboxConnection {
     public static final int NO_SETTINGS = 0;

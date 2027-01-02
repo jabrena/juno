@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  * A push button wired from a pin to ground: the pin is configured with the board's pull-up when the button is created,
  * so a released button reads {@code HIGH} and a pressed one {@code LOW}. Create it once, at startup; polling allocates
  * nothing.
+ *
+ * @since 0.3.0
  */
 public final class GpioButton implements Button {
     private final Gpio gpio;

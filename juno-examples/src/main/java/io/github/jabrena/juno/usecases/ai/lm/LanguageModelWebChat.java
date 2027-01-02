@@ -20,6 +20,8 @@ import static java.net.HttpURLConnection.HTTP_UNAVAILABLE;
  * serves the chat page, {@code POST /api/chat} with the question as the body streams the answer back one character at
  * a time as the model generates it, and {@code GET /api/status} reports the model. Whatever the network, the model
  * runs on the board.
+ *
+ * @since 0.3.0
  */
 public final class LanguageModelWebChat {
     private static final LanguageModel MODEL = MCU.getLanguageModel();

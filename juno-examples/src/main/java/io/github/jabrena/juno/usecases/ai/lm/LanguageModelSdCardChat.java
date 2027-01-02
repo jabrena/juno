@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * Loads a JLM1 model from the Nano Connector Carrier's microSD card instead of the bundled one, so a newly trained
  * model only needs copying onto the card: put a JUNO.BIN from {@code -Plm-model} at the card's root. Every 10 seconds
  * it answers {@link #QUESTION} on the serial port at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public final class LanguageModelSdCardChat {

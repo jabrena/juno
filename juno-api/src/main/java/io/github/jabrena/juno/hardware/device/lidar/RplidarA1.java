@@ -32,6 +32,7 @@ import io.github.jabrena.juno.hardware.device.usb.Cp210xSerial;
  *
  * @see <a href="https://bucket-download.slamtec.com/6494fd238cf5e0d881f56d914c6d1f355c0f582a/LR001_SLAMTEC_rplidar_protocol_v2.4_en.pdf">
  *     RPLIDAR interface protocol</a>
+ * @since 0.3.0
  */
 public final class RplidarA1 {
     /** The A1's UART speed: the same as the A2M8's. */

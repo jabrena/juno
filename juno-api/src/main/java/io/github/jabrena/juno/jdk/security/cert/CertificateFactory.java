@@ -7,6 +7,8 @@ import java.io.InputStream;
  * The board-side {@code java.security.cert.CertificateFactory}, for {@code "X.509"} certificates in PEM form, such as
  * a CA certificate read from the SD card. Unlike the JDK, {@link #generateCertificate} keeps every certificate the
  * stream holds, so a PEM chain is trusted as a whole.
+ *
+ * @since 0.1.0
  */
 public final class CertificateFactory {
     private static final String TYPE = "X.509";

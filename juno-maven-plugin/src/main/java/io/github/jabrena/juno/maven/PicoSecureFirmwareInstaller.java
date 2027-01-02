@@ -6,7 +6,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Swaps Juno's TrustZone secure firmware into a built Pico 2 W sketch's UF2, in place of arduino-pico's OTA stage. */
+/**
+ * Swaps Juno's TrustZone secure firmware into a built Pico 2 W sketch's UF2, in place of arduino-pico's OTA stage.
+ *
+ * @since 0.1.0
+ */
 final class PicoSecureFirmwareInstaller {
     private final FirmwareSource firmware;
 

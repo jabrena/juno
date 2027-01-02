@@ -33,6 +33,8 @@
  * runtime shim generation). {@code board} and {@code intrinsic} define the compiler's model of
  * what it can target; the Java-facing hardware API itself lives in juno-api ({@code hardware},
  * {@code remote}, {@code util} and {@code annotations}).
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno;

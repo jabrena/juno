@@ -3,7 +3,11 @@ package io.github.jabrena.juno.jdk.net.httpserver;
 import java.io.IOException;
 import java.io.OutputStream;
 
-/** The response body, registered with the board's HTTP transport, which sends its bytes as they are written. */
+/**
+ * The response body, registered with the board's HTTP transport, which sends its bytes as they are written.
+ *
+ * @since 0.1.0
+ */
 final class ResponseBody extends OutputStream {
     ResponseBody() {
         HttpServer.registerResponseStream(this);

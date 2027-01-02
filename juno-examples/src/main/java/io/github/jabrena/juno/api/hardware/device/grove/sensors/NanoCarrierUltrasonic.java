@@ -11,7 +11,11 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.util.Delay;
 
-/** Reads the Grove ultrasonic ranger connected to the carrier's A2/A3 socket. */
+/**
+ * Reads the Grove ultrasonic ranger connected to the carrier's A2/A3 socket.
+ *
+ * @since 0.1.0
+ */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierUltrasonic {
 

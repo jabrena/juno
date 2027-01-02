@@ -28,6 +28,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.NEW;
  * return}, cannot throw, so for one the handler is dead: the entry is removed and the handler's block, which nothing
  * else reaches, is pruned with it. A handler is kept when any instruction in its range is something else, such as an
  * accessor the record declares itself, which may throw.
+ *
+ * @since 0.3.0
  */
 final class RecordPatternHandlers {
     private static final String THROWABLE = "java/lang/Throwable";

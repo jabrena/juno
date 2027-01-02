@@ -13,6 +13,8 @@ import java.util.List;
  * IR with the {@code -O2} pipeline (mem2reg, SROA, GVN, LICM, inlining; {@code llc} alone would only select
  * instructions) and writes GNU assembly for a target triple and CPU. The output is deterministic for one LLVM
  * version, so the toolchain should be pinned.
+ *
+ * @since 0.3.0
  */
 public final class LlvmToolchain {
     /** The LLVM release shared by upstream LLVM and Espressif's LLVM fork. */

@@ -20,6 +20,8 @@ import java.net.http.HttpResponse;
  * Joins Wi-Fi through the CoreP4X's Stamp-AddOn C6 and requests a page over HTTPS every ten seconds. The network's name
  * and password come from {@code wifi.ssid} and {@code wifi.password} in the board's secret store. The C6 only has a
  * 2.4 GHz radio, so a 5 GHz network is reported as not found (status 1).
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xHttpsGet {

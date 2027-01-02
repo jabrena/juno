@@ -21,6 +21,8 @@ import java.util.concurrent.StructuredTaskScope;
  * stops iterating as soon as its next correction is below 10^-precision and rounds with the same context, without
  * receiving the precision as a parameter. A nested binding can lower the precision for its own extent, but
  * {@code Math.min} against the outer value means it can never raise it above what its owner allows.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class})
 public final class OnceScopedValuesPrecision {

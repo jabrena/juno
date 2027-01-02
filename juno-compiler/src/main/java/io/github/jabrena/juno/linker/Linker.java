@@ -23,7 +23,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Performs closed-world reachability and resolves every static call before code generation. */
+/**
+ * Performs closed-world reachability and resolves every static call before code generation.
+ *
+ * @since 0.1.0
+ */
 public final class Linker {
 
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

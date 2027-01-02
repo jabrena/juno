@@ -21,6 +21,8 @@ import java.net.InetAddress;
  *
  * <p>Provision {@code wifi.ssid} and {@code wifi.password} with {@code juno:secret}. The display stays live while the
  * board joins Wi-Fi or reopens discovery, and its three fixed buttons toggle the first three plugs found.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class KasaSmartPlugDiscovery {

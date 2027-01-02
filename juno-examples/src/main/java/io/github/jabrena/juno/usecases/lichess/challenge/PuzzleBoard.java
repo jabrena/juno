@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.lichess.challenge;
 /**
  * The bounded board state used by a Lichess puzzle. Squares are numbered from a8 to h1 and pieces are signed: white
  * pieces are positive, black pieces negative.
+ *
+ * @since 0.1.0
  */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 public final class PuzzleBoard {

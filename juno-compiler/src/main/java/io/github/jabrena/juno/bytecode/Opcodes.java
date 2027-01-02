@@ -3,6 +3,8 @@ package io.github.jabrena.juno.bytecode;
 /**
  * The JVM opcodes by their specification names (JVMS chapter 6), so code that inspects bytecode reads
  * {@code opcode == INVOKESTATIC} rather than {@code opcode == 184}.
+ *
+ * @since 0.1.0
  */
 public final class Opcodes {
     public static final int NOP = 0;

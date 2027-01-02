@@ -5,6 +5,8 @@ package io.github.jabrena.juno.hardware.device.lidar;
  * caller's scan array once the next revolution starts. The partial revolution a scan joins mid-way is dropped.
  *
  * <p>Allocation: the constructor allocates the 360-entry working array; every call is allocation-free.
+ *
+ * @since 0.3.0
  */
 final class LidarRevolution {
     private final int[] working = new int[RplidarS2.DEGREES];

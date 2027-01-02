@@ -14,6 +14,8 @@ package io.github.jabrena.juno.hardware.hid;
  * the Arduino {@code Keyboard} library's: a modifier ({@link #LEFT_CTRL}...{@link #RIGHT_GUI}) or a non-printing key
  * ({@link #LEFT_ARROW}, {@link #PAGE_DOWN}, {@link #F5}...). Up to six keys besides the modifiers are held at once;
  * pressing a seventh is ignored. The calls allocate nothing, and those made while no host is connected are dropped.
+ *
+ * @since 0.3.0
  */
 public interface BluetoothKeyboard {
     /** The left Control key. */

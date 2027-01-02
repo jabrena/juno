@@ -20,6 +20,8 @@ import java.util.Optional;
 /**
  * Pops a call's arguments (and receiver) and emits the call: an intrinsic, a direct call, or a dispatch over an
  * interface's implementations. The building block every invoke lowering shares.
+ *
+ * @since 0.1.0
  */
 final class CallLowering {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

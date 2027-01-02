@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.device.camera.FrameSize;
  * The AI Thinker ESP32-CAM's camera: {@link #begin()} and the native capture are intrinsics the compiler lowers to the
  * core's {@code esp_camera} driver, so they have no Java body and cannot run, or be mocked, on a desktop JVM. Mock
  * {@link Camera} instead. The board has one camera, so every instance drives the same sensor.
+ *
+ * @since 0.1.0
  */
 public final class NativeCamera implements Camera {
     private static final NativeCamera INSTANCE = new NativeCamera();

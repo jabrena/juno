@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
 /**
  * Decorates a {@link Search} with timing: runs it until it finds the logo, at most {@value #RUNS} times, and keeps the
  * average time of one run.
+ *
+ * @since 0.3.0
  */
 public final class TimedSearch implements Search {
     private static final int RUNS = 5;

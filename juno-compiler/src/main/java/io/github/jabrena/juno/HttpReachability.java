@@ -10,6 +10,7 @@ import java.util.Set;
  *
  * @param schemes schemes reachable by the program's HTTP client
  * @param features optional HTTP client features reachable by the program
+ * @since 0.3.0
  */
 public record HttpReachability(Set<Scheme> schemes, Set<Feature> features) {
 

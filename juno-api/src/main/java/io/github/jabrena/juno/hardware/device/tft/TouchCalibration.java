@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.device.tft;
  * Turns an XPT2046's raw X and Y readings into panel coordinates: which raw axis runs along the screen's width, and
  * the raw readings at the screen's left, right, top and bottom edges. A larger "left" than "right" reading mirrors
  * that axis.
+ *
+ * @since 0.1.0
  */
 final class TouchCalibration {
     private boolean swapAxes;

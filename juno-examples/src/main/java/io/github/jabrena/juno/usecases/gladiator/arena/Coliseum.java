@@ -8,6 +8,8 @@ import io.github.jabrena.juno.util.Random;
  * 55 proportions of the Colosseum's arena in Rome, and a gladiator's eye is 1.6 m above it. The ARENA board, or the
  * Solo duel, builds it ({@link #build}) and sends it once to every gladiator ({@link GladiatorProtocol#writeMap}),
  * whose board keeps only that copy ({@link GladiatorProtocol#readMap}). Its {@link Braziers} smoke over it.
+ *
+ * @since 0.1.0
  */
 public final class Coliseum {
     public static final int MAX_PILLARS = 25;

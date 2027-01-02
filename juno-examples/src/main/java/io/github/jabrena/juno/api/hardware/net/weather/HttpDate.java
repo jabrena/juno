@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.api.hardware.net.weather;
 
-/** Parses the HTTP {@code Date} response header, which {@link WeatherTFT} sets its clock from. */
+/**
+ * Parses the HTTP {@code Date} response header, which {@link WeatherTFT} sets its clock from.
+ *
+ * @since 0.1.0
+ */
 final class HttpDate {
     private HttpDate() {
     }

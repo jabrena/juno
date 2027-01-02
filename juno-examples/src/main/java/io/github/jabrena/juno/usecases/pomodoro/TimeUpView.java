@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.device.lcd.LcdKeypadShield;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** The alarm screen: both rows announce the session is over and the backlight blinks until any button is pressed. */
+/**
+ * The alarm screen: both rows announce the session is over and the backlight blinks until any button is pressed.
+ *
+ * @since 0.1.0
+ */
 final class TimeUpView {
     private static final int BLINK_MILLIS = 400;
 

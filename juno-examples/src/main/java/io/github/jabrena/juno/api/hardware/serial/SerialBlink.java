@@ -17,6 +17,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>The board's USB port re-enumerates when the program starts, so it waits two seconds before the first line,
  * giving a serial monitor time to reattach.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class SerialBlink {

@@ -6,6 +6,8 @@ package io.github.jabrena.juno.usecases.supabase.publisher;
  * months and leap years. The millisecond counter wraps about every 24.8 days; subtraction keeps the elapsed time
  * correct across a wrap, but the result drifts with the board's oscillator and is never corrected here. Nothing is
  * allocated: one instance is created at startup and {@link #update} only writes its fields.
+ *
+ * @since 0.1.0
  */
 final class SensorClock {
     private static final int MILLIS_PER_SECOND = 1000;

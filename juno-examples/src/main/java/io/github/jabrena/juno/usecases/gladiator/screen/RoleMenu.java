@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * The network role menu, shown on MULTIPLAYER and on every return from a running role: the ARENA, PLAYER 1, an
  * AGGRESSIVE Secutor, PLAYER 2, an AMBUSH Retiarius, or RETURN to the game menu.
+ *
+ * @since 0.1.0
  */
 public final class RoleMenu {
     public static final int ARENA = 0;

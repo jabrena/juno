@@ -5,7 +5,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Reads the class-level {@code BootstrapMethods} attribute body. */
+/**
+ * Reads the class-level {@code BootstrapMethods} attribute body.
+ *
+ * @since 0.1.0
+ */
 final class BootstrapMethodsReader {
 
     List<BootstrapMethod> read(DataInputStream input) throws IOException {

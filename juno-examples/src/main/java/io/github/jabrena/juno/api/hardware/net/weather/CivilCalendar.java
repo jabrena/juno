@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.api.hardware.net.weather;
 
-/** Proleptic Gregorian calendar arithmetic on days since the Unix epoch, for {@link WeatherTFT}. */
+/**
+ * Proleptic Gregorian calendar arithmetic on days since the Unix epoch, for {@link WeatherTFT}.
+ *
+ * @since 0.1.0
+ */
 final class CivilCalendar {
     static final int SECONDS_PER_DAY = 86400;
 

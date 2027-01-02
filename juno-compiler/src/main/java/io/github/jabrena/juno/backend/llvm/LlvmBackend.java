@@ -84,6 +84,8 @@ import java.util.Set;
  * native-call dispatcher ({@link LlvmNativeCallStubs}), a {@code volatile} load first drops the Cortex-M7's cached
  * copies ({@code CoreRuntime.volatileLoadAcquireFunction}), and the sketch carries the core's board options, main
  * launcher and Cortex-M4 image, as the Thumb-2 assembly backend's does.
+ *
+ * @since 0.3.0
  */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 public final class LlvmBackend implements AsmBackend {

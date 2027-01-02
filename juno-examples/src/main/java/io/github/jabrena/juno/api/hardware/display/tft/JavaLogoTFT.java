@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.image.JavaLogoImage;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.display.tft.JavaLogoTFT -Djuno.board=arduino-uno-r4-wifi
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-uno-r4-wifi -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 public final class JavaLogoTFT {
 

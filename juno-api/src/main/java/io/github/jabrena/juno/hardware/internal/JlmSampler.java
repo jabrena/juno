@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.internal;
  * Picks each next token from the model's scores, as {@code JlmInference} does: the likeliest one at creativity 0, or
  * a sample among the likely ones with temperature {@code creativity / 5}. It also reports how certain the likeliest
  * token was, which decides whether the engine answers or says it does not know. Its buffer is allocated once.
+ *
+ * @since 0.1.0
  */
 final class JlmSampler {
     private static final float CREATIVITY_STEP = 5f;

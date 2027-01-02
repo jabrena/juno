@@ -10,7 +10,11 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 import org.eclipse.collections.impl.list.primitive.IntInterval;
 
-/** Demonstrates allocation-free Eclipse Collections primitive ranges. */
+/**
+ * Demonstrates allocation-free Eclipse Collections primitive ranges.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
         M5StackCoreP4xBoard.class})
 public final class EclipseCollectionsPrimitiveRanges {

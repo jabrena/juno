@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.gladiator.arena;
  * The braziers round the pillars: each in turn puffs out a cloud of smoke that hides whoever stands in or behind it,
  * cover the AMBUSH gladiator hides in. The clouds follow the fight's clock, so the arena only has to say which are up
  * ({@link #mask()}); a gladiator's board takes that from its {@code WORLD} packets.
+ *
+ * @since 0.1.0
  */
 public final class Braziers {
     /** Off for now, braziers and smoke alike, to measure what drawing them costs in frames a second. */

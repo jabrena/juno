@@ -15,6 +15,8 @@ import java.util.Map;
 /**
  * What every backend needs to know about the concurrency runtime: the generated functions the shim calls back into,
  * and whether a program needs the preemptive scheduler at all.
+ *
+ * @since 0.1.0
  */
 public final class RuntimeEntryPoints {
     /**

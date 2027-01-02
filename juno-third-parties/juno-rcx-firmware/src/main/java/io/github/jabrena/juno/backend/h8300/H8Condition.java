@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.backend.h8300;
 
-/** The conditions of the H8/300 {@code Bcc d:8} branches, each with its opcode byte. */
+/**
+ * The conditions of the H8/300 {@code Bcc d:8} branches, each with its opcode byte.
+ *
+ * @since 0.1.0
+ */
 public enum H8Condition {
     ALWAYS(0x40),
     NEVER(0x41),

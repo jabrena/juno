@@ -6,7 +6,11 @@ import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Initializes the Cardputer's built-in microSD socket and reports the result over USB serial. */
+/**
+ * Initializes the Cardputer's built-in microSD socket and reports the result over USB serial.
+ *
+ * @since 0.1.0
+ */
 @Board(M5StackCardputerBoard.class)
 public final class M5CardputerSd {
 

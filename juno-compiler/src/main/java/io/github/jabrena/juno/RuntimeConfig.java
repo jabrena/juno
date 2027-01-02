@@ -15,6 +15,7 @@ import java.util.OptionalInt;
  *     default
  * @param carrierCountOverride optional compatibility override for environments that can execute only one carrier;
  *     empty keeps the board core's carrier count
+ * @since 0.1.0
  */
 public record RuntimeConfig(OptionalInt arenaBytes, OptionalInt threadStackBytes, OptionalInt carrierCountOverride) {
 

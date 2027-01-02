@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * Broadcasts a numbered LoRa packet every 10 seconds from a Grove LoRa Radio 868 MHz on the UART socket of a Grove
  * Base Hat for Raspberry Pi, stacked on a Portenta Hat Carrier with a Portenta H7, and prints any packet it hears in
  * between. 10 seconds keeps the short packets well inside the 868 MHz band's 1% duty cycle.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaGroveHatLora {

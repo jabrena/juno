@@ -14,6 +14,8 @@ import java.util.List;
  * words (a type id first when the program dispatches on it), an array's elements follow a length word. Arena words
  * are reached through {@code inttoptr}, since a reference is an {@code i32} like every other value; a {@code long} or
  * {@code double} field or element is an {@code i64} at word alignment, its low word first.
+ *
+ * @since 0.3.0
  */
 final class LlvmMemoryLowering {
     /** Bytes of the element count stored in front of an array's first element. */

@@ -19,6 +19,8 @@ import java.util.Set;
  * ({@code llvm.fptosi.sat}); and {@code %} is {@code frem}, C's {@code fmod}, which is Java's remainder. Where a
  * carrier lacks a double-precision FPU but runs code linked against a libm built for one (the Portenta H7's
  * Cortex-M4), a {@code double} remainder calls the runtime's {@code juno_drem} instead, which works on the bits.
+ *
+ * @since 0.3.0
  */
 final class LlvmWideArithmeticLowering {
     private final LlvmEmitter llvm;

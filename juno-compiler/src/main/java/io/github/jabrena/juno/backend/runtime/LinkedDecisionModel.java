@@ -11,6 +11,8 @@ import java.nio.file.Path;
  * runtime shim as a flash table and the {@code juno_dm_begin_linked} function that points the evaluator at it. Only a
  * program that calls {@code begin()} carries the model, and the file is checked here, so a broken model fails the build
  * instead of {@code begin()} on the board.
+ *
+ * @since 0.1.0
  */
 public final class LinkedDecisionModel {
     private static final int HEADER_BYTES = 9;

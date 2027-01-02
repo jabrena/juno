@@ -29,6 +29,8 @@ import java.util.Objects;
  * have been written by more than one predecessor block. Seeing through a {@code StoreLocal}/{@code LoadLocal}
  * round trip to the same slot is copy propagation, the pass that runs before this one. Field loads, including
  * {@code volatile} loads, are never entered in the constant map.
+ *
+ * @since 0.1.0
  */
 public final class ConstantFolder implements CompilerPass {
     @Override

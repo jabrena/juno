@@ -13,6 +13,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.POP2;
  * {@code pop}, {@code pop2} and the {@code dup} family. javac emits {@code dup_x1} for a field post-increment used as
  * a value ({@code a[next++]}), {@code dup2} for compound assignment to an array element ({@code a[i] += x}), and the
  * {@code _x2} and {@code dup2_x1} forms for the same with {@code long} and {@code double} operands.
+ *
+ * @since 0.1.0
  */
 final class StackShuffleLowering implements OpcodeGroup {
     private final OperandStack stack;

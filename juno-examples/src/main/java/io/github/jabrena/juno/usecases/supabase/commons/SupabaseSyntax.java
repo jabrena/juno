@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.supabase.commons;
 
-/** ASCII and PostgREST syntax recognized by the bounded Supabase example client. */
+/**
+ * ASCII and PostgREST syntax recognized by the bounded Supabase example client.
+ *
+ * @since 0.1.0
+ */
 final class SupabaseSyntax {
     private SupabaseSyntax() {
     }

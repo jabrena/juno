@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
  * Samples icons into their {@value IconExtractor#GRID}x{@value IconExtractor#GRID} grids, 3x3 samples per cell, with
  * the host's arithmetic, so the board's features equal the ones the model was trained on. Its buffers are its own,
  * so each subtask that samples a slice of the icons uses its own sampler.
+ *
+ * @since 0.3.0
  */
 final class IconSampler {
     static final int CENTER_BYTES = 4;

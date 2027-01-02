@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * implicit-TLS send on port 465, and a POP3 message count on port 995. The messages go from the account to itself.
  * Prints each result: {@code 0} means the send was accepted, a negative code names the failing step, and the POP3 line
  * prints the message count.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaEmailSmoke {

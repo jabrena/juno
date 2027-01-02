@@ -23,6 +23,8 @@ import java.util.Optional;
  *
  * <p>{@code clojureFunctions} lists the {@code invokeStatic(ISeq)} of each Clojure function a namespace interns, in
  * the order the linker found them. A Clojure var's handle is its function's position in this list plus one.
+ *
+ * @since 0.1.0
  */
 public record Program(MethodRef entryPoint, List<LinkedMethod> methods, Map<String, JavaClass> classes,
                        Board board, Optional<Integer> watchdogTimeoutMillis,

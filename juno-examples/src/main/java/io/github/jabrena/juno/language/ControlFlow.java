@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Demonstrates sequence, bifurcation, and iteration control-flow structures. */
+/**
+ * Demonstrates sequence, bifurcation, and iteration control-flow structures.
+ *
+ * @since 0.1.0
+ */
 public class ControlFlow {
 
     public static void main(String[] args) {

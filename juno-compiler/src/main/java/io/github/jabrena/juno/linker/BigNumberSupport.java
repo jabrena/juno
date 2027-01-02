@@ -15,6 +15,8 @@ import java.util.Set;
  * {@code MathContext} are one-word handles to immutable arena blocks, and {@code RoundingMode} is its ordinal.
  * The JDK classes are never linked; every supported method is an intrinsic (see {@code BigNumberMethods}) and
  * everything else is rejected here with a pointer at what is supported.
+ *
+ * @since 0.1.0
  */
 public final class BigNumberSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

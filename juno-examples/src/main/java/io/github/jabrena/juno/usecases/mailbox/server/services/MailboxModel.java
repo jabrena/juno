@@ -12,7 +12,11 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/** The mailbox model: owns the bounded index and all SD-card persistence. */
+/**
+ * The mailbox model: owns the bounded index and all SD-card persistence.
+ *
+ * @since 0.1.0
+ */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 public final class MailboxModel {
     private static final String SD_MAILBOX_DIRECTORY = "/mailbox";

@@ -25,6 +25,8 @@ import io.github.jabrena.juno.backend.h8300.RcxRom.Argument;
  * speed asks for, and a PI law sets a duty, the share of cycles in which the driven sides drive; in the others they
  * coast, so a motor that runs too fast at its lowest power still keeps the speed, on any supply. A speed beyond the
  * motors keeps the duty full, as before the loop. The profile's acceleration is still checked and stored only.
+ *
+ * @since 0.1.0
  */
 final class RcxRegulator {
     static final int OPCODE_STATUS = 0x61;

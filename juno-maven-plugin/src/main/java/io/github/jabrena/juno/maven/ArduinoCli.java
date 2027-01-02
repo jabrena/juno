@@ -12,7 +12,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-/** The {@code arduino-cli} commands the Maven goals run, behind a {@link CommandExecutor}. */
+/**
+ * The {@code arduino-cli} commands the Maven goals run, behind a {@link CommandExecutor}.
+ *
+ * @since 0.1.0
+ */
 final class ArduinoCli {
     private static final String UNO_Q_FQBN = "arduino:zephyr:unoq";
     private static final String PORTENTA_H7_FQBN = "arduino:mbed_portenta:envie_m7";

@@ -43,6 +43,8 @@ import io.github.jabrena.juno.util.Delay;
  *     -Djuno.board=arduino-uno-r4-wifi
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-uno-r4-wifi -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class,
         M5StackCardputerBoard.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,

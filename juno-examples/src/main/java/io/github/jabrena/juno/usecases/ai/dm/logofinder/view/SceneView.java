@@ -11,6 +11,8 @@ import io.github.jabrena.juno.usecases.ai.dm.logofinder.model.SceneImage;
  * in {@value #SHADES} steps, so holes and strokes inside the icons stay visible, as in an area-averaged thumbnail.
  * Every scene row's ink runs are counted into the panel row they fall on, then each span of one shade becomes one
  * {@code fillRect}, and the black background costs nothing.
+ *
+ * @since 0.3.0
  */
 public final class SceneView {
     private static final int SHADES = 8;

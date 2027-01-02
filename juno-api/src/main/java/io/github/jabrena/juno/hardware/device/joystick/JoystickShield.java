@@ -24,6 +24,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  *
  * <p>The shield needs no compiler intrinsic: it is built from {@link Gpio} alone. Create it once, at startup; polling
  * allocates nothing.
+ *
+ * @since 0.3.0
  */
 public final class JoystickShield {
     private final Gpio gpio;

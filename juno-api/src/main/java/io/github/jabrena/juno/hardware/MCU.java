@@ -63,6 +63,8 @@ import io.github.jabrena.juno.util.Delay;
  * getters that the declared boards cannot provide fail at compile time. Each getter returns a shared service and
  * allocates nothing per call. Get services once at startup and pass their interfaces to application objects so tests
  * can substitute mocks. {@link #reboot(int)} is the one action: it restarts the board.
+ *
+ * @since 0.1.0
  */
 public final class MCU {
     private MCU() {

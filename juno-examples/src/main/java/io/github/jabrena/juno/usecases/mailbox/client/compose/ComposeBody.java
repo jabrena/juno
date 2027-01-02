@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.mailbox.client.commons.MailboxModel;
  * The composer's message body: its text, wrapped from the row of its label onto full-width rows below, and how far it
  * is scrolled back. A body longer than its rows follows the cursor until scrolled; ^ and v mark hidden rows, the way
  * the Zelda option lists do.
+ *
+ * @since 0.1.0
  */
 public final class ComposeBody {
     private static final int CAPACITY = MailboxModel.MAX_COMPOSE_CHARS;

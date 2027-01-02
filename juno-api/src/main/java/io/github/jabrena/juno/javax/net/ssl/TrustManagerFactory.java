@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The board-side {@code javax.net.ssl.TrustManagerFactory}: turns a {@link KeyStore} of trusted certificates into
  * the {@link TrustManager} an {@link SSLContext} takes. Initialised with {@code null}, it trusts the board's own roots.
+ *
+ * @since 0.1.0
  */
 public final class TrustManagerFactory {
     private final String algorithm;

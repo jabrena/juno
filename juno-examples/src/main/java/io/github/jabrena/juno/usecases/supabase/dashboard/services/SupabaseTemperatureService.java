@@ -18,6 +18,8 @@ import java.util.concurrent.StructuredTaskScope;
  * dashboard model. Each scope reads two adjacent pages concurrently; the second page uses an offset from the same
  * keyset cursor, and both results are committed in timestamp order. The first page also carries the exact-count
  * preference, avoiding a standalone count request.
+ *
+ * @since 0.1.0
  */
 public final class SupabaseTemperatureService implements Task {
     private static final Wifi WIFI = MCU.getWifi();

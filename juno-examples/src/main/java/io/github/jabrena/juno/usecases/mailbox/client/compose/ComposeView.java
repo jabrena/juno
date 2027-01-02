@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * Tweet-sized mailbox composer: each field is typed on the row of its label, in large text, and Ctrl+s hands them to
  * the {@link ProgressView} to send. Fn with the up and down
  * arrows scrolls a body longer than its rows (see {@link ComposeBody}).
+ *
+ * @since 0.1.0
  */
 public final class ComposeView implements KeyboardView {
     private static final int TITLE_CAPACITY = 64;

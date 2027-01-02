@@ -9,6 +9,8 @@ import java.util.Optional;
 /**
  * Generated assembly, its C++ runtime shim, entry symbol, compilation report, and the FQBN the sketch builds with.
  * {@code coprocessor} is the image the board's other core runs, absent when the program is one image.
+ *
+ * @since 0.1.0
  */
 public record CompilationResult(String assembly, String runtimeShim, String entryPointSymbol,
                                 CompilationReport report, String fqbn, String mainLauncher,

@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Demonstrates strings: literals, length, charAt, equals, {@code String.valueOf}, concatenation, and a StringBuilder. */
+/**
+ * Demonstrates strings: literals, length, charAt, equals, {@code String.valueOf}, concatenation, and a StringBuilder.
+ *
+ * @since 0.1.0
+ */
 public final class Strings {
     private final String name = "Juno";
     private final int count = 42;

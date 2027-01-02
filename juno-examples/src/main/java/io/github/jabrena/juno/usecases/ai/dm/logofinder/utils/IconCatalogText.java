@@ -16,6 +16,8 @@ import java.util.List;
  * </pre>
  *
  * <p>The number after {@code icon} is its index, for reading only: the board knows icons by their order.
+ *
+ * @since 0.3.0
  */
 public final class IconCatalogText {
     private static final char INK = '#';

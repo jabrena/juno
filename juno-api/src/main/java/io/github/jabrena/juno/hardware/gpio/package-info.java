@@ -8,6 +8,8 @@
  *
  * <p>{@link io.github.jabrena.juno.hardware.gpio.PortNoise} collects an explicitly non-cryptographic startup seed
  * by sampling a user-provided physical noise circuit on two pins.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.gpio;

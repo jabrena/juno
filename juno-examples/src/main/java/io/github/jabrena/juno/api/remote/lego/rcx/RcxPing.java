@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>Reading the output: {@code battery: 8900 mV} means both directions work; {@code no answer} means the
  * brick does not hear the transmitter or the receiver does not hear the reply (aim, distance, wiring, or the
  * brick off). Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class RcxPing {
     private static final int RECEIVE_PIN = 2;

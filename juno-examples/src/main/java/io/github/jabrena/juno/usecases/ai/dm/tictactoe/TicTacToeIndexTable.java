@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.ai.dm.tictactoe;
  * Flash-resident mapping from tic-tac-toe boards to the exhaustive JDM1 feature index: entries of four hex digits
  * for the board's base-3 code (cell {@code i} weighs {@code 3^i}; empty 0, X 1, O 2), then four for the index,
  * sorted by code so a lookup is a binary search.
+ *
+ * @since 0.3.0
  */
 final class TicTacToeIndexTable {
     static final int ENTRIES = 4520;

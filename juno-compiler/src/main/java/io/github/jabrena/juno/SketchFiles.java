@@ -5,6 +5,8 @@ import java.nio.file.Path;
 /**
  * The three generated files of one sketch, side by side: {@code <Name>.S}, {@code <Name>Shim.cpp} and
  * {@code <Name>.ino}, named after the assembly file.
+ *
+ * @since 0.1.0
  */
 record SketchFiles(Path assembly) {
     Path runtimeShim() {

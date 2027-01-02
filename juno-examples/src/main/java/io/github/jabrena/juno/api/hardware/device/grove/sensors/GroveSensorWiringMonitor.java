@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Diagnoses an analog gas sensor on A0 and a PIR on D3. A gas sensor on D7 cannot be read correctly; move that plug
  * before running.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class})
 public final class GroveSensorWiringMonitor {

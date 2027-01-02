@@ -26,6 +26,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>The geometry below was measured for this build. Replace the wheel diameter, the track width and the encoder degrees
  * per wheel revolution with the values {@link RcxRegulatedMotorCalibration} measures for your build before you rely on the
  * distances. Wiring and the firmware are as in {@link RcxRegulatedMotorCalibration}.
+ *
+ * @since 0.1.0
  */
 public class RcxRegulatedTravelAndTurn {
     private static final int SESSION = 1;

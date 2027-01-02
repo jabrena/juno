@@ -11,6 +11,8 @@ import io.github.jabrena.juno.hardware.device.sd.SdCard;
  * together. {@link #begin(SdCard, String)} loads another JDM1 file from an SD card into PSRAM instead, so a model can
  * change without reflashing. Then {@link #evaluate(int[], int[])} as often as needed: evaluation reads the caller-owned
  * state and legal-action buffers and allocates nothing.
+ *
+ * @since 0.1.0
  */
 public interface DecisionModel {
     /**

@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.poweredup;
  * The Powered Up hub operations the controllers call, one method per hub command or reading. {@link LegoWirelessPort}
  * implements them over the board's Bluetooth LE radio; a unit test passes a mock or fake in their place through the
  * package-private {@code RemotePoweredUpHub} constructor that takes one.
+ *
+ * @since 0.1.0
  */
 interface PoweredUpTransport {
     boolean connect(int timeoutMillis);

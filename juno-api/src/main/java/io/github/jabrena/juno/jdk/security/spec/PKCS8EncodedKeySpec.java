@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.jdk.security.spec;
 
-/** An EC private key in PKCS#8 DER form. */
+/**
+ * An EC private key in PKCS#8 DER form.
+ *
+ * @since 0.1.0
+ */
 public final class PKCS8EncodedKeySpec implements KeySpec {
     private final byte[] encoded;
     private final int length;

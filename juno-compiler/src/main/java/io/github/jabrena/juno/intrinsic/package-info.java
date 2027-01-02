@@ -9,6 +9,8 @@
  * class's {@code native} method — to the {@link io.github.jabrena.juno.intrinsic.Intrinsic} it
  * implements, so the linker can resolve an API call to a concrete operation instead of rejecting
  * it as unreachable ordinary code.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.intrinsic;

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.ai;
 /**
  * The outcome of the {@code begin} methods of {@link LanguageModel} and {@link DecisionModel}, and of
  * {@link LanguageModel#ask(String, int)}.
+ *
+ * @since 0.1.0
  */
 public enum ModelStatus {
     /** The model was loaded, or the question was accepted and its answer can be read. */

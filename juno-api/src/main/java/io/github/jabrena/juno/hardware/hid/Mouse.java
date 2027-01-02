@@ -10,6 +10,8 @@ package io.github.jabrena.juno.hardware.hid;
  * ESP32-S3 board such as the Nano ESP32 and M5Stack Cardputer. {@link io.github.jabrena.juno.hardware.MCU#getMouse()}
  * uses the Pico SDK USB stack. Get the board's mouse once, at startup, and pass it to
  * the classes that need it.
+ *
+ * @since 0.1.0
  */
 public interface Mouse {
 

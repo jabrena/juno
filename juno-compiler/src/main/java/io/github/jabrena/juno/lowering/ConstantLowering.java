@@ -19,7 +19,11 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
 import static io.github.jabrena.juno.bytecode.Opcodes.NOP;
 import static io.github.jabrena.juno.bytecode.Opcodes.SIPUSH;
 
-/** Constant pushes: {@code aconst_null}, {@code iconst_*}..{@code dconst_*}, {@code bipush}/{@code sipush}, {@code ldc*}. */
+/**
+ * Constant pushes: {@code aconst_null}, {@code iconst_*}..{@code dconst_*}, {@code bipush}/{@code sipush}, {@code ldc*}.
+ *
+ * @since 0.1.0
+ */
 final class ConstantLowering implements OpcodeGroup {
     private final MethodContext context;
 

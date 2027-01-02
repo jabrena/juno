@@ -14,6 +14,7 @@ import java.util.Optional;
  * wrapper side by side, then prints the runtime-risk findings.
  *
  * @param assemblyOutput the generated {@code .S} file; the shim and wrapper are written next to it
+ * @since 0.1.0
  */
 record CompileCommand(ProgramSelection program, Path assemblyOutput, boolean gcLog, boolean showMetrics)
         implements CliCommand {

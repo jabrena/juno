@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * it is done so its tables can be collected; the caller then provides the catalog's storage. {@link #sample(int, int)} then fills the
  * grids of one slice of the icons with an {@link IconSampler} of its own; the boxes and rows are only read and each
  * slice writes its own records, so the slices can run in parallel subtasks.
+ *
+ * @since 0.3.0
  */
 public final class IconExtractor {
     public static final int GRID = 24;

@@ -5,6 +5,8 @@ package io.github.jabrena.juno.backend.runtime;
  * {@code BigDecimal} and {@code MathContext} as immutable arena blocks, with the JDK's rounding and text rules.
  * The code is exercised against the JDK classes by {@code BigNumberRuntimeTest} (a native build of this exact text)
  * and under QEMU by the {@code BigNumbers} programs.
+ *
+ * @since 0.1.0
  */
 final class BigNumberRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

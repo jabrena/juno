@@ -11,6 +11,7 @@ import java.util.List;
  * @param position position embedding, {@link JlmConfig#context()} by width
  * @param layers the transformer blocks, one per {@link JlmConfig#layers()}
  * @param finalGain gains of the RMS normalization before the vocabulary projection
+ * @since 0.1.0
  */
 public record JlmModel(JlmConfig config, QuantizedTable embedding, QuantizedTable position, List<JlmLayer> layers,
         GainVector finalGain) {

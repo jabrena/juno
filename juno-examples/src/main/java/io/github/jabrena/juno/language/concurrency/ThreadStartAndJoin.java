@@ -17,6 +17,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 /**
  * JLS 17.4.4 and 17.4.5: writes before {@code startVirtualThread} are visible in the new thread, and the thread's
  * writes are visible after {@code join} returns.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

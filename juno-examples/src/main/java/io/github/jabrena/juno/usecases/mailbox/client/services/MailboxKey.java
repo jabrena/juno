@@ -9,6 +9,8 @@ import java.io.InputStream;
  * The mailbox API key the client sends in a {@code Mailbox-API-Key} header on every mailbox request. It starts as
  * {@link #DEFAULT_KEY}, the board's own starting key, and once typed in Settings it is kept in {@code /api-key.txt} on
  * the SD card.
+ *
+ * @since 0.1.0
  */
 public final class MailboxKey {
     public static final String DEFAULT_KEY = "1234567890";

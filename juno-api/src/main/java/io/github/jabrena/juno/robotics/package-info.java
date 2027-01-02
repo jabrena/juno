@@ -13,6 +13,8 @@
  * cover common sensors.
  * Concrete adapters belong under the relevant board or device package
  * and must preserve these primitive, allocation-free contracts.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.robotics;

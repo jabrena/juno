@@ -15,6 +15,8 @@ import java.util.Optional;
  * {@link IntrinsicTarget} for AVR: every runtime call goes through a generated shim thunk (see {@link AvrShimThunks}),
  * results come back in r22-r25 (r18-r25 for two words). Arduino core functions with 8- and 16-bit parameters are
  * reached through their Java-width wrappers ({@link AvrShimThunks#callee}).
+ *
+ * @since 0.1.0
  */
 record AvrIntrinsicTarget(AvrEmitter avr) implements IntrinsicTarget {
     private static final AvrShimThunks THUNKS = new AvrShimThunks();

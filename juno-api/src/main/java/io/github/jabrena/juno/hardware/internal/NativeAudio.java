@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.hardware.audio.Audio;
 
-/** The M5Stack Cardputer's {@link Audio}, implemented by a compiler intrinsic over M5Cardputer.Speaker. */
+/**
+ * The M5Stack Cardputer's {@link Audio}, implemented by a compiler intrinsic over M5Cardputer.Speaker.
+ *
+ * @since 0.1.0
+ */
 public final class NativeAudio implements Audio {
     public static final NativeAudio INSTANCE = new NativeAudio();
 

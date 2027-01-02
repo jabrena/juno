@@ -30,6 +30,8 @@ import io.github.jabrena.juno.robotics.DirectionFinder;
  * the pilot reads the detector on the same thread, the only one that talks to the pair: when the way is blocked it stops
  * the pair mid-segment and the travel ends with {@link MoveOutcome#OBSTACLE}, its distance measured by the pair's
  * tachometers. Without one, segments run as before.
+ *
+ * @since 0.1.0
  */
 public final class GyroRegulatedDifferentialDrive implements Pilot {
     private static final int MILLIDEGREES_PER_DEGREE = 1000;

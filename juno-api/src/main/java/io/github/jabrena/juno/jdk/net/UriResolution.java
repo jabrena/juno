@@ -3,7 +3,11 @@ package io.github.jabrena.juno.jdk.net;
 import static io.github.jabrena.juno.jdk.net.UriText.NONE;
 import static io.github.jabrena.juno.jdk.net.UriText.append;
 
-/** Resolves a reference against a base {@link URI}, as RFC 3986 section 5.2 does. */
+/**
+ * Resolves a reference against a base {@link URI}, as RFC 3986 section 5.2 does.
+ *
+ * @since 0.1.0
+ */
 final class UriResolution {
 
     private UriResolution() {

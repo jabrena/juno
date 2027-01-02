@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.supabase.dashboard.commons;
  * Shared dashboard model, written by the Supabase service and read by the TFT view. It holds both loading state and
  * the median-temperature histogram. Temperatures are stored as integer tenths of a degree, and all storage is
  * allocated once at startup.
+ *
+ * @since 0.1.0
  */
 public final class TemperatureDashboardState {
     public static final int CONNECTING = 0;

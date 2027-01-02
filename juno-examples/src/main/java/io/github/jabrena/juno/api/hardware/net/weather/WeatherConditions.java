@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.api.hardware.net.weather;
 
-/** {@link WeatherTFT}'s weather conditions, grouped from Open-Meteo's WMO weather codes. */
+/**
+ * {@link WeatherTFT}'s weather conditions, grouped from Open-Meteo's WMO weather codes.
+ *
+ * @since 0.1.0
+ */
 final class WeatherConditions {
     static final int CLEAR = 0;
     static final int PARTLY_CLOUDY = 1;

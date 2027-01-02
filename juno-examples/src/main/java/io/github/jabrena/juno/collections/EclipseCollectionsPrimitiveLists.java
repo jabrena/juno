@@ -13,7 +13,11 @@ import org.eclipse.collections.impl.list.primitive.IntInterval;
 import org.eclipse.collections.impl.list.primitive.LongInterval;
 import org.eclipse.collections.impl.set.mutable.primitive.IntHashSet;
 
-/** Demonstrates Eclipse Collections collections that store primitive ints without boxing. */
+/**
+ * Demonstrates Eclipse Collections collections that store primitive ints without boxing.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
         M5StackCoreP4xBoard.class})
 public final class EclipseCollectionsPrimitiveLists {

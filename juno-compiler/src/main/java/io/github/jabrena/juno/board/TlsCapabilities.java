@@ -8,6 +8,8 @@ import java.util.Objects;
  * <p>The values describe the transport that Juno links, not a promise that every future board-core release keeps the
  * same configuration. {@link Assurance#NATIVE_DEPENDENT} is therefore deliberately different from a guaranteed
  * property and is reported as such until a board-specific probe can prove it.
+ *
+ * @since 0.3.0
  */
 public record TlsCapabilities(String implementation, TlsVersion minimumVersion, TlsVersion maximumVersion,
                               Assurance certificateChainValidation, Assurance hostnameVerification,

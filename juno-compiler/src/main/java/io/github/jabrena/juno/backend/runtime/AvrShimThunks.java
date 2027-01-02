@@ -22,6 +22,8 @@ import java.util.regex.Pattern;
  * <p>A function with no prototype in the shim, or one with a C {@code double} parameter or result (avr-gcc's
  * {@code double} is 32 bits wide; the AVR shim uses {@code juno_f64} for Java's), is a compiler bug and fails the
  * compilation instead of producing a thunk that would pass the wrong bits.
+ *
+ * @since 0.1.0
  */
 public final class AvrShimThunks {
     private final RuntimeSource runtimeSource = new RuntimeSource();

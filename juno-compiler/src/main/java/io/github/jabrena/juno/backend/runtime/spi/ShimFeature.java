@@ -6,6 +6,8 @@ import io.github.jabrena.juno.backend.runtime.RuntimeShim;
  * An optional part of the generated runtime shim, recorded while lowering the program's IR and
  * consulted by {@link RuntimeShim} so each include and helper block is emitted only when some
  * generated code actually calls into it.
+ *
+ * @since 0.1.0
  */
 public enum ShimFeature {
     /** {@code LedMatrix}: the board's {@code Arduino_LED_Matrix} library, with the core-bundled header. */

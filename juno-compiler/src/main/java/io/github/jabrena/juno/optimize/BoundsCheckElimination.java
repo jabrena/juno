@@ -28,6 +28,8 @@ import java.util.Map;
  * test {@code i < 16} bounds {@code i} in the body), and a kept check narrows its index to {@code [0, length)}, so a
  * second check of the same index is redundant. Loop headers are widened after a few rounds so the analysis ends.
  * Calls cannot change a caller's local slots, so they need no special handling.
+ *
+ * @since 0.1.0
  */
 public final class BoundsCheckElimination implements CompilerPass {
 

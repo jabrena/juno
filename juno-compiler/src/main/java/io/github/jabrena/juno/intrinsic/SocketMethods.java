@@ -12,6 +12,8 @@ import java.util.Map;
  * (or until the socket timeout) rather than returning what is available, the default timeout is five seconds rather
  * than unlimited, and a failure or timeout raises {@code IOException}. Only one socket can be open at a time. The
  * input stream's {@code read} is the SD card's shared {@code InputStream.read}, which dispatches to the socket by handle.
+ *
+ * @since 0.1.0
  */
 public final class SocketMethods {
     public static final String SOCKET = "java/net/Socket";

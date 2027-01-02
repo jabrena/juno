@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.hardware.touch.MultiTouchScreen;
 
-/** The CoreP4X's capacitive touch panel, implemented by compiler intrinsics over M5Unified's display. */
+/**
+ * The CoreP4X's capacitive touch panel, implemented by compiler intrinsics over M5Unified's display.
+ *
+ * @since 0.3.0
+ */
 public final class NativeTouchScreen implements MultiTouchScreen {
     private static final NativeTouchScreen INSTANCE = new NativeTouchScreen();
     private static MultiTouchScreen touchScreen = INSTANCE;

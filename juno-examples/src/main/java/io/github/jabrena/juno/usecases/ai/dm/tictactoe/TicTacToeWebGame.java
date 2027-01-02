@@ -31,6 +31,8 @@ import java.net.InetSocketAddress;
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.dm.tictactoe.TicTacToeWebGame -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JDM1
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class TicTacToeWebGame {

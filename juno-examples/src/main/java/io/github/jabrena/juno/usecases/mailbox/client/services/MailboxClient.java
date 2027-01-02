@@ -21,6 +21,8 @@ import javax.net.ssl.SSLContext;
  * Retrying HTTPS client for the mailbox API, with the JDK's {@code java.net.http} client. Every mailbox request
  * carries the {@link MailboxKey}'s header; only the probe of {@code /actuator/info}, which the board leaves open, goes
  * without it. The client trusts the mailbox's own CA, given as an {@link SSLContext}.
+ *
+ * @since 0.1.0
  */
 public final class MailboxClient implements MailboxApi, Task {
     /** The mailbox board can be slow to accept a connection while it serves another client or writes the SD card. */

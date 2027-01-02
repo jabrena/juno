@@ -37,5 +37,7 @@
  * {@link io.github.jabrena.juno.api.hardware.net.udp.SntpTime} and
  * {@link io.github.jabrena.juno.api.hardware.net.udp.SntpTimeSD}; they live with the networking examples because
  * they require Wi-Fi and SNTP.
+ *
+ * @since 0.1.0
  */
 package io.github.jabrena.juno.language;

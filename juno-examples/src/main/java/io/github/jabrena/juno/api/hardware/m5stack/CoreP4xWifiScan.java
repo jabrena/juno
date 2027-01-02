@@ -8,7 +8,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Lists the Wi-Fi networks the CoreP4X hears through its Stamp-AddOn C6, or reports that the add-on is missing. */
+/**
+ * Lists the Wi-Fi networks the CoreP4X hears through its Stamp-AddOn C6, or reports that the add-on is missing.
+ *
+ * @since 0.3.0
+ */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xWifiScan {
     private static final byte[] NAME = new byte[32];

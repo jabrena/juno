@@ -14,6 +14,8 @@ import java.util.Map;
  * at fixed addresses or through a register. Labels may be used before
  * they are defined; {@link #assemble} resolves them. The H8/300 is big-endian: every 16-bit field is written high
  * byte first.
+ *
+ * @since 0.1.0
  */
 public final class H8Assembler {
     private final int origin;

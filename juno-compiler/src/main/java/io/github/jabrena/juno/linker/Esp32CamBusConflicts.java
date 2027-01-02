@@ -12,6 +12,8 @@ import java.util.List;
  * GPIO26 and GPIO27: the camera's SCCB bus and the I2C bus that a breakout shares with it. Whether the installed
  * esp32-camera driver can share an already-started {@code Wire} bus is not yet verified on hardware, so the compiler
  * refuses the combination rather than emitting code that may fail on the board.
+ *
+ * @since 0.1.0
  */
 final class Esp32CamBusConflicts {
     private static final String MCU = "io/github/jabrena/juno/hardware/MCU";

@@ -58,6 +58,8 @@ import java.net.InetAddress;
  * }</pre>
  * Build it with {@code -Djuno.Xmx=16k}: the gyroscope's and the navigator's virtual threads take the startup arena past
  * the default 8 KiB.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoPoweredUpDetourNavigator implements NavigationListener {

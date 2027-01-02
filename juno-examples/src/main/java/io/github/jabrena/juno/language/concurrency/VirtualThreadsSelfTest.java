@@ -27,6 +27,8 @@ import java.util.concurrent.StructuredTaskScope;
  *
  * <p>Every check prints PASS or FAIL with what it got and what it expected; each round ends with how many passed.
  * Rounds repeat after a pause long enough for a serial monitor started after the upload to attach.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

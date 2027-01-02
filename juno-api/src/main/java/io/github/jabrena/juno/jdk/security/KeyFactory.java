@@ -3,7 +3,11 @@ package io.github.jabrena.juno.jdk.security;
 import io.github.jabrena.juno.jdk.security.spec.KeySpec;
 import io.github.jabrena.juno.jdk.security.spec.PKCS8EncodedKeySpec;
 
-/** The EC PKCS#8 subset of the JDK key factory. */
+/**
+ * The EC PKCS#8 subset of the JDK key factory.
+ *
+ * @since 0.1.0
+ */
 public final class KeyFactory {
     private KeyFactory() {
     }

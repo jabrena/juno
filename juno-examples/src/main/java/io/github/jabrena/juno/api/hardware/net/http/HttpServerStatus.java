@@ -27,6 +27,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * a {@link StringBuilder}. Every {@link #HEARTBEAT_INTERVAL_MS} the main thread prints the request count and
  * {@link BoardMemory#arenaUsedBytes} over Serial, for spotting a leak (arena usage that only ever grows) versus
  * healthy reclamation (usage that rises and falls).
+ *
+ * @since 0.1.0
  */
 public final class HttpServerStatus {
     private static final Wifi WIFI = MCU.getWifi();

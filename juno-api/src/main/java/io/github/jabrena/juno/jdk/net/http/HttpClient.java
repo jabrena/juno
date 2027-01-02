@@ -24,6 +24,8 @@ import java.time.Duration;
  * {@code try}-with-resources statement. Every request runs to completion in the thread that sends it, so a client
  * that is shut down has no request left to wait for: {@link #isTerminated()} is true at once, and a later
  * {@link #send} throws {@link IOException}.
+ *
+ * @since 0.1.0
  */
 public final class HttpClient implements AutoCloseable {
     /**

@@ -6,6 +6,8 @@ import java.util.NoSuchElementException;
  * The board-side {@code java.util.OptionalLong}: the compiler reads this class as {@code java.util.OptionalLong}. It
  * covers {@code empty}, {@code of}, {@code isPresent}, {@code isEmpty}, {@code getAsLong}, {@code orElse} and
  * {@code orElseThrow}.
+ *
+ * @since 0.1.0
  */
 public final class OptionalLong {
     private static final OptionalLong EMPTY = new OptionalLong(false, 0L);

@@ -36,6 +36,8 @@ import java.time.Duration;
  * <p>Expected: 200 for the five methods and the redirect (a 302 would mean it was not followed), {@code HEAD} as
  * quick as {@code GET}-sized requests (no waiting for a body that never comes), {@code timeout} after about 2 seconds,
  * and whatever status httpbin.org gives a {@code CONNECT}. All URIs are {@code http}, so no TLS client is linked.
+ *
+ * @since 0.1.0
  */
 @Board({
     ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class,

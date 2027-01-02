@@ -11,6 +11,8 @@ import java.nio.file.Path;
  * Generates and verifies the sketch, then flashes it: over USB, through the discovered board port and Arduino CLI, or,
  * with {@code -Djuno.ota.host=<address>}, over Wi-Fi to a running program that is waiting for an update (see
  * {@link NetworkFirmwareUpload}).
+ *
+ * @since 0.1.0
  */
 @Mojo(name = "flash", requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class FlashMojo extends AbstractJunoMojo {

@@ -24,6 +24,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>The lock makes each offer and poll atomic, and the buffer never holds more than {@code CAPACITY} items or hands
  * out an item twice. The consumer keeps its running sum in its own field, which the owner reads after joining both
  * threads. The sum of 1..{@code ITEMS} must come out as {@code ITEMS * (ITEMS + 1) / 2}.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

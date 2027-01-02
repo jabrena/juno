@@ -39,6 +39,8 @@ import java.net.http.HttpResponse;
  * <p>The URIs, requests and client are created once, before the loop, which repeats every 30 seconds at 115200 baud.
  * Expected: {@code long status=200}, {@code resolved status=200}, {@code equal=true}, {@code closed=true} and
  * {@code refused=true}.
+ *
+ * @since 0.1.0
  */
 @Board({
     ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class,

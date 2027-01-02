@@ -40,6 +40,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * curl http://<address>/api/status
  * curl -X POST 'http://<address>/api/led?state=on'
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class})
 public final class UnoR4HttpServerSD {

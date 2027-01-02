@@ -11,6 +11,8 @@ import java.util.Set;
  * is two, low word first), the first four in r0-r3 and the rest on the stack; a wide result comes back in
  * r0:r1. The caller flattens values with {@link io.github.jabrena.juno.backend.WordSource#argumentWords}; the callee's
  * {@link #emitParameterSpill} copies the words into the JVM local slots its bytecode reads.
+ *
+ * @since 0.1.0
  */
 final class CallConvention {
     private final AsmEmitter asm;

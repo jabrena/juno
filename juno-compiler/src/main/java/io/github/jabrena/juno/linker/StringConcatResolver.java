@@ -11,7 +11,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Validates and decodes the bounded subset of javac's string-concatenation bootstrap protocol. */
+/**
+ * Validates and decodes the bounded subset of javac's string-concatenation bootstrap protocol.
+ *
+ * @since 0.1.0
+ */
 public final class StringConcatResolver {
     private static final MethodRef MAKE_CONCAT_WITH_CONSTANTS = new MethodRef(
             "java/lang/invoke/StringConcatFactory", "makeConcatWithConstants",

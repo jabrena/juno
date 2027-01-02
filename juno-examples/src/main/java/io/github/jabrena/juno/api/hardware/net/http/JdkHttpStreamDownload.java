@@ -26,6 +26,8 @@ import java.net.http.HttpResponse;
  * stays on the connection and is read a piece at a time into the program's 1 KiB buffer, so its size has no limit and
  * the download allocates nothing per request. One body has a {@code Content-Length}, the other arrives in chunks;
  * each line prints the status, the bytes read and a checksum of them, every ten seconds.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoPortentaH7Board.class, ArduinoNanoEsp32Board.class,
         LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})

@@ -9,6 +9,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * delegates the commands to {@link LegoCommands}, the sensor ports to {@link LegoSensors}, the properties to
  * {@link LegoProperties} and the virtual ports to {@link LegoVirtualPorts}. It knows the radio only through
  * {@link BluetoothLe}, so a unit test drives it with a fake radio. Every buffer is allocated once and reused.
+ *
+ * @since 0.1.0
  */
 final class LegoWirelessPort implements PoweredUpTransport {
     /** The hub's advertised service and its one characteristic, which carries every command and notification. */

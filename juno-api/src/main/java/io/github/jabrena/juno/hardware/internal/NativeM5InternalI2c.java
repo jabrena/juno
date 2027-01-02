@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.i2c.I2c;
  * keyboard and the Caps on the Cap-Bus, such as Cap LoRa-1262's IO expander. Calls go through M5Unified's own bus
  * object, so the program never opens a second driver on the same pins. The static methods are intrinsics, so this
  * class cannot run, or be mocked, on a desktop JVM; mock {@link I2c} instead. Every operation allocates nothing.
+ *
+ * @since 0.3.0
  */
 public final class NativeM5InternalI2c implements I2c {
     private static final NativeM5InternalI2c INSTANCE = new NativeM5InternalI2c();

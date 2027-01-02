@@ -46,6 +46,8 @@ import static java.net.HttpURLConnection.HTTP_UNAVAILABLE;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.CardputerServerSentEvents -Djuno.board=m5stack-cardputer
  * }</pre>
  * Then open the address shown on the display in a browser and type on the Cardputer.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCardputerBoard.class)
 public final class CardputerServerSentEvents {

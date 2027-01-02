@@ -15,6 +15,8 @@ import io.github.jabrena.juno.hardware.net.BluetoothLe;
  * port as a {@link io.github.jabrena.juno.robotics.DCMotor}.
  *
  * <p>Create one at startup: its buffers are allocated once, so the calls allocate nothing.
+ *
+ * @since 0.3.0
  */
 public final class RemoteMouldKing40 {
     /** The highest speed step, forward; {@code -MAX_SPEED} is full speed backward and 0 stops the output. */

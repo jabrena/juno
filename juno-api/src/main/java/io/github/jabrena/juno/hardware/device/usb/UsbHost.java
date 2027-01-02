@@ -15,6 +15,8 @@ package io.github.jabrena.juno.hardware.device.usb;
  *
  * <p>Transfers write into caller-owned buffers and return a byte count, or a negative {@code ERROR_*} code; they never
  * throw and never allocate.
+ *
+ * @since 0.3.0
  */
 public interface UsbHost {
     /** The peripheral answered NAK more often than the transfer's limit allows. */

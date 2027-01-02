@@ -20,6 +20,8 @@ import java.util.Objects;
  * <p>The backend polls {@code yield} on a jump to a block that does not start later than the jumping block (a loop
  * backedge). A merge must not change that: the jump being removed must go forward, and every jump leaving the merged
  * block must be a backedge from its new start exactly when it was one from the old.
+ *
+ * @since 0.1.0
  */
 public final class BlockMerging implements CompilerPass {
     @Override

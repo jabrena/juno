@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.dm;
 
-/** Selects the highest-scoring legal action without allocating during evaluation. */
+/**
+ * Selects the highest-scoring legal action without allocating during evaluation.
+ *
+ * @since 0.3.0
+ */
 public final class JdmInference {
     private final JdmModel model;
 

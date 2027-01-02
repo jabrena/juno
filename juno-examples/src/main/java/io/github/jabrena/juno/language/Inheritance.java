@@ -13,7 +13,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Demonstrates abstract classes, inherited methods, {@code super}, overriding, and virtual dispatch. */
+/**
+ * Demonstrates abstract classes, inherited methods, {@code super}, overriding, and virtual dispatch.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoUnoR3Board.class, M5StackCardputerBoard.class, LilygoTDisplayS3Board.class,
         M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

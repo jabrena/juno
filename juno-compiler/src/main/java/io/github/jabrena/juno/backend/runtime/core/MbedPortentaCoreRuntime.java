@@ -23,6 +23,8 @@ import java.util.Optional;
  *
  * <p>The basic Arduino runtime pieces shared with the UNO R4 are inherited. Thread execution uses Mbed OS's RTOS
  * threads rather than the UNO R4's bare-metal stack switcher.
+ *
+ * @since 0.1.0
  */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 final class MbedPortentaCoreRuntime extends RenesasCoreRuntime implements CoreRuntime {

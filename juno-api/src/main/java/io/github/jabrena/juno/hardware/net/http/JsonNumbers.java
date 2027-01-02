@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.net.http;
 
 import org.jspecify.annotations.Nullable;
 
-/** {@link Json}'s JSON numbers: validating one, and converting a validated one to {@code long} or {@code double}. */
+/**
+ * {@link Json}'s JSON numbers: validating one, and converting a validated one to {@code long} or {@code double}.
+ *
+ * @since 0.1.0
+ */
 final class JsonNumbers {
     private static final int MAX_SIGNIFICANT_DIGITS = 18;
     private static final int MAX_DECIMAL_EXPONENT = 400;

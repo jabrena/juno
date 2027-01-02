@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.ai.dm.runner.model;
  * One game of the runner: moves the robot, the obstacles and the backdrop each frame, keeps the score and the best
  * score, and ends the run on a collision. It also keeps the local time, once it is known, running it forward with the
  * board's clock so the scenery follows the part of the day.
+ *
+ * @since 0.3.0
  */
 public final class RunnerModel {
     /** The y coordinate of the ground line: the robot's feet and the obstacles' bases stand on it. */

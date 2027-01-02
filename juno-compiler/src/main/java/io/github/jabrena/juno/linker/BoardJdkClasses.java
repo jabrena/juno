@@ -13,6 +13,8 @@ import java.util.Set;
  * {@code HttpResponse<T>.body()}, {@code Optional<T>.get()} and {@code orElse(T)}, and the bridge methods javac writes
  * beside them. {@code checkcast} generates no code, so the caller relies on the value being the type it casts to:
  * {@code juno-api} guarantees that, a program's own class could not, so a program's {@code Object} stays rejected.
+ *
+ * @since 0.1.0
  */
 public final class BoardJdkClasses {
     /** The package prefix the class reader gives {@code juno-api}'s board-side JDK classes. */

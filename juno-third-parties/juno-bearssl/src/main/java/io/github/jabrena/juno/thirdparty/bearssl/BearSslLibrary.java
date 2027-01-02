@@ -21,6 +21,8 @@ import java.util.stream.Stream;
  * BearSSL 0.6 (MIT, https://bearssl.org/), unmodified, as an Arduino library: the TLS server for boards whose core has
  * none, such as the UNO Q. The sources travel inside this jar; {@link #installInto} copies them out for
  * {@code arduino-cli compile --library}.
+ *
+ * @since 0.3.0
  */
 public final class BearSslLibrary {
     /** The library's folder name, and the name {@code arduino-cli} reports for it. */

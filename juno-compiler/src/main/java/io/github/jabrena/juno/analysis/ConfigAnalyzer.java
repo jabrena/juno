@@ -13,6 +13,8 @@ import java.util.Optional;
  *
  * <p>{@link RuntimeRiskAnalyzer} answers what could go wrong with the program itself; this class answers whether the
  * configuration suits it. A suggestion never goes above the board's maximum arena.
+ *
+ * @since 0.1.0
  */
 public final class ConfigAnalyzer {
     private static final int ARENA_STEP_BYTES = 1024;

@@ -27,6 +27,8 @@ import java.util.Optional;
  * {@link #lower} -&gt; {@link #optimize}. {@link JunoCompiler} is the stable public
  * entry point that runs them in sequence; this class exists so later work (a compilation report, {@code juno
  * inspect}) can hook into any one stage's output without re-deriving it or re-threading the whole pipeline.
+ *
+ * @since 0.1.0
  */
 final class CompilationPipeline {
     private static final List<CompilerPass> OPTIMIZATION_PASSES = List.of(

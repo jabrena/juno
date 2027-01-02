@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.lichess.tv;
 
 import io.github.jabrena.juno.usecases.lichess.challenge.PuzzleBoard;
 
-/** The latest position received from the public Lichess TV ND-JSON feed. */
+/**
+ * The latest position received from the public Lichess TV ND-JSON feed.
+ *
+ * @since 0.1.0
+ */
 public final class TvModel {
     private final PuzzleBoard board = new PuzzleBoard();
     private final byte[] fen = new byte[96];

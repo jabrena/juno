@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
 /**
  * Plays a Morse pattern on one LED, one time unit per {@link #tick()}, and loops it. The pins come in as a
  * {@link Gpio}, so a unit test can hand it {@code mock} instead of the board's.
+ *
+ * @since 0.1.0
  */
 public final class MorseLed {
     private final Gpio gpio;

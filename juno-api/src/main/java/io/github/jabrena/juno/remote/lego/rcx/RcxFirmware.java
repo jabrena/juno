@@ -12,6 +12,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * <p>The sequence is {@link #delete}, {@link #start} with the image's entry address and checksum, one
  * successful {@link #transfer} per block of up to {@value #BLOCK_SIZE} bytes numbered from 1, then {@link #unlock}; a
  * 16 KB image takes about three minutes at 2400 baud. The {@link RcxLink} is configured before this loader is created.
+ *
+ * @since 0.1.0
  */
 public final class RcxFirmware {
     private final RcxLink link;

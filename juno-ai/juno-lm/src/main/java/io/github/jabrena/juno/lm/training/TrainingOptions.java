@@ -15,6 +15,7 @@ package io.github.jabrena.juno.lm.training;
  * @param dropout fraction of each residual branch's outputs dropped in training, from 0 up to but excluding 1
  * @param evalEvery steps between checkpoints, where {@link JlmTrainer} hands the network to its checkpoint; 0 only
  *     at the end
+ * @since 0.1.0
  */
 public record TrainingOptions(int steps, int batchSize, float learningRate, float finalLearningRate, int warmupSteps,
         float clipNorm, int threads, int logEvery, float weightDecay, float dropout, int evalEvery) {

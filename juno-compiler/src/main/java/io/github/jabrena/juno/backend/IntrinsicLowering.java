@@ -29,6 +29,8 @@ import java.util.Set;
  * word comes from, what to do with the result, and which optional {@link ShimFeature}s the shim must
  * then include). The few that touch memory directly register a bespoke {@link Lowering}.
  * {@code java.lang.Math} intrinsics are lowered generically from their IR argument types instead.
+ *
+ * @since 0.1.0
  */
 public final class IntrinsicLowering {
     private final BigNumberMethods bigNumberMethods = new BigNumberMethods();

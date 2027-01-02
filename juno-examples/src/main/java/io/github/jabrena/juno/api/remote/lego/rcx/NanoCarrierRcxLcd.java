@@ -14,7 +14,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxLink;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Tests RCX LCD numbers, text, icons, and the motor status indicator on channel 1. */
+/**
+ * Tests RCX LCD numbers, text, icons, and the motor status indicator on channel 1.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxLcd {
     private static final RcxChannel CHANNEL = RcxChannel.CHANNEL_1;

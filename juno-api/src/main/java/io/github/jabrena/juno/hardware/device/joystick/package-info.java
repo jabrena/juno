@@ -7,6 +7,8 @@
  *
  * <p>{@link io.github.jabrena.juno.hardware.device.joystick.VrParkJoystick} is a Bluetooth LE remote with a thumbstick,
  * read through a {@link io.github.jabrena.juno.hardware.hid.BluetoothHidHost}.
+ *
+ * @since 0.3.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.device.joystick;

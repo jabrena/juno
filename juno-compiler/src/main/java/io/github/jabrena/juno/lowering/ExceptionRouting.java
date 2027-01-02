@@ -16,6 +16,8 @@ import java.util.TreeMap;
 /**
  * Which of one method's {@code catch}/{@code finally} handlers receives an exception thrown at a bytecode offset,
  * resolved at compile time from the exception table (first match wins, as the JVM does).
+ *
+ * @since 0.1.0
  */
 final class ExceptionRouting {
     private final ThrowableTypes throwableTypes = new ThrowableTypes();

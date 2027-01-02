@@ -6,7 +6,11 @@ import io.github.jabrena.juno.usecases.supabase.dashboard.services.SupabaseTempe
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** Displays bounded Supabase page collection progress, opening the histogram only after a complete collection. */
+/**
+ * Displays bounded Supabase page collection progress, opening the histogram only after a complete collection.
+ *
+ * @since 0.1.0
+ */
 public final class TemperatureGatheringView implements View {
 
     private final TftTouchShield tft;

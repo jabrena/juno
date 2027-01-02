@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
  * {@code TLS findings: [PLAIN_HTTP]}, and writes both into the CycloneDX CBOM, where the JDK would leave the evidence to
  * its {@code jdk.TLSHandshake} events. A scheme known only at runtime, or {@code Redirect.ALWAYS}, is audited the same
  * way. Prints both statuses every 10 seconds at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class TlsPolicyAudit {

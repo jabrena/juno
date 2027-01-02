@@ -7,6 +7,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  *
  * <p>Multi-byte values are little-endian. A request carries at most seven argument bytes; the opcode's low three bits
  * give the argument count.
+ *
+ * @since 0.1.0
  */
 final class RcxRegulatedProtocol {
     static final int OPCODE_STATUS = 0x61;

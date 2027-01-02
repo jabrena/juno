@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.spi.Spi;
 /**
  * The XPT2046 resistive touch controller on the SPI bus: a 12-bit X, Y and pressure reading per command. It has its own
  * chip select, and the display's chip select must be high while it runs.
+ *
+ * @since 0.1.0
  */
 final class Xpt2046Touch {
     /** The command that measures the X position with the panel driven from its X axis. */

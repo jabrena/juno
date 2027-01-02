@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.internal;
 
 import org.jspecify.annotations.Nullable;
 
-/** What the language-model engine needs from the board: memory for a model and its cache, and random numbers. */
+/**
+ * What the language-model engine needs from the board: memory for a model and its cache, and random numbers.
+ *
+ * @since 0.1.0
+ */
 public interface JlmRuntime {
 
     /** A fresh copy of the model the compiler linked into the firmware, or {@code null} when it does not fit. */

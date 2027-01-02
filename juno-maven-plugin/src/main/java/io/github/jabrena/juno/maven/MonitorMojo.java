@@ -14,6 +14,8 @@ import java.time.ZoneId;
 /**
  * Discovers the board port and opens an interactive Arduino CLI serial monitor; with {@code juno.syslog}, receives the
  * board's syslog datagrams over the network instead, so no board needs to be connected.
+ *
+ * @since 0.1.0
  */
 @Mojo(name = "monitor")
 public final class MonitorMojo extends AbstractArduinoMojo {

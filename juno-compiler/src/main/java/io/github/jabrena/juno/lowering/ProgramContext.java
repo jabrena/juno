@@ -28,6 +28,7 @@ import java.util.Map;
  * @param divisionByZeroUnwinds whether a division by zero outside a local handler raises an exception for callers
  * @param board the board the program is compiled for, which decides what a URL-based request may use
  * @param clojureFunctions the Clojure functions the program binds, by handle (see {@code Program#clojureFunctions})
+ * @since 0.1.0
  */
 record ProgramContext(Map<String, JavaClass> classes, List<String> throwableClasses,
                       Map<InterfaceCallSite, InterfaceDispatch> interfaceDispatches,

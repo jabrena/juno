@@ -4,6 +4,8 @@
  * written as Motorola S-records, the format the RCX firmware downloaders take.
  * {@link io.github.jabrena.juno.backend.h8300.RcxRemoteFirmware} answers the LEGO infrared direct commands for motors,
  * sensors, sounds, the display and the battery, and the RCX Remote Control's buttons.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.backend.h8300;

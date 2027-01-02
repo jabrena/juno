@@ -24,6 +24,8 @@ import io.github.jabrena.juno.util.Delay;
  * 868 MHz (spreading factor 9, 125 kHz: about 0.2 s on air, under the band's 1% duty cycle). A second Cardputer
  * running this program appears on the radar's rim at its bearing, with its distance in the panel. Status is also
  * logged over USB serial every two seconds. The program allocates its objects at startup and nothing in its loop.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCardputerBoard.class)
 @SuppressWarnings({"PMD.GodClass", "PMD.TooManyFields", "PMD.CyclomaticComplexity"})

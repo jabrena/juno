@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.ai.dm.runner.model.DayPeriod;
  * The colors of the scenery, the robot and the text for one part of the day: a pale morning, a bright afternoon, a sunset
  * evening, and a night with a moon in place of the sun. Every renderer reads the same instance, so a screen switches
  * the whole picture with one {@link #use(int)} before it paints.
+ *
+ * @since 0.3.0
  */
 public final class Palette {
     /** Per period, in {@link DayPeriod} order: morning, afternoon, evening, night. */

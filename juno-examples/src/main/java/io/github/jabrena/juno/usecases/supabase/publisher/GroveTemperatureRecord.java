@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.supabase.publisher;
 /**
  * Reusable sensor reading passed from acquisition to persistence. The same instance is updated for every cycle so a
  * board loop does not allocate a record on each iteration.
+ *
+ * @since 0.1.0
  */
 final class GroveTemperatureRecord {
     private float temp1;

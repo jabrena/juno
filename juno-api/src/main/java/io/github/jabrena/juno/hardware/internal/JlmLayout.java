@@ -7,6 +7,8 @@ package io.github.jabrena.juno.hardware.internal;
  * values; the alphabet, one byte per token from 2 up), then the embedding and position tables, each layer's attention
  * gains, query, key, value and output tables, feed-forward gains, up and down tables, and the final gains. A table row
  * is a {@code float} scale and its signed bytes. One layout is allocated with its engine and reused for every model.
+ *
+ * @since 0.1.0
  */
 final class JlmLayout {
     static final int MAX_WIDTH = 128;

@@ -5,6 +5,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
 /**
  * The map packet: the {@link Coliseum} the arena built, sent once to each gladiator so its board can draw and steer
  * in the same arena. The layout is the protocol's, in {@link GladiatorProtocol}.
+ *
+ * @since 0.1.0
  */
 public final class ColiseumMap {
     private ColiseumMap() {

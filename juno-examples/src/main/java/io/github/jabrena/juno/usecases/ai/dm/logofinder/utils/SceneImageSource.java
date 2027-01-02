@@ -8,6 +8,8 @@ import java.awt.image.BufferedImage;
  * background and ink, starting with background; a run longer than 255 pixels continues after an empty run of the other
  * color. The bytes are split into nested {@code Chunk} classes of {@value #CHUNK_SIZE} bytes, as
  * {@code ArduinoUnoBoardImage} does, so no static initializer passes javac's 64 KB limit and each table stays in flash.
+ *
+ * @since 0.3.0
  */
 public final class SceneImageSource {
     private static final int CHUNK_SIZE = 4096;
@@ -33,6 +35,8 @@ public final class SceneImageSource {
                  * The scene at full resolution as a two-color run-length image: row after row, run lengths that alternate
                  * background and ink, starting with background; a run longer than 255 pixels continues after an empty run of
                  * the other color. The board draws it and finds the icons in it.
+                 *
+                 * @since 0.3.0
                  */
                 public final class SceneImage {
                 """);

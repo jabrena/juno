@@ -8,6 +8,8 @@ import java.util.Optional;
  * code reaches the platform runtime (which {@code delay()}/{@code yield()} symbols are callable,
  * which bundled libraries exist) and how many carriers threads run on. Memory budgets are not a core property:
  * each {@link Board} declares its own {@link BoardMemoryProfile}.
+ *
+ * @since 0.1.0
  */
 public enum ArduinoCore {
     /** {@code arduino:avr}: the classic UNO R3's ATmega328P core, with 2 KB of RAM. */

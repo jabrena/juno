@@ -23,6 +23,8 @@ import java.net.http.HttpResponse;
  * GET, POST, DELETE, PATCH and QUERY over HTTPS with the JDK's {@code java.net.http} client, against echo services
  * that answer with the method they received: each line prints {@code OK} when the echoed {@code method} matches.
  * {@code QUERY} (RFC 10008) is sent with {@code HttpRequest.Builder.method}, as any other method.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoPortentaH7Board.class})
 public final class HttpsMethods {

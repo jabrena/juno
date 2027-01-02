@@ -17,6 +17,8 @@ import java.util.Map;
  * that type id followed by one word per capture. A call goes straight to the implementation method with the
  * implementation's parameters in order: a constructor reference's new object, then the captures, then the call's own
  * arguments (the frontend keeps {@code long} and {@code double} out of lambda captures and parameters).
+ *
+ * @since 0.3.0
  */
 final class LlvmLambdaLowering {
     private static final int WORD = 4;

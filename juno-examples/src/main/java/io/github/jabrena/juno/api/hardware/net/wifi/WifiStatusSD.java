@@ -20,6 +20,8 @@ import java.util.Properties;
  * {@link Wifi#status()} once per second. A value of {@link Wifi#STATUS_CONNECTED} ({@code 3}) means
  * that the UNO R4 WiFi is connected to the network using the credentials loaded from the card.
  * Everything is reported over Serial at 115200 baud.
+ *
+ * @since 0.1.0
  */
 public final class WifiStatusSD {
     private static final Wifi WIFI = MCU.getWifi();

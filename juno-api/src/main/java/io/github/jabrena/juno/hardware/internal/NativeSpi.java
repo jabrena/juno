@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.spi.Spi;
 /**
  * The board's {@link Spi} bus: each method is an SPI intrinsic the compiler lowers to the core-bundled {@code SPI}
  * library, so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Spi} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeSpi implements Spi {
     /** The board's primary SPI bus: the only instance. */

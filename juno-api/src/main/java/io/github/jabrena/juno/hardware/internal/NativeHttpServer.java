@@ -10,6 +10,8 @@ package io.github.jabrena.juno.hardware.internal;
  * client is waiting, or reads one complete request (method, path, headers and body) within a fixed five-second
  * deadline. After a successful {@code accept()}, {@link #method()}, {@link #path()}, {@link #contentLength()} and
  * {@link #header} describe that worker's request. Keep-alive responses retain the worker's connection for reuse.
+ *
+ * @since 0.1.0
  */
 public final class NativeHttpServer {
     private NativeHttpServer() {

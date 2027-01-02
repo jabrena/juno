@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Prints the CoreP4X's battery level, voltage and charging state through {@link MCU#getBattery()} once per second. Plugging
  * or unplugging the USB cable changes the charging state.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xBattery {

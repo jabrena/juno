@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
  * Counts from 0 to 9 on the built-in LED matrix through {@link MCU#getDisplay()}, the same call a Cardputer program
  * uses for its panel. The matrix is one color and 12 or 13 pixels wide, so the digit is centered from
  * {@link Display#width()} and the frame is sent with {@link Display#flush()}.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixDisplayCountUp {

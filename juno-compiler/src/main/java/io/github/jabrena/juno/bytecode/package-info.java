@@ -8,6 +8,8 @@
  * way that every opcode encountered is one Juno recognizes. This is a purely syntactic decode step
  * — {@code linker} and {@code lowering} give the resulting instructions their control-flow and
  * IR meaning.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.bytecode;

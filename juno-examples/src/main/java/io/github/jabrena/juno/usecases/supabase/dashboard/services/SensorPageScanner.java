@@ -6,6 +6,8 @@ import io.github.jabrena.juno.usecases.supabase.dashboard.commons.TemperatureDas
  * Reads one PostgREST page of {@code sensor-data} rows into the dashboard model in a single pass over caller-owned
  * bytes. Only flat objects whose {@code ts} is a bounded JSON string and whose temperatures are numbers or
  * {@code null} are accepted. The last timestamp becomes the cursor for the next page.
+ *
+ * @since 0.1.0
  */
 final class SensorPageScanner {
     /** Capacity for one cursor value; a {@code ts} such as {@code 2026-10-17T11:54:50} needs 19 bytes. */

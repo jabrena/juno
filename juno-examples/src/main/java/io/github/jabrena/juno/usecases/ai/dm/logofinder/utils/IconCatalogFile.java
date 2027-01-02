@@ -8,6 +8,8 @@ import java.io.IOException;
  * Writes {@code ICONS.BIN}, the board's form of {@code ICONS.TXT}: the header {@code ICN1}, scene width and height
  * (u16), grid size (u8) and icon count (u16), then per icon its center x and y (u16) and its grid cells packed one bit
  * each, most significant bit first. All integers are big-endian.
+ *
+ * @since 0.3.0
  */
 public final class IconCatalogFile {
     public byte[] write(IconCatalogData catalog) throws IOException {

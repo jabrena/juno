@@ -10,7 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Materializes lambdas and method references, and adapts their interface calls to implementation calls. */
+/**
+ * Materializes lambdas and method references, and adapts their interface calls to implementation calls.
+ *
+ * @since 0.1.0
+ */
 final class LambdaLowering {
     private final MethodContext context;
     private final OperandStack stack;

@@ -20,7 +20,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Conservative resource and runtime-risk analysis over the optimized closed-world IR. */
+/**
+ * Conservative resource and runtime-risk analysis over the optimized closed-world IR.
+ *
+ * @since 0.1.0
+ */
 public final class RuntimeRiskAnalyzer {
     private final IrCyclicBlocks irCyclicBlocks = new IrCyclicBlocks();
 

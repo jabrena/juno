@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.poweredup;
 
-/** A colour of a Powered Up hub's status LED, one of the eleven fixed colours the hub's LED protocol offers. */
+/**
+ * A colour of a Powered Up hub's status LED, one of the eleven fixed colours the hub's LED protocol offers.
+ *
+ * @since 0.1.0
+ */
 public enum HubColor {
     /** The LED is off. */
     OFF(0),

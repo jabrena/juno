@@ -4,6 +4,8 @@ package io.github.jabrena.juno.board;
  * An optional on-board feature a Juno program can depend on. The linker rejects a program that uses
  * one on any of its declared {@link Board}s that lacks it, so the backend only ever generates code
  * for features the target actually has.
+ *
+ * @since 0.1.0
  */
 public enum Capability {
     CLASS_INHERITANCE("class inheritance and virtual dispatch") {

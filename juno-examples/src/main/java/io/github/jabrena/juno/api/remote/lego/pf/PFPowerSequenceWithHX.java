@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>The power maps onto the protocol's seven speed steps, so neighbouring digits can run at the same speed. Pick the
  * board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class PFPowerSequenceWithHX {
     private static final Clock CLOCK = MCU.getClock();

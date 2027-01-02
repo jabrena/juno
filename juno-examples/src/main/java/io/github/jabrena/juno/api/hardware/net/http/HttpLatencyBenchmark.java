@@ -41,6 +41,8 @@ import java.util.concurrent.StructuredTaskScope;
  * mode. Every round prints, per mode, the elapsed milliseconds, how many requests answered 200 (a timing is only
  * trusted when all did) and the speed-up over the sequential time. Rounds repeat after a pause long enough for a serial
  * monitor started after the upload to attach, and for the public endpoint not to be hammered.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, ArduinoUnoR4WiFiBoard.class, M5StackCardputerBoard.class,
         RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})

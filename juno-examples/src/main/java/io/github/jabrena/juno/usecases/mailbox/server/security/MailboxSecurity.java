@@ -9,6 +9,8 @@ import java.io.InputStream;
  * The mailbox API key: the shared secret every {@code /api/v1/mailbox/} request carries in {@link #HEADER}. It is kept
  * in {@code /api-key.txt} on the SD card so it survives a reset, and starts as {@link #DEFAULT_KEY} until the Security
  * view changes it.
+ *
+ * @since 0.1.0
  */
 public final class MailboxSecurity {
     /** The request header that carries the key. */

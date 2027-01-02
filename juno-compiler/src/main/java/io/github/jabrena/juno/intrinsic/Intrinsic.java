@@ -4,7 +4,11 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** Every hardware operation Juno understands, independent of its Java method signature or Arduino lowering. */
+/**
+ * Every hardware operation Juno understands, independent of its Java method signature or Arduino lowering.
+ *
+ * @since 0.1.0
+ */
 public enum Intrinsic {
     GPIO_PIN_MODE,
     GPIO_DIGITAL_WRITE,

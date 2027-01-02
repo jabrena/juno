@@ -3,6 +3,8 @@ package io.github.jabrena.juno.robotics;
 /**
  * A motor that runs forward or backward until it is stopped. Implementations are primitive and allocation-free, so a
  * motor handle can be used in the board program.
+ *
+ * @since 0.1.0
  */
 public interface BaseMotor {
 

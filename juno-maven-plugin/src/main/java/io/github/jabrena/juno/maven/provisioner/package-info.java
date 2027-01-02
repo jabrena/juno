@@ -7,6 +7,8 @@
  * They follow the board-side rules — final classes over {@code juno-api} and the JDK, buffers allocated once and never
  * inside the main loop — and depend on nothing else in the plugin, since the goal copies only their class files onto
  * the compile classpath.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.maven.provisioner;

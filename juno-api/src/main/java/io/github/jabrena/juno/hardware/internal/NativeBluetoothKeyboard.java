@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.hid.BluetoothKeyboard;
  * The board's {@link BluetoothKeyboard}: each method is an intrinsic the compiler lowers to a HID-over-GATT keyboard
  * built on the ESP32 core's BLE library, so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock
  * {@link BluetoothKeyboard} instead.
+ *
+ * @since 0.3.0
  */
 public final class NativeBluetoothKeyboard implements BluetoothKeyboard {
     /** The board's Bluetooth keyboard: the only instance. */

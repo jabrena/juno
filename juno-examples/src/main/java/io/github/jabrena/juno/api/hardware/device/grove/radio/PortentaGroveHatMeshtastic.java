@@ -27,6 +27,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>The rest is the payload, AES-CTR encrypted with the channel key, which this example does not decrypt. About
  * every 30 seconds it also prints the lowest and highest signal strength it sampled on the channel: the lowest is the
  * noise floor, and a highest well above it means something transmitted on the frequency, decoded or not.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaGroveHatMeshtastic {

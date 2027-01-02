@@ -17,6 +17,8 @@ import java.util.function.Consumer;
  * and so send the same host name; a frame with the nil host name shows only the address. Boards send the nil timestamp,
  * so the arrival time is the listener's. A frame that is not RFC 5424 is written raw, with its sender's address, rather
  * than dropped.
+ *
+ * @since 0.1.0
  */
 final class SyslogListener {
     /** Larger than any frame a board sends; RFC 5426 receivers must accept at least 480 bytes, and should 2048. */

@@ -20,6 +20,8 @@
  *       on UNO R3 and UNO R4 WiFi, rebooting the board if generated code ever stops
  *       kicking it (including on a {@code juno_panic()}) instead of hanging forever.</li>
  * </ul>
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.annotations;

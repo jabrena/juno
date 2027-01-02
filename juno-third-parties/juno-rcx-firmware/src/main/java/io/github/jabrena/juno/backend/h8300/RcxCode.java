@@ -4,6 +4,8 @@ package io.github.jabrena.juno.backend.h8300;
  * What every part of {@link RcxRemoteFirmware} assembles with: the assembler, the ROM calls, unique labels, and the
  * message buffers with the shared entry points for replying. A command handler reads its arguments from
  * {@link #REQUEST} and ends with {@link #replyWith}, or a jump to {@link #REPLY_ACK} or {@link #NO_REPLY}.
+ *
+ * @since 0.1.0
  */
 final class RcxCode {
     /** The received message: opcode, arguments, checksum. */

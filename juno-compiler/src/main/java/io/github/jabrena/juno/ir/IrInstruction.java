@@ -10,7 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** One value-producing or state-mutating operation lowered from JVM bytecode. */
+/**
+ * One value-producing or state-mutating operation lowered from JVM bytecode.
+ *
+ * @since 0.1.0
+ */
 public sealed interface IrInstruction {
     /** Every value this instruction reads or defines. */
     default List<Value> referencedValues() {

@@ -9,7 +9,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Shows keyboard transitions on the Cardputer display and reports keys and modifiers over USB serial. */
+/**
+ * Shows keyboard transitions on the Cardputer display and reports keys and modifiers over USB serial.
+ *
+ * @since 0.1.0
+ */
 @Board(M5StackCardputerBoard.class)
 public final class M5CardputerKeyboard {
     private static final int TEXT_CAPACITY = 72;

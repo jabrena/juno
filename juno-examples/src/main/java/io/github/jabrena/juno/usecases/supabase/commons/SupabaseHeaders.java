@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.supabase.commons;
 
-/** Builds the example client's CRLF-delimited request-header block directly in caller-owned storage. */
+/**
+ * Builds the example client's CRLF-delimited request-header block directly in caller-owned storage.
+ *
+ * @since 0.1.0
+ */
 final class SupabaseHeaders {
     private SupabaseHeaders() {
     }

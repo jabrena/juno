@@ -15,6 +15,8 @@ import java.io.InputStream;
  * everything: the file layout, the tokens, the layer and head loops, the picks and the fallback; the loops over float
  * arrays run in {@link ModelMemory} and {@link JlmRuntime}, which are native on the board. Every buffer is allocated
  * once, at its largest size, so asking and answering allocate nothing.
+ *
+ * @since 0.1.0
  */
 public final class JlmLanguageModel implements LanguageModel {
     // No field post-increment inside an expression and no compound assignment to an array element: javac compiles

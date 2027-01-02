@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.net.http;
 
 import org.jspecify.annotations.Nullable;
 
-/** {@link Json}'s JSON strings: validating one, and decoding its escapes to UTF-8 for {@link JsonValue}. */
+/**
+ * {@link Json}'s JSON strings: validating one, and decoding its escapes to UTF-8 for {@link JsonValue}.
+ *
+ * @since 0.1.0
+ */
 final class JsonText {
     private JsonText() {
     }

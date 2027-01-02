@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 /**
  * Generated from m5stack-cardputer.png, rotated 90 degrees clockwise and resized 3 percent smaller.
  * A palette of RGB565 colours and, row after row, runs of (palette index, length) byte pairs.
+ *
+ * @since 0.1.0
  */
 public final class M5StackCardputerImage implements Drawable {
     private final TftTouchShield tft;

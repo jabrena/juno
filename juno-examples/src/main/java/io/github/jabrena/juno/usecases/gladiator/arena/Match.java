@@ -17,6 +17,8 @@ import java.net.InetAddress;
  *
  * <p>Two {@link Javelins} lie on the sand, the {@link Braziers} smoke and the {@link Lion} hunts on the fight's
  * clock, all on its {@link Coliseum}.
+ *
+ * @since 0.1.0
  */
 public final class Match {
     public static final int WAITING = 0;

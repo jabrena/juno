@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** A rotation sensor plugged into an RCX input, e.g. {@code new RcxRotationSensor(rcx.getSensor2())}. */
+/**
+ * A rotation sensor plugged into an RCX input, e.g. {@code new RcxRotationSensor(rcx.getSensor2())}.
+ *
+ * @since 0.1.0
+ */
 public final class RcxRotationSensor {
     private final RcxSensor port;
 

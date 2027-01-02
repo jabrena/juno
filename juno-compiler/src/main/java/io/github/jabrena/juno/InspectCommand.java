@@ -10,7 +10,11 @@ import io.github.jabrena.juno.linker.Program;
 
 import java.io.PrintStream;
 
-/** {@code juno inspect}: prints what the compiler sees, optionally with each method's control flow graph and IR. */
+/**
+ * {@code juno inspect}: prints what the compiler sees, optionally with each method's control flow graph and IR.
+ *
+ * @since 0.1.0
+ */
 record InspectCommand(ProgramSelection program, boolean showIr, boolean showCfg) implements CliCommand {
 
     static InspectCommand parse(CommandLineArguments arguments) {

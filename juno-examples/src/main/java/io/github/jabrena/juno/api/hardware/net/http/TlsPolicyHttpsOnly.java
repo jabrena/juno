@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
  * request is redirected to another HTTPS page and is followed (HTTP 200); the second is redirected to plain HTTP, which
  * the client refuses to follow, so the redirect itself comes back (HTTP 302). The build report prints
  * {@code TLS policy: https-only}. Prints both statuses every 10 seconds at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class TlsPolicyHttpsOnly {

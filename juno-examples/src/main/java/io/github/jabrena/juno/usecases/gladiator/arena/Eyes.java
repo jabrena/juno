@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.gladiator.arena;
  * What a gladiator sees: another one is in sight only when it stands inside the field of view, a little wider than
  * the screen's, and no pillar or cloud of smoke of the {@link Coliseum} is in the way. The arena judges sight with
  * this before telling a gladiator where its opponent is, and to decide whether a strike came as a surprise.
+ *
+ * @since 0.1.0
  */
 public final class Eyes {
     /** Half the field of view: 50 degrees either side, against the screen's 45. */

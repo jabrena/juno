@@ -5,6 +5,8 @@ package io.github.jabrena.juno.hardware.net.http;
  * in plain notation from {@code 0.001} up to {@code 10^7} and as {@code d.dddE±n} otherwise, as
  * {@link Double#toString(double)} lays a number out. The digits go through the writer's scratch array, so nothing is
  * allocated.
+ *
+ * @since 0.1.0
  */
 final class JsonDoubles {
     /** Significant digits a {@code double} is written with. */

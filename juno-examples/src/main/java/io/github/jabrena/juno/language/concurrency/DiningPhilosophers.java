@@ -25,6 +25,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * on its right. Each philosopher eats {@code MEALS} times, and each count must come out equal to {@code MEALS}.
  *
  * <p>The three forks are fields rather than an array, which keeps the lock lookup to a simple switch.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

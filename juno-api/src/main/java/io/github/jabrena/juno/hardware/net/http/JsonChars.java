@@ -7,6 +7,8 @@ import org.jspecify.annotations.Nullable;
  * {@code java.net.http} response body. Every scanner method takes both, exactly one of them non-null, so one scanner
  * serves both without allocating a wrapper per call. A runtime {@code String} holds bytes, so each character is read
  * as the byte it is, as from a buffer.
+ *
+ * @since 0.1.0
  */
 final class JsonChars {
 

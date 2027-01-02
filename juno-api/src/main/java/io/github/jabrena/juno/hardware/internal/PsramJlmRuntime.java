@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.memory.ExternalMemory;
 import io.github.jabrena.juno.util.Random;
 import org.jspecify.annotations.Nullable;
 
-/** The board's {@link JlmRuntime}: models and caches in PSRAM, and the board's random generator. */
+/**
+ * The board's {@link JlmRuntime}: models and caches in PSRAM, and the board's random generator.
+ *
+ * @since 0.1.0
+ */
 final class PsramJlmRuntime implements JlmRuntime {
     private static final int SAMPLE_BITS = 1 << 24;
 

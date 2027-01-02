@@ -8,7 +8,11 @@ import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.util.Delay;
 import io.github.jabrena.juno.util.Random;
 
-/** Demonstrates seeding and generating pseudorandom values within bounded ranges. */
+/**
+ * Demonstrates seeding and generating pseudorandom values within bounded ranges.
+ *
+ * @since 0.1.0
+ */
 public final class RandomNumbers {
     private static final Clock CLOCK = MCU.getClock();
 

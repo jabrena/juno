@@ -12,6 +12,8 @@ import io.github.jabrena.juno.util.Delay;
  * tick.
  * {@link Display#print(String)} clips anything outside the matrix, so characters appear at the right edge and disappear
  * off the left edge as the offset shrinks.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixScrollingText {

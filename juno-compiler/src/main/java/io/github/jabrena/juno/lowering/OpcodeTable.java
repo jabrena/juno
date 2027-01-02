@@ -3,7 +3,11 @@ package io.github.jabrena.juno.lowering;
 import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.bytecode.Instruction;
 
-/** Which {@link InstructionLowering} lowers each opcode: the dispatch table one method's lowering runs through. */
+/**
+ * Which {@link InstructionLowering} lowers each opcode: the dispatch table one method's lowering runs through.
+ *
+ * @since 0.1.0
+ */
 final class OpcodeTable {
     private final InstructionLowering[] lowerings = new InstructionLowering[256];
 

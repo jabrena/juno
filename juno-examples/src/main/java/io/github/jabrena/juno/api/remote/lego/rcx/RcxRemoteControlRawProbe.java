@@ -7,7 +7,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Prints the bytes received from a LEGO Mindstorms 9738 remote through an HX-M121 receiver. */
+/**
+ * Prints the bytes received from a LEGO Mindstorms 9738 remote through an HX-M121 receiver.
+ *
+ * @since 0.1.0
+ */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class RcxRemoteControlRawProbe {
     private static final int RECEIVE_PIN = 2;

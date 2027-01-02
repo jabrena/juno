@@ -12,7 +12,11 @@ import io.github.jabrena.juno.usecases.gladiator.view.View;
 import io.github.jabrena.juno.usecases.gladiator.view.ViewList;
 import io.github.jabrena.juno.util.Delay;
 
-/** A complete local CPU-versus-CPU match using the selected player profile and a random opponent. */
+/**
+ * A complete local CPU-versus-CPU match using the selected player profile and a random opponent.
+ *
+ * @since 0.1.0
+ */
 public final class SoloFlow {
     private static final Clock CLOCK = MCU.getClock();
     private static final int FRAME_MILLIS = 40;

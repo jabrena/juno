@@ -33,6 +33,8 @@ import java.net.InetSocketAddress;
  * <p>On the M5Stack Chain Captain the program is slightly larger than the default 1.25 MB app partition; select the
  * core's 1.9 MB scheme, which keeps OTA and the secret store's NVS partition where they are, with
  * {@code -Djuno.fqbn=m5stack:esp32:m5stack_chain_captain:PartitionScheme=min_spiffs}.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class LanguageModelSecretStoreChat {

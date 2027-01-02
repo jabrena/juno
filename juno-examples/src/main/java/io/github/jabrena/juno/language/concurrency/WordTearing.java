@@ -13,7 +13,11 @@ import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
-/** JLS 17.6: writes to adjacent byte-array elements are independent and must not overwrite one another. */
+/**
+ * JLS 17.6: writes to adjacent byte-array elements are independent and must not overwrite one another.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,
         M5StackCardputerBoard.class, M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

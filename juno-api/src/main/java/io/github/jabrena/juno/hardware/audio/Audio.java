@@ -3,6 +3,8 @@ package io.github.jabrena.juno.hardware.audio;
 /**
  * The built-in speaker of the M5Stack Cardputer and Chain Captain. Take it once at startup and reuse it; tone and sample
  * playback allocate no Java objects.
+ *
+ * @since 0.1.0
  */
 public interface Audio {
     /** Sets the speaker master volume, clamped to the M5Stack range from {@code 0} (mute) to {@code 255} (maximum). */

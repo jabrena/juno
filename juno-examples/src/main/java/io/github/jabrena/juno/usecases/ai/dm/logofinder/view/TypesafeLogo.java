@@ -7,6 +7,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
 /**
  * The opening view: the Typesafe logo, the one hidden in the scene, on a panel filled with the logo's own background.
  * A press, or {@value #SHOW_FRAMES} frames without one, goes on to {@link LogoFinderViews#JAVA}.
+ *
+ * @since 0.3.0
  */
 public final class TypesafeLogo implements ButtonView {
     /** 5 s at 20 ms a frame. */

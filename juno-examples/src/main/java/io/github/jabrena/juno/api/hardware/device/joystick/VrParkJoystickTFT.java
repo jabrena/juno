@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * and on, and touch Connect: the board leaves the joystick alone until then, so several boards can take turns with it.
  * Disconnect, at the top right, hands the joystick over to the next one. Every movement and press is also reported on
  * USB serial.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoUnoQBoard.class)
 public final class VrParkJoystickTFT {

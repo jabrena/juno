@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * many of those leading cells are actually lit, which is what makes the snake grow each time it eats
  * food. Each cell is a single packed {@code y * width + x} position (matching the LED matrix's own
  * bit index) instead of an (x, y) pair.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixSnake {

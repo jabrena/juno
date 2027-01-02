@@ -18,6 +18,8 @@ import io.github.jabrena.juno.hardware.display.Display;
  *     qr.draw(display, 0, 0, qr.scaleToFit(display.height()));
  * }
  * }</pre>
+ *
+ * @since 0.3.0
  */
 public final class QrCode {
     /** The smallest symbol version, 21x21 modules. */

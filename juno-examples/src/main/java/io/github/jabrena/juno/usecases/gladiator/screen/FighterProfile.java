@@ -7,6 +7,8 @@ import io.github.jabrena.juno.util.Random;
 /**
  * A player's historical name and gladiator class. The class decides the CPU's fighting style: a RETIARIUS lays its
  * net from cover as an AMBUSH gladiator, and every other class presses the attack as an AGGRESSIVE one.
+ *
+ * @since 0.1.0
  */
 public record FighterProfile(int name, int kind) {
     public static final int SPARTACUS = 0;

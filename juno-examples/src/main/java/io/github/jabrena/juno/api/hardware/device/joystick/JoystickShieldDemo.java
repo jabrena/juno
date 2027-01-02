@@ -10,6 +10,8 @@ import io.github.jabrena.juno.util.Delay;
  * Tests the JoyStick Shield V1.A over Serial: prints a line each time one of the buttons A, B, C, D, E, F or the
  * thumbstick (K) is pressed, and a line with the X/Y readings and the direction whenever the thumbstick moves out of
  * the centre or changes direction. Every second without activity it prints the resting X/Y readings.
+ *
+ * @since 0.3.0
  */
 public final class JoystickShieldDemo {
     /** How far, in ADC steps, the stick must leave the middle of the range before it counts as moved. */

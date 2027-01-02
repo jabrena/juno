@@ -21,6 +21,8 @@ import java.util.Properties;
  * The network model service for the public Lichess puzzle endpoints, with the JDK's {@code java.net.http} client.
  * Each response body is a {@code String} sized to it; the TV feed never ends, so its request times out after
  * {@value #TV_HTTP_TIMEOUT} ms and keeps the lines received by then.
+ *
+ * @since 0.1.0
  */
 public final class LichessApi {
     private static final int WIFI_ATTEMPTS = 30;

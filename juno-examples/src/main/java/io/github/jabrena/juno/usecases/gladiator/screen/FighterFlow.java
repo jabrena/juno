@@ -36,6 +36,8 @@ import java.net.InetAddress;
  *
  * <p>The left and right thirds of the view turn a HUMAN gladiator, the upper middle walks and the lower middle swings
  * the gladius. CPU/HUMAN in the status bar switches between the two at any time; MENU returns to the role menu.
+ *
+ * @since 0.1.0
  */
 public final class FighterFlow {
     private static final Clock CLOCK = MCU.getClock();

@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.lichess.chess;
 
 import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 
-/** Renders the shared 20x20 chess bitmap sprites used by the chess examples. */
+/**
+ * Renders the shared 20x20 chess bitmap sprites used by the chess examples.
+ *
+ * @since 0.1.0
+ */
 public final class ChessPieceRenderer {
     public static final int PIECE_SIZE = 20;
     private static final int BLACK_PIECE_EDGE = 0xA514;

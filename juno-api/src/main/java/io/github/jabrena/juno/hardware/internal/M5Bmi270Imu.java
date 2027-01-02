@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
  * degrees per second at boot, so this class only reads the data registers. Readings are turned into the board's frame
  * (X, Y, Z = -chip Y, -chip X, -chip Z, as M5Unified maps it), with Z up when the board lies face up. The heading is the
  * Z rate integrated on every read, so it drifts over time. Created once, on the first request; reads allocate nothing.
+ *
+ * @since 0.3.0
  */
 public final class M5Bmi270Imu implements Accelerometer, Gyroscope, SampleProvider {
     private static final int PRIMARY_ADDRESS = 0x68;

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.gladiator.gladiator;
 /**
  * Where an {@link Ambush} gladiator hides: the pillar or cloud of smoke it chose, the spot it stands on, where it
  * expects the threat from, since when it has been lurking, and how many hiding places it gave up on unseen.
+ *
+ * @since 0.1.0
  */
 public final class Lair {
     /** No hiding place chosen. */

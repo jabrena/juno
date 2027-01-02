@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** One of the buttons exposed by the LEGO Mindstorms 9738 RCX remote control. */
+/**
+ * One of the buttons exposed by the LEGO Mindstorms 9738 RCX remote control.
+ *
+ * @since 0.1.0
+ */
 public enum RcxRemoteControlButton {
     NONE(0),
     MESSAGE_1(0x0001),

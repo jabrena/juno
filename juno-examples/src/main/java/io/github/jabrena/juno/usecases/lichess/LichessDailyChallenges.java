@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * to find the moves on the TFT touch board. The board-side program owns fixed buffers and makes no allocations in its
  * frame loop. Put {@code application.properties}, containing {@code wifi.ssid} and {@code wifi.password}, in the TFT
  * shield's microSD root.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class LichessDailyChallenges {

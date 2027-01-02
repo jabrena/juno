@@ -9,6 +9,8 @@ import java.util.List;
  * with mode {@code "r"} by a compile-time literal path, then {@code seek}/{@code getFilePointer}/{@code length},
  * single-byte and buffer reads, {@code skipBytes} and {@code close}. Failures raise the JDK's own exceptions, so
  * the same code runs on a desktop JVM against a local file.
+ *
+ * @since 0.1.0
  */
 public final class RandomAccessFileMethods {
     public static final String OWNER = "java/io/RandomAccessFile";

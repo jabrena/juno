@@ -29,6 +29,7 @@ import io.github.jabrena.juno.util.Delay;
  * {@link I2c} so a unit test can mock the bus.
  *
  * @see <a href="https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf">PCA9685 data sheet</a>
+ * @since 0.1.0
  */
 public final class PwmServoShield {
     public static final int ADDRESS_DEFAULT = 0x40;

@@ -11,6 +11,7 @@ package io.github.jabrena.juno.lm;
  * @param feedForwardGain gains of the RMS normalization before the feed-forward block
  * @param up feed-forward expansion, hidden by width, followed by ReLU
  * @param down feed-forward contraction, width by hidden
+ * @since 0.1.0
  */
 public record JlmLayer(GainVector attentionGain, QuantizedTable query, QuantizedTable key, QuantizedTable value,
         QuantizedTable output, GainVector feedForwardGain, QuantizedTable up, QuantizedTable down) {

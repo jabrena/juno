@@ -5,6 +5,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Request or response headers in Juno's bounded HTTP server subset. Response headers keep {@code Content-Type}, sent
  * by {@link HttpExchange#sendResponseHeaders(int, long)}; request headers are read from the current request by name.
+ *
+ * @since 0.1.0
  */
 public final class Headers {
     private static final int VALUE_CAPACITY = 128;

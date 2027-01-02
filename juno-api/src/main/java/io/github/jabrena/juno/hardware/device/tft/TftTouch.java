@@ -7,6 +7,8 @@ import io.github.jabrena.juno.util.Delay;
  * Low-level resistive-touch-panel pin sampling, split out of {@link TftTouchShield} to keep its
  * cyclomatic complexity down. The panel shares its pins with the display bus (see
  * {@link TftTouchShield#readTouch()}), so every sample here temporarily reconfigures them.
+ *
+ * @since 0.1.0
  */
 final class TftTouch {
     private static final int PIN_TOUCH_YP = 17; // A3, analog

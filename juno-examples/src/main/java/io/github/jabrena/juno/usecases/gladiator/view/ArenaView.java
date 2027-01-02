@@ -15,6 +15,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
  *
  * <p>The map is painted once. A gladiator that moves is erased by painting its old marks again, pixel by pixel, in
  * whatever the map has under each one, so nothing else needs to be redrawn.
+ *
+ * @since 0.1.0
  */
 public final class ArenaView {
     public static final int WIDTH = 320;

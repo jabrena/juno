@@ -15,6 +15,8 @@ import java.util.List;
  * The UNO R4's {@code arduino:renesas_uno} core: {@code delay()}/{@code delayMicroseconds()} are real
  * symbols the assembly calls directly, and the shim overrides the core's weak {@code yield()} to keep
  * USB serviced.
+ *
+ * @since 0.1.0
  */
 class RenesasCoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

@@ -8,6 +8,8 @@ import java.util.Objects;
 /**
  * Extracts the scene icons and maintains
  * their human-readable {@code ICONS.TXT} catalog.
+ *
+ * @since 0.3.0
  */
 public final class LogoFinderSceneArtifacts {
     public static final int GRID = 24;

@@ -22,6 +22,8 @@ import io.github.jabrena.juno.util.Delay;
  * ./mvnw -f juno-examples/pom.xml juno:monitor \
  *   -Djuno.board=arduino-uno-r4-wifi -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class})
 public final class UsbHostShieldDiagnostic {

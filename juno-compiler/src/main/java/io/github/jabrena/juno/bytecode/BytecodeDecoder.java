@@ -9,7 +9,11 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 
-/** Decodes the intentionally small JVM bytecode subset supported by Juno v0.1. */
+/**
+ * Decodes the intentionally small JVM bytecode subset supported by Juno v0.1.
+ *
+ * @since 0.1.0
+ */
 public final class BytecodeDecoder {
     private final SwitchInstructionDecoder switchInstructionDecoder = new SwitchInstructionDecoder();
 

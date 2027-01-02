@@ -19,6 +19,8 @@ import io.github.jabrena.juno.util.Delay;
  * Receiver 8884 set to channel 1; wire an IR LED with a series resistor to pin 3 and point it at the
  * receiver. The turn spins the vehicle on the spot for {@code TURN_MILLIS}, which you tune for your
  * vehicle. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class MagicSquarePFWithHX {
     private static final Clock CLOCK = MCU.getClock();

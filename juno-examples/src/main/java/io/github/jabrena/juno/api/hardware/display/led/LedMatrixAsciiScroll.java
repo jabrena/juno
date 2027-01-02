@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
  * Cycles the full printable-ASCII font in {@code AsciiFont} one character at a time on the built-in LED
  * matrix with {@link Display#print(char)}: digits 0-9, then uppercase A-Z, then lowercase a-z, then the
  * punctuation and symbol characters, in that order.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixAsciiScroll {

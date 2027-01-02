@@ -6,6 +6,8 @@ package io.github.jabrena.juno.hardware.audio;
  * the Chain Captain, which has one, the microphone and the speaker share one codec: starting a capture stops the
  * speaker, and {@link Audio#play(short[], int, int)} or {@link Audio#tone(int, int)} stops the microphone. The CoreP4X's
  * two microphones follow the same rule, and can record at the same time as each other at one shared sample rate.
+ *
+ * @since 0.3.0
  */
 public interface Microphone {
     /** Starts the microphone capture task. */

@@ -2,7 +2,11 @@ package io.github.jabrena.juno.analysis;
 
 import java.util.List;
 
-/** Where control flow goes after the last instruction of a {@link BasicBlock}. */
+/**
+ * Where control flow goes after the last instruction of a {@link BasicBlock}.
+ *
+ * @since 0.1.0
+ */
 public sealed interface Terminator {
     /** Unconditional {@code goto}. */
     record Jump(int target) implements Terminator {}

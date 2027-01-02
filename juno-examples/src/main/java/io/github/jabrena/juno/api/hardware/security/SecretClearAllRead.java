@@ -42,6 +42,8 @@ import io.github.jabrena.juno.util.Delay;
  * # Raspberry Pi Pico 2 W: -Djuno.board=raspberry-pi-pico-2-w
  * # Portenta H7: -Djuno.board=arduino-portenta-h7
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class,
         RaspberryPico2WifiBoard.class, ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class})

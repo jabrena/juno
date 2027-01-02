@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.mailbox.client.commons;
 
 import io.github.jabrena.juno.usecases.mailbox.client.ux.OptionListItems;
 
-/** Bounded Cardputer-side mailbox state shared by the views and the HTTP client. */
+/**
+ * Bounded Cardputer-side mailbox state shared by the views and the HTTP client.
+ *
+ * @since 0.1.0
+ */
 public final class MailboxModel implements OptionListItems {
     public static final int MAX_MESSAGES = 4;
     public static final int UUID_LENGTH = 36;

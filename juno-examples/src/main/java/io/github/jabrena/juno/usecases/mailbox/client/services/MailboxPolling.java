@@ -5,7 +5,11 @@ import io.github.jabrena.juno.hardware.device.sd.SdCard;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** The persisted interval between automatic mailbox refreshes, in minutes. */
+/**
+ * The persisted interval between automatic mailbox refreshes, in minutes.
+ *
+ * @since 0.1.0
+ */
 public final class MailboxPolling {
     public static final int DEFAULT_MINUTES = 5;
     public static final int MIN_MINUTES = 1;

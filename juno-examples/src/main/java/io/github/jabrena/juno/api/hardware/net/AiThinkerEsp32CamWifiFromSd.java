@@ -13,7 +13,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-/** Connects the AI Thinker ESP32-CAM to the network named in the microSD card's application.properties file. */
+/**
+ * Connects the AI Thinker ESP32-CAM to the network named in the microSD card's application.properties file.
+ *
+ * @since 0.1.0
+ */
 @Board(AiThinkerEsp32CamBoard.class)
 public final class AiThinkerEsp32CamWifiFromSd {
     private static final String CREDENTIALS_FILE = "application.properties";

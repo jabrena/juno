@@ -24,6 +24,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>Two workers update the numeric cells without a lock. They then compete for a one-time Boolean claim with
  * {@code compareAndSet}; exactly one worker can win it. The owner uses {@code getAndSet} to reset and restore that
  * flag after the workers have joined. Every cell is allocated once before the workers start.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

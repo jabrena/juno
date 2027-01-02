@@ -27,6 +27,8 @@ import java.util.Properties;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.email.M5CardputerPop3InboxSD -Djuno.board=arduino-nano-esp32
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({M5StackCardputerBoard.class})
 public final class M5CardputerPop3InboxSD {

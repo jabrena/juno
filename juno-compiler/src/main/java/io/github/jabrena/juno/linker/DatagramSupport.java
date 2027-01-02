@@ -5,7 +5,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.DatagramMethods;
 import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 
-/** Closed-world plumbing for {@code InetAddress}, {@code DatagramPacket} and {@code DatagramSocket} handles. */
+/**
+ * Closed-world plumbing for {@code InetAddress}, {@code DatagramPacket} and {@code DatagramSocket} handles.
+ *
+ * @since 0.1.0
+ */
 public final class DatagramSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
 

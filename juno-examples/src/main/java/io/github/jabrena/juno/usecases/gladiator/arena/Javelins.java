@@ -8,6 +8,8 @@ import io.github.jabrena.juno.util.Random;
  * until it strikes the opponent, a pillar or the wall, or runs out of range, and lies where it fell for anyone to pick
  * up again. A javelin the victim did not see coming does double damage, and a scutum or a helmet takes its share
  * ({@link Arms}), like a blade's.
+ *
+ * @since 0.1.0
  */
 public final class Javelins {
     public static final int COUNT = 2;

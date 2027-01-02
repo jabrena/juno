@@ -6,6 +6,8 @@ package io.github.jabrena.juno.backend.h8300;
  * {@code 0x2000} for motor A, in r6. The remaining 16-bit arguments (a {@code char} too, in the low byte) are pushed
  * last to first so the second argument is on top of the stack, and the caller pops them. A result comes back in r6.
  * The routines may change r0-r6.
+ *
+ * @since 0.1.0
  */
 public final class RcxRom {
     /** Where the RCX loads firmware; the ROM enters it at the address the download names. */

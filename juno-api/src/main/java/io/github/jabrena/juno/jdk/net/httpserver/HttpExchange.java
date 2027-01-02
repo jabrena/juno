@@ -8,7 +8,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/** The bounded request view for the request currently dispatched by {@link HttpServer}. */
+/**
+ * The bounded request view for the request currently dispatched by {@link HttpServer}.
+ *
+ * @since 0.1.0
+ */
 public final class HttpExchange {
     private final byte[] requestBuffer;
     private final Headers responseHeaders = Headers.response();

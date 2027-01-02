@@ -4,7 +4,11 @@ import io.github.jabrena.juno.jdk.net.URI;
 
 import java.io.InputStream;
 
-/** Package-private board dispatch for the JDK-shaped {@link HttpResponse}. */
+/**
+ * Package-private board dispatch for the JDK-shaped {@link HttpResponse}.
+ *
+ * @since 0.3.0
+ */
 final class HttpResponseSupport {
     static final HttpResponse.BodyHandler<byte[]> BYTE_ARRAY = HttpResponse.BodyHandlers.ofByteArray();
     static final HttpResponse.BodyHandler<String> STRING = HttpResponse.BodyHandlers.ofString();

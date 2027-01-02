@@ -17,6 +17,8 @@ import java.net.InetSocketAddress;
  * A small HTTP benchmark for any Wi-Fi board (pass {@code -Djuno.board}): {@code /plaintext} writes one byte at a time, {@code /bulk} writes a fixed byte
  * array, and {@code /status} reports request counts and uptime. The response buffers are allocated once at startup so
  * repeated host-side requests measure the HTTP transport rather than request-body construction.
+ *
+ * @since 0.3.0
  */
 public final class HttpServerBenchmark {
     private static final Wifi WIFI = MCU.getWifi();

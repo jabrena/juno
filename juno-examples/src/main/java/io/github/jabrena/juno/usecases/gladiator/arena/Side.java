@@ -8,6 +8,8 @@ import java.net.InetAddress;
  * One gate's gladiator as the {@link Match} knows it: which board holds the slot, where it stands and faces, its
  * health and wins, what it is doing, its class, and the counters its {@code STATE} packets carry, so a lost packet
  * never loses a strike, a throw or a net.
+ *
+ * @since 0.1.0
  */
 public final class Side {
     private InetAddress address;

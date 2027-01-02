@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.lichess.chess;
 
-/** Piece type codes used by the Lichess board renderer. */
+/**
+ * Piece type codes used by the Lichess board renderer.
+ *
+ * @since 0.1.0
+ */
 final class ChessPieces {
     static final int PAWN = 1;
     static final int KNIGHT = 2;

@@ -15,6 +15,8 @@ import java.io.IOException;
  * first, so a program that only ever sends to one scheme links only that scheme's request: the other branch, and its
  * shim, are dropped when the program is linked. The query guards the request in the same method, so that the linker
  * sees the request is unreachable.
+ *
+ * @since 0.1.0
  */
 final class BoardRequests {
     private static final String NO_HTTPS = "This program links no https request: name an https URI in it to send one";

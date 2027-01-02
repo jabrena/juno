@@ -20,6 +20,8 @@ import java.util.Set;
  * is a plain {@code ldr} with no null check, so an unread one has no effect; one whose receiver is a compile-time
  * {@code null} stays anyway, for the runtime-risk report to flag. Inlining, folding and scalar replacement leave such
  * orphans behind; removing one can orphan its operands, so this repeats until nothing changes.
+ *
+ * @since 0.1.0
  */
 public final class DeadValueElimination implements CompilerPass {
 

@@ -45,6 +45,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  *   -Djuno.tls.certificate=server.crt -Djuno.tls.privateKey=server.key
  * curl --cacert server.crt --resolve juno.local:443:<board address> https://juno.local/status
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoQBoard.class})
 public final class QHttpsServer {

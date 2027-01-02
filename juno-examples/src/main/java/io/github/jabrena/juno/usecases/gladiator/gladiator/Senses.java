@@ -10,6 +10,8 @@ import io.github.jabrena.juno.usecases.gladiator.arena.Javelins;
  * What a CPU gladiator's board tells its {@link Brain} besides the opponent: the javelins it holds or sees on the sand,
  * whether its own net is still in hand, whether it is caught in the opponent's, and where the lion is; and what it
  * decides to do with javelin and net each frame.
+ *
+ * @since 0.1.0
  */
 public final class Senses {
     /** A javelin is thrown at an opponent in sight between these distances, once it is aimed this closely. */

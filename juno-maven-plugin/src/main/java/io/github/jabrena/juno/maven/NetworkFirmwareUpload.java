@@ -22,6 +22,8 @@ import java.util.HexFormat;
  *
  * <p>The request carries only the headers it needs: the boards keep a few hundred bytes of request headers, and an
  * HTTP/2 upgrade offer would only waste them, so the client speaks HTTP/1.1.
+ *
+ * @since 0.3.0
  */
 final class NetworkFirmwareUpload {
     private static final int HTTP_OK = 200;

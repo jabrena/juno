@@ -60,6 +60,7 @@ import static io.github.jabrena.juno.hardware.device.usb.Max3421e.TOKEN_SETUP;
  *
  * @see <a href="https://www.analog.com/media/en/technical-documentation/user-guides/max3421e-programming-guide.pdf">
  *     MAX3421E programming guide</a>
+ * @since 0.1.0
  */
 public final class UsbHostShield implements UsbHost {
     /** The peripheral answered NAK more often than the transfer's limit allows. */

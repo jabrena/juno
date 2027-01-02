@@ -7,6 +7,8 @@ import java.io.InputStream;
  * The superclass the compiler gives a program's own {@link InputStream} classes on the board, where every other stream
  * is a runtime handle without Java methods. It holds {@link InputStream}'s default bodies, so a class that only
  * implements {@link #read()} behaves as it does on the JVM. A program never names it.
+ *
+ * @since 0.3.0
  */
 public abstract class ProgramInputStream extends InputStream {
     static final int MARKER = 0x4A505354;

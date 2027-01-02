@@ -13,6 +13,8 @@ import java.util.random.RandomGenerator;
 /**
  * Turns facts into an endless, seeded stream of examples: a random fact, one of its phrasings, its answer, and the
  * noise that {@link Augmentation} asks for. The same seed gives the same stream.
+ *
+ * @since 0.1.0
  */
 public final class QuestionAnswerGenerator implements ExampleSource {
     private static final int MIN_TYPO_LENGTH = 8;

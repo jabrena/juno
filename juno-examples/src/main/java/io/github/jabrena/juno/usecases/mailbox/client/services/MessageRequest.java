@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.mailbox.client.services;
 
 import io.github.jabrena.juno.hardware.net.http.JsonWriter;
 
-/** The JSON body of a new mailbox message. */
+/**
+ * The JSON body of a new mailbox message.
+ *
+ * @since 0.1.0
+ */
 public final class MessageRequest {
     /** The longest body, in bytes, the mailbox board accepts. */
     private static final int CAPACITY = 430;

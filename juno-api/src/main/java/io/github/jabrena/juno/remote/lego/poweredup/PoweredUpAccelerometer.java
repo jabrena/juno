@@ -10,6 +10,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  *
  * <p>The scale (one raw count is one milli-g, about 0.0098 m/s^2) comes from the community protocol documentation and is
  * not verified: check it by printing the raw values from a program.
+ *
+ * @since 0.1.0
  */
 public final class PoweredUpAccelerometer implements Accelerometer, SampleProvider {
     /** One raw count is one milli-g, unverified. */

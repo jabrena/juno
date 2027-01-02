@@ -60,6 +60,8 @@ import io.github.jabrena.juno.util.Delay;
  *     -Djuno.board=<board id>
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=<board id> -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class, AiThinkerEsp32CamBoard.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class,

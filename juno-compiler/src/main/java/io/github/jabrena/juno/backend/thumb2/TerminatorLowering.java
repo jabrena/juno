@@ -7,7 +7,11 @@ import io.github.jabrena.juno.ir.IrInstruction.Compare;
 import io.github.jabrena.juno.ir.IrTerminator;
 import org.jspecify.annotations.Nullable;
 
-/** Emits the jump, branch, switch, or return that ends each IR block. */
+/**
+ * Emits the jump, branch, switch, or return that ends each IR block.
+ *
+ * @since 0.1.0
+ */
 final class TerminatorLowering {
     private final AsmEmitter asm;
     private final IntArithmeticLowering ints;

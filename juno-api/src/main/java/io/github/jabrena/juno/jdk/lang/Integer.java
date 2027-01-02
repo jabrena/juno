@@ -6,6 +6,8 @@ package io.github.jabrena.juno.jdk.lang;
  *
  * <p>Every {@code valueOf} allocates. Unlike the JDK there is no cache of small values, which would cost the arena
  * 256 objects, so compare boxes by their {@code int} values, never with {@code ==}.
+ *
+ * @since 0.3.0
  */
 @SuppressWarnings("AvoidCommonTypeNames")
 public final class Integer {

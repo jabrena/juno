@@ -152,6 +152,8 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  * GroveDht11 dht11 = new GroveDht11(hat.getD5());
  * GroveAs5600 encoder = new GroveAs5600(hat.getI2c());
  * }</pre>
+ *
+ * @since 0.3.0
  */
 public final class GroveBaseHat {
     private final I2c i2c;

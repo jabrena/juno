@@ -7,7 +7,11 @@ import io.github.jabrena.juno.usecases.gladiator.view.View;
 import io.github.jabrena.juno.usecases.gladiator.view.ViewList;
 import io.github.jabrena.juno.util.Delay;
 
-/** Two touch pages that choose a historical name and a gladiator class, which decides the fighting style. */
+/**
+ * Two touch pages that choose a historical name and a gladiator class, which decides the fighting style.
+ *
+ * @since 0.1.0
+ */
 public final class FighterSetup {
     public static final int NAME = 0;
     public static final int CLASS = 1;

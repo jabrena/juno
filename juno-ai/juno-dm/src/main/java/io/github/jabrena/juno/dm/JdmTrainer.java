@@ -2,7 +2,11 @@ package io.github.jabrena.juno.dm;
 
 import java.util.List;
 
-/** Deterministic perceptron trainer for the first JDM1 decision-model experiments. */
+/**
+ * Deterministic perceptron trainer for the first JDM1 decision-model experiments.
+ *
+ * @since 0.3.0
+ */
 public final class JdmTrainer {
     private final int actionCount;
     private final int featureCount;

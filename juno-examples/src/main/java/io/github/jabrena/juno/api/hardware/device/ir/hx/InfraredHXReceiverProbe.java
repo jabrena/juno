@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * remote towards it and the count jumps into the tens or hundreds. A count that never moves means the module
  * gets no power or its output is not on pin 2; one that is high even in the dark means noise, e.g. a missing
  * ground. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class InfraredHXReceiverProbe {
     private static final Clock CLOCK = MCU.getClock();

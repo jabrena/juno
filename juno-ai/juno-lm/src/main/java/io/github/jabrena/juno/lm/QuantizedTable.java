@@ -6,6 +6,8 @@ import java.util.Arrays;
  * A row-major matrix stored as signed bytes with one {@code float} scale per row: element {@code (r, c)} is
  * {@code weight(r, c) * scale(r)}. Rows are outputs and columns inputs, so a matrix-vector product reads one row per
  * output value.
+ *
+ * @since 0.1.0
  */
 public final class QuantizedTable {
     private static final float LEVELS = 127f;

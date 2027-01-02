@@ -10,6 +10,8 @@
  * plugged into, so uploading such a sketch needs a known way to recover (disconnect the board, or use its
  * reset/bootloader sequence). The Bluetooth keyboard only types once a host has paired with it; remove the pairing on
  * the host to stop it.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.hid;

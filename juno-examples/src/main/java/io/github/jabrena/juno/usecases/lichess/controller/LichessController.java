@@ -12,7 +12,11 @@ import io.github.jabrena.juno.usecases.lichess.tv.TvModel;
 import io.github.jabrena.juno.usecases.lichess.win.WinView;
 import io.github.jabrena.juno.util.mvc.ViewRouter;
 
-/** Wires the model, API service and views into the board-side MVC controller. */
+/**
+ * Wires the model, API service and views into the board-side MVC controller.
+ *
+ * @since 0.1.0
+ */
 public final class LichessController {
     private final ViewRouter router;
 

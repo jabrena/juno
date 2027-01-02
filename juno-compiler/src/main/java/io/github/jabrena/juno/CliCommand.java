@@ -3,7 +3,11 @@ package io.github.jabrena.juno;
 import java.io.PrintStream;
 import java.util.List;
 
-/** One parsed invocation of the {@code juno} command line, ready to run. */
+/**
+ * One parsed invocation of the {@code juno} command line, ready to run.
+ *
+ * @since 0.1.0
+ */
 sealed interface CliCommand permits CliCommand.Help, CliCommand.Version, CompileCommand, InspectCommand {
     void run(PrintStream out);
 

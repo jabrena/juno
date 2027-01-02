@@ -7,6 +7,8 @@ package io.github.jabrena.juno.robotics;
  *
  * <p>Enumerate the modes with {@link #getModeCount()} and {@link #getMode(int)}. Implementations create their mode
  * objects once, so {@code getMode} returns an existing instance rather than allocating one.
+ *
+ * @since 0.1.0
  */
 public interface SensorModes extends SensorMode {
 

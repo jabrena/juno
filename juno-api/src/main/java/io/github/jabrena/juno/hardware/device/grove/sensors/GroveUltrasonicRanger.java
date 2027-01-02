@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * gyroscope's or a navigator's, cannot make the obstacle look further away. It returns metres, or {@link Float#NaN}
  * when no echo arrives within 30 ms. It implements {@link RangeFinder} as well as {@link SampleProvider}; both paths
  * allocate nothing.
+ *
+ * @since 0.1.0
  */
 public final class GroveUltrasonicRanger implements RangeFinder, SampleProvider {
     private static final int TRIGGER_SETTLE_MICROS = 2;

@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * sets the Cap's modulation, 125 kHz, spreading factor 9, coding rate 4/7, an 8-symbol preamble and sync word 0x12,
  * and sends raw payloads, without the RadioHead header the Grove driver adds by default. A 20-byte packet is about
  * 0.2 s on air, so one every 20 seconds keeps within the 868 MHz band's 1% duty cycle. Nothing allocates in the loop.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierLoraPublisher {

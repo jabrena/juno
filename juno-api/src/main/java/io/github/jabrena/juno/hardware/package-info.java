@@ -53,6 +53,8 @@
  * <p>An entry-point class selects its compilation target with a {@link
  * io.github.jabrena.juno.annotations.Board @Board} annotation and then calls into this API from
  * {@code main}.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware;

@@ -10,6 +10,8 @@ import java.util.List;
 /**
  * Scores a quantized model the way the board will run it: every phrasing of every fact is answered greedily by
  * {@link JlmInference}, and an answer counts when it is one of the fact's answers, exactly.
+ *
+ * @since 0.1.0
  */
 public final class JlmEvaluation {
 

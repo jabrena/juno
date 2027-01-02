@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.internal.NativeDigitalOutput;
  * allocation or object header remains in the generated program. The operations are GPIO intrinsics
  * the compiler lowers to the Arduino core calls, keyed on this interface; {@link #of(int)} is the
  * board's {@link NativeDigitalOutput}, which hands out the handle.
+ *
+ * @since 0.1.0
  */
 public interface DigitalOutput {
 

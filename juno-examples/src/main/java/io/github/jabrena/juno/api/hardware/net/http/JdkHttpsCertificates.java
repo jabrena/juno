@@ -28,6 +28,8 @@ import java.net.http.HttpResponse;
  * a valid certificate must answer, and an expired, self-signed, wrong-host or untrusted-root one must fail with an
  * {@code IOException}, as on the JDK. Each line prints the host, what it should do and what it did, with {@code OK} or
  * {@code MISMATCH}; the checks repeat every 30 seconds at 115200 baud.
+ *
+ * @since 0.1.0
  */
 @Board({
     ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class,

@@ -2,7 +2,11 @@ package io.github.jabrena.juno.api.hardware.net.weather;
 
 import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 
-/** Everything {@link WeatherTFT} draws on the TFT shield except the seven-segment clock. */
+/**
+ * Everything {@link WeatherTFT} draws on the TFT shield except the seven-segment clock.
+ *
+ * @since 0.1.0
+ */
 final class WeatherScreen {
     private static final int CITY_GREEN = 0x9FEB;
     private static final int TEMPERATURE_BLUE = 0x3D7F;

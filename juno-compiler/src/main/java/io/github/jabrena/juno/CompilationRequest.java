@@ -21,6 +21,7 @@ import java.util.Optional;
  *     required only by a program that calls that method.
  * @param llvmHome the LLVM installation whose {@code clang} optimizes and generates the code ({@code juno.llvm.home}); when present
  *     the LLVM backend replaces the board's assembly backend.
+ * @since 0.1.0
  */
 public record CompilationRequest(List<Path> classPath, String mainClass, boolean gcLoggingEnabled,
                                   Optional<String> requestedBoard, RuntimeConfig runtimeConfig,

@@ -8,6 +8,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  * Reads Seeed's analog <a href="https://wiki.seeedstudio.com/Grove-Sound_Sensor/">Grove Sound
  * Sensor</a> (v1.6). The value is an ADC sample of the amplified microphone signal, not a dB
  * measurement. This class allocates nothing.
+ *
+ * @since 0.1.0
  */
 public final class GroveSoundV16 {
     private final Gpio gpio;

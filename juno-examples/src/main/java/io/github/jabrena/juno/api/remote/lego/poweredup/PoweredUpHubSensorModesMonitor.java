@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * 100, so a fraction survives the whole-number print. Tilt the hub, spin it and watch which value changes; that shows the
  * axes, the units and the range on your hub before a program relies on them, which the library documents but has not
  * verified. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class PoweredUpHubSensorModesMonitor {
     private static final int REPORT_MILLIS = 500;

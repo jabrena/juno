@@ -12,6 +12,8 @@ import io.github.jabrena.juno.util.Delay;
  * Wi-Fi setup from a phone on the CoreP4X, whose radio is the Stamp-AddOn C6: join the access point {@value #AP_SSID}
  * (passphrase {@value #AP_PASSWORD}), open the address printed over Serial at 115200 baud and pick a network. The
  * credentials stay in RAM; the board's secret store is not changed.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xWifiProvisioning {

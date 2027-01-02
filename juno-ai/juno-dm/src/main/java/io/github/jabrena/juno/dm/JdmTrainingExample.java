@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.dm;
 
-/** One labelled state used by the host-side JDM1 trainer. */
+/**
+ * One labelled state used by the host-side JDM1 trainer.
+ *
+ * @since 0.3.0
+ */
 public final class JdmTrainingExample {
     private final float[] features;
     private final int[] legalActions;

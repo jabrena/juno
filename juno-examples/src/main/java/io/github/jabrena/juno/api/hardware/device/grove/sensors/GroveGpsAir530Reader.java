@@ -11,7 +11,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
 
-/** Reads signed latitude, longitude and altitude from a Grove GPS Air530 on the Grove Base Shield's D2 socket. */
+/**
+ * Reads signed latitude, longitude and altitude from a Grove GPS Air530 on the Grove Base Shield's D2 socket.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class})
 public final class GroveGpsAir530Reader {
 

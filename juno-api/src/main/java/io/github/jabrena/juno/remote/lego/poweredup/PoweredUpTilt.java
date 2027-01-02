@@ -5,6 +5,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
 /**
  * The Technic Hub's tilt sensor: three angles in degrees, yaw first, then pitch and roll. Get it from
  * {@link RemotePoweredUpHub#getTilt}, which returns the same object on every call.
+ *
+ * @since 0.1.0
  */
 public final class PoweredUpTilt implements SampleProvider {
     private static final float DEGREES_PER_COUNT = 1f;

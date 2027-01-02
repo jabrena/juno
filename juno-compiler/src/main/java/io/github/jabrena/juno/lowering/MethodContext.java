@@ -22,6 +22,8 @@ import static io.github.jabrena.juno.lowering.IrBlockWriter.PROPAGATE_BLOCK;
 /**
  * The state one method's lowering shares between its opcode-group lowerers: the program facts, the method being
  * lowered, its operand stack, and the IR being written.
+ *
+ * @since 0.1.0
  */
 final class MethodContext {
     private final ProgramContext program;

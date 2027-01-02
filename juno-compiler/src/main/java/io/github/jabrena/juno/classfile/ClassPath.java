@@ -13,7 +13,11 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
-/** Loads class files from directories, individual class files, and JARs. */
+/**
+ * Loads class files from directories, individual class files, and JARs.
+ *
+ * @since 0.1.0
+ */
 public final class ClassPath {
     private final ClassFileReader reader = new ClassFileReader();
 

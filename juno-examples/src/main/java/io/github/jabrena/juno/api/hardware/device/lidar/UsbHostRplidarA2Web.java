@@ -30,6 +30,8 @@ import java.net.InetSocketAddress;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.device.lidar.UsbHostRplidarA2Web -Djuno.board=arduino-uno-r4-wifi
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-uno-r4-wifi -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class})
 public final class UsbHostRplidarA2Web {

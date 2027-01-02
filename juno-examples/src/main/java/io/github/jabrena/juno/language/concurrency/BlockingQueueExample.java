@@ -3,7 +3,11 @@ package io.github.jabrena.juno.language.concurrency;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
-/** A producer and a consumer sharing a bounded {@link BlockingQueue}, run on the JVM and on the board alike. */
+/**
+ * A producer and a consumer sharing a bounded {@link BlockingQueue}, run on the JVM and on the board alike.
+ *
+ * @since 0.1.0
+ */
 public final class BlockingQueueExample {
     private static final int ITEMS = 4;
 

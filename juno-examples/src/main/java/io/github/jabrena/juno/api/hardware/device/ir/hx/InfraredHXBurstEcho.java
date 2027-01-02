@@ -18,6 +18,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>Hits near 100 with noise near 0 means the pair works; hits near 0 everywhere means no light reaches the
  * receiver (aim, distance or the transmitter's wiring); hits as high as the noise means the receiver is
  * reporting interference, not the transmitter. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class InfraredHXBurstEcho {
     private final Clock clock = MCU.getClock();

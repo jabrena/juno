@@ -31,6 +31,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.INVOKEVIRTUAL;
 /**
  * {@code invokevirtual}/{@code invokespecial}/{@code invokestatic}/{@code invokeinterface}. Most calls become an
  * intrinsic or a direct call (see {@link CallLowering}); the JDK methods Juno resolves itself are recognized first.
+ *
+ * @since 0.1.0
  */
 final class InvokeLowering implements InstructionLowering {
     private final RandomAccessFileMethods randomAccessFileMethods = new RandomAccessFileMethods();

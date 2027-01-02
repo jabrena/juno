@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * swatch (white with a black center) is the eraser: touching it clears the canvas. Every touch is
  * also logged to Serial with both its screen coordinates and raw readings, which is what
  * {@link TftTouchShield#calibrateTouch} needs if a panel reports offset or mirrored positions.
+ *
+ * @since 0.1.0
  */
 public final class TouchPaintTFT {
     private static final int PALETTE_SIZE = 40;

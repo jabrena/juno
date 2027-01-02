@@ -9,7 +9,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-/** Fetches and reads Madrid's current weather from Open-Meteo, with the JDK's {@code java.net.http} client. */
+/**
+ * Fetches and reads Madrid's current weather from Open-Meteo, with the JDK's {@code java.net.http} client.
+ *
+ * @since 0.1.0
+ */
 public final class WeatherClient {
     private static final String API_URL = "https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038"
             + "&current=temperature_2m&timezone=Europe%2FMadrid";

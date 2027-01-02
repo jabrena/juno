@@ -2,7 +2,11 @@ package io.github.jabrena.juno.linker;
 
 import java.util.List;
 
-/** A validated {@code StringConcatFactory.makeConcatWithConstants} call site. */
+/**
+ * A validated {@code StringConcatFactory.makeConcatWithConstants} call site.
+ *
+ * @since 0.1.0
+ */
 public record StringConcatSite(List<String> argumentTypes, List<Part> parts) {
     public StringConcatSite {
         argumentTypes = List.copyOf(argumentTypes);

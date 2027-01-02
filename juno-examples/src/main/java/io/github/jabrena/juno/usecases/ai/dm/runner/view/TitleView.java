@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * The title screen: the scenery standing still in the colors of the local part of the day, the robot, and the game's
  * name. Any button goes on to choose who plays. Left alone for 15 seconds, it plays the splash's day again: the four
  * parts of the day, then the blinds back to this screen.
+ *
+ * @since 0.3.0
  */
 public final class TitleView implements ButtonView {
     /** 15 s at 25 ms a frame. */

@@ -22,6 +22,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>The two workers increment one counter under the lock. {@code incrementWhileHeld} acquires the same lock again,
  * demonstrating reentrancy; the final increment uses the zero-argument {@code tryLock} form. Every acquisition is
  * paired with an unlock in a {@code finally} block.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

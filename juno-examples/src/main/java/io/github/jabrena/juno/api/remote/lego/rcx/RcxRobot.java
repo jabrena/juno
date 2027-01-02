@@ -66,6 +66,8 @@ import static io.github.jabrena.juno.api.remote.lego.rcx.NanoCarrierRcxRegulated
  *
  * <p>The pilot drives straight in {@link #SEGMENT_MILLIMETRES} segments, the brick regulating the wheels, and pivots
  * after each to the heading held, so unlike the Powered Up pilot it does not weave; turns are corrected too.
+ *
+ * @since 0.1.0
  */
 final class RcxRobot {
     /** The longest straight move between two heading checks. */

@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.i2c.I2c;
  * <p>Pass a 1024-byte, caller-owned framebuffer at startup. All drawing and text calls then allocate nothing. The
  * display is monochrome, so {@link Display#BLACK} clears pixels and every other {@link Display} color lights them.
  * The top 16 pixel rows are physically yellow; the remaining rows are blue.
+ *
+ * @since 0.1.0
  */
 public final class GroveOledSsd1315 implements Display {
     /** Display pixel width. */

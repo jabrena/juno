@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
  * Generated from arduino-nano-esp32.png, rotated 90 degrees counterclockwise, then displayed
  * rotated 180 degrees.
  * A palette of RGB565 colours and, row after row, runs of (palette index, length) byte pairs.
+ *
+ * @since 0.1.0
  */
 public final class ArduinoNanoEsp32Image implements Drawable {
     private final TftTouchShield tft;

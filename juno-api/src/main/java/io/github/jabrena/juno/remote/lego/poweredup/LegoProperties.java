@@ -3,6 +3,8 @@ package io.github.jabrena.juno.remote.lego.poweredup;
 /**
  * The hub's properties (Hub Properties messages): battery, button, signal strength, firmware, hardware and name. A value
  * is unknown until the hub answers, so each starts at -1 or empty. The name is kept up to 20 bytes.
+ *
+ * @since 0.1.0
  */
 final class LegoProperties {
     static final int NAME_BYTES = 20;

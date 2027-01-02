@@ -10,6 +10,7 @@ import io.github.jabrena.juno.lm.JlmVocabulary;
  *
  * @param question printable ASCII question, at most {@link JlmVocabulary#MAX_QUESTION} characters
  * @param answer printable ASCII answer
+ * @since 0.1.0
  */
 public record Example(String question, String answer) {
 

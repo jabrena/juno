@@ -11,6 +11,8 @@ import java.util.List;
  * {@code a × blockSize}. The trained {@link JdmModel} gives action {@code a} the shared weights on its own block and
  * zero elsewhere, so the board evaluates it like any other JDM1 model. The returned weights are the average over every
  * training step, which settles where the last perceptron iterate would keep oscillating on noisy labels.
+ *
+ * @since 0.3.0
  */
 public final class SharedWeightJdmTrainer {
     private final int actionCount;

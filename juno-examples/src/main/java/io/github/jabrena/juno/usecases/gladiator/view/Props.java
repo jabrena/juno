@@ -10,6 +10,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
  * What stands on the sand, for a {@link View}: the bronze braziers and the smoke over those burning, the javelins
  * lying on the sand or in the air, and the lion, each drawn as straight lines between points of the arena and hidden
  * behind any nearer pillar.
+ *
+ * @since 0.1.0
  */
 public final class Props {
     public static final int SMOKE = 0x9494;

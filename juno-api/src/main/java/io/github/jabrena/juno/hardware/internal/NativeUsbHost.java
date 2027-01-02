@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.device.usb.UsbHost;
  * Juno. A bulk IN endpoint is read continuously into a 4 KiB runtime buffer, so {@link #bulkIn} never waits.
  *
  * <p>It has no Java body for the transfers and cannot run, or be mocked, on a desktop JVM: mock {@link UsbHost}.
+ *
+ * @since 0.3.0
  */
 public final class NativeUsbHost implements UsbHost {
     /** The board's one full-speed host port. */

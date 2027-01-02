@@ -5,6 +5,8 @@ package io.github.jabrena.juno.robotics;
  *
  * <p>The returned range uses Juno's standard length unit, metres. {@link Float#NaN} means that the sensor did not
  * receive a valid echo.
+ *
+ * @since 0.1.0
  */
 public interface RangeFinder {
 

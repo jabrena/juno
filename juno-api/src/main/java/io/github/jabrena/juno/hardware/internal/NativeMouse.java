@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.hid.Mouse;
 /**
  * The board's {@link Mouse}: each method is a USB HID intrinsic the compiler lowers to the Arduino {@code Mouse}
  * library (the core's {@code USBHIDMouse} on ESP32-S3 boards), so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Mouse} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeMouse implements Mouse {
     /** The board's USB mouse: the only instance. */

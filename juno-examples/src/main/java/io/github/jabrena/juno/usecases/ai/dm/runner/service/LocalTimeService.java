@@ -25,6 +25,8 @@ import java.net.http.HttpResponse;
  * {@code volatile} fields; {@link #step()}, run by the router once a frame, copies them into the model, so the model is
  * only ever touched by the frame loop. Any missing secret or failed step ends the lookup with the time unknown, and the
  * game stays at night. Once the time is known, each step runs the model's clock forward.
+ *
+ * @since 0.3.0
  */
 public final class LocalTimeService implements Task {
     private static final int UNKNOWN = -1;

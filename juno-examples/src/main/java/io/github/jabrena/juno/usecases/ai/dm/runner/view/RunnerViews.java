@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.ai.dm.runner.view;
 
-/** The ids the screens are registered under: a view asks the navigator for another by id, never by reference. */
+/**
+ * The ids the screens are registered under: a view asks the navigator for another by id, never by reference.
+ *
+ * @since 0.3.0
+ */
 public final class RunnerViews {
     public static final int TITLE = 0;
     public static final int PLAY = 1;

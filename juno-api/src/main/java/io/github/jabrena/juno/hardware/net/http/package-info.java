@@ -7,6 +7,8 @@
  * buffer, and {@link io.github.jabrena.juno.hardware.net.http.HttpMethod}/{@link
  * io.github.jabrena.juno.hardware.net.http.HttpStatus} as named constants for both directions. JSON support needs the
  * UNO R4 WiFi or a larger board.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.net.http;

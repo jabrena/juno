@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
  * that changed since the last one and draws only the new ones, so the view never flickers through a full clear. The
  * gladius and shield in hand are added first and {@linkplain #pin() pinned}, keeping their slots every frame. One
  * list serves every screen of the game, whichever role runs.
+ *
+ * @since 0.1.0
  */
 public final class ViewList {
     public static final int WIDTH = 320;

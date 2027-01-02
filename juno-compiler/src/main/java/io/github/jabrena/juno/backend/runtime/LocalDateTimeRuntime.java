@@ -5,6 +5,8 @@ import java.util.Map;
 /**
  * Runtime implementation of Juno's supported {@code java.time.LocalDateTime} operations. {@code LocalDateTime.now()}
  * synchronizes UTC over SNTP with {@link SntpServer} on its own UDP socket, then advances it with {@code millis()}.
+ *
+ * @since 0.1.0
  */
 final class LocalDateTimeRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

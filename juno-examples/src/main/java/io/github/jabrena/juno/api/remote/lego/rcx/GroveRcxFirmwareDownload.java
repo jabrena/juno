@@ -14,6 +14,8 @@ import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
  * Downloads the RCX firmware from an UNO R4 WiFi through a Grove Base Shield: the Grove infrared emitter in the D3
  * socket and the Grove infrared receiver in the D4 socket. Point both modules at the switched-on RCX from 10 to 50 cm
  * and keep them still for about ten minutes; see {@link RcxFirmwareDownload} for the download and recovery behavior.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class GroveRcxFirmwareDownload {

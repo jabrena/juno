@@ -8,7 +8,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Prints the Cardputer's estimated battery level over USB serial once per second. */
+/**
+ * Prints the Cardputer's estimated battery level over USB serial once per second.
+ *
+ * @since 0.1.0
+ */
 @Board(M5StackCardputerBoard.class)
 public final class M5CardputerBatteryLevel {
     private static final Battery BATTERY = MCU.getBattery();

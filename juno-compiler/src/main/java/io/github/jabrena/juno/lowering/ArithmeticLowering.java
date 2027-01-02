@@ -52,7 +52,11 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LSUB;
 import static io.github.jabrena.juno.bytecode.Opcodes.LUSHR;
 import static io.github.jabrena.juno.bytecode.Opcodes.LXOR;
 
-/** Arithmetic, negation, shifts and bitwise operators ({@code iadd}..{@code lxor}) for every numeric type. */
+/**
+ * Arithmetic, negation, shifts and bitwise operators ({@code iadd}..{@code lxor}) for every numeric type.
+ *
+ * @since 0.1.0
+ */
 final class ArithmeticLowering implements OpcodeGroup {
     private final MethodContext context;
     private final OperandStack stack;

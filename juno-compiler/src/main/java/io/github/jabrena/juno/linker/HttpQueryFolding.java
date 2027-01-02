@@ -24,6 +24,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.POP;
  * {@link BoardQueryFolding} makes: the query stays, its {@code ifeq}/{@code ifne} becomes a {@code pop} plus a
  * {@code goto} when the jump is always taken, and no instruction moves, so every other branch keeps its target.
  * Anything else is left exactly as it was.
+ *
+ * @since 0.1.0
  */
 final class HttpQueryFolding {
     private static final String SCHEMES = "io/github/jabrena/juno/hardware/internal/NativeHttpSchemes";

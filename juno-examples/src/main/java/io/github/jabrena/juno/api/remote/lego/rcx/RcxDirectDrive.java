@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * module to pin 2 (the brick acknowledges each command), both pointed at the RCX. Each change of level
  * is several commands, so a step takes a few hundred milliseconds by itself. Pick the board with
  * {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class RcxDirectDrive {
     private static final int RECEIVE_PIN = 2;

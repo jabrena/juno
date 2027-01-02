@@ -5,6 +5,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
 /**
  * One of the Technic Hub's built-in motion sensors: its port reports three signed 16-bit values, which this class reads
  * and scales to standard units. The hub subscribes it on connect, and a read before the first report returns zero.
+ *
+ * @since 0.1.0
  */
 final class PoweredUpSensor implements SampleProvider {
     private static final int VALUES = 3;

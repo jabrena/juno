@@ -27,6 +27,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.PUTFIELD;
 /**
  * Lowers one method: walks its basic blocks and hands each instruction to the lowering its {@link OpcodeTable}
  * registers for the opcode. Every lowering shares one {@link MethodContext}.
+ *
+ * @since 0.1.0
  */
 final class MethodLowering {
     private final MethodContext context;

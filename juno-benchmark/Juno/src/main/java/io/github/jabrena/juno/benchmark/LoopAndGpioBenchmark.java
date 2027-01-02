@@ -26,6 +26,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>Each line is {@code <name> <count> <time><unit>}, so the README table can be filled from the serial log. The
  * rounds repeat after a pause long enough for a serial monitor started after the upload to attach.
+ *
+ * @since 0.3.0
  */
 public final class LoopAndGpioBenchmark {
     private static final int ITERATIONS = 10_000_000;

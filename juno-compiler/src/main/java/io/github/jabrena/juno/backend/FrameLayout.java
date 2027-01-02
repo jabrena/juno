@@ -13,6 +13,8 @@ import java.util.Objects;
  * Every value/local's fixed stack offset, and the total (8-byte-aligned) frame size to reserve. A value defined by
  * exactly one {@link IrInstruction.Const} is rematerialized instead: it has no slot, and every use loads its
  * immediate (or folds it into the instruction), so the constant is never stored and reloaded.
+ *
+ * @since 0.1.0
  */
 @SuppressWarnings("ArrayRecordComponent")
 public record FrameLayout(int frameSize, int[] valueOffsets, int[] localOffsets, Map<Integer, Integer> constants) {

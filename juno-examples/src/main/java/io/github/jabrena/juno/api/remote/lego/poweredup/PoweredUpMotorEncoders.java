@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * Checks that the encoders of two motors on ports A and B report their position. It connects to the hub, subscribes
  * both ports to {@link RemotePoweredUpHub#MODE_MOTOR_POSITION}, and prints the latest position in degrees and the
  * number of reports received for each port every half second. Turn the motors by hand to see the values change.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class})
 public class PoweredUpMotorEncoders {

@@ -90,5 +90,7 @@
  * <p>The catalog, the labeling buffers, the row buffer and the feature buffers are allocated once at startup. Each search
  * still allocates a little: the structured scope and its 4 subtasks, and the footer text with the time. The runtime
  * collects that garbage, and a search happens only on a button press.
+ *
+ * @since 0.3.0
  */
 package io.github.jabrena.juno.usecases.ai.dm.logofinder;

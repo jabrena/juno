@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * Converts between encoder-shaft degrees and the firmware's raw sensor steps for one sensor gearing: a step is one
  * count of the 16-step rotation sensor, scaled by {@code stepsPerMotorRevolution} for the motor's shaft. Every
  * conversion rounds to the nearest step, halves away from zero, and checks the range the 16-bit firmware can express.
+ *
+ * @since 0.1.0
  */
 final class RcxRegulatedScale {
     private static final int DEGREES_PER_TURN = 360;

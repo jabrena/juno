@@ -10,6 +10,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
 /**
  * The opening screen: a letter flying across a night sky, with twinkling stars and a blinking "press any key" prompt.
  * Wi-Fi joins in the background meanwhile; any key opens the settings, where the mailbox IP is typed.
+ *
+ * @since 0.1.0
  */
 public final class CoverView implements KeyboardView {
     private static final int WIDTH = 240;

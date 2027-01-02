@@ -18,6 +18,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * A run in progress. A press jumps, and the jump climbs for as long as a button stays down: the player's buttons, or
  * the machine's answer when it plays. Each frame advances the model and repaints what moved. In a machine run BOOT
  * pauses it; coming back from the pause resumes the same run. A collision hands over to the game-over screen.
+ *
+ * @since 0.3.0
  */
 public final class PlayView implements ButtonView {
     private final Navigator navigator;

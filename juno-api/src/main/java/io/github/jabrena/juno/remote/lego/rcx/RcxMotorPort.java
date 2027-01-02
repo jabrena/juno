@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** An output of an RCX brick, printed on the brick as A, B or C: the motor plugs in there. */
+/**
+ * An output of an RCX brick, printed on the brick as A, B or C: the motor plugs in there.
+ *
+ * @since 0.1.0
+ */
 public enum RcxMotorPort {
     /** Output A. */
     A(0, RcxBrick.OUTPUT_A),

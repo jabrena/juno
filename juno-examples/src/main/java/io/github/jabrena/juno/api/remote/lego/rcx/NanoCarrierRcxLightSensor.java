@@ -14,7 +14,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxLink;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Reads and two-point calibrates an RCX light sensor on input 1 through the Nano Connector Carrier. */
+/**
+ * Reads and two-point calibrates an RCX light sensor on input 1 through the Nano Connector Carrier.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxLightSensor {
     private static final RcxChannel CHANNEL = RcxChannel.CHANNEL_1;

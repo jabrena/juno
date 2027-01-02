@@ -6,6 +6,8 @@ package io.github.jabrena.juno.hardware.gpio;
  * ({@link #digitalPin(String)}, {@link #getOutput()}) and are not raw MCU GPIO numbers. On the Nano ESP32, for
  * example, D13 reaches GPIO48 and A4 reaches GPIO11.
  * Get the board's pins once, at startup, and pass them to the classes that need them.
+ *
+ * @since 0.1.0
  */
 public interface Gpio {
 

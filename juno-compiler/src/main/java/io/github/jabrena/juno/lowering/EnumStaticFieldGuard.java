@@ -16,6 +16,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.PUTSTATIC;
  * static initializer, since its constants are ordinals rather than objects, so such a field would read as zero on the
  * board, a {@code null} array or object, instead of the value the source gives it. A static field the enum's methods
  * assign needs no initializer and stays supported.
+ *
+ * @since 0.1.0
  */
 final class EnumStaticFieldGuard {
     private final Map<String, JavaClass> classes;

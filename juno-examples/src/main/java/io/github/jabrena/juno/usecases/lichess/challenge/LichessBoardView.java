@@ -3,7 +3,11 @@ package io.github.jabrena.juno.usecases.lichess.challenge;
 import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 import io.github.jabrena.juno.usecases.lichess.chess.ChessPieceRenderer;
 
-/** Draws the puzzle position with the same sprite and repaint strategy as the chess game. */
+/**
+ * Draws the puzzle position with the same sprite and repaint strategy as the chess game.
+ *
+ * @since 0.1.0
+ */
 final class LichessBoardView {
     private static final int BOARD_X = 8;
     private static final int BOARD_Y = 44;

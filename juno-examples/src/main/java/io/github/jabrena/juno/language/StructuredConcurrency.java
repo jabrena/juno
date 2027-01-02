@@ -24,6 +24,8 @@ import java.util.concurrent.StructuredTaskScope;
  * <p>The scope is opened in a try-with-resources block, so no subtask outlives it: {@code join} waits for every fork,
  * and leaving the block closes the scope. Each subtask writes only its own slot of {@code counts}, so the owner needs
  * no locks to read them.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

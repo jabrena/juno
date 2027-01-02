@@ -60,6 +60,8 @@ import java.net.InetAddress;
  * <p>The geometry below was measured for one build with 1:1 gearing on both sides. Replace the wheel diameter, the track
  * width and the encoder degrees per wheel revolution with the values {@link RcxRegulatedMotorCalibration} measures for
  * your build before you rely on the distances.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxRegulatedDifferentialDrive {

@@ -25,6 +25,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>Wiring: the IR transmitter's DAT to pin 3 and the IR receiver's OUT to pin 2, both with VCC and GND, facing
  * the switched-on RCX from 10 to 50 cm; the brick needs its firmware (see {@link RcxFirmware}). Pick the board
  * with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class RcxFurElise {
     private static final Clock CLOCK = MCU.getClock();

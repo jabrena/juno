@@ -22,6 +22,8 @@ package io.github.jabrena.juno.hardware;
  * <p>A constant is its ordinal on the board, so asking costs nothing, and a test uses the constants directly rather
  * than mocking anything. The order here is the order of the compiler's own board table, and a test keeps the two in
  * step.
+ *
+ * @since 0.1.0
  */
 public enum BoardModel {
     /** Arduino UNO R3, with no radio of its own. */

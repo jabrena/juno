@@ -6,6 +6,8 @@ package io.github.jabrena.juno.hardware.spi;
  * each {@link #transfer(int)} sequence. {@link io.github.jabrena.juno.hardware.MCU#getSpi()} is the board's own
  * bus; a unit test passes {@code mock(Spi.class)} instead. Get the bus once, at startup, and pass it to the classes
  * that need it.
+ *
+ * @since 0.1.0
  */
 public interface Spi {
 

@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * Shows the Chain Captain's onboard IMU through {@link MCU#getAccelerometer()} and {@link MCU#getGyroscope()}: the
  * acceleration on each axis, the turn rate and the heading, on the display and over USB serial five times per second.
  * Lying face up, Z reads about 9 m/s2; turning the board clockwise on the table makes the heading grow.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainImu {

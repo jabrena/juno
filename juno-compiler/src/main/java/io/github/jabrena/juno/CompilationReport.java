@@ -19,7 +19,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** What the compiler found while producing a {@link CompilationResult}. */
+/**
+ * What the compiler found while producing a {@link CompilationResult}.
+ *
+ * @since 0.1.0
+ */
 public record CompilationReport(MethodRef entryPoint, Board board, int reachableMethods, int irBlocks,
                                 Set<Intrinsic> intrinsics, RuntimeRiskReport runtimeRisks,
                                 List<ConfigSuggestion> configSuggestions, ResolvedRuntimeConfig runtimeConfig,

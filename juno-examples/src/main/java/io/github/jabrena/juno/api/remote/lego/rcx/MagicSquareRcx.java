@@ -18,6 +18,8 @@ import io.github.jabrena.juno.util.Delay;
  * resistor to pin 3 and an IR receiver module to pin 2, as for the other RCX examples, and point them at the RCX
  * brick; the remote-control commands get no answer, so the receiver is not needed. The turn spins the vehicle on the spot for
  * {@code TURN_MILLIS}, which you tune for your vehicle. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class MagicSquareRcx {
     private static final Clock CLOCK = MCU.getClock();

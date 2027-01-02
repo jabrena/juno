@@ -14,7 +14,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Resolves reachable {@code invokeinterface} sites against the instantiated closed-world classes. */
+/**
+ * Resolves reachable {@code invokeinterface} sites against the instantiated closed-world classes.
+ *
+ * @since 0.1.0
+ */
 final class InterfaceDispatchResolver {
     private final ScopedValueSupport scopedValueSupport = new ScopedValueSupport();
 

@@ -12,7 +12,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
-/** Lowers a validated {@code StringConcatFactory} recipe into a measured arena {@code String} and its appends. */
+/**
+ * Lowers a validated {@code StringConcatFactory} recipe into a measured arena {@code String} and its appends.
+ *
+ * @since 0.1.0
+ */
 final class StringConcatLowering {
     private static final String STRING = "Ljava/lang/String;";
     /** {@code "false"}: a {@code boolean} is counted at its longer spelling rather than measured. */

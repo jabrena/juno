@@ -10,6 +10,8 @@ import java.net.http.HttpResponse;
  * Sends a {@link SupabaseClient} request with the JDK's {@code java.net.http} client: builds it from the client's path,
  * header-line and body buffers, and copies the reply's body, and its {@code Content-Range} header, back into the
  * {@link SupabaseResponse} buffers.
+ *
+ * @since 0.1.0
  */
 final class SupabaseTransport {
     private final HttpClient client = HttpClient.newHttpClient();

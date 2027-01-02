@@ -7,6 +7,8 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
  * <p>Besides each row's start, the index keeps a checkpoint every {@value #STEP} pixels: the last run that starts at
  * or before that column. An icon is about 25 pixels wide in a 1,671-pixel row, so decoding from the checkpoint before
  * it and stopping past it reads a few runs instead of the whole row.
+ *
+ * @since 0.3.0
  */
 final class SceneRows {
     private static final int STEP = 256;

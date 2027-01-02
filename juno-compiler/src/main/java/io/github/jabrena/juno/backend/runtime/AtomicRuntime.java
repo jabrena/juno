@@ -7,6 +7,8 @@ package io.github.jabrena.juno.backend.runtime;
  * monitor. An {@code AtomicBoolean}
  * is an {@code AtomicInteger} holding 0 or 1. A {@code long} travels as two {@code uint32_t} words, which keeps the
  * C signatures free of AAPCS 64-bit register alignment.
+ *
+ * @since 0.1.0
  */
 final class AtomicRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

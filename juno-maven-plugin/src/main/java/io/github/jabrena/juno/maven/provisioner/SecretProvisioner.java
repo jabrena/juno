@@ -36,6 +36,8 @@ import io.github.jabrena.juno.util.Delay;
  * an upload later than the program starts, and a line printed before the host opens the port is lost. The store keeps each name next to its value, so a reading program only has to ask for the same name.
  * The {@code juno-maven-plugin} ships this program and {@code juno:secret} uploads it when no {@code -Djuno.main} is
  * given, so any project can provision a board without a copy of its own.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoPortentaH7Board.class, ArduinoNanoEsp32Board.class, RaspberryPico2WifiBoard.class,
         M5StackCardputerBoard.class, M5StackChainCaptainBoard.class, AiThinkerEsp32CamBoard.class,

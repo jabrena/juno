@@ -9,6 +9,8 @@ import java.util.function.UnaryOperator;
  * Rebuilds IR nodes with their values, local slots and block targets mapped: every value an instruction defines or
  * reads goes through {@code values}, every local slot through {@code locals}, and every jump target through
  * {@code blocks}. Passes that rename (inlining) or substitute (copy propagation) share this one exhaustive walk.
+ *
+ * @since 0.1.0
  */
 public final class IrRewriting {
 

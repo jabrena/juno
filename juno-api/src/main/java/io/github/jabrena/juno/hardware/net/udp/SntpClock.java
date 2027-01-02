@@ -7,6 +7,8 @@ import java.util.Properties;
  * over one UDP exchange on its own socket (separate from any socket the program opens) and then advances it with the board's
  * millisecond counter. The build-time {@code JUNO_SNTP_HOST} (default {@code pool.ntp.org}) and {@code JUNO_SNTP_PORT}
  * (default {@code 123}) pick the server; {@link #configure} can replace them at run time.
+ *
+ * @since 0.1.0
  */
 public final class SntpClock {
     private SntpClock() {

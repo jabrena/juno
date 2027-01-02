@@ -20,6 +20,8 @@ import java.net.InetAddress;
  * a {@code juno} hello there every five seconds and echoes every packet it receives back to its sender, reporting both
  * at 115200 baud. From a
  * computer on the same network, {@code nc -u <board-ip> 4210} sends packets and shows the echoes.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class R4SocketDatagramEcho {

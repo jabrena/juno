@@ -17,6 +17,8 @@ import java.net.Socket;
  * none and only starts the bridge to Linux. {@link Wifi#status} then says that the bridge runs, not that Linux is online,
  * so the program first opens one TCP connection to a public server ({@code 1.1.1.1}, port 443, without sending anything)
  * and reports whether it worked. After that it prints the status once a second at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoUnoQBoard.class)
 public final class QWifiStatus {

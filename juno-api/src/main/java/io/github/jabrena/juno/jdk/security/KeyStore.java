@@ -13,6 +13,8 @@ import java.io.InputStream;
  * {@code java.net.http} client's {@code SSLContext}. Start it empty with {@code load(null, null)} and add each
  * certificate with {@link #setCertificateEntry}. A key store file cannot be read, and the store holds no private keys,
  * so client certificates are not supported. The certificates are kept as one PEM chain; the aliases only count.
+ *
+ * @since 0.1.0
  */
 public final class KeyStore {
     private @Nullable String pem;

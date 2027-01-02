@@ -59,6 +59,8 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.WORD;
  * other ESP32 boards: once its time slice is over a thread hands the CPU over on its next loop backedge
  * ({@code juno_thread_backedge}) or method entry ({@code juno_thread_safepoint}). No register holds a value across
  * those calls, so nothing but the stack needs saving.
+ *
+ * @since 0.3.0
  */
 public final class RiscvAsmBackend implements AsmBackend {
     /**

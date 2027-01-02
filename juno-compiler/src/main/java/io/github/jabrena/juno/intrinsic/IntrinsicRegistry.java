@@ -7,7 +7,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** The single place that resolves a Java {@link MethodRef} to the {@link Intrinsic} it implements. */
+/**
+ * The single place that resolves a Java {@link MethodRef} to the {@link Intrinsic} it implements.
+ *
+ * @since 0.1.0
+ */
 public final class IntrinsicRegistry {
     private static final String PICO_TZ_TRANSPORT =
             "io/github/jabrena/juno/hardware/security/Pico2WTrustZoneStore$NativeTransport";

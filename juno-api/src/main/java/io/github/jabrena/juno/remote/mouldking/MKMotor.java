@@ -11,6 +11,8 @@ import io.github.jabrena.juno.robotics.DCMotor;
  * about 14 percent. For a servo, {@link #setSpeed} is the steering angle, seven steps each way. The protocol has no
  * brake, so {@link #stop()} and {@link #flt()} both stop the output. {@link #isMoving()} reports the last command sent,
  * because the module sends no feedback.
+ *
+ * @since 0.3.0
  */
 public final class MKMotor implements DCMotor {
     private static final int MAX_POWER = 100;

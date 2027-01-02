@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.mailbox.client.services;
 
-/** What the views ask of the mailbox board; {@link MailboxClient} answers over HTTPS, and a test can mock it. */
+/**
+ * What the views ask of the mailbox board; {@link MailboxClient} answers over HTTPS, and a test can mock it.
+ *
+ * @since 0.1.0
+ */
 public interface MailboxApi {
     /** Uses the mailbox at {@code value} from now on. */
     void host(String value);

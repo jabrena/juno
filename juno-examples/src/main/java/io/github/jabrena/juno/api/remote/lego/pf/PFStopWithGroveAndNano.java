@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * on the blue output of an IR Receiver 8884. The Grove IR emitter goes in the A0 socket of the carrier and points at the
  * receiver. Each motor is braked, then the brake is sent again every 200 milliseconds, because the receiver starts a
  * motor coasting about a second after its last command.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public class PFStopWithGroveAndNano {

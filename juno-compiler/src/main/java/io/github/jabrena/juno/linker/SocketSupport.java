@@ -5,7 +5,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 import io.github.jabrena.juno.intrinsic.SocketMethods;
 
-/** Closed-world plumbing for {@code Socket} and its stream handles. */
+/**
+ * Closed-world plumbing for {@code Socket} and its stream handles.
+ *
+ * @since 0.1.0
+ */
 public final class SocketSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
 

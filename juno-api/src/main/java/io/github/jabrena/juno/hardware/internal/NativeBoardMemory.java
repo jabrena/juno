@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.memory.BoardMemory;
 /**
  * The board's {@link BoardMemory}: each method is an intrinsic the compiler lowers to its runtime shim, so it has no
  * Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link BoardMemory} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeBoardMemory implements BoardMemory {
     /** The board's own arena and flash figures: the only instance. */

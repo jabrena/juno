@@ -58,6 +58,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * Pass {@code --cacert} the CA certificate instead when a CA signed {@code server.crt}. When DHCP gives the board an
  * address other than the one in the certificate, keep TLS verification by adding
  * {@code --connect-to <cert-ip>:443:<address>:443}.
+ *
+ * @since 0.1.0
  */
 @Board({AiThinkerEsp32CamBoard.class})
 public final class AiThinkerEsp32CamHttpsServerSD {

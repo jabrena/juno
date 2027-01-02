@@ -6,7 +6,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 
 import java.util.Map;
 
-/** Detects the closed-world inheritance features that require the board inheritance capability. */
+/**
+ * Detects the closed-world inheritance features that require the board inheritance capability.
+ *
+ * @since 0.1.0
+ */
 final class InheritanceSupport {
 
     boolean usesClassInheritance(ReachabilityClosure.Result reachability, Map<String, JavaClass> classes) {

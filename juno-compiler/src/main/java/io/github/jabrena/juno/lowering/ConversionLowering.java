@@ -29,7 +29,11 @@ import static io.github.jabrena.juno.bytecode.Opcodes.L2F;
 import static io.github.jabrena.juno.bytecode.Opcodes.L2I;
 import static io.github.jabrena.juno.bytecode.Opcodes.LCMP;
 
-/** Numeric conversions ({@code i2l}..{@code i2s}) and the {@code long}/{@code float}/{@code double} comparisons. */
+/**
+ * Numeric conversions ({@code i2l}..{@code i2s}) and the {@code long}/{@code float}/{@code double} comparisons.
+ *
+ * @since 0.1.0
+ */
 final class ConversionLowering implements OpcodeGroup {
     private final MethodContext context;
     private final OperandStack stack;

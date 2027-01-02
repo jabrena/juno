@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * both ports to {@link RemotePoweredUpHub#MODE_MOTOR_POSITION}, and prints the latest position in degrees and the
  * number of reports received for each port every half second, after the hub's battery level. This copy targets the
  * M5Stack Cardputer, whose core uses the NimBLE Bluetooth stack.
+ *
+ * @since 0.1.0
  */
 @Board({M5StackCardputerBoard.class})
 public class M5CardputerMotorEncoders {

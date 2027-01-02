@@ -7,6 +7,8 @@ package io.github.jabrena.juno.hardware.net;
  *
  * <p>{@code ssid}/{@code password} may be string literals or stable runtime strings returned by a
  * {@code SecretStore} or another board-side configuration source. This keeps credentials out of firmware.
+ *
+ * @since 0.1.0
  */
 public interface Wifi {
 

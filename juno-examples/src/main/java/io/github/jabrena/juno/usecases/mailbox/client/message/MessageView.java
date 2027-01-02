@@ -10,7 +10,11 @@ import io.github.jabrena.juno.usecases.mailbox.client.ux.ScrollingText;
 import io.github.jabrena.juno.util.mvc.KeyboardView;
 import io.github.jabrena.juno.util.mvc.Navigator;
 
-/** Shows the selected message: its title in the header and its scrollable body below. */
+/**
+ * Shows the selected message: its title in the header and its scrollable body below.
+ *
+ * @since 0.1.0
+ */
 public final class MessageView implements KeyboardView {
     private static final int ESCAPE = 27;
     private static final int CARDPUTER_ESCAPE = '`';

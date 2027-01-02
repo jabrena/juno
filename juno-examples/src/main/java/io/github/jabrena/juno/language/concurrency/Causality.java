@@ -16,6 +16,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 /**
  * JLS 17.4.8: circular reasoning cannot create values out of thin air. Neither conditional write can occur unless a
  * read first observes the value that only the other conditional write could produce.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

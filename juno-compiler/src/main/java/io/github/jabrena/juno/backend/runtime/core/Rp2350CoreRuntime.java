@@ -18,6 +18,8 @@ import io.github.jabrena.juno.board.ArduinoCore;
  * core's own weak {@code yield()} serves the generated loop backedges. GPIO, delays, serial and the CYW43439's Wi-Fi
  * (through the core's {@code WiFi} library, whose {@code WiFiClass} mirrors WiFiS3's station and access-point calls)
  * are wired; optional facilities reuse the core's BearSSL, watchdog, BLE, USB HID and the shared Thumb-2 thread port.
+ *
+ * @since 0.1.0
  */
 final class Rp2350CoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

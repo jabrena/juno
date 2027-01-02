@@ -25,6 +25,8 @@ import java.net.InetSocketAddress;
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelAccessPointChat -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class LanguageModelAccessPointChat {

@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.ai.dm.runner.model.RunnerModel;
  * Everything the views draw with, built once at startup and shared by every view. The panel has no frame buffer, so
  * each renderer remembers what it last put on the screen; one shared set means that memory is the screen's, whichever
  * view drew last, and the board holds a single copy of each renderer.
+ *
+ * @since 0.3.0
  */
 public final class Stage {
     private final Display display;

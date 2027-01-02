@@ -6,6 +6,8 @@ package io.github.jabrena.juno.hardware.net.http;
  * final String} initialized from a literal is itself a Java compile-time constant, so {@code
  * javac} inlines it at every use site — {@code method.equals(HttpMethod.GET)} compiles to exactly
  * the same bytecode as {@code method.equals("GET")}.
+ *
+ * @since 0.1.0
  */
 public final class HttpMethod {
     public static final String GET = "GET";

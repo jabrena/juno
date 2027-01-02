@@ -9,6 +9,8 @@ import java.util.Set;
  * Source text of the runtime shim's networking helpers: the HTTP/1.1
  * client codec over {@code WiFiClient}/{@code WiFiSSLClient}, and the bounded-worker HTTP
  * server, and SMTP/POP3 — each appended by {@link RuntimeShim} only when the lowered program uses it.
+ *
+ * @since 0.1.0
  */
 final class NetworkShimLibraries {
     /** The {@code ${JUNO_HTTP_SERVER_HEADER_<hook>}} placeholders in {@code common/http-server.cpp}. */

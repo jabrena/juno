@@ -4,7 +4,11 @@ import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** A reusable barrier with a barrier action, run on the JVM by {@code Jls17ExamplesTest} and on the board alike. */
+/**
+ * A reusable barrier with a barrier action, run on the JVM by {@code Jls17ExamplesTest} and on the board alike.
+ *
+ * @since 0.1.0
+ */
 public final class CyclicBarrierExample {
     private static final int ROUNDS = 2;
 

@@ -24,6 +24,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>Create it once, at startup; it allocates one 8-byte command buffer then and nothing afterwards. Respect the
  * band's duty cycle: 868 MHz in Europe allows 1%, so a 30-byte packet at the defaults (about 200 ms on air) at most
  * every 20 s.
+ *
+ * @since 0.3.0
  */
 @SuppressWarnings("PMD.GodClass")
 public final class Sx1262Radio {

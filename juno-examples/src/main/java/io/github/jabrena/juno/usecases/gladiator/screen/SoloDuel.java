@@ -15,6 +15,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
 /**
  * The local arena and CPU opponent used by Solo mode, independent of display and touch input: a new
  * {@link Coliseum}, the authoritative {@link Match} on it, and both gladiators' bodies and brains.
+ *
+ * @since 0.1.0
  */
 public final class SoloDuel {
     public static final int PLAYER_SWUNG = 1;

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.backend.runtime;
 /**
  * Where a program's {@code java.io.InputStream} calls go. Juno lowers every {@code InputStream} method to one shared
  * runtime function, so a program has a single route, chosen from the streams it can open.
+ *
+ * @since 0.1.0
  */
 public enum InputStreamRoute {
     /** SD card files, the default; the SD runtime also hands a socket's reads on to it. */

@@ -22,6 +22,8 @@ import io.github.jabrena.juno.util.Delay;
  * power. The digit is printed as it starts. Pick the board with {@code -Djuno.board}.
  *
  * <p>The power maps onto the protocol's seven speed steps, so neighbouring digits can run at the same speed.
+ *
+ * @since 0.1.0
  */
 public class PFPowerSequenceWithGrove {
     private static final Clock CLOCK = MCU.getClock();

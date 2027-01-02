@@ -29,6 +29,8 @@ import io.github.jabrena.juno.robotics.EncoderMotor;
  * is mounted, so wrap a mirrored motor to turn both around. A {@link #stop()} from another thread is seen at the next
  * period. Waiting uses {@link Thread#sleep}, so a {@link GyroHeading}'s thread keeps its turns. Create it once at
  * startup; its moves allocate nothing.
+ *
+ * @since 0.1.0
  */
 public final class GyroDifferentialPilot implements Pilot {
     private static final int MAX_POWER = 100;

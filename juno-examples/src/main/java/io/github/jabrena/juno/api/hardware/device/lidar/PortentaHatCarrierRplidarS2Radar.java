@@ -35,6 +35,8 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.board=arduino-portenta-h7
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-portenta-h7 -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoPortentaH7Board.class})
 public final class PortentaHatCarrierRplidarS2Radar {

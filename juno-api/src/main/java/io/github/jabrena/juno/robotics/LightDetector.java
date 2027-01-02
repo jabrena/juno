@@ -3,6 +3,8 @@ package io.github.jabrena.juno.robotics;
 /**
  * A sensor that measures white-light level, independent of the device that
  * provides it.
+ *
+ * @since 0.1.0
  */
 public interface LightDetector {
 

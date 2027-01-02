@@ -21,6 +21,8 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.dm.model=src/main/resources/ai/dm/TIC_TAC_TOE.JDM1
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
 public final class TicTacToeDecisionModel {

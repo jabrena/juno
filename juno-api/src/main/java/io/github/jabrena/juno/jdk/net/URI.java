@@ -31,6 +31,8 @@ import static io.github.jabrena.juno.jdk.net.UriText.startsWith;
  * the base path, where the JDK's RFC 2396 rules drop its last segment, and an absolute-path reference loses its
  * {@code .} and {@code ..} segments, which the JDK keeps; and {@link #equals(Object)} compares {@code %XX} escapes
  * as written.
+ *
+ * @since 0.1.0
  */
 public final class URI {
     private static final int HTTP_PORT = 80;

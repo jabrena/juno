@@ -22,6 +22,8 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  * level. Create it once, at startup: it allocates its sentence buffer and satellite table then and nothing
  * afterwards; call {@link #poll()} often enough that the port's receive buffer does not overflow (at 115200 baud a
  * 256-byte buffer fills in about 20 ms of continuous output, though receivers send a burst once a second).
+ *
+ * @since 0.3.0
  */
 @SuppressWarnings({"PMD.GodClass", "PMD.TooManyFields", "PMD.CyclomaticComplexity"})
 public final class NmeaGps {

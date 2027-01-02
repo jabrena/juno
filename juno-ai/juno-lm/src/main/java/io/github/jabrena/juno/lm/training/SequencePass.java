@@ -17,6 +17,8 @@ import java.util.random.RandomGenerator;
  * <p>Each block is {@code y = x + Wo * attention(rms(x) * g1)} then {@code x' = y + Wd * relu(Wu * rms(y) * g2)},
  * and the output is {@code E * rms(x) * gf} with the token embedding {@code E} tied to the input. The loss is the
  * summed cross-entropy of the answer characters and the closing {@code END}.
+ *
+ * @since 0.1.0
  */
 final class SequencePass {
     private static final float NORM_EPSILON = 1e-5f;

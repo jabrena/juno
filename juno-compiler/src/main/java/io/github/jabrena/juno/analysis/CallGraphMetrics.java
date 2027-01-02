@@ -13,7 +13,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Call-graph analyses over the direct-call edges collected by {@link RuntimeRiskAnalyzer}. */
+/**
+ * Call-graph analyses over the direct-call edges collected by {@link RuntimeRiskAnalyzer}.
+ *
+ * @since 0.1.0
+ */
 final class CallGraphMetrics {
     private final IrCyclicBlocks irCyclicBlocks = new IrCyclicBlocks();
 

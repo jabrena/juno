@@ -3,7 +3,11 @@ package io.github.jabrena.juno.usecases.lichess.challenge;
 import io.github.jabrena.juno.hardware.net.http.Json;
 import io.github.jabrena.juno.hardware.net.http.JsonValue;
 
-/** The MVC model: one downloaded Lichess puzzle and the bounded state of the current attempt. */
+/**
+ * The MVC model: one downloaded Lichess puzzle and the bounded state of the current attempt.
+ *
+ * @since 0.1.0
+ */
 public final class LichessModel {
     public static final int DAILY = 0;
     public static final int FRESH = 1;

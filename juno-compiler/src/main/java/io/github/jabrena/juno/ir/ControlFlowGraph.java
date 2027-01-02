@@ -13,6 +13,8 @@ import java.util.Set;
  * The control-flow graph of one {@link IrMethod}, shared by the data-flow passes: every block's successors and
  * predecessors (by block start), a reverse postorder from the entry block, and the dominator tree. Blocks are
  * identified by {@link IrBasicBlock#start()}; the entry is the method's first block.
+ *
+ * @since 0.1.0
  */
 public final class ControlFlowGraph {
     private final List<IrBasicBlock> blocks;

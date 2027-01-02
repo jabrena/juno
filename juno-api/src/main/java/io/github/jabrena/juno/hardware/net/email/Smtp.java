@@ -10,6 +10,8 @@ package io.github.jabrena.juno.hardware.net.email;
  * and {@code body} accept literals or runtime strings read from a board-side {@code SecretStore}.
  * Authentication is {@code AUTH LOGIN} (base64 username/password), the
  * baseline every mainstream SMTP submission server accepts.
+ *
+ * @since 0.1.0
  */
 public final class Smtp {
     private Smtp() {

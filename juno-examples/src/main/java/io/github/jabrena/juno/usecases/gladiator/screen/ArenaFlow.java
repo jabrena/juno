@@ -32,6 +32,8 @@ import io.github.jabrena.juno.util.Delay;
  * HIT right AMBUSH strikes left for 20 (unseen), HP 60
  * ROUND 2: right AMBUSH wins (1 - 1)
  * </pre>
+ *
+ * @since 0.1.0
  */
 public final class ArenaFlow {
     private static final Clock CLOCK = MCU.getClock();

@@ -33,6 +33,8 @@ import java.util.concurrent.StructuredTaskScope;
  * A transport or non-2xx HTTP response fails its subtask so every joiner has meaningful failure semantics. Each
  * request owns a JDK {@code java.net.http} client, so the two never share a response; only the status matters, so
  * the body is read with {@code ofByteArray()}, whose fixed buffer keeps the first bytes of a page of any size.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, AiThinkerEsp32CamBoard.class,
         M5StackCardputerBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})

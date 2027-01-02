@@ -4,7 +4,11 @@ import io.github.jabrena.juno.CompileException;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 
-/** Closed-world plumbing for UUID values represented by one-word handles to immutable arena blocks. */
+/**
+ * Closed-world plumbing for UUID values represented by one-word handles to immutable arena blocks.
+ *
+ * @since 0.1.0
+ */
 public final class UuidSupport {
     public static final String UUID = "java/util/UUID";
 

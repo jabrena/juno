@@ -8,6 +8,8 @@ import java.io.InputStream;
  * The board's HTTP and HTTPS requests behind the board-side {@code java.net.http} client. The request target
  * ({@code path?query}) is a {@code String}, so its length is limited only by the arena. Each method is a compiler
  * intrinsic with no body on the JVM; a program sends requests with {@code java.net.http.HttpClient} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeHttpRequests {
 

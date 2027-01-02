@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  * ({@code Serial1}, {@code Serial2}...). A number the board lacks, or the USB console's, behaves as a line where nothing
  * arrives. The static methods are intrinsics, so this class cannot run, or be mocked, on a desktop JVM; mock
  * {@link Uart} instead.
+ *
+ * @since 0.3.0
  */
 public final class NativeUart implements Uart {
     private static final int DEFAULT_PIN = -1;

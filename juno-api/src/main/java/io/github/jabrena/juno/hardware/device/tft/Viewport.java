@@ -5,6 +5,8 @@ package io.github.jabrena.juno.hardware.device.tft;
  * shapes keep their proportions, and an origin that centers the scaled area. A logical pixel covers the physical
  * pixels from its own position up to, not including, the next one's, so adjacent rectangles stay adjacent. The
  * identity viewport draws at the panel's own resolution.
+ *
+ * @since 0.1.0
  */
 final class Viewport {
     private int numerator = 1;

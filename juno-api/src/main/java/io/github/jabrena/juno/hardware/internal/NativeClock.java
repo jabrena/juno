@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
 /**
  * The board's {@link Clock}: each method is a clock intrinsic the compiler lowers to the Arduino core call, so it has
  * no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Clock} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeClock implements Clock {
     /** The board's timer: the only instance. */

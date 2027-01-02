@@ -23,6 +23,8 @@ import java.net.InetSocketAddress;
  * loads {@code /JUNO.BIN} into PSRAM, joins the Wi-Fi network whose {@code wifi.ssid} and {@code wifi.password} are in
  * its Secret Store, and serves the {@link LanguageModelWebChat} page on port 80. Open the address it prints every 10
  * seconds on the serial port.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public final class LanguageModelSdCardSecretStoreChat {

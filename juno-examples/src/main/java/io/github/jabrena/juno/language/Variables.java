@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Demonstrates constants, static variables, local variables, assignment, and block scope. */
+/**
+ * Demonstrates constants, static variables, local variables, assignment, and block scope.
+ *
+ * @since 0.1.0
+ */
 public class Variables {
     private static final int STEP = 5;
     private static int counter = 10;

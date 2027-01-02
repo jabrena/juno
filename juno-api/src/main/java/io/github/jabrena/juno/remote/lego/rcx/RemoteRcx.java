@@ -28,6 +28,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * <p>Receiving and sending are blocking: a frame takes about 50 ms at 2400 baud, during which
  * {@link #buttons()} (or {@link #message()}) decodes it. Call them regularly from the main loop,
  * not while {@code Delay.millis} is waiting. Works on both boards.
+ *
+ * @since 0.1.0
  */
 public final class RemoteRcx {
     private final RcxLink link;

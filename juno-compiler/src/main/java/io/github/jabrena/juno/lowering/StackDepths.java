@@ -37,6 +37,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.PUTSTATIC;
  * Each block's operand-stack depth on entry, found by walking one method's control flow graph from its entry block
  * (depth 0) and every handler (depth 1: just the caught exception) and adding up each block's net effect. The JVM
  * verifier guarantees every predecessor of a block agrees on that depth, so the first visit of a block is final.
+ *
+ * @since 0.1.0
  */
 final class StackDepths {
     private static final Map<Integer, Integer> FIXED_DELTAS = Map.ofEntries(

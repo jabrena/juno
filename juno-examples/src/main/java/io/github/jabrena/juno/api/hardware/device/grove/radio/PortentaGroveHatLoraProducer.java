@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * Pi, stacked on a Portenta Hat Carrier with a Portenta H7, broadcasts {@code Juno #NNNN} every 5 seconds and prints
  * each send on the console. {@link UnoR4GroveShieldLoraConsumer} prints what it hears. A 13-byte packet is about
  * 40 ms on air, well inside the 868 MHz band's 1% duty cycle.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaGroveHatLoraProducer {

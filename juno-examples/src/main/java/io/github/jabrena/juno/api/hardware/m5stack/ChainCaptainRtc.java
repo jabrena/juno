@@ -21,6 +21,8 @@ import java.time.LocalDateTime;
  * already had. Then the date and time read back from the clock are shown on the display and over USB serial once per
  * second; the clock keeps counting from its backup supply while the board is off. The clock holds local time, so it
  * is one hour off after a summer-time change until the next start resynchronises it.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainRtc {

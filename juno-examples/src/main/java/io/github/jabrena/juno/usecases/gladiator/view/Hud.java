@@ -9,6 +9,8 @@ import io.github.jabrena.juno.usecases.gladiator.gladiator.Report;
  * The gladiator's screen apart from the view: full-screen messages while it looks for the arena, and the status bar
  * under the view with both gladiators' health and wins, what is happening, the CPU/HUMAN switch and MENU. Every part
  * of the bar is redrawn only when what it shows changed, which each bar remembers.
+ *
+ * @since 0.1.0
  */
 public final class Hud {
     public static final int PANEL = 0x18C3;

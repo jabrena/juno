@@ -10,6 +10,8 @@ import java.io.IOException;
 /**
  * Writes {@code SCENE.565}: the scene shrunk (area-averaged) to fit the panel, as its width and height (u16) then
  * RGB565 pixels row by row, big-endian, so the board streams one row at a time without holding the image.
+ *
+ * @since 0.3.0
  */
 public final class SceneThumbnail {
     private final int panelWidth;

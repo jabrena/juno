@@ -12,7 +12,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 
 import java.util.Map;
 
-/** Validates and resolves the deliberately small, javac-produced LambdaMetafactory protocol. */
+/**
+ * Validates and resolves the deliberately small, javac-produced LambdaMetafactory protocol.
+ *
+ * @since 0.1.0
+ */
 final class LambdaResolver {
     private static final MethodRef METAFACTORY = new MethodRef("java/lang/invoke/LambdaMetafactory", "metafactory",
             "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;"

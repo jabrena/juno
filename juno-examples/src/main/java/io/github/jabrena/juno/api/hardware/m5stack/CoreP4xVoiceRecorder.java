@@ -18,6 +18,8 @@ import io.github.jabrena.juno.util.Delay;
  * new one. After each recording the peak level of both sides is shown and printed, so covering one microphone while
  * recording tells them apart. The two buffers are allocated once, in PSRAM: together
  * they are larger than the arena.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xVoiceRecorder {

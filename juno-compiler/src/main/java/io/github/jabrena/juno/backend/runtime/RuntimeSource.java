@@ -12,6 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * rather than Java strings: {@code common/} for every board, {@code thumb2/}/{@code avr/} for one instruction set, and
  * {@code renesas/}/{@code mbed/} for one {@link io.github.jabrena.juno.board.ArduinoCore}. A fragment
  * is emitted verbatim apart from its {@code ${JUNO_...}} placeholders, which the Java side substitutes.
+ *
+ * @since 0.1.0
  */
 public final class RuntimeSource {
     private static final String ROOT = "/runtime/";

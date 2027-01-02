@@ -15,6 +15,7 @@ import java.util.SplittableRandom;
  * @param question the question
  * @param creativity 0 for the greedy answer, up to 9 to sample
  * @param seed seed of the sampling when {@code creativity} is above 0
+ * @since 0.1.0
  */
 public record AskCommand(Path model, String question, int creativity, long seed) implements JlmCommand {
 

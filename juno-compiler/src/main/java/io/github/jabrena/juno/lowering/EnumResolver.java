@@ -28,6 +28,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.PUTSTATIC;
  * Resolves enums at compile time. Juno never constructs an enum object: a constant is its ordinal, an associated
  * integer field becomes a lookup table indexed by ordinal, and the synthetic {@code $SwitchMap$} array javac builds
  * for a {@code switch} over an enum becomes a constant table.
+ *
+ * @since 0.1.0
  */
 final class EnumResolver {
     private static final String SUBTASK_STATE = "java/util/concurrent/StructuredTaskScope$Subtask$State";

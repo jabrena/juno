@@ -15,7 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.jar.JarFile;
 
-/** Classpath resources requested by {@code Class.getResourceAsStream}, embedded as read-only board streams. */
+/**
+ * Classpath resources requested by {@code Class.getResourceAsStream}, embedded as read-only board streams.
+ *
+ * @since 0.1.0
+ */
 public final class LinkedResources {
     private static final int BYTES_PER_LINE = 32;
 

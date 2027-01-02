@@ -14,6 +14,8 @@ import java.net.InetSocketAddress;
 /**
  * The web server behind {@link WifiProvisioner}'s setup network. Its threads answer the requests and keep one submitted
  * form, which the provisioning thread reads, acts on and clears.
+ *
+ * @since 0.3.0
  */
 final class SetupServer {
     private static final int NOTHING = -1;

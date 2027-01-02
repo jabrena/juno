@@ -28,6 +28,7 @@ import io.github.jabrena.juno.util.Delay;
  *
  * @see <a href="https://bucket-download.slamtec.com/6494fd238cf5e0d881f56d914c6d1f355c0f582a/LR001_SLAMTEC_rplidar_protocol_v2.4_en.pdf">
  *     RPLIDAR interface protocol</a>
+ * @since 0.1.0
  */
 public final class RplidarA2 {
     /** The A2M8's UART speed. */

@@ -11,6 +11,8 @@ import java.util.Set;
  * The {@code java.math} subset: {@code BigInteger}, {@code BigDecimal} and {@code MathContext}. Every method
  * lowers to one runtime-shim function named after its {@link Intrinsic} (see {@link #shimSymbol}); values are
  * immutable arena blocks addressed by one-word handles, and {@code RoundingMode} is its ordinal.
+ *
+ * @since 0.1.0
  */
 public final class BigNumberMethods {
     static final Map<MethodRef, Intrinsic> METHODS = Map.ofEntries(

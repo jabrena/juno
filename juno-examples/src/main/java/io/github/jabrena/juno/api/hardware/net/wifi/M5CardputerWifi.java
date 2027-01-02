@@ -7,7 +7,11 @@ import io.github.jabrena.juno.hardware.net.Wifi;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Starts a Wi-Fi access point on the Cardputer and reports its status over USB serial. */
+/**
+ * Starts a Wi-Fi access point on the Cardputer and reports its status over USB serial.
+ *
+ * @since 0.1.0
+ */
 @Board(M5StackCardputerBoard.class)
 public final class M5CardputerWifi {
     private M5CardputerWifi() {

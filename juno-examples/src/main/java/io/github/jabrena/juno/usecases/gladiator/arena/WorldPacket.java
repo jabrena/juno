@@ -5,6 +5,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
 /**
  * The {@link GladiatorProtocol#WORLD} packet the arena sends each gladiator ten times a second: the round, both healths,
  * the smoke and javelins it may see, the lion, and the opponent only while the recipient's eyes see it.
+ *
+ * @since 0.1.0
  */
 final class WorldPacket {
     private WorldPacket() {

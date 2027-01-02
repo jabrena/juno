@@ -12,6 +12,8 @@ package io.github.jabrena.juno.hardware.fonts;
  * <p>The glyphs are one constant table, {@link #ROWS}: for each code, seven rows (0 = top .. 6 =
  * bottom), each a 5-bit mask of its lit columns (bit 4 = leftmost column). Read only by index, the
  * table stays in flash: 665 bytes, where the glyphs encoded as code took about 17 KB.
+ *
+ * @since 0.1.0
  */
 public final class AsciiFont {
     public static final int GLYPH_WIDTH = 5;

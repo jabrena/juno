@@ -10,6 +10,8 @@ import io.github.jabrena.juno.usecases.gladiator.screen.Opening;
  * and slips a net sooner, but narrows its view, so it is surprised more often.
  *
  * <p>The numbers were tuned on CPU-against-CPU bouts so that no class wins much more than half of them.
+ *
+ * @since 0.1.0
  */
 public final class Arms {
     /** Not a gladiator's class: the lion's claws. */

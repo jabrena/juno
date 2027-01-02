@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * connection and the board's address. The network's name and password come from {@code wifi.ssid} and
  * {@code wifi.password} in the board's secret store; the password is never shown. Each change is also printed over
  * serial.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xWifiStatus {

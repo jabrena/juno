@@ -16,6 +16,8 @@ import java.util.Optional;
 /**
  * Lowers the {@link ClojureSupport} calls. A var is the handle of its function, so reading a var leaves the handle
  * on the stack, and {@code IFn.applyTo} is a direct call to the one function the program binds.
+ *
+ * @since 0.1.0
  */
 final class ClojureLowering {
     private final MethodContext context;

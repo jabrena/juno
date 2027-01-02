@@ -13,6 +13,8 @@ import io.github.jabrena.juno.board.Architecture;
 /**
  * The classic UNO R3's {@code arduino:avr} core for its ATmega328P. It has no network path: the board has no radio and
  * no network support, so the linker rejects Wi-Fi, UDP, TCP, HTTP and the SNTP clock before any of these methods run.
+ *
+ * @since 0.1.0
  */
 final class ClassicAvrCoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

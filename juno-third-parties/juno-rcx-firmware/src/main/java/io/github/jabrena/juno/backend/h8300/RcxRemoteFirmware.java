@@ -80,6 +80,8 @@ import java.util.Objects;
  *
  * <p>Run from the repository root; it updates both the tracked S-record and its Java representation used by
  * {@code RcxFirmwareDownload}.
+ *
+ * @since 0.1.0
  */
 public final class RcxRemoteFirmware {
     /** LEGO's firmware also sleeps after 15 minutes without a command. */

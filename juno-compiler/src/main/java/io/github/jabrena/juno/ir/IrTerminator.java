@@ -4,7 +4,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** Where control flow goes after the last instruction of an {@link IrBasicBlock}. */
+/**
+ * Where control flow goes after the last instruction of an {@link IrBasicBlock}.
+ *
+ * @since 0.1.0
+ */
 public sealed interface IrTerminator {
     /** Every value this terminator reads. */
     default List<Value> referencedValues() {

@@ -46,6 +46,8 @@ import javax.net.ssl.SSLContext;
  * }</pre>
  * A browser warns about a self-signed certificate until it is trusted; the model still runs on the board, and TLS
  * only protects the page and the answers on the network.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public final class LanguageModelSdCardHttpsChat {

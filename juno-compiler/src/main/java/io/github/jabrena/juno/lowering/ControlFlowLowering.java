@@ -30,7 +30,11 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LRETURN;
 import static io.github.jabrena.juno.bytecode.Opcodes.RETURN;
 import static io.github.jabrena.juno.bytecode.Opcodes.TABLESWITCH;
 
-/** Branches, {@code goto}, switches, the return family and {@code athrow}: the instructions that end a block. */
+/**
+ * Branches, {@code goto}, switches, the return family and {@code athrow}: the instructions that end a block.
+ *
+ * @since 0.1.0
+ */
 final class ControlFlowLowering implements OpcodeGroup {
     private final MethodContext context;
     private final OperandStack stack;

@@ -12,6 +12,7 @@ import java.util.Arrays;
  * @param origin the address of the first byte
  * @param entry the address execution starts at
  * @param bytes the machine code and data
+ * @since 0.1.0
  */
 @SuppressWarnings("ArrayRecordComponent")
 public record H8Image(int origin, int entry, byte[] bytes) {

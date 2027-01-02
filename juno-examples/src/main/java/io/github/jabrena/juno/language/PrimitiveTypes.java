@@ -3,7 +3,11 @@ package io.github.jabrena.juno.language;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
-/** Prints the size and range of every primitive type; javac folds each line into one string constant. */
+/**
+ * Prints the size and range of every primitive type; javac folds each line into one string constant.
+ *
+ * @since 0.1.0
+ */
 public class PrimitiveTypes {
     public static void main(String[] args) {
         Serial.begin(BaudRate.BAUD_115200);

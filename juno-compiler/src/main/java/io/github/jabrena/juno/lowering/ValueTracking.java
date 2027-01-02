@@ -13,6 +13,8 @@ import java.util.Map;
  * since values are single-assignment. The stack-slot views record which slot currently holds which of those, and are
  * reset at the start of every block: stack slots are reused as depth rises and falls, and two branches could leave
  * different values in the same slot before a merge.
+ *
+ * @since 0.1.0
  */
 final class ValueTracking {
     private final Map<Value, Integer> arrayLength = new HashMap<>();

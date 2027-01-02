@@ -7,7 +7,11 @@ import io.github.jabrena.juno.usecases.lichess.commons.LichessViews;
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** Celebrates a solved daily puzzle before returning to the challenge menu. */
+/**
+ * Celebrates a solved daily puzzle before returning to the challenge menu.
+ *
+ * @since 0.1.0
+ */
 public final class WinView implements View {
     private static final int WIDTH = 240;
     private static final int WIN_MILLIS = 2000;

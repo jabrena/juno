@@ -21,6 +21,8 @@ package io.github.jabrena.juno.hardware.security;
  *
  * <p>Callers should obtain it through {@link io.github.jabrena.juno.hardware.MCU#getSecretStore}, which keeps the
  * store choice out of application code.
+ *
+ * @since 0.1.0
  */
 public final class Pico2WTrustZoneStore extends NamedSlotStore {
     private final Transport transport;

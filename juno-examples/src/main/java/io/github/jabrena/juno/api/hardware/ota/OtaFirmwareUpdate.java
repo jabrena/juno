@@ -31,6 +31,8 @@ import java.net.http.HttpResponse;
  * <p>The board's secret store holds {@code wifi.ssid}, {@code wifi.password} and {@code ota.url}, the server's base
  * URL ending in {@code /}, such as {@code http://192.168.1.10:8000/}. {@code juno:verify} leaves the image to serve in
  * {@code target/juno/OtaFirmwareUpdateAsm/build/OtaFirmwareUpdateAsm.ino.bin}.
+ *
+ * @since 0.3.0
  */
 @Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class})
 public final class OtaFirmwareUpdate {

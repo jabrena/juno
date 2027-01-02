@@ -19,6 +19,8 @@ import java.util.Set;
  * locked by a thread that will never run again.
  *
  * <p>Some waits happen inside a vendor library, out of the shim's reach: such a call still holds every thread.
+ *
+ * @since 0.1.0
  */
 public final class IoRuntime {
     private static final String WAIT = """

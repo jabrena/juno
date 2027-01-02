@@ -9,6 +9,8 @@ import java.util.regex.Pattern;
 /**
  * Minimal hand-rolled parser for {@code arduino-cli board list --json} output, avoiding a JSON
  * library dependency for a single, narrow field extraction.
+ *
+ * @since 0.1.0
  */
 final class BoardListJsonParser {
     private static final Pattern JSON_STRING_FIELD = Pattern.compile(

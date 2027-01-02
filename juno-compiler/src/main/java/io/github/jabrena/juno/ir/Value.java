@@ -4,7 +4,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
-/** A typed symbolic virtual register: one value, produced by exactly one {@link IrInstruction}. */
+/**
+ * A typed symbolic virtual register: one value, produced by exactly one {@link IrInstruction}.
+ *
+ * @since 0.1.0
+ */
 public record Value(int id, JunoType type) {
     public Value {
         if (id < 0) {

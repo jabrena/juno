@@ -21,6 +21,8 @@ import io.github.jabrena.juno.util.Delay;
  * left 90 degrees, and so on. The left motor is on the red output and the right motor on the blue output of an IR
  * Receiver 8884 set to channel 1. The Grove IR emitter (the clear one) goes in the A0 socket of the carrier and points
  * at the receiver. The turn spins the vehicle on the spot for {@code TURN_MILLIS}, which you tune for your vehicle.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public class MagicSquarePFWithGroveAndNano {

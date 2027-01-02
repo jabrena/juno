@@ -3,6 +3,8 @@ package io.github.jabrena.juno.util.qr;
 /**
  * The ISO/IEC 18004 mask penalty: long runs of one color, 2x2 blocks, finder-like patterns and an unbalanced share of
  * dark modules each cost points, and the encoder keeps the mask that costs least.
+ *
+ * @since 0.3.0
  */
 final class QrPenalty {
     private static final int N1 = 3;

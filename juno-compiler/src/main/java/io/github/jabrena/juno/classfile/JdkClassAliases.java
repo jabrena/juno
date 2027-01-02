@@ -11,6 +11,8 @@ package io.github.jabrena.juno.classfile;
  * <p>Classes under {@value #BOARD_JAVAX_PREFIX} stand for {@code javax} ones in the same way, such as the board-side
  * {@code javax.net.ssl.SSLContext}. Only names under the board prefixes change; every other string is returned as it
  * was read.
+ *
+ * @since 0.1.0
  */
 final class JdkClassAliases {
     /** The package prefix, in internal form, of the board-side JDK classes. */

@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.net.BluetoothLe;
  * The board's {@link BluetoothLe}: the only instance, shared by {@code MCU.getBluetoothLe()}. Each
  * method is a BLE intrinsic the compiler lowers to the core's BLE central, so it has no Java body and cannot run, or be
  * mocked, on a desktop JVM. Mock {@link BluetoothLe} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeBluetoothLe implements BluetoothLe {
     /** The board's Bluetooth LE radio: the only instance. */

@@ -16,6 +16,8 @@ import java.util.stream.Stream;
  * lines and lines starting with {@code #} are skipped. A directory is read as all of its {@code .txt} files in name
  * order, then, when it holds a {@code templates.tpl}, every {@code .tsv} table expanded through those templates (see
  * {@link TemplateTables}).
+ *
+ * @since 0.1.0
  */
 public final class FactsReader {
     private static final String ARROW = "=>";

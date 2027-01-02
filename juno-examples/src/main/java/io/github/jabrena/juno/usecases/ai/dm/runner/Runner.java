@@ -36,6 +36,8 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
  * afternoon, the evening or the night, and follows the clock from run to run. Without secrets, without a connection,
  * or on any failure along the way, it stays at night. Every object is created here, once: the frame loop allocates
  * nothing.
+ *
+ * @since 0.3.0
  */
 @Board(LilygoTDisplayS3Board.class)
 public final class Runner {

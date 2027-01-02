@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
 /**
  * Counts the frames a view renders and, once a second, works out how many it managed in that second. Only primitives,
  * so counting allocates nothing.
+ *
+ * @since 0.3.0
  */
 final class FrameRate {
     private static final int WINDOW_MILLIS = 1000;

@@ -38,6 +38,8 @@ import java.util.Set;
  * <p>Caller blocks are renumbered to their rank in start order times {@link #SPACING}, which makes room for the
  * inlined blocks between a caller block and its continuation. Order is preserved, so a jump is a loop backedge (where the backend polls {@code yield}) exactly when
  * it was one before. A method inlined everywhere and referenced nowhere else is dropped.
+ *
+ * @since 0.1.0
  */
 public final class Inliner implements CompilerPass {
 

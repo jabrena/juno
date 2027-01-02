@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@link Wifi#status} once a second, so a connection attempt is observable over serial even while it
  * has not yet reached {@link Wifi#STATUS_CONNECTED} (unlike {@code MadridWeather}, which prints
  * nothing until connected).
+ *
+ * @since 0.1.0
  */
 public final class WifiStatus {
     private static final Wifi WIFI = MCU.getWifi();

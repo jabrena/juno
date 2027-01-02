@@ -12,6 +12,8 @@ import io.github.jabrena.juno.jdk.util.OptionalLong;
  * {@value io.github.jabrena.juno.jdk.net.http.HttpClient#RESPONSE_HEADERS_CAPACITY} bytes of headers, in the order the
  * server sent them; a header past that is not found. The buffer is the client's, refilled by every request, so read
  * the headers before the next one.
+ *
+ * @since 0.1.0
  */
 public final class HttpHeaders {
     private final byte[] block;

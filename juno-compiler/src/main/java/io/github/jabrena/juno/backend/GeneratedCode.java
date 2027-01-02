@@ -12,6 +12,7 @@ import java.util.Optional;
  *     same sketch
  * @param entryPointSymbol the assembly symbol of the program's {@code main}, which the sketch wrapper calls
  * @param coprocessor the image the board's other core runs, absent when the program is one image
+ * @since 0.1.0
  */
 public record GeneratedCode(String assembly, String runtimeShim, String entryPointSymbol, String fqbnOptions,
                             String mainLauncher, Optional<CoprocessorImage> coprocessor) {

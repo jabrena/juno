@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.pf;
 
-/** A channel of a Power Functions receiver, as set by its channel switch: {@code CHANNEL_1} to {@code CHANNEL_4}. */
+/**
+ * A channel of a Power Functions receiver, as set by its channel switch: {@code CHANNEL_1} to {@code CHANNEL_4}.
+ *
+ * @since 0.1.0
+ */
 public enum PFChannel {
     /** The receiver's channel switch set to 1. */
     CHANNEL_1(0),

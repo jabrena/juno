@@ -9,6 +9,8 @@ import io.github.jabrena.juno.usecases.ai.dm.runner.model.RunnerModel;
  * Draws the sky, the sun (the moon at night), the clouds, the desert floor and its pebbles from the model's {@link Backdrop}. A moving
  * cloud only repaints itself and clears the strip it left behind: with the sun where that strip crosses it, and never
  * over the robot, so the cloud passes behind both.
+ *
+ * @since 0.3.0
  */
 public final class Scenery {
     private static final int PEBBLE_Y = RunnerModel.GROUND_Y + 10;

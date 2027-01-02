@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * Sends or deletes a message and then refreshes the inbox, or only refreshes it, one HTTP request per frame, with a spinner that turns
  * between requests; then shows the inbox. Each request's time and the total from entering the view go to the serial
  * log. A failed send or delete stays here with the reason until Esc goes back to the view that asked for it.
+ *
+ * @since 0.1.0
  */
 public final class ProgressView implements KeyboardView {
     private static final int ESCAPE = 27;

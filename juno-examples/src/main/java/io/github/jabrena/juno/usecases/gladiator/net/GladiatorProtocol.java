@@ -17,6 +17,8 @@ import io.github.jabrena.juno.usecases.gladiator.arena.Javelins;
  *   <li>{@link #WORLD}, sent by the arena to each gladiator ten times a second: the round, both healths and the
  *       opponent, whose position is filled in only when the recipient's eyes see it.</li>
  * </ul>
+ *
+ * @since 0.1.0
  */
 public final class GladiatorProtocol {
     public static final int JOIN = 1;

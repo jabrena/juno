@@ -19,6 +19,8 @@ import java.util.stream.IntStream;
  * ordinary return value check, so it costs nothing in methods that never call a throwing method.
  *
  * <p>A decorator around the invoke lowering: it lowers the call, then splits the IR block after it if needed.
+ *
+ * @since 0.1.0
  */
 final class CallGuard implements InstructionLowering {
     private final MethodContext context;

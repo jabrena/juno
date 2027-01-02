@@ -22,6 +22,8 @@ import io.github.jabrena.juno.util.Delay;
  * sending — every {@link #DELIVERY_POLL_DELAY_SECONDS} seconds, up to {@link
  * #DELIVERY_POLL_ATTEMPTS} times — until it goes up. Every step is logged to Serial, including
  * whether delivery was actually confirmed or the poll gave up waiting.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class EmailHelloWorldLCD {

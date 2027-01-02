@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.net.http;
 
 import org.jspecify.annotations.Nullable;
 
-/** {@link JsonValue#asLong()}'s rule, as JEP 540's: a validated number is an integer when its value is integral. */
+/**
+ * {@link JsonValue#asLong()}'s rule, as JEP 540's: a validated number is an integer when its value is integral.
+ *
+ * @since 0.1.0
+ */
 final class JsonIntegers {
     private JsonIntegers() {
     }

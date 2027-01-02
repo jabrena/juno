@@ -16,6 +16,8 @@ import java.util.Map;
  * socket's timeout and then returns a packet of length 0 instead of throwing, so a poll that hears nothing allocates
  * nothing; a timeout of 0 polls once, and the JDK's unlimited wait is not supported. {@code InetAddress.equals} compares
  * the address octets with another {@code InetAddress} passed as its argument.
+ *
+ * @since 0.1.0
  */
 public final class DatagramMethods {
     public static final String INET_ADDRESS = "java/net/InetAddress";

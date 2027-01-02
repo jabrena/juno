@@ -7,6 +7,8 @@ import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
  * set/clear write per port the data pins span, and the strobe two more. The bit-to-port bookkeeping is the same on
  * every core: a {@link CoreRuntime} only supplies its port handle type, how an Arduino pin number resolves to a port
  * and bit mask, and the write that sets some bits of a port and clears others in one go.
+ *
+ * @since 0.1.0
  */
 public final class ParallelBusRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

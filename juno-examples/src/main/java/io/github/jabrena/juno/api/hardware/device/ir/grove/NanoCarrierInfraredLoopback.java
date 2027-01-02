@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>Point the two modules at each other a few centimetres apart. The clear Grove emitter is connected to the A0 socket and the
  * black Grove receiver is connected to the I2C socket's SCL/A5 signal. The probe reports intact bytes, timeouts, framing errors and
  * other mismatches so receiver-side failures can be distinguished from power, alignment or wiring problems.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierInfraredLoopback {

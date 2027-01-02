@@ -10,7 +10,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Lists the Wi-Fi networks the Chain Captain hears and shows any one of them in detail. */
+/**
+ * Lists the Wi-Fi networks the Chain Captain hears and shows any one of them in detail.
+ *
+ * @since 0.3.0
+ */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainWifiScan {
     private static final int TEXT_SIZE = 2;

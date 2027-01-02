@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.ai.dm.runner.model;
 /**
  * The part of the day the scenery is painted for. Night is also what the game shows when the local time is unknown:
  * no secrets, no connection, or a failed lookup.
+ *
+ * @since 0.3.0
  */
 public final class DayPeriod {
     public static final int MORNING = 0;

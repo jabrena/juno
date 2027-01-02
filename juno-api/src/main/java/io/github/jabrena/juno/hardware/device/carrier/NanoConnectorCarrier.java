@@ -61,6 +61,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @see <a href="https://docs.arduino.cc/resources/datasheets/ASX00061-datasheet.pdf">Nano Connector Carrier datasheet</a>
  * @see <a href="https://docs.arduino.cc/tutorials/nano-connector-carrier/getting-started-nano-connector-carrier/">Getting started with the Nano Connector Carrier</a>
+ * @since 0.1.0
  */
 public final class NanoConnectorCarrier {
     private final int sdChipSelect;

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.jdk.net;
 /**
  * The character helpers {@link URI} reads and copies its text with. The board's {@code String} has only
  * {@code length()} and {@code charAt(int)}, so each one works character by character.
+ *
+ * @since 0.1.0
  */
 final class UriText {
     /** A component, or an index, that is not there. */

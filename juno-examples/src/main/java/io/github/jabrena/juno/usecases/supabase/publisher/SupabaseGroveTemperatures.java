@@ -34,6 +34,8 @@ import java.time.LocalDateTime;
  *
  * <p>The row is written into a buffer allocated once at startup and sent with the JDK's {@code java.net.http} client,
  * which the UNO R4 WiFi is the smallest board to run.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class SupabaseGroveTemperatures {

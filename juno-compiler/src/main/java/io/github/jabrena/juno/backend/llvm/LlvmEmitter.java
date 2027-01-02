@@ -23,6 +23,8 @@ import java.util.Set;
  * slot holding its bit pattern; a {@code long} is two {@code int} halves in the IR, so it has two word slots, except at
  * a call, field or array boundary, where it is one {@code i64} value. Arithmetic bitcasts the words to {@code float}
  * and {@code double} and joins the halves to an {@code i64} only for the operation itself.
+ *
+ * @since 0.3.0
  */
 final class LlvmEmitter {
     private final Architecture architecture;

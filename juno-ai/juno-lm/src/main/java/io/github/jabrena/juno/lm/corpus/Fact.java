@@ -8,6 +8,7 @@ import java.util.List;
  *
  * @param questions the phrasings, at least one
  * @param answers the acceptable answers, at least one
+ * @since 0.1.0
  */
 public record Fact(List<String> questions, List<String> answers) {
 

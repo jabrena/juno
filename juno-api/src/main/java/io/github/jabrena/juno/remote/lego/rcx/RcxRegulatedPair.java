@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@link #right()} handles are views over it. Positions are sensor steps (16 per sensor revolution) converted to
  * encoder-shaft degrees using {@code sensorStepsPerMotorRevolution}; a movement smaller than one step cannot be
  * represented and is rejected. Create the pair once at startup and reuse it.
+ *
+ * @since 0.1.0
  */
 public final class RcxRegulatedPair implements RegulatedPair {
     /** Configuration flag: invert the left motor's direction. */

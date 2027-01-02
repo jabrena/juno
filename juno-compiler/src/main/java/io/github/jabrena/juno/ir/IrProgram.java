@@ -10,6 +10,8 @@ import java.util.Optional;
  * {@code throwableClasses} lists every exception class the program allocates; a class's index is the
  * id stored in each of its objects' headers (see {@code ThrowableTypes}). {@code objectTypeIds} assigns
  * deterministic non-zero ids only to concrete classes participating in polymorphic dispatch.
+ *
+ * @since 0.1.0
  */
 public record IrProgram(MethodRef entryPoint, List<IrMethod> methods, Optional<Integer> watchdogTimeoutMillis,
                         List<String> throwableClasses, Map<String, Integer> objectTypeIds,

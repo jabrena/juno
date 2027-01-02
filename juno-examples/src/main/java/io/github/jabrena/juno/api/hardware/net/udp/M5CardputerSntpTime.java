@@ -21,6 +21,8 @@ import java.util.Properties;
  * server can be set on the card with {@code sntp.host} and {@code sntp.port}, as in {@link SntpTimeSD}.
  *
  * <p>A time of {@code LocalDateTime.MIN} means the clock is not set yet, and the program says so instead of printing it.
+ *
+ * @since 0.1.0
  */
 @Board({M5StackCardputerBoard.class})
 public final class M5CardputerSntpTime {

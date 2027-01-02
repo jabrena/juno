@@ -6,7 +6,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/** javac's constant array initializer, as {@link ConstantTables} recognizes it in a {@code <clinit>}. */
+/**
+ * javac's constant array initializer, as {@link ConstantTables} recognizes it in a {@code <clinit>}.
+ *
+ * @since 0.1.0
+ */
 final class TableBytecode {
     private static final int PUTSTATIC = 179;
     private static final int DUP = 89;

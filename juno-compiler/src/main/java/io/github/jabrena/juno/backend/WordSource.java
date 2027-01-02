@@ -5,7 +5,11 @@ import io.github.jabrena.juno.ir.Value;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One argument word of a call: Juno's calling convention passes every argument as 32-bit words, in order. */
+/**
+ * One argument word of a call: Juno's calling convention passes every argument as 32-bit words, in order.
+ *
+ * @since 0.1.0
+ */
 public sealed interface WordSource {
     /**
      * Every 32-bit word an argument list passes, in order: a {@code long}/{@code double} contributes its low then

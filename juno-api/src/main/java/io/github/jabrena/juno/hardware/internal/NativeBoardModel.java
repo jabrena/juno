@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.BoardModel;
  * intrinsic the compiler folds to the target's constant, so this body never runs there; on a desktop JVM it hands out
  * whatever {@link #setBoardModel} last set, which is how a whole-program emulator in a test says which board it is
  * pretending to be.
+ *
+ * @since 0.1.0
  */
 public final class NativeBoardModel {
 

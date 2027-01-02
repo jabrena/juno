@@ -9,6 +9,8 @@ import io.github.jabrena.juno.robotics.EncoderMotor;
  * <p>The hub reports the position once the first read asks for it, and again after each reconnect.
  * {@link #getTachoCount} counts from zero at {@link #resetTachoCount}, which keeps the hub's own count and only
  * remembers an offset, since the hub has no reset command.
+ *
+ * @since 0.1.0
  */
 public final class PoweredUpMotor implements EncoderMotor {
     private static final int MAX_POWER = 100;

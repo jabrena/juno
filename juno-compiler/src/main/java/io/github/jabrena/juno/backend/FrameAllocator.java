@@ -19,6 +19,8 @@ import java.util.Set;
  * Lays out one method's frame: a stack word for every local slot some instruction loads or stores, and a slot for
  * every value that is not a rematerialized constant, shared between block-local values whose live intervals do not
  * overlap (see {@link FrameLayout}).
+ *
+ * @since 0.1.0
  */
 final class FrameAllocator {
     private final IrMethod method;

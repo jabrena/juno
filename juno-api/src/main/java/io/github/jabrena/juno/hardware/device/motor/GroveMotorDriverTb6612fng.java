@@ -17,6 +17,8 @@ import io.github.jabrena.juno.robotics.DCMotor;
  * <p>The constructor checks that the driver acknowledges on the bus, then takes it out of standby. Each later command
  * is sent once, without a check, as with the other I2C devices, so a driver unplugged after startup stops the motors
  * silently.
+ *
+ * @since 0.1.0
  */
 public final class GroveMotorDriverTb6612fng {
     /** The driver's default 7-bit I2C address. */

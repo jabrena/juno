@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
 /**
  * The scene's icons, extracted on the board by {@link IconExtractor}: per icon its center in scene pixels and its grid
  * cells packed one bit each. A search unpacks one icon at a time into a feature buffer the caller owns.
+ *
+ * @since 0.3.0
  */
 public final class IconCatalog {
     private static final int HEADER_BYTES = 11;

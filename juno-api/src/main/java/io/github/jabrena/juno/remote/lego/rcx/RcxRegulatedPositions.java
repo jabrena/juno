@@ -6,6 +6,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * past a wrap. Each side also has a zero, which a reset moves without touching the brick's own reference.
  *
  * <p>Sides are indexed {@link RcxRegulatedPair#LEFT} and {@link RcxRegulatedPair#RIGHT}. The arrays are allocated once.
+ *
+ * @since 0.1.0
  */
 final class RcxRegulatedPositions {
     private static final int MAX_WORD = 0xFFFF;

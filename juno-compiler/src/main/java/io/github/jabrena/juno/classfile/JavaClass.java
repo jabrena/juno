@@ -23,6 +23,8 @@ import java.util.Optional;
  * <p>A record class (superclass {@code java/lang/Record}) declares no instance fields beyond its
  * components (JLS 8.10), so every non-static field, in declaration order, is a record component; see
  * {@link #recordComponents()}.
+ *
+ * @since 0.1.0
  */
 public record JavaClass(String name, int accessFlags, @Nullable String superClassName, List<String> interfaces,
                          ConstantPool constantPool,

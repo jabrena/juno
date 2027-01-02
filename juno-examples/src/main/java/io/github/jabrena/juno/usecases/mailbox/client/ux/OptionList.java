@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.mailbox.client.ux;
 
 import io.github.jabrena.juno.hardware.display.Display;
 
-/** A keyboard-navigated option list with paging indicators and a marquee for the selected label. */
+/**
+ * A keyboard-navigated option list with paging indicators and a marquee for the selected label.
+ *
+ * @since 0.1.0
+ */
 public final class OptionList {
     private static final int DISPLAY_WIDTH = 240;
     private static final int CONTENT_HEIGHT = 107;

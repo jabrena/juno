@@ -7,7 +7,11 @@ import io.github.jabrena.juno.usecases.lichess.tv.TvModel;
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** The Lichess picker: daily puzzle, another public puzzle, or a live TV game. */
+/**
+ * The Lichess picker: daily puzzle, another public puzzle, or a live TV game.
+ *
+ * @since 0.1.0
+ */
 public final class ChallengeMenuView implements View {
 
     private final TftTouchShield tft;

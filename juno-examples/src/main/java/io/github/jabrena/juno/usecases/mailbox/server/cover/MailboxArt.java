@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.mailbox.server.cover;
 
 import io.github.jabrena.juno.hardware.device.tft.Mhs35TftDisplay;
 
-/** The cover's picture: a flat blue mailbox on two pale circles, with a letter dropping into its slot. */
+/**
+ * The cover's picture: a flat blue mailbox on two pale circles, with a letter dropping into its slot.
+ *
+ * @since 0.1.0
+ */
 public final class MailboxArt {
     private static final int LIGHT_BLUE = 0x4CBE;
     private static final int DARK_BLUE = 0x1AD7;

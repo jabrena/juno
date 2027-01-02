@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.net.http;
  * Named HTTP status codes, for {@code HttpExchange.sendResponseHeaders} and {@code HttpResponse.statusCode()}, which
  * stay a plain {@code int} — these are ordinary compile-time-constant {@code int} fields, not a new
  * intrinsic or type, exactly like {@link io.github.jabrena.juno.hardware.gpio.Gpio#getOutput()}.
+ *
+ * @since 0.1.0
  */
 public final class HttpStatus {
     public static final int OK = 200;

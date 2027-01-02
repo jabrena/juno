@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Each {@code get} returns a new value, one 20-byte arena object that the collector reclaims; keep a value in a local
  * variable rather than repeating a step. A value reads the document where it is, so a {@code byte[]} buffer must not
  * be reused for another document while its values are still read.
+ *
+ * @since 0.1.0
  */
 public final class JsonValue {
     private final byte @Nullable [] buffer;

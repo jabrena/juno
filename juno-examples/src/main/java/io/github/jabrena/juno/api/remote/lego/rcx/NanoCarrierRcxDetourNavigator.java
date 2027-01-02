@@ -46,6 +46,8 @@ import static io.github.jabrena.juno.api.remote.lego.rcx.NanoCarrierRcxRegulated
  * exchange with the brick. Receive them with {@code ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.syslog=5514}.
  *
  * <p>Build and upload it with {@code -Djuno.Xmx=16k}, as the gyro drive example.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxDetourNavigator implements NavigationListener {

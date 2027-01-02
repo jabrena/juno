@@ -11,7 +11,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** Validates reachable invokedynamic sites and registers their generated-method dependencies. */
+/**
+ * Validates reachable invokedynamic sites and registers their generated-method dependencies.
+ *
+ * @since 0.1.0
+ */
 final class InvokeDynamicSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
 

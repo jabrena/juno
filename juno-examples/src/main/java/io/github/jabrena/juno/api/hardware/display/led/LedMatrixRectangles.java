@@ -9,6 +9,8 @@ import io.github.jabrena.juno.util.Delay;
 
 /**
  * Cycles a filled square, an outlined square, a filled rectangle, and an outlined rectangle on the built-in LED matrix.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixRectangles {

@@ -6,7 +6,11 @@ import io.github.jabrena.juno.usecases.gladiator.view.View;
 import io.github.jabrena.juno.usecases.gladiator.view.ViewList;
 import io.github.jabrena.juno.util.Delay;
 
-/** Selects a local duel or the original multi-board network game. */
+/**
+ * Selects a local duel or the original multi-board network game.
+ *
+ * @since 0.1.0
+ */
 public final class ModeMenu {
     public static final int SOLO = 0;
     public static final int MULTIPLAYER = 1;

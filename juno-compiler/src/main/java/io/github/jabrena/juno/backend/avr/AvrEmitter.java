@@ -24,6 +24,8 @@ import java.util.TreeSet;
  * <p>Calls into the runtime shim pass their argument words through the global {@code juno_avr_args} array instead of
  * registers (see {@link AvrShimThunks}): the generated code stores AAPCS-ordered words there and calls
  * {@code juno_avr_thunk_<function>}, a C++ thunk that reads them back with the function's real parameter types.
+ *
+ * @since 0.1.0
  */
 final class AvrEmitter {
     private final AvrShimThunks avrShimThunks = new AvrShimThunks();

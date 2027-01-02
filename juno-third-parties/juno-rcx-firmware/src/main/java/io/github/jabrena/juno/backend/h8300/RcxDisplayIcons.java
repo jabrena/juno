@@ -9,6 +9,8 @@ import io.github.jabrena.juno.backend.h8300.RcxRom.Argument;
  * {@link RcxSensorCommands}), the battery-low warning below about 6.5 V, and the minifigure, which stands, and walks
  * while any motor runs, and the IR cones after each valid message: the short-range cone, then both, then none, a
  * tick (0.3 s) each. While text shows ({@link RcxDisplayText}), only the cones are lit. {@link #UPDATE} recomputes and redraws them all.
+ *
+ * @since 0.1.0
  */
 final class RcxDisplayIcons {
     /** Command 0xB2: icon 0x06-0x20, then 1 to light it or 0 to leave it to the brick's own state. */

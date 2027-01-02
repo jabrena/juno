@@ -4,6 +4,8 @@ package io.github.jabrena.juno.robotics;
  * A source of the robot's direction in Cartesian degrees, which grow counter-clockwise, as a drive's positive turn
  * does. A gyroscope, a compass or any other sensor can provide it, so a drive that holds a heading does not depend on
  * which.
+ *
+ * @since 0.1.0
  */
 public interface DirectionFinder {
     /**

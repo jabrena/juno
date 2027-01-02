@@ -36,7 +36,11 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LSTORE;
 import static io.github.jabrena.juno.bytecode.Opcodes.LSTORE_0;
 import static io.github.jabrena.juno.bytecode.Opcodes.LSTORE_3;
 
-/** Local-variable loads and stores ({@code *load*}, {@code *store*}) and {@code iinc}. */
+/**
+ * Local-variable loads and stores ({@code *load*}, {@code *store*}) and {@code iinc}.
+ *
+ * @since 0.1.0
+ */
 final class LocalVariableLowering implements OpcodeGroup {
     private final MethodContext context;
 

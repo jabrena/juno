@@ -10,7 +10,11 @@ import io.github.jabrena.juno.usecases.gladiator.view.ViewList;
 import io.github.jabrena.juno.util.Delay;
 import io.github.jabrena.juno.util.Random;
 
-/** The laurel title and rotating wireframe class gallery shown before the game connects. */
+/**
+ * The laurel title and rotating wireframe class gallery shown before the game connects.
+ *
+ * @since 0.1.0
+ */
 public final class Opening {
     private static final Clock CLOCK = MCU.getClock();
 

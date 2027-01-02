@@ -18,6 +18,8 @@ import java.util.Set;
  * registers (never VFP registers), so every nontrivial operation (arithmetic, comparison, conversion)
  * is a call to a small {@code extern "C"} runtime-shim function (see {@link ShimLibraries}) rather
  * than hand-rolled soft-float assembly; only constants, sign flips and plain word moves stay inline.
+ *
+ * @since 0.1.0
  */
 final class WideArithmeticLowering {
     private final AsmEmitter asm;

@@ -8,6 +8,8 @@ import java.util.List;
 /**
  * A call's arguments in declaration order, as popped from the operand stack. A string parameter an intrinsic needs
  * as compile-time text arrives as its {@link Literal} rather than as a runtime value.
+ *
+ * @since 0.1.0
  */
 record CallArguments(List<Argument> arguments) {
     CallArguments {

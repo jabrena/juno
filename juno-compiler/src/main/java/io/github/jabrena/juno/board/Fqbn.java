@@ -8,6 +8,7 @@ import java.util.Arrays;
  * so options are always added through {@link #withOptions}.
  *
  * @param value the FQBN as arduino-cli takes it
+ * @since 0.3.0
  */
 public record Fqbn(String value) {
 

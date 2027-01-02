@@ -9,6 +9,8 @@ import io.github.jabrena.juno.backend.h8300.RcxRom.Argument;
  * that {@code read_sensor} converts by its mode, read when a poll asks for it and whenever the ROM's A/D handler flags
  * fresh readings, so rotation and edge counts keep up.
  * Setting a type picks LEGO's default mode for it and powers light and rotation sensors.
+ *
+ * @since 0.1.0
  */
 final class RcxSensorCommands {
     static final String SET_TYPE = "set_input_type";

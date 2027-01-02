@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * The checked configuration of a regulated pair: its session, its configuration flags, and the link that must be able to
  * hear the brick. A pair with no maximum motor power is rejected, since it would never move. Checked before the pair takes
  * the link, so a rejected configuration leaves the link free.
+ *
+ * @since 0.1.0
  */
 final class RcxRegulatedConfiguration {
     private static final int MAX_SESSION = 255;

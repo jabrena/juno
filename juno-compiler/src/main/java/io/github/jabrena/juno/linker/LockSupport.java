@@ -5,7 +5,11 @@ import io.github.jabrena.juno.classfile.JavaMethod;
 import io.github.jabrena.juno.classfile.MethodRef;
 import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 
-/** The concrete, deliberately small {@code ReentrantLock} subset lowered by Juno. */
+/**
+ * The concrete, deliberately small {@code ReentrantLock} subset lowered by Juno.
+ *
+ * @since 0.1.0
+ */
 public final class LockSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
 

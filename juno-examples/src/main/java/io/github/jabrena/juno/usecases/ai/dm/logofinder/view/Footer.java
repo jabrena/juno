@@ -4,6 +4,8 @@ import io.github.jabrena.juno.hardware.display.Display;
 
 /**
  * The status line at the bottom of the panel, shared by both screens.
+ *
+ * @since 0.3.0
  */
 public final class Footer {
     private static final int HEIGHT = 12;

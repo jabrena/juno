@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
  * @param classPath the closed-world classpath
  * @param board the target board, required when the entry point has no {@code @Board} annotation and otherwise
  *     required only when that annotation declares more than one board
+ * @since 0.1.0
  */
 record ProgramSelection(String mainClass, List<Path> classPath, Optional<String> board) {
     ProgramSelection {

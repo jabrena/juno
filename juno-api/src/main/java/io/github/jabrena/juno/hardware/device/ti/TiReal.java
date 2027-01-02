@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.device.ti;
  * Writes TI reals: 9 bytes, a sign byte (0x80 negative), the decimal exponent biased by 0x80, and fourteen BCD digits
  * of mantissa, the first one non-zero (zero is all-zero digits with exponent 0x80). Allocation-free: it reuses its
  * digit scratch buffer. Fourteen digits hold a {@code YYYYMMDDHHMMSS} time stamp exactly.
+ *
+ * @since 0.1.0
  */
 final class TiReal {
     static final int BYTES = 9;

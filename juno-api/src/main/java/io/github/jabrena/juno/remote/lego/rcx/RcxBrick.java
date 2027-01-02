@@ -9,6 +9,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * <p>Each call is a request and a reply, which takes 100 ms or more; they return {@code -1} when the
  * brick does not answer (out of range, off, or the IR LED not pointing at it). The opcode and argument encodings have
  * not been verified on a brick.
+ *
+ * @since 0.1.0
  */
 public final class RcxBrick {
     private final RcxLink link;

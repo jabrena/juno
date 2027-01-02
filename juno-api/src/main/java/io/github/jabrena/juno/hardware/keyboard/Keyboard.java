@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.keyboard;
  * A keyboard polled by the board program. Call {@link #update()} in the main loop, then inspect the current keys when
  * {@link #isChanged()} reports a transition. Key values are Unicode/ASCII character codes plus the control constants
  * declared here.
+ *
+ * @since 0.1.0
  */
 public interface Keyboard {
     int NONE = 0;

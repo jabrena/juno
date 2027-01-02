@@ -13,6 +13,8 @@ import javax.net.ssl.TrustManagerFactory;
 /**
  * Loads the mailbox CA certificate from the Cardputer's SD card into an {@link SSLContext} that trusts only it, the
  * JDK way: a {@link KeyStore} holding the certificate, through a {@link TrustManagerFactory}.
+ *
+ * @since 0.1.0
  */
 public final class MailboxTrustedCertificate {
     static final String FILE = "mailbox-ca.crt";

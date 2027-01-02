@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
  * <p>{@link #draw} paints one marker on a {@link TftTouchShield} with a one-cell white quiet zone around it, the
  * margin ArUco detectors need. Painting uses only {@code fillRect} calls and integer arithmetic, so it allocates
  * nothing.
+ *
+ * @since 0.1.0
  */
 public final class ArucoMarker {
     /** Number of markers in the dictionary; valid ids are {@code 0} to {@code MARKERS - 1}. */

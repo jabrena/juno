@@ -39,6 +39,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  *
  * <p>As an {@link Encoder} it unwraps the angle into a count of degrees across turns. It works out each step from the
  * previous reading, so it must be polled at least twice per half turn of the magnet.
+ *
+ * @since 0.3.0
  */
 public final class GroveAs5600 implements SampleProvider, Encoder {
     /** The AS5600's fixed I2C address. */

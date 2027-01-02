@@ -19,6 +19,8 @@ import io.github.jabrena.juno.util.Delay;
  * boards with Juno's explicit external-memory support: the Nano ESP32, AI Thinker ESP32-CAM, Lilygo T-Display-S3,
  * M5Stack Chain Captain, M5Stack CoreP4X and Portenta H7. Each second it reports the payload and {@code BoardMemory}'s
  * external-memory figures: the free bytes while the payload was held and after it was released.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, LilygoTDisplayS3Board.class, ArduinoPortentaH7Board.class,
         M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

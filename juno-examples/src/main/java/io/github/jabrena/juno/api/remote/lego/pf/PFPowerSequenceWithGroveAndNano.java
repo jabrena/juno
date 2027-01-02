@@ -24,6 +24,8 @@ import io.github.jabrena.juno.util.Delay;
  * digit is printed as it starts.
  *
  * <p>The power maps onto the protocol's seven speed steps, so neighbouring digits can run at the same speed.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public class PFPowerSequenceWithGroveAndNano {

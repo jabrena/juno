@@ -4,6 +4,8 @@
  * {@link io.github.jabrena.juno.hardware.net.udp.Syslog} sends RFC 5424 frames on the program's own socket, received by
  * {@code juno:monitor -Djuno.syslog=<port>}. Programs use the JDK's socket classes directly; their subset is described in
  * {@code io.github.jabrena.juno.intrinsic.DatagramMethods}.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.net.udp;

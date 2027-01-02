@@ -2,7 +2,11 @@ package io.github.jabrena.juno;
 
 import java.util.List;
 
-/** The {@code juno} command line: {@code compile} and {@code inspect} (see {@link CliCommand}). */
+/**
+ * The {@code juno} command line: {@code compile} and {@code inspect} (see {@link CliCommand}).
+ *
+ * @since 0.1.0
+ */
 public final class Main {
     private Main() {
     }

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.util.qr;
 /**
  * The four QR error-correction levels, from the most data per symbol to the most damage tolerated. A higher level
  * makes the same payload need a larger symbol.
+ *
+ * @since 0.3.0
  */
 public enum QrErrorCorrection {
     /** Recovers about 7% of the codewords; the most data per symbol. */

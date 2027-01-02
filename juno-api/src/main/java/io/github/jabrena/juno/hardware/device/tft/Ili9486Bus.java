@@ -19,6 +19,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@link Spi#write}, which a board may feed to its SPI peripheral faster than the core's transfer: a command word in
  * one block, a window's four parameter words in another, and pixels from a buffer that goes out when it fills and
  * when the stream ends. A drawing window and its memory write share one chip-select session.
+ *
+ * @since 0.1.0
  */
 final class Ili9486Bus {
     static final int NATIVE_WIDTH = 320;

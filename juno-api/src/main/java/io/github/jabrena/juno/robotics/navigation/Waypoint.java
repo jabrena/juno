@@ -5,6 +5,8 @@ package io.github.jabrena.juno.robotics.navigation;
  * face there, as leJOS's {@code Waypoint}. Unlike leJOS's, the position tolerance is enforced: the navigator drives
  * another leg while the robot ends a leg further than {@link #maxPositionErrorMillimetres()} from the point. Create the
  * path's waypoints once at startup.
+ *
+ * @since 0.1.0
  */
 public final class Waypoint {
     /** The tolerance that leaves it to the navigator's default. */

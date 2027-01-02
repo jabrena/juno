@@ -25,6 +25,8 @@ import java.util.Properties;
  *
  * <p>Unlike the LCD Keypad Shield, this shield shares no pins with its SD socket, so no rewiring
  * is needed.
+ *
+ * @since 0.1.0
  */
 public final class WifiStatusSDTFT {
     private static final Wifi WIFI = MCU.getWifi();

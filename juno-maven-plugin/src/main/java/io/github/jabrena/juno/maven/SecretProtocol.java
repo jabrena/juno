@@ -3,6 +3,8 @@ package io.github.jabrena.juno.maven;
 /**
  * The request lines exchanged by {@code juno:secret} and the board-side provisioning program. Secret names deliberately
  * do not live in the Maven plugin: the board stores each name next to its value, so any valid name can be written.
+ *
+ * @since 0.1.0
  */
 final class SecretProtocol {
     /** The bytes one stored secret takes on the board: a length byte, the name, then the value. */

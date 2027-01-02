@@ -11,6 +11,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  *
  * <p>The heading is zero at the yaw of the last {@link #reset}, so call it once the hub has reported, or the heading starts
  * at the hub's absolute yaw. The scale (one raw count is one degree per second) is unverified.
+ *
+ * @since 0.1.0
  */
 public final class PoweredUpGyroscope implements Gyroscope, SampleProvider {
     private static final int YAW = 0;

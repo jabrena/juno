@@ -15,7 +15,11 @@ import java.net.InetSocketAddress;
 import java.util.Properties;
 import javax.net.ssl.SSLContext;
 
-/** Performs blocking SD and TLS bootstrap away from the TFT task, then starts the HTTPS server. */
+/**
+ * Performs blocking SD and TLS bootstrap away from the TFT task, then starts the HTTPS server.
+ *
+ * @since 0.1.0
+ */
 public final class MailboxStartupTask implements Runnable {
     private static final String APPLICATION_PROPERTIES = "application.properties";
     private static final int HTTPS_PORT = 443;

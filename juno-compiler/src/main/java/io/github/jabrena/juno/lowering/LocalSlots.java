@@ -24,6 +24,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.NEWARRAY;
  * whole method ("effectively final") can only ever hold that one value, since Java requires definite assignment
  * before any read; so when that value is an array created with a compile-time-constant size, or a string literal,
  * every load of the local carries that fact without a merge-aware dataflow pass.
+ *
+ * @since 0.1.0
  */
 final class LocalSlots {
     private final Set<Integer> singleAssignment;

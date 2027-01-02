@@ -10,7 +10,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxRemoteControlButton;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcxControl;
 import io.github.jabrena.juno.util.Delay;
 
-/** Prints a message when the UNO R4 receives a button signal from a LEGO Mindstorms 9738 RCX remote. */
+/**
+ * Prints a message when the UNO R4 receives a button signal from a LEGO Mindstorms 9738 RCX remote.
+ *
+ * @since 0.1.0
+ */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class RcxRemoteControlReceiver {
     private static final int RECEIVE_PIN = 2;

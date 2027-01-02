@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.jdk.util;
 
-/** The board-side {@code java.util.Arrays} subset required by Phase 1 primitive collections. */
+/**
+ * The board-side {@code java.util.Arrays} subset required by Phase 1 primitive collections.
+ *
+ * @since 0.3.0
+ */
 public final class Arrays {
     private Arrays() {
     }

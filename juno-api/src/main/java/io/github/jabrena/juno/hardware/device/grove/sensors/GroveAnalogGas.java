@@ -8,6 +8,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  * Reads the analog {@code SIG} output of a Grove gas sensor connected to an analog Grove socket.
  * The ADC value is useful for observing changes, but is not a gas concentration: interpreting it
  * requires the particular sensor's warm-up and calibration procedure. This class allocates nothing.
+ *
+ * @since 0.1.0
  */
 public final class GroveAnalogGas {
     private final Gpio gpio;

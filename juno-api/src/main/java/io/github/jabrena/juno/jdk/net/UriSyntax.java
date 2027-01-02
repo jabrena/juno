@@ -5,7 +5,11 @@ import static io.github.jabrena.juno.jdk.net.UriText.hexValue;
 import static io.github.jabrena.juno.jdk.net.UriText.isAlpha;
 import static io.github.jabrena.juno.jdk.net.UriText.isDigit;
 
-/** Finds where {@link URI}'s components start and end, and rejects a text that is not a URI. */
+/**
+ * Finds where {@link URI}'s components start and end, and rejects a text that is not a URI.
+ *
+ * @since 0.1.0
+ */
 final class UriSyntax {
     private static final int MAX_PORT = 65_535;
 

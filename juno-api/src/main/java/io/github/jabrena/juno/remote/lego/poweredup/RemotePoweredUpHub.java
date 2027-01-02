@@ -24,6 +24,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  *
  * <p>On the UNO R4 WiFi, BLE is provided by the ESP32-S3 radio module, which cannot run BLE and {@code Wifi} at the
  * same time.
+ *
+ * @since 0.1.0
  */
 public final class RemotePoweredUpHub {
     /** The external ports A to D, indexed by their {@link PoweredUpPort#value()}: the motors {@link #getMotor} returns. */

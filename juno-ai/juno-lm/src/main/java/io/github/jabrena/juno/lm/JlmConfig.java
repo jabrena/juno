@@ -9,6 +9,7 @@ package io.github.jabrena.juno.lm;
  * @param hidden feed-forward width HID
  * @param context positions the model attends over; the position table has this many rows
  * @param vocabulary the tokens, whose alphabet the header lists
+ * @since 0.1.0
  */
 public record JlmConfig(int width, int layers, int heads, int hidden, int context, JlmVocabulary vocabulary) {
     /** The context the trainer uses. */

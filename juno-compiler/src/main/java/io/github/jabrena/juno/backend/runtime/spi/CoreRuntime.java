@@ -15,6 +15,8 @@ import java.util.Optional;
  * <p>The implementations live in {@code backend.runtime.core}, one per {@link ArduinoCore}, and are obtained through
  * {@code CoreRuntimes.of}. This interface depends on nothing else in the backend, so the shim and the code generators
  * can both use it without depending on each other or on a specific core.
+ *
+ * @since 0.1.0
  */
 public interface CoreRuntime {
 

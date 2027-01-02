@@ -18,6 +18,8 @@ import java.util.Optional;
  * instruction, a {@code volatile} access stands between two compiler-only fences, which emit no instruction: LLVM's
  * own {@code volatile} orders an access with other volatile ones only, so it would drop an ordinary store ahead of a
  * {@code volatile} one, or reuse a value loaded before a {@code volatile} load.
+ *
+ * @since 0.3.0
  */
 final class LlvmCarrierAccess {
     private static final String COMPILER_FENCE = "  fence syncscope(\"singlethread\") seq_cst\n";

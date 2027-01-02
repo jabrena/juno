@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** A lamp connected to one of an RCX brick's motor outputs for tone activity indication. */
+/**
+ * A lamp connected to one of an RCX brick's motor outputs for tone activity indication.
+ *
+ * @since 0.1.0
+ */
 public final class RcxLight {
     /** Motor output A. */
     public static final int PORT_A = 0;

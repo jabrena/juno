@@ -7,6 +7,8 @@
  * <a href="https://www.seeedstudio.com/Grove-Temperature-Humidity-Sensor-DHT11.html">Grove
  * Temperature &amp; Humidity Sensor (DHT11)</a>, and the UART NMEA output of Seeed's
  * <a href="https://wiki.seeedstudio.com/Grove-GPS-Air530/">Grove GPS Air530</a>.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.device.grove.sensors;

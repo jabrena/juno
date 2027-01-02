@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.i2c.I2c;
 /**
  * The board's {@link I2c}: each method is an I2C intrinsic the compiler lowers to the core-bundled {@code Wire}
  * library, so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link I2c} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeI2c implements I2c {
     /** The board's primary I2C bus: the only instance. */

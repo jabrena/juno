@@ -9,6 +9,8 @@ package io.github.jabrena.juno.hardware.device.servo;
  * Servo} library's own range. A servo whose physical travel exceeds 180 degrees (e.g. a 270
  * degree servo) can only be commanded across its first 180 degrees through this API; the
  * remaining travel is unreachable with {@code write}.
+ *
+ * @since 0.1.0
  */
 public final class Servo {
     private Servo() {

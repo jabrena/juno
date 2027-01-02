@@ -42,6 +42,8 @@ import io.github.jabrena.juno.util.mvc.ButtonViewRouter;
  *   -Djuno.dm.model=src/main/resources/ai/dm/logofinder/LOGO.JDM1 -Djuno.Xmx=192k -Djuno.backend=llvm -Djuno.llvm.home=<esp-clang>
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=lilygo-t-display-s3 -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board(LilygoTDisplayS3Board.class)
 public final class LogoFinder {

@@ -19,6 +19,8 @@ import java.net.InetSocketAddress;
  * {@link HttpServerBenchmark}, {@code /large} writes a 4 KiB body in one call, and 32 extra contexts
  * ({@code /route/00} to {@code /route/31}) make route dispatch scan a realistic table. Every buffer is allocated once
  * at startup.
+ *
+ * @since 0.3.0
  */
 public final class HttpServerLoadBenchmark {
     private static final Wifi WIFI = MCU.getWifi();

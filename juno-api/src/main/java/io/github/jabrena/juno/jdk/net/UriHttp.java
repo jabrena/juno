@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.jdk.net;
 
-/** Board-only HTTP view of a URI; kept outside the JDK-shaped {@link URI} API. */
+/**
+ * Board-only HTTP view of a URI; kept outside the JDK-shaped {@link URI} API.
+ *
+ * @since 0.3.0
+ */
 public final class UriHttp {
     private UriHttp() {}
 

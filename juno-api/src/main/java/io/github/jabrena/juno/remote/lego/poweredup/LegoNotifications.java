@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.net.BluetoothLe;
  * Reads the hub's notifications off the radio and decodes each one into the state it belongs to: a port value into
  * {@link LegoSensors}, a property update into {@link LegoProperties}, a virtual port announcement into
  * {@link LegoVirtualPorts}, and a device type on a port into this class's own table. The read buffer is allocated once.
+ *
+ * @since 0.1.0
  */
 final class LegoNotifications {
     private static final int EXTERNAL_PORTS = 4;

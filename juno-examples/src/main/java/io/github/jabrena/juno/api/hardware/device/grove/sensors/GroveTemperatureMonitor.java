@@ -10,7 +10,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Prints the temperature and raw ADC value of a Grove Temperature Sensor v1.2 on the Grove Base Shield's A0 socket. */
+/**
+ * Prints the temperature and raw ADC value of a Grove Temperature Sensor v1.2 on the Grove Base Shield's A0 socket.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class})
 public final class GroveTemperatureMonitor {
 

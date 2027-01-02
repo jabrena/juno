@@ -25,6 +25,8 @@ import java.net.InetAddress;
  * {@code 255.255.255.255}, which reaches every monitor on the local network without configuring one. A message longer
  * than the buffer is truncated, and a failed send is counted in {@link #failures()} rather than thrown, so logging
  * never breaks the program's control loop. Characters outside printable ASCII are sent as {@code ?}.
+ *
+ * @since 0.1.0
  */
 public final class Syslog {
     /** The UDP port {@code juno:monitor} listens on by default; the standard 514 needs root on most computers. */

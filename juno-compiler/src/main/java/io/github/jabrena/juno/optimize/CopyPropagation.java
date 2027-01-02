@@ -31,6 +31,8 @@ import java.util.function.IntUnaryOperator;
  * keeps its value defined in its own block. Conflicting branch values become unknown. The transformation repeats until no load can be removed, allowing a propagated load/store
  * chain to expose another fact in the next iteration. Field loads are never treated as memory facts: every
  * {@code volatile} field read remains an actual read across calls and loop backedges.
+ *
+ * @since 0.1.0
  */
 public final class CopyPropagation implements CompilerPass {
 

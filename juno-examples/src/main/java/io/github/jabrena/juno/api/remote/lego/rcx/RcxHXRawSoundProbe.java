@@ -7,7 +7,11 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.util.Delay;
 
-/** Sends the RCX firmware-independent alive packet and prints the raw reply. */
+/**
+ * Sends the RCX firmware-independent alive packet and prints the raw reply.
+ *
+ * @since 0.1.0
+ */
 public class RcxHXRawSoundProbe {
     private static final Clock CLOCK = MCU.getClock();
     private static final int RECEIVE_PIN = 2;

@@ -8,6 +8,8 @@ package io.github.jabrena.juno.hardware.security;
  *
  * <p>Callers should obtain it through {@link io.github.jabrena.juno.hardware.MCU#getSecretStore}, which keeps the
  * chip choice out of application code.
+ *
+ * @since 0.1.0
  */
 public final class Se050C2 extends NamedSlotStore {
     /** ASCII {@code JUN} in the high bytes; the low byte is the slot number. */

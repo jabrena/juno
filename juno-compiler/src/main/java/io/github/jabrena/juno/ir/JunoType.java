@@ -5,6 +5,8 @@ package io.github.jabrena.juno.ir;
  *
  * <p>Current bytecode lowering produces {@link #INT32} and {@link #FLOAT32}. {@link #FLOAT64} reserves the
  * typed IR/backend lane needed by future double lowering; double bytecodes remain unsupported.
+ *
+ * @since 0.1.0
  */
 public enum JunoType {
     INT32(1),
