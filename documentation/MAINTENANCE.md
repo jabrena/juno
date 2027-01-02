@@ -10,14 +10,16 @@ Some **User prompts** designed to help in the maintenance of this repository.
 # Maven command to update the maven version to next minor version
 ./mvnw versions:set -DnewVersion=0.4.0-SNAPSHOT
 ./mvnw versions:commit
+```
 
 ## Finish a release
 
+```bash
 # Prompt to provide a release changelog
 Can you update the current changelog for 0.3.0 comparing git commits in relation to 0.2.0 tag. Use  @https://keepachangelog.com/en/1.1.0/  rules
 ```
 
-## Release process
+### Release process
 
 - [ ] Confirm the release scope and finalise the 0.3.0 release notes.
 - [ ] Review git changes for hidden issues (Manual) https://github.com/jabrena/juno/compare/0.2.0...feature/release-030
@@ -40,30 +42,17 @@ Can you update the current changelog for 0.3.0 comparing git commits in relation
 - [ ] Optionally validate generated site HTML with Nu Html Checker (see [Validate site HTML](#validate-site-html-on-demand))
 - [ ] Verify that Pipeline is in Green
 
----
+===
 
 - [ ] Update Skills Registry
 - [ ] Tag repository
 - [ ] Create article
 - [ ] Communicate in social media
 
----
-
-
-```bash
-# Review Skill registries
-https://github.com/jabrena/juno
-https://tessl.io/registry/skills/submit
-npx tessl skill review ./skills/xxx
-cd target && npx skills add jabrena/plinth --all --agent cursor && cd ..
-```
 
 ---
 
 ```bash
-# Prompt to provide a release changelog
-Can you update the current changelog for 0.3.0 comparing git commits in relation to 0.2.0 tag. Use  @https://keepachangelog.com/en/1.1.0/  rules
-
 # Maven command to update the maven version to next minor version
 ./mvnw versions:set -DnewVersion=0.3.0
 ./mvnw versions:commit
@@ -74,7 +63,19 @@ git tag 0.3.0
 git push --tags
 ```
 
-## Validate site HTML (on demand)
+### Publish Skill updates
+
+```bash
+# Review Skill registries
+https://github.com/jabrena/juno
+https://tessl.io/registry/skills/submit
+npx tessl skill review ./skills/xxx
+cd target && npx skills add jabrena/juno --all --agent cursor && cd ..
+cd target && npx skills add jabrena/juno --all --agent claude && cd ..
+cd target && npx skills add jabrena/juno --all --agent codex && cd ..
+```
+
+### Validate site HTML (on demand)
 
 After regenerating the GitHub Pages site into `docs/` (`./mvnw clean generate-resources -pl site-generator -P site-update`), you can run the [Nu Html Checker (vnu)](https://validator.github.io/validator/) manually with JBang. This is **not** part of the default Maven build; use it when reviewing site/HTML quality.
 
