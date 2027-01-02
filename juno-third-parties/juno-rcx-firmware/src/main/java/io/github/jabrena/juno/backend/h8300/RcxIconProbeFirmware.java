@@ -20,6 +20,8 @@ import java.util.Objects;
  * <pre>
  * java -cp juno-third-parties/juno-rcx-firmware/target/classes io.github.jabrena.juno.backend.h8300.RcxIconProbeFirmware
  * </pre>
+ *
+ * @since 0.1.0
  */
 public final class RcxIconProbeFirmware {
     private static final int DISPATCH = 0xC000;

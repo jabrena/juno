@@ -16,6 +16,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>{@link #newByteArray(int)}, {@link #newShortArray(int)} and {@link #newIntArray(int)} instead return ordinary
  * Java arrays whose elements live in external memory, for large tables a program indexes directly.
+ *
+ * @since 0.3.0
  */
 public final class ExternalMemory {
 

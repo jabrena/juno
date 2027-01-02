@@ -27,6 +27,8 @@ import java.time.LocalDateTime;
  * anything. {@code HttpClient.newHttpClient()} validates the certificate chain against the board's own roots, verifies
  * the host name and checks the validity dates, and never follows a redirect. The build report prints
  * {@code TLS policy: default}; there is no build option to select it. Prints the status every 10 seconds at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class TlsPolicyDefault {

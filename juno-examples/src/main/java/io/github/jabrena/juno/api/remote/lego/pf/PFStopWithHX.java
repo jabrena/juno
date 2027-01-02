@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * with an IR LED with a series resistor on pin 3 pointed at the receiver. Each motor is braked, then the brake is sent
  * again every 200 milliseconds, because the receiver starts a motor coasting about a second after its last command.
  * Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class PFStopWithHX {
     private static final int TRANSMIT_PIN = 3;

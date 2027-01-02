@@ -26,7 +26,11 @@ import java.util.Base64;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 
-/** LilyGO HTTPS server benchmark; credentials are embedded by the Maven TLS options. */
+/**
+ * LilyGO HTTPS server benchmark; credentials are embedded by the Maven TLS options.
+ *
+ * @since 0.3.0
+ */
 @Board({LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class HttpServerTlsBenchmark {
     private static final Wifi WIFI = MCU.getWifi();

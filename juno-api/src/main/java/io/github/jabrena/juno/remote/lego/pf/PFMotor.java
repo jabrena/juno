@@ -11,6 +11,8 @@ import io.github.jabrena.juno.robotics.DCMotor;
  * <p>The power percentage is mapped onto the protocol's seven speed steps: 100 percent is speed 7, and each step is
  * about 14 percent. The protocol does not say which motor is plugged in (XL, L, M or servo), so this class does not
  * either. {@link #isMoving()} reports the last command sent, because the receiver sends no feedback.
+ *
+ * @since 0.1.0
  */
 public final class PFMotor implements DCMotor {
     private static final int MAX_POWER = 100;

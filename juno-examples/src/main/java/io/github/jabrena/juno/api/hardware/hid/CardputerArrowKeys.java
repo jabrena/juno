@@ -15,6 +15,8 @@ import io.github.jabrena.juno.hardware.keyboard.Keyboard;
  *
  * <p>The Cardputer reports a key held with Shift as its shifted character ({@code :}, {@code <}, {@code >},
  * {@code ?}, {@code ~}), so those count as the same key; every other key maps to nothing.
+ *
+ * @since 0.3.0
  */
 final class CardputerArrowKeys {
     /** No arrow key. */

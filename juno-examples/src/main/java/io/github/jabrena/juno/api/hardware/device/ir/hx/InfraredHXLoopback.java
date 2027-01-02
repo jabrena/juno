@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * means no light reaches the receiver (wiring or aim); a clear peak at some latency means the wiring
  * works and the software 38 kHz carrier is accepted by the demodulator. Both boards send 2400 baud
  * RCX-style frames. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class InfraredHXLoopback {
     private static final int RECEIVE_PIN = 2;

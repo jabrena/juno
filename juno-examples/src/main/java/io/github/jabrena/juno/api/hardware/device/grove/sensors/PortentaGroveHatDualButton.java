@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Prints the state of a Grove Dual Button on the D5 socket of a Grove Base Hat for Raspberry Pi, stacked on a Portenta
  * Hat Carrier with a Portenta H7: a line whenever a button is pressed or released, and the state every two seconds.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaGroveHatDualButton {

@@ -12,6 +12,8 @@
  *
  * <p>Unreachable methods are simply omitted from {@code Program}, which is how Juno keeps
  * generated firmware limited to what a program actually calls.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.linker;

@@ -14,6 +14,8 @@ import io.github.jabrena.juno.robotics.navigation.RegulatedDifferentialDrive;
  * accepts the session. The settings the brick receives on arming apply from the next arm. Diagnostics, tachometers and
  * the per-side motors stay on {@link #pair()}; {@link #drive()} is the board-independent drive, for composing it with
  * other navigation such as a gyro-regulated drive.
+ *
+ * @since 0.1.0
  */
 public final class RcxRegulatedDifferentialDrive {
     private final RcxRegulatedPair pair;

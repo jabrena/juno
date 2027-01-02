@@ -3,7 +3,11 @@ package io.github.jabrena.juno.lowering;
 import io.github.jabrena.juno.ir.JunoType;
 import io.github.jabrena.juno.ir.Value;
 
-/** Hands out one method's IR values, numbered in creation order. */
+/**
+ * Hands out one method's IR values, numbered in creation order.
+ *
+ * @since 0.1.0
+ */
 final class FreshValues {
     private int next;
 

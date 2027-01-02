@@ -23,6 +23,8 @@
  * HttpClient}'s {@code https://} requests and {@code Pop3Client}, which use the WiFi module's own firmware-backed
  * validation — a
  * deliberate tradeoff to fit STARTTLS in the UNO R4 WiFi's 32KB of RAM.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.net.email;

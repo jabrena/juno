@@ -35,6 +35,8 @@ import java.time.Duration;
  * <p>Each line prints the request, its status, the body length, the time taken and the response's
  * {@code Content-Type}. The requests are built once, before the loop, which repeats every 30 seconds at 115200 baud.
  * Expected: {@code status=200} for all three; a 302 for {@code REDIRECT} would mean it was not followed.
+ *
+ * @since 0.1.0
  */
 @Board({
     ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class,

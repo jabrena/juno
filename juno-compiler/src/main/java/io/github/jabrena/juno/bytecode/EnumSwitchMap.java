@@ -22,6 +22,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.INVOKEVIRTUAL;
  *
  * <p>Both the linker and the lowering need it: the linker to decide a switch over a board model before reachability,
  * the lowering to turn the array into a constant table.
+ *
+ * @since 0.1.0
  */
 public final class EnumSwitchMap {
     private static final String SWITCH_MAP_PREFIX = "$SwitchMap$";

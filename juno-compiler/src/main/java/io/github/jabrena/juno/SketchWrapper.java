@@ -9,6 +9,7 @@ import java.nio.file.Path;
  * @param entryPointSymbol the assembly symbol of the program's {@code main}
  * @param mainLauncher the shim function that runs the entry point on a task of its own, or {@code ""} when
  *     {@code setup()} calls it directly
+ * @since 0.1.0
  */
 public record SketchWrapper(String entryPointSymbol, String mainLauncher) {
     public SketchWrapper(String entryPointSymbol) {

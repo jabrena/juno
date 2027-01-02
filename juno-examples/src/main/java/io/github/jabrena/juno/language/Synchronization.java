@@ -18,7 +18,11 @@ import java.util.concurrent.StructuredTaskScope;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
-/** Volatile publication, intrinsic monitor blocks, atomic counters, and Juno's restricted {@link ReentrantLock} subset. */
+/**
+ * Volatile publication, intrinsic monitor blocks, atomic counters, and Juno's restricted {@link ReentrantLock} subset.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class,
         AiThinkerEsp32CamBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,

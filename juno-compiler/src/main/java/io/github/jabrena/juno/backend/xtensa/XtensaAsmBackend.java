@@ -68,6 +68,8 @@ import static io.github.jabrena.juno.backend.xtensa.XtensaEmitter.WORD;
  * thread hands the CPU over on its next loop backedge ({@code juno_thread_backedge}) or method entry
  * ({@code juno_thread_safepoint}). No register holds a value across those calls, so nothing but the stack needs
  * saving.
+ *
+ * @since 0.1.0
  */
 public final class XtensaAsmBackend implements AsmBackend {
     /**

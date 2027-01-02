@@ -3,7 +3,11 @@ package io.github.jabrena.juno.jdk.net;
 import static io.github.jabrena.juno.jdk.net.UriText.NONE;
 import static io.github.jabrena.juno.jdk.net.UriText.append;
 
-/** The request targets an HTTP client sends for a {@link URI}: {@code path?query}, and {@code host:port}. */
+/**
+ * The request targets an HTTP client sends for a {@link URI}: {@code path?query}, and {@code host:port}.
+ *
+ * @since 0.1.0
+ */
 final class UriRequestTarget {
 
     private UriRequestTarget() {

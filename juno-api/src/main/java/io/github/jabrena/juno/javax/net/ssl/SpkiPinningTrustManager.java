@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
  * <p>It has no JDK counterpart, so a program names this class directly while everything around it stays JDK types. It
  * therefore also implements the JDK's {@link javax.net.ssl.TrustManager}, so javac accepts it in the
  * {@code javax.net.ssl.TrustManager[]} given to {@code SSLContext.init}; on the board both names are the same interface.
+ *
+ * @since 0.3.0
  */
 public final class SpkiPinningTrustManager implements TrustManager, javax.net.ssl.TrustManager {
     private final @Nullable String primary;

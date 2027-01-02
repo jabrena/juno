@@ -11,6 +11,7 @@ import java.util.Set;
  * {@link HttpQueryFolding}).
  *
  * @param facts what the program does
+ * @since 0.1.0
  */
 record HttpLinkFacts(Set<Fact> facts) {
     /** Nothing: what the first linking pass assumes, so that no optional request code is linked. */

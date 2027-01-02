@@ -38,6 +38,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.PUTSTATIC;
 /**
  * {@code getstatic}/{@code putstatic}/{@code getfield}/{@code putfield}. A static read may resolve at compile time
  * instead: to a flash table, a {@code BigInteger}/{@code BigDecimal} constant, an enum ordinal or an enum switch map.
+ *
+ * @since 0.1.0
  */
 final class FieldLowering implements InstructionLowering {
     private final ThreadSupport threadSupport = new ThreadSupport();

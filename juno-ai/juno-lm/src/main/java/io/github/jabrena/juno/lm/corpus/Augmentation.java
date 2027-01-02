@@ -10,6 +10,7 @@ package io.github.jabrena.juno.lm.corpus;
  * @param dropWord probability of dropping one filler word, such as {@code the} or {@code does}
  * @param typo probability of swapping two adjacent letters or dropping one
  * @param primaryAnswer probability of teaching the first answer rather than a random one
+ * @since 0.1.0
  */
 public record Augmentation(double synonym, double dropWord, double typo, double primaryAnswer) {
 

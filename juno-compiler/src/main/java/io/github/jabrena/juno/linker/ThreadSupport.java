@@ -12,6 +12,8 @@ import java.util.Map;
  * stack of its own, entered from the runtime shim, so the linker registers one synthetic
  * {@code Runnable.run()} call site that resolves against every reachable {@code Runnable} (classes and lambdas)
  * and the lowering turns it into the generated {@link #ENTRY_METHOD thread entry} function.
+ *
+ * @since 0.1.0
  */
 public final class ThreadSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

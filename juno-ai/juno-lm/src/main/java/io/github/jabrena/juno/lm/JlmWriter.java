@@ -13,6 +13,8 @@ import java.util.Objects;
  * vocabulary size as little-endian 16-bit values; and the alphabet, one ASCII byte per token from 2 up. Then come the
  * embedding and position tables, each layer's gains and tables, and the final gains. A table is written row by row as
  * a little-endian {@code float} scale followed by its signed-byte weights.
+ *
+ * @since 0.1.0
  */
 public final class JlmWriter {
     static final byte[] MAGIC = {'J', 'L', 'M', '1'};

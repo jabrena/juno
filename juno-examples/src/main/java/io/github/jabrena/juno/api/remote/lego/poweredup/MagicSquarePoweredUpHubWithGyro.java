@@ -21,6 +21,8 @@ import io.github.jabrena.juno.util.Delay;
  * if the vehicle spins the wrong way, swap the motors' power signs in {@code turnLeft}. The sensor's
  * port and values follow the community protocol documentation and are not verified on hardware.
  * Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class MagicSquarePoweredUpHubWithGyro {
     private static final PoweredUpPort LEFT = PoweredUpPort.A;

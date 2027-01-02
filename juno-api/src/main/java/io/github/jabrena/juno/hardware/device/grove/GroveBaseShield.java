@@ -14,6 +14,8 @@ import io.github.jabrena.juno.hardware.serial.Uart;
  * <p>Use {@link #getD4()}, for example, for the {@code SIG} wire of a Grove DHT module plugged into
  * the shield's D4 socket. The module's {@code GND} and {@code VCC} wires are supplied by the
  * socket; the driver only needs the signal pin.
+ *
+ * @since 0.1.0
  */
 public final class GroveBaseShield {
     /** {@code Serial1}: D0/D1 on the UNO R4, where {@code Serial} is the USB console. */

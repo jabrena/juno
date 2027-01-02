@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
 /**
  * The second view: runs the search, then shows the icon the model picked, with an inset of its grid and a blinking
  * mark, and how long the search took. A press goes back to {@link LogoFinderViews#START}.
+ *
+ * @since 0.3.0
  */
 public final class ResultView implements ButtonView {
     /** The mark changes brightness every 20 frames: 400 ms at 20 ms a frame. */

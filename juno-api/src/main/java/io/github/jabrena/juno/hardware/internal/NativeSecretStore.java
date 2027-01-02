@@ -8,7 +8,11 @@ import io.github.jabrena.juno.hardware.security.Se050C2;
 import io.github.jabrena.juno.hardware.security.SecretStore;
 import org.jspecify.annotations.Nullable;
 
-/** The selected board's secret store, opened on first use and shared after that. */
+/**
+ * The selected board's secret store, opened on first use and shared after that.
+ *
+ * @since 0.1.0
+ */
 public final class NativeSecretStore {
     private static @Nullable SecretStore store;
 

@@ -6,6 +6,8 @@ package io.github.jabrena.juno.backend.h8300;
  * more with no button on release: the motor and stop buttons act on every state ({@link RcxMotorCommands#remoteDrive}),
  * while the message and sound buttons act once per press. The message, set by 0xF7 or a message button, is polled as
  * source 15, as with LEGO's firmware.
+ *
+ * @since 0.1.0
  */
 final class RcxRemoteControl {
     /** Command 0xD2: the button state, high byte then low byte. */

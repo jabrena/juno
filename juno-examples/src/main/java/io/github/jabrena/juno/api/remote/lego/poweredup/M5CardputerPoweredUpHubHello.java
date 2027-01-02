@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * waits for the hub again. Switch the hub on (press its button) and keep it close to the board; the
  * Arduino connects to the first hub it finds.
  * This copy targets the M5Stack Cardputer, whose core uses the NimBLE Bluetooth stack.
+ *
+ * @since 0.1.0
  */
 @Board(M5StackCardputerBoard.class)
 public class M5CardputerPoweredUpHubHello {

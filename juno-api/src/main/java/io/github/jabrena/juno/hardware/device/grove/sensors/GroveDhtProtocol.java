@@ -9,6 +9,8 @@ import io.github.jabrena.juno.util.Delay;
  * Allocation-free one-wire reader for DHT-family Grove modules. It drives the signal pin through its {@link Gpio} and
  * times the sensor's pulses with its {@link Clock}, so a unit test can hand it a mocked or simulated pair of each.
  * Create one at startup; {@link #read} allocates nothing.
+ *
+ * @since 0.1.0
  */
 final class GroveDhtProtocol {
     private static final int FRAME_LENGTH = 5;

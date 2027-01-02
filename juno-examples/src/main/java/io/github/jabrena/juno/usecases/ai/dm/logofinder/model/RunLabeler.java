@@ -9,6 +9,8 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
  *
  * <p>Its tables are large and only needed while labeling, so a labeler is used once and dropped: what it hands on is
  * the boxes of the icons that pass the size filter.
+ *
+ * @since 0.3.0
  */
 final class RunLabeler {
     private static final int JOIN_RADIUS = 3;

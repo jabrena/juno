@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.device.ti.GroveDht11TiLists -Djuno.board=arduino-uno-r4-wifi
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-uno-r4-wifi -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class})
 public final class GroveDht11TiLists {

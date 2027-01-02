@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.gladiator.gladiator.Brain;
  * Vector line art: the opponent as a billboard, a run of segments {@code x0, z0, x1, z1} in world units (x across
  * the figure toward the viewer's right, z up from the feet), and the gladius and shield in the viewer's own hands, in
  * screen pixels. Original line art.
+ *
+ * @since 0.1.0
  */
 public final class Figure {
     public static final int BODY = 0;

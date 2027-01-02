@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.annotations;
 
-/** A type token for an Arduino board {@link Board @Board} can select as a compilation target. */
+/**
+ * A type token for an Arduino board {@link Board @Board} can select as a compilation target.
+ *
+ * @since 0.1.0
+ */
 public sealed interface BoardSupported permits
         ArduinoUnoR3Board,
         ArduinoUnoR4WiFiBoard,

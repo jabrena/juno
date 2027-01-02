@@ -20,6 +20,8 @@ import io.github.jabrena.juno.hardware.device.sd.SdCard;
  * model, which takes about 30 ms per character on the Nano ESP32, and also picks the answer's first 8 characters: if
  * the model is unsure of any of them, the answer is "I do not know." instead of a guess. Each later
  * {@link #nextChar()} takes about the same 30 ms.
+ *
+ * @since 0.1.0
  */
 public interface LanguageModel {
     /** What {@link #nextChar()} returns when the answer is complete or no question was asked. */

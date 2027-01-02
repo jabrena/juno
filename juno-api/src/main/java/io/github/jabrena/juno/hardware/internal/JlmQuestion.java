@@ -6,6 +6,8 @@ import io.github.jabrena.juno.ai.LanguageModel;
  * A question as the model was trained to read it: at most {@link #MAX_LENGTH} characters, in lower case, with
  * {@code ? ! , ;}, quotes and non-printable characters as spaces, runs of spaces collapsed and none at either end. The
  * buffer is allocated once with its engine.
+ *
+ * @since 0.1.0
  */
 final class JlmQuestion {
     static final int MAX_LENGTH = LanguageModel.MAX_QUESTION;

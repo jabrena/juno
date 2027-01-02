@@ -3,6 +3,8 @@ package io.github.jabrena.juno.robotics.navigation;
 /**
  * Fixed geometry and encoder ratios for a two-wheel differential drive. Values are expressed in
  * millimetres and encoder degrees; create one instance during setup and reuse it.
+ *
+ * @since 0.1.0
  */
 public final class DriveGeometry {
     private static final long PI_MILLION = 3_141_593L;

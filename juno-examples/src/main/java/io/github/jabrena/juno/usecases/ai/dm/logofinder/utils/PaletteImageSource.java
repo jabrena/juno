@@ -16,6 +16,8 @@ import java.util.Map;
  * is built. The image is shrunk (area-averaged) to the requested size and its colors reduced to at most
  * {@value #MAX_COLORS}: the most frequent ones, each pixel mapped to the nearest. Long data is split into nested
  * {@code Chunk} classes, as {@code ArduinoUnoBoardImage} does.
+ *
+ * @since 0.3.0
  */
 public final class PaletteImageSource {
     private static final int MAX_COLORS = 8;
@@ -47,6 +49,8 @@ public final class PaletteImageSource {
                 .append("; do not edit by hand.\n");
         source.append("""
                  * A palette of RGB565 colours and, row after row, runs of (palette index, length) byte pairs.
+                 *
+                 * @since 0.3.0
                  */
                 """);
         source.append("public final class ").append(className).append(" implements Drawable {\n");

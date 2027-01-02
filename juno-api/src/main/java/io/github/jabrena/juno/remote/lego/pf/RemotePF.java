@@ -11,6 +11,8 @@ package io.github.jabrena.juno.remote.lego.pf;
  * receiver.
  *
  * <p>Create one {@link PFLink} at startup; its emitter is configured by the link constructor.
+ *
+ * @since 0.1.0
  */
 public final class RemotePF {
     /** The fastest speed in either direction for {@link #setSpeed}; the PWM has seven steps. */

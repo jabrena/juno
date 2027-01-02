@@ -19,6 +19,8 @@ import java.util.Optional;
  * Calls between generated AVR functions: the argument words go to {@code juno_avr_args} (a lambda's captured values
  * read from its object on the way), the callee copies the ones it reads into its frame, and the result comes back in
  * r22-r25 or r18-r25. An interface call compares the receiver's type id against each reachable implementation.
+ *
+ * @since 0.1.0
  */
 final class AvrCallLowering {
     private static final int A = AvrEmitter.A;

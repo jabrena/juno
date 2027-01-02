@@ -10,6 +10,8 @@ import io.github.jabrena.juno.robotics.DCMotor;
  * to its two direction inputs. Create and {@link #begin() initialise} one channel for each yellow TT motor at startup.
  * Power is a PWM percentage; this open-loop driver deliberately implements {@link DCMotor}, rather than
  * {@code RegulatedMotor}, because the pictured TT motors have no encoder.
+ *
+ * @since 0.1.0
  */
 public final class L298nMotor implements DCMotor {
     private static final int MAX_PWM = 255;

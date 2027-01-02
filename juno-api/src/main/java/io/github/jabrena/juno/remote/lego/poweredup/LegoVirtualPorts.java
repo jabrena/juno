@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.poweredup;
 
-/** The virtual ports the hub made by pairing two motor ports (Hub Attached I/O). Four slots, allocated once. */
+/**
+ * The virtual ports the hub made by pairing two motor ports (Hub Attached I/O). Four slots, allocated once.
+ *
+ * @since 0.1.0
+ */
 final class LegoVirtualPorts {
     static final int SLOTS = 4;
     private static final int FREE = -1;

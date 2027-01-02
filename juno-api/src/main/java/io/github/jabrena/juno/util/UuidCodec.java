@@ -2,7 +2,11 @@ package io.github.jabrena.juno.util;
 
 import java.util.UUID;
 
-/** Converts UUID values to and from their 16-byte, most-significant-byte-first network representation. */
+/**
+ * Converts UUID values to and from their 16-byte, most-significant-byte-first network representation.
+ *
+ * @since 0.1.0
+ */
 public final class UuidCodec {
     /** The number of bytes in a UUID's network representation. */
     public static final int BYTES = 16;

@@ -16,6 +16,8 @@ package io.github.jabrena.juno.hardware.device.usb;
  * <p>Allocation: the constructor allocates a 64-byte configuration buffer, a 64-byte receive buffer and a 4-byte request
  * buffer; reading and writing are allocation-free. Nothing arrives unless the program calls {@link #read()} (or
  * {@link #available()}) often enough: the bridge only buffers about 576 bytes, half a second at 115200 baud.
+ *
+ * @since 0.1.0
  */
 public final class Cp210xSerial {
     /** Silicon Labs' USB vendor ID, shared by every CP210x. */

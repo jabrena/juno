@@ -6,6 +6,8 @@ import org.jspecify.annotations.Nullable;
  * A registered path prefix and its request handler. The prefix's length and last character are taken once, when
  * the context is registered, so dispatch can rule most contexts out without reading the request path character by
  * character: on the board each {@code length()} and {@code charAt()} measures the whole string.
+ *
+ * @since 0.1.0
  */
 public final class HttpContext {
     private final String path;

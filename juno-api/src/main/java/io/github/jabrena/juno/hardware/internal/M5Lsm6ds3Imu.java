@@ -12,6 +12,8 @@ import org.jspecify.annotations.Nullable;
  * {@code MCU.getGyroscope()}. M5Unified does not know this chip, so this class sets it up itself: +/-8 g and +/-2000
  * degrees per second, both at 208 Hz. The heading is the Z rate integrated on every read, so it drifts over time.
  * Created once, on the first request; reads allocate nothing.
+ *
+ * @since 0.3.0
  */
 public final class M5Lsm6ds3Imu implements Accelerometer, Gyroscope, SampleProvider {
     private static final int PRIMARY_ADDRESS = 0x6A;

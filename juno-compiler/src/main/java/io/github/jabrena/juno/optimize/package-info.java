@@ -17,6 +17,8 @@
  * only when every predecessor contains the same typed IR value. Conflicting merge values stay as
  * loads. Other method-wide passes only use properties independent of predecessor identity, such as
  * whether a local slot has any read at all.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.optimize;

@@ -14,6 +14,8 @@ package io.github.jabrena.juno.hardware.device.camera;
  * {@link io.github.jabrena.juno.hardware.MCU#getGpio()} with {@code digitalPin("D4")}. Turn it on before
  * {@link #capture(byte[])} and off afterwards, and drop one frame first, since the frame already queued was exposed
  * without it.
+ *
+ * @since 0.1.0
  */
 public interface Camera {
     /** Starts the camera at {@link FrameSize#QQVGA} and returns whether it initialized. */

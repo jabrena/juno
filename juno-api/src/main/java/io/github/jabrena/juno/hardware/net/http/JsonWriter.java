@@ -15,6 +15,8 @@ package io.github.jabrena.juno.hardware.net.http;
  * <p>Output that does not fit the buffer is dropped and {@link #overflowed()} turns true. Nesting deeper than
  * {@value #MAX_DEPTH} levels, a name outside an object, an unbalanced close, or a NaN or infinite {@code double}
  * (JSON has no literal for them) also mark the writer overflowed instead of throwing.
+ *
+ * @since 0.1.0
  */
 public final class JsonWriter {
     private static final int MAX_DEPTH = 31;

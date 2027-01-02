@@ -11,7 +11,11 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC;
 import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
 import static io.github.jabrena.juno.bytecode.Opcodes.SIPUSH;
 
-/** Reads the int literal an instruction pushes, resolving {@code ldc} through the class's constant pool. */
+/**
+ * Reads the int literal an instruction pushes, resolving {@code ldc} through the class's constant pool.
+ *
+ * @since 0.1.0
+ */
 public record IntLiterals(ConstantPool constantPool) {
     /** The int {@code instruction} pushes, or {@code null} when it does not push an int literal. */
     public @Nullable Integer pushedBy(Instruction instruction) {

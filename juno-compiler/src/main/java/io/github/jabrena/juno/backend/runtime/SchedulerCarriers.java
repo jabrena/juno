@@ -5,6 +5,8 @@ package io.github.jabrena.juno.backend.runtime;
  * keeps the original single-core text byte for byte; several carriers index the per-carrier state by
  * {@code juno_port_carrier_id()}, place new threads on the least-loaded carrier and bracket the scheduler's own entry
  * points with the runtime lock.
+ *
+ * @since 0.1.0
  */
 sealed interface SchedulerCarriers {
     static SchedulerCarriers of(int carrierCount) {

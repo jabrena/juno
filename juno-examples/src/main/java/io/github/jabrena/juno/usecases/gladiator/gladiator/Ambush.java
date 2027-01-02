@@ -12,6 +12,8 @@ import io.github.jabrena.juno.util.Random;
  * damage. Losing sight after a charge, it chases briefly, then slips behind another pillar. Waiting too long, or
  * struck by an unseen blade, it moves on. A burning brazier's smoke hides it better than any pillar, and a javelin
  * picked up on the way is thrown from cover.
+ *
+ * @since 0.1.0
  */
 public final class Ambush {
     /** How near the opponent has to come before it is charged. */

@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** An RCX brick's batteries, from {@link RemoteRcx#getBattery()}. */
+/**
+ * An RCX brick's batteries, from {@link RemoteRcx#getBattery()}.
+ *
+ * @since 0.1.0
+ */
 public final class RcxBattery {
     private final RcxBrick brick;
 

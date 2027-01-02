@@ -31,6 +31,8 @@ import java.util.concurrent.StructuredTaskScope;
  * microseconds, and the speed-up of each parallel mode over the monolith's best time. Times include creating and
  * joining the workers, which dominates the smallest board. Build with {@code -Djuno.carriers=1} to run the same
  * program on one core and see the overhead without the parallelism.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class,
         M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class,

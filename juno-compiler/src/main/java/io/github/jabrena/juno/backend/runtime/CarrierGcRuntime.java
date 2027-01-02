@@ -6,6 +6,8 @@ import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
  * The stop-the-world handshake a collection needs when threads run on several carriers ({@code common/carrier-gc.cpp}):
  * the collector waits until every other carrier is out of Java or parked with its registers on its stack. One carrier
  * needs none of it, so its output is unchanged.
+ *
+ * @since 0.1.0
  */
 final class CarrierGcRuntime {
     /** Where each carrier says it runs Java or is parked, and whether a collection stops them: plain statics. */

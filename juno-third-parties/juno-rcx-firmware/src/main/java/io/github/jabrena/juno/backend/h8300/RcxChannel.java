@@ -2,7 +2,11 @@ package io.github.jabrena.juno.backend.h8300;
 
 import io.github.jabrena.juno.backend.h8300.RcxRom.Argument;
 
-/** The five-channel selector shown beside the RCX's standing minifigure. */
+/**
+ * The five-channel selector shown beside the RCX's standing minifigure.
+ *
+ * @since 0.1.0
+ */
 final class RcxChannel {
     /** Free word after the button and text state; the motor powers occupy 0xC056-0xC05B. */
     static final int ADDRESS = 0xC116;

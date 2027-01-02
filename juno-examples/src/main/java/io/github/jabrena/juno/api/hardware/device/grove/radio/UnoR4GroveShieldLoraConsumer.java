@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>Unplug the module from the UART socket before flashing: while it drives D0, the UNO R4 WiFi's bootloader does
  * not answer and the upload fails with "No device found". Plug it back in once the upload has finished.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class UnoR4GroveShieldLoraConsumer {

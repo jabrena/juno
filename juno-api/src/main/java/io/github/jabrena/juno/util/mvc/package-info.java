@@ -10,6 +10,8 @@
  *
  * <p>Unlike the rest of the API these are ordinary objects, but they follow the same zero-allocation rule: the router
  * and the views are built once at startup, and the frame loop allocates nothing.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.util.mvc;

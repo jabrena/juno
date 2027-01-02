@@ -13,7 +13,11 @@ import io.github.jabrena.juno.annotations.RaspberryPico2WifiBoard;
 import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 
-/** JLS 17.7: every reference read and write is atomic, even while another thread repeatedly replaces the reference. */
+/**
+ * JLS 17.7: every reference read and write is atomic, even while another thread repeatedly replaces the reference.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class,
         AiThinkerEsp32CamBoard.class, M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

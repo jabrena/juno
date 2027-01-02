@@ -17,6 +17,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>Wiring: the IR transmitter module's DAT to pin 3 and the IR receiver module's OUT to pin 2, both with
  * VCC on 5V and GND, pointed at the RCX's IR window. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class RcxLightSensorExample {
     private static final int RECEIVE_PIN = 2;

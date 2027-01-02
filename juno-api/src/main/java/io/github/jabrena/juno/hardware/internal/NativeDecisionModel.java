@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.memory.ExternalMemory;
  * The board's {@link DecisionModelRuntime}: compiler intrinsics for the native JDM1 evaluator, which reads either the
  * table the build linked into flash or an external-memory copy of an SD-card file in place, and
  * {@link ExternalMemory} for that copy.
+ *
+ * @since 0.1.0
  */
 public final class NativeDecisionModel implements DecisionModelRuntime {
     private static final DecisionModel INSTANCE = new JdmDecisionModel(new NativeDecisionModel());

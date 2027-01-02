@@ -17,6 +17,8 @@ import java.util.Set;
  * ({@code String} address or {@code 0}) — so {@code athrow} can match {@code catch} clauses at runtime
  * and {@code getMessage()} is a single load. Only the {@code ()} and {@code (String)} constructors are
  * modeled; exception causes, stack traces and suppression are not.
+ *
+ * @since 0.1.0
  */
 public final class ThrowableTypes {
     /** Header bytes before a throwable's own fields: class id, then message. */

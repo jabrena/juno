@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.backend.runtime;
 
-/** Runtime implementation of the supported {@code java.util.UUID} operations. */
+/**
+ * Runtime implementation of the supported {@code java.util.UUID} operations.
+ *
+ * @since 0.1.0
+ */
 final class UuidRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
 

@@ -24,6 +24,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  *
  * <p>The server dispatches on a virtual thread, so on the UNO R4 WiFi build it with
  * {@code -Djuno.Xss=5120 -Djuno.Xmx=4096}.
+ *
+ * @since 0.3.0
  */
 public final class HttpFlashResource {
     private static final String RESOURCE = "/http/flash-test.txt";

@@ -9,6 +9,7 @@ import java.io.InputStream;
  * the package description for the subset.
  *
  * @param <T> the body type: {@code byte[]}, {@code String} or {@code InputStream}
+ * @since 0.1.0
  */
 public interface HttpResponse<T> {
     /** The HTTP status code. */

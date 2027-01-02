@@ -16,6 +16,8 @@ import java.net.Socket;
  * {@link #receiveDiscovery} for each device's reply: its sender is {@link DatagramPacket#getAddress()}, the device's
  * address to pass to {@link #turnOn} or {@link #turnOff}. Every buffer belongs to the caller and can be allocated once
  * before the program's main loop. A control command opens a {@link Socket} to the device for that one exchange.
+ *
+ * @since 0.1.0
  */
 public final class KasaSmartPlug {
     /** Legacy Kasa LAN TCP and UDP port. */

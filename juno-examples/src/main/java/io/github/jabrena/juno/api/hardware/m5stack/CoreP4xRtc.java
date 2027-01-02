@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Prints the CoreP4X's battery-backed clock through {@link MCU#getRtc()} once per second. The clock
  * keeps counting while the board is off.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xRtc {

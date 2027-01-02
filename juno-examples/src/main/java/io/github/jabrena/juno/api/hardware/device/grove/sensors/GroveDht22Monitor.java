@@ -9,7 +9,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Prints DHT22-format temperature and humidity from the Grove module on D4. */
+/**
+ * Prints DHT22-format temperature and humidity from the Grove module on D4.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class})
 public final class GroveDht22Monitor {
 

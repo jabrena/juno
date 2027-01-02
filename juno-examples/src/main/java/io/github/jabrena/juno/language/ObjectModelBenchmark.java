@@ -20,6 +20,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * the exception {@code throw-catch} throws on every other operation (Juno has no {@code Throwable}-typed fields to
  * keep one in); that cost, the collections it causes included, is the same for both backends. The operands come from an array seeded from an analog read, and every result feeds the
  * printed checksum, so an optimizing code generator can neither fold a loop at compile time nor drop it.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class,
         M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

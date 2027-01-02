@@ -5,6 +5,8 @@ import java.util.Optional;
 /**
  * The element type of a Juno-supported array. Integer-like elements are widened to (on load) or narrowed
  * from (on store) an {@code int32_t} {@link Value}; float elements retain {@link JunoType#FLOAT32}.
+ *
+ * @since 0.1.0
  */
 public enum ArrayElementType {
     BYTE(JunoType.INT32),

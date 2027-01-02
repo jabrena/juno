@@ -41,6 +41,8 @@ import io.github.jabrena.juno.util.mvc.ViewRouter;
  * and subsequent controller iterations allocate nothing. Each response buffer holds one page; the requests go through
  * {@code java.net.http}, so this targets the UNO R4 WiFi. Build with {@code -Djuno.Xmx=9800 -Djuno.Xss=2k} so its carrier stack fits beside the
  * WiFi and TFT runtimes; the two subtasks share that carrier and keep their frames in the arena while parked.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class SupabaseGroveTemperaturesHistogram {

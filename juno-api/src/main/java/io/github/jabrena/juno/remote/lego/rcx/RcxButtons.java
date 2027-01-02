@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * An RCX brick's own View, Prgm and Run buttons, from {@link RemoteRcx#getButtons()}. Needs Juno's own RCX firmware
  * ({@code RcxRemoteFirmware}), which shows each clicked button's name on the brick's display and remembers the clicks
  * until {@link #clicked} reads them; LEGO's firmware does not answer.
+ *
+ * @since 0.1.0
  */
 public final class RcxButtons {
     /** {@link #clicked} bits. */

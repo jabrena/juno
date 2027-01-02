@@ -5,7 +5,11 @@ import io.github.jabrena.juno.hardware.keyboard.Keyboard;
 import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.util.Delay;
 
-/** The controller for a keyboard-driven board program using {@link KeyboardView} screens. */
+/**
+ * The controller for a keyboard-driven board program using {@link KeyboardView} screens.
+ *
+ * @since 0.1.0
+ */
 public final class KeyboardViewRouter implements Navigator {
     /** How many views a program can register. */
     public static final int MAX_VIEWS = 8;

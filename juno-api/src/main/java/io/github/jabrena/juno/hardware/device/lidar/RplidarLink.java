@@ -9,6 +9,8 @@ import io.github.jabrena.juno.util.Delay;
  * response's payload or a {@code GET_LIDAR_CONF} entry.
  *
  * <p>Allocation: the constructor allocates the command and response buffers; every call is allocation-free.
+ *
+ * @since 0.3.0
  */
 final class RplidarLink {
     /** Result of a query the lidar did not answer. */

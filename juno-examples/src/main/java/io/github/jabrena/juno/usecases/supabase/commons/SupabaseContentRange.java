@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.supabase.commons;
 
-/** Reads the exact total from the {@code Content-Range} header returned for a counted PostgREST select. */
+/**
+ * Reads the exact total from the {@code Content-Range} header returned for a counted PostgREST select.
+ *
+ * @since 0.1.0
+ */
 public final class SupabaseContentRange {
     private static final int UNKNOWN = -1;
     private static final String CONTENT_RANGE = "content-range:";

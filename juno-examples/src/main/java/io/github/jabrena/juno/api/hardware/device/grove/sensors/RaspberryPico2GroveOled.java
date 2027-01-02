@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * Shows a centered "Hello World" row on a Grove OLED 0.96" (SSD1315) plugged into the Grove Shield for Pi Pico's I2C0
  * socket, then reports over serial, every two seconds, whether the display still answers at its I2C address (-1 means no
  * answer). Hardware-confirmed on a Pico 2 W.
+ *
+ * @since 0.1.0
  */
 @Board(RaspberryPico2WifiBoard.class)
 public final class RaspberryPico2GroveOled {

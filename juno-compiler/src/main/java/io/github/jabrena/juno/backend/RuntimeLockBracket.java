@@ -6,6 +6,8 @@ import io.github.jabrena.juno.intrinsic.Intrinsic;
  * Brackets a shim call from generated code with the dual-carrier runtime lock, and orders a monitor's accesses with a
  * memory barrier: after {@code monitorenter}, before {@code monitorexit}. With one carrier it emits nothing, so
  * single-carrier output is unchanged.
+ *
+ * @since 0.1.0
  */
 final class RuntimeLockBracket {
     private final IntrinsicTarget target;

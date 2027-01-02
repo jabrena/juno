@@ -17,6 +17,8 @@ import java.util.stream.Collectors;
  * {@link #id()}/{@link #fromId} is how a build picks
  * one of them explicitly (the standalone CLI's {@code --board} option, the Maven plugin's
  * {@code -Djuno.board} property).
+ *
+ * @since 0.1.0
  */
 public enum Board {
     /**

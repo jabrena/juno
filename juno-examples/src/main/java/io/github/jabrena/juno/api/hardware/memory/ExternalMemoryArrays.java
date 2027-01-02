@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>The arrays come from {@code ExternalMemory.newShortArray}, {@code newIntArray} and {@code newByteArray}: the
  * program indexes them like any other array, and the arena's allocation counter does not move while they are created.
  * Every array is allocated once at startup; the benchmark rounds repeat without allocating.
+ *
+ * @since 0.3.0
  */
 @Board({LilygoTDisplayS3Board.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class,
         M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

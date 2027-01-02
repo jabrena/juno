@@ -10,6 +10,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Counts a one-decimal-digit reading from 0.0 up to 9.9 on the built-in LED matrix. The whole digit sits at column 0 and
  * the fraction digit at column 7, with a one-pixel decimal point between them at column 6, so "w.f" fits the 12 columns.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixDecimalCountUp {

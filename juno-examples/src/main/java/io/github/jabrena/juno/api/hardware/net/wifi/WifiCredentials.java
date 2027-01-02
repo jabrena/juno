@@ -14,6 +14,8 @@ import java.util.Properties;
  * wifi.ssid=MyNetwork
  * wifi.password=MyPassword
  * </pre>
+ *
+ * @since 0.1.0
  */
 public record WifiCredentials(String ssid, String password) {
     public static final String FILE = "application.properties";

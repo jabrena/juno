@@ -17,6 +17,8 @@ import java.util.UUID;
  * {@link UUID#randomUUID()}. The UNO R3 runtime mixes pseudorandom values, timer jitter and samples from the unused A5
  * pin. The result is suitable for a best-effort node identity, but never for a secret, token or authentication value.
  * The example also recreates a UUID whose seed is the boot clock, mixed into Arduino's pseudorandom generator.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR3Board.class)
 public final class WeakUuid {

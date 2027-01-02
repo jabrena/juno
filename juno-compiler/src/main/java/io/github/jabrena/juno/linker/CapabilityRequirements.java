@@ -13,6 +13,8 @@ import java.util.Optional;
 
 /**
  * Resolves the board capability a reachable intrinsic, public MCU service, {@code java.net.http} or JSON call requires.
+ *
+ * @since 0.1.0
  */
 final class CapabilityRequirements {
     private static final String STAMP_ADD_ON_C6 = "io/github/jabrena/juno/hardware/device/m5stack/StampAddOnC6";

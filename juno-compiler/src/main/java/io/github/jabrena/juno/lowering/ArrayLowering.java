@@ -23,6 +23,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.NEWARRAY;
  * compile-time-constant length and carries it in a length word in front of its elements. An access to an array whose
  * length is known here gets a constant bounds check and {@code arraylength} resolves at compile time; any other array
  * (a parameter, a field, a returned value) reads the stored length word instead.
+ *
+ * @since 0.1.0
  */
 final class ArrayLowering implements OpcodeGroup {
     private final MethodContext context;

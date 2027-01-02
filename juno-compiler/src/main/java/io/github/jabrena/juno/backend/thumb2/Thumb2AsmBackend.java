@@ -106,6 +106,8 @@ import java.util.stream.Collectors;
  * {@code IntArithmeticLowering}, {@code WideArithmeticLowering}, {@code ArrayLowering},
  * {@code IntrinsicLowering} (a table of intrinsic-to-shim-call lowerings), and {@code RuntimeShim}
  * (the C++ shim, assembled from the {@code ShimFeature}s the lowerings recorded).
+ *
+ * @since 0.1.0
  */
 public final class Thumb2AsmBackend implements AsmBackend {
     private final AssemblyPeepholeOptimizer assemblyPeepholeOptimizer = new AssemblyPeepholeOptimizer();

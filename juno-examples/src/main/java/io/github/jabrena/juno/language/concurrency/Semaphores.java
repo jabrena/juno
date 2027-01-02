@@ -6,6 +6,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * A counting semaphore. A semaphore limits permits; unlike a monitor or a lock, it can allow several workers into the
  * protected region at once. Runs on the JVM ({@code Jls17ExamplesTest}) and on the board alike.
+ *
+ * @since 0.1.0
  */
 public final class Semaphores {
     private static final int PERMITS = 2;

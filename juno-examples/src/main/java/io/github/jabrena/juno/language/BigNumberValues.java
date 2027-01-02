@@ -9,7 +9,11 @@ import java.math.BigInteger;
 import java.math.MathContext;
 import java.math.RoundingMode;
 
-/** Demonstrates a small arbitrary-precision calculation that fits the memory-constrained UNO R3. */
+/**
+ * Demonstrates a small arbitrary-precision calculation that fits the memory-constrained UNO R3.
+ *
+ * @since 0.1.0
+ */
 public final class BigNumberValues {
 
     public static void main(String[] args) {

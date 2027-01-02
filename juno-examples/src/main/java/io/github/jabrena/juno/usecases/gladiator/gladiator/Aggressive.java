@@ -9,6 +9,8 @@ import io.github.jabrena.juno.usecases.gladiator.arena.Coliseum;
  * and the wall, glancing toward the middle at every corner of its round, going out of its way for any javelin
  * lying on the sand, which it throws as soon as the opponent is in range. Struck from where it is not looking, it
  * spins round to find the attacker.
+ *
+ * @since 0.1.0
  */
 public final class Aggressive {
     /** The patrol, in thousandths of the wall's radii: round the pillars, clear of the wall. */

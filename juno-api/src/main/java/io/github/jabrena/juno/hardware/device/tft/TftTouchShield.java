@@ -33,6 +33,8 @@ import org.jspecify.annotations.Nullable;
  * bus before returning. Touch coordinates are mapped with ELEGOO's published calibration for this
  * panel; use {@link #calibrateTouch} (from {@link #touchRawX()}/{@link #touchRawY()} readings at
  * the screen's edges) if a particular panel reports offset or mirrored positions.
+ *
+ * @since 0.1.0
  */
 public final class TftTouchShield implements Display, TouchScreen {
     /** Native (portrait) width in pixels. */

@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * Shows the Chain Captain's battery through {@link MCU#getBattery()}: the charge level as a number and a bar, the
  * battery voltage and whether it is charging, on the display and over USB serial once per second. Plugging or
  * unplugging the USB cable changes the charging line.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainBattery {

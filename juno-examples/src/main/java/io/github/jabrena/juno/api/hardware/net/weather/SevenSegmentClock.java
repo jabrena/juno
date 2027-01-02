@@ -2,7 +2,11 @@ package io.github.jabrena.juno.api.hardware.net.weather;
 
 import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 
-/** {@link WeatherTFT}'s large seven-segment {@code HH:MM} clock. */
+/**
+ * {@link WeatherTFT}'s large seven-segment {@code HH:MM} clock.
+ *
+ * @since 0.1.0
+ */
 final class SevenSegmentClock {
     private static final int CLOCK_HOURS = 0xFE60;
     private static final int CLOCK_MINUTES = 0xF904;

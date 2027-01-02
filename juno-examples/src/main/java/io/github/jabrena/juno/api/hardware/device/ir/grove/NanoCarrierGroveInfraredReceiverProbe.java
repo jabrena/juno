@@ -10,7 +10,11 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.hardware.time.Clock;
 import io.github.jabrena.juno.util.Delay;
 
-/** Counts raw active-low pulses on every Nano Connector Carrier socket pin to locate a Grove infrared receiver. */
+/**
+ * Counts raw active-low pulses on every Nano Connector Carrier socket pin to locate a Grove infrared receiver.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierGroveInfraredReceiverProbe {
     private static final int BAUD = 2400;

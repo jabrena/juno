@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.api.hardware.net.weather;
 
-/** Byte-string helpers for the text {@link WeatherTFT} receives over the network. */
+/**
+ * Byte-string helpers for the text {@link WeatherTFT} receives over the network.
+ *
+ * @since 0.1.0
+ */
 final class AsciiText {
     private AsciiText() {
     }

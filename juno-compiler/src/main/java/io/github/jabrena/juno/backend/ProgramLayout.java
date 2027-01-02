@@ -23,6 +23,8 @@ import java.util.TreeMap;
  * Whole-program storage decisions made before any code is emitted: arena object sizes and field
  * offsets, mutable static fields' {@code .bss} symbols, and the {@code .rodata} symbols of string
  * literals and compiler-generated constant {@code int} arrays — plus the data sections holding them.
+ *
+ * @since 0.1.0
  */
 public final class ProgramLayout {
     private static final int TABLE_VALUES_PER_LINE = 16;

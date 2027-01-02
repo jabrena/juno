@@ -3,7 +3,11 @@ package io.github.jabrena.juno.hardware.device.ir.hx;
 import io.github.jabrena.juno.hardware.device.ir.InfraredDriver;
 import io.github.jabrena.juno.hardware.device.ir.InfraredEmitter;
 
-/** An HX-53 infrared emitter using Juno's original software-carrier driver. */
+/**
+ * An HX-53 infrared emitter using Juno's original software-carrier driver.
+ *
+ * @since 0.1.0
+ */
 public final class HX53InfraredEmitter implements InfraredEmitter {
     private static final InfraredDriver.Type DRIVER = InfraredDriver.Type.HX;
     private final int signalPin;

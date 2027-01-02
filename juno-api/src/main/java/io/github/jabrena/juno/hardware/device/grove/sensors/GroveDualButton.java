@@ -26,6 +26,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  *
  * <p>On a Grove Base Hat the socket's two pins come from its getters, for the {@code D5} socket
  * {@code new GroveDualButton(hat.getD5(), hat.getD6())}.
+ *
+ * @since 0.3.0
  */
 public final class GroveDualButton implements SampleProvider {
     private final Button button1;

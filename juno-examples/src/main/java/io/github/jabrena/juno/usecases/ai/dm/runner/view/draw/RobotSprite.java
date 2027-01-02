@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.ai.dm.runner.model.RunnerModel;
 /**
  * Draws the model's robot. The sprite paints every pixel of its box, sky included, so moving it only has to clear the
  * strip it left behind.
+ *
+ * @since 0.3.0
  */
 public final class RobotSprite {
     private static final int X = Robot.X;

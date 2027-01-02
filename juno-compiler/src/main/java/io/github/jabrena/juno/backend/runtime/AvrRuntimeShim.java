@@ -24,6 +24,8 @@ import java.util.Set;
  *
  * <p>RAM is the scarce resource (the ATmega328P has 2 KB), so the pools are smaller than on the 32-bit boards: two
  * open SD files and {@code Properties} of eight short entries.
+ *
+ * @since 0.1.0
  */
 public final class AvrRuntimeShim {
     private final SoftFloatRuntime softFloatRuntime = new SoftFloatRuntime();

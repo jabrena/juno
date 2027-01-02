@@ -26,6 +26,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p><strong>Warning:</strong> Once uploaded, this program takes control of the pointer on the
  * computer connected to the board's USB port and continues moving it indefinitely. Disconnect the
  * board or replace the sketch to stop it.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, M5StackCardputerBoard.class})
 public final class RatonLoco {

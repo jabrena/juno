@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * Chooses who plays the next run: KEY, the button players reach first, moves the choice between HUMAN and MACHINE,
  * and BOOT starts the run. {@code MCU.getButtons()} lists BOOT first, so the roles go by index 1 and 0. MACHINE is the
  * JDM1 model; when the build linked none it cannot be chosen.
+ *
+ * @since 0.3.0
  */
 public final class ModeView implements ButtonView {
 

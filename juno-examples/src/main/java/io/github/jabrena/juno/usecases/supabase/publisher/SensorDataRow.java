@@ -6,6 +6,8 @@ package io.github.jabrena.juno.usecases.supabase.publisher;
  * written rounded to one decimal; {@link #NO_READING}, or any value below absolute zero, is written as JSON
  * {@code null}. The timestamp is UTC. The instance is created once at startup and every {@link #write} reuses the same
  * buffer.
+ *
+ * @since 0.1.0
  */
 final class SensorDataRow {
     /** Marks a temperature whose sensor did not produce a valid reading. */

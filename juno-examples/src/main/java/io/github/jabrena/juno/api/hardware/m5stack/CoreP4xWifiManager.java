@@ -10,7 +10,11 @@ import io.github.jabrena.juno.util.Delay;
 
 import java.io.IOException;
 
-/** {@link WifiManager} on the CoreP4X, whose Wi-Fi comes from the Stamp-AddOn C6. */
+/**
+ * {@link WifiManager} on the CoreP4X, whose Wi-Fi comes from the Stamp-AddOn C6.
+ *
+ * @since 0.3.0
+ */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xWifiManager {
     private CoreP4xWifiManager() {

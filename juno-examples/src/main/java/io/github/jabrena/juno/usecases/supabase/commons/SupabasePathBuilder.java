@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.supabase.commons;
 
-/** Builds a bounded Supabase REST path and query without allocating. */
+/**
+ * Builds a bounded Supabase REST path and query without allocating.
+ *
+ * @since 0.1.0
+ */
 final class SupabasePathBuilder {
     private final byte[] buffer;
     private final int capacity;

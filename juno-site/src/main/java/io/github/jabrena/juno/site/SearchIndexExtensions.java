@@ -2,7 +2,11 @@ package io.github.jabrena.juno.site;
 
 import io.quarkus.qute.TemplateExtension;
 
-/** Template helpers for the search index; they run while the site is generated and never ship to the browser. */
+/**
+ * Template helpers for the search index; they run while the site is generated and never ship to the browser.
+ *
+ * @since 0.1.0
+ */
 @TemplateExtension
 public final class SearchIndexExtensions {
 

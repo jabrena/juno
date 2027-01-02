@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** A touch sensor plugged into an RCX input, e.g. {@code new RcxTouchSensor(rcx.getSensor1())}. */
+/**
+ * A touch sensor plugged into an RCX input, e.g. {@code new RcxTouchSensor(rcx.getSensor1())}.
+ *
+ * @since 0.1.0
+ */
 public final class RcxTouchSensor {
     private final RcxSensor port;
 

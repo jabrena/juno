@@ -22,6 +22,8 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.storage.StorageOccupancy
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class StorageOccupancy {

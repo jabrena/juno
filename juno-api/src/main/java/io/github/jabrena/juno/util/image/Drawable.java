@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.util.image;
 
-/** An image that draws itself on the TFT, centred over the current viewport. */
+/**
+ * An image that draws itself on the TFT, centred over the current viewport.
+ *
+ * @since 0.1.0
+ */
 public interface Drawable {
     /** Returns the image width in pixels. */
     int getWidth();

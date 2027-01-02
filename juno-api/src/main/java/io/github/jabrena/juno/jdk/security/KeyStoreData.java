@@ -2,7 +2,11 @@ package io.github.jabrena.juno.jdk.security;
 
 import org.jspecify.annotations.Nullable;
 
-/** Board transport access to data held by the JDK-shaped {@link KeyStore}. */
+/**
+ * Board transport access to data held by the JDK-shaped {@link KeyStore}.
+ *
+ * @since 0.3.0
+ */
 public final class KeyStoreData {
     private KeyStoreData() {}
 

@@ -18,6 +18,8 @@
  * <p>This package only understands the class file format itself; it has no notion of which
  * bytecode instructions or class shapes Juno's v0.1 subset actually supports — that judgment
  * belongs to {@code linker} and {@code lowering}.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.classfile;

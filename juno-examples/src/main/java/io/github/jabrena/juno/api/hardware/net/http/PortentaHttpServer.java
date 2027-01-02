@@ -39,6 +39,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * curl http://<address>/api/status
  * curl -X POST 'http://<address>/api/led?state=on'
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoPortentaH7Board.class})
 public final class PortentaHttpServer {

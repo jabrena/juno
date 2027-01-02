@@ -5,6 +5,8 @@ import io.github.jabrena.juno.backend.runtime.RuntimeSource;
 /**
  * The trusted roots of the Portenta's Mbed TLS clients, kept apart from {@link MbedPortentaCoreRuntime} so the HTTPS
  * and STARTTLS adapters share one definition.
+ *
+ * @since 0.3.0
  */
 final class PortentaTrustedRoots {
     private final RuntimeSource runtimeSource;

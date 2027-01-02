@@ -4,7 +4,11 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Arrays;
 
-/** Reads and writes the compact JDM1 quantized model format. */
+/**
+ * Reads and writes the compact JDM1 quantized model format.
+ *
+ * @since 0.3.0
+ */
 public final class JdmModelCodec {
     private static final int HEADER_SIZE = 9;
     private static final int VERSION = 1;

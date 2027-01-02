@@ -5,7 +5,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Writes generated sources, creating parent directories and reporting failures as {@link CompileException}s. */
+/**
+ * Writes generated sources, creating parent directories and reporting failures as {@link CompileException}s.
+ *
+ * @since 0.1.0
+ */
 final class GeneratedFiles {
     void write(Path output, String source, String description) {
         try {

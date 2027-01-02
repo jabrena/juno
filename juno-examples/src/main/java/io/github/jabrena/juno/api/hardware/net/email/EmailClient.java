@@ -23,6 +23,8 @@ import io.github.jabrena.juno.util.Delay;
  * (shows the {@code Subject} of up to the first {@link #LIST_MAX_MESSAGES} messages via {@link
  * Pop3Client#readSubject}, {@link #LIST_PAGE_SIZE} per screen, UP/DOWN to page and SELECT to go
  * back to the Inbox submenu).
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class EmailClient {

@@ -17,6 +17,8 @@ import java.util.concurrent.StructuredTaskScope;
  * garbage once it ends, and the catalog goes to PSRAM; then {@value #EXTRACTION_SLICES} subtasks sample the
  * icons' grids, most of the work, so both cores of the board take part. Each subtask allocates its own sampling
  * buffers, garbage once the scope closes; the extractor itself is dropped once the catalog is built.
+ *
+ * @since 0.3.0
  */
 public final class LogoFinderModel implements Search {
     private static final int EXTRACTION_SLICES = 4;

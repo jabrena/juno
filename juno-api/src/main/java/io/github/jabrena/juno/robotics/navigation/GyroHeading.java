@@ -28,6 +28,8 @@ import org.jspecify.annotations.Nullable;
  * of time-critical work on another thread. When a read must not interrupt such work, give the heading a gyroscope whose
  * reads wait for it, for instance by synchronizing on the object the work holds. Create it once at startup; reading it
  * allocates nothing.
+ *
+ * @since 0.1.0
  */
 public final class GyroHeading implements DirectionFinder {
     /** How often the thread reads the gyroscope, also while it calibrates. */

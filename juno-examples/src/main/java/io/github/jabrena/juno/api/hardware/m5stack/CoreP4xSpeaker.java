@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Plays a rising scale on the CoreP4X's speaker through {@link MCU#getAudio()}, one note per half second, and names each
  * note's frequency over USB serial.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xSpeaker {

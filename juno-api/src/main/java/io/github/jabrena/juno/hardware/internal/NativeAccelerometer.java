@@ -7,6 +7,8 @@ import io.github.jabrena.juno.robotics.Accelerometer;
  * The board's onboard accelerometer, behind {@code MCU.getAccelerometer()}. The board is asked here rather than passed in, so the
  * switch is decided when the program is linked and only the chosen driver reaches the generated program; a board
  * without one is rejected when the program is built.
+ *
+ * @since 0.3.0
  */
 public final class NativeAccelerometer {
     private NativeAccelerometer() {

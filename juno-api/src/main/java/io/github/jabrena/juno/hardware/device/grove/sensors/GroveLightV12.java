@@ -11,6 +11,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  * normalized value is the ADC sample divided by the ADC full scale, and its light value is that fraction as a
  * percentage. The sensor responds non-linearly, so the percentage is relative brightness, not illuminance. This class
  * allocates nothing.
+ *
+ * @since 0.1.0
  */
 public final class GroveLightV12 implements LightDetector, SampleProvider {
     /** Full scale of a 10-bit ADC, the default on the UNO boards. */

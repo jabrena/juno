@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.util;
 
-/** Pseudorandom-number operations backed by Arduino's random generator. */
+/**
+ * Pseudorandom-number operations backed by Arduino's random generator.
+ *
+ * @since 0.1.0
+ */
 public final class Random {
     private Random() {
     }

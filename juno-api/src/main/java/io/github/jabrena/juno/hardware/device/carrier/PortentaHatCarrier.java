@@ -36,6 +36,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Create it once, at startup, and pass it to the HAT's driver.
  *
  * @see <a href="https://docs.arduino.cc/resources/datasheets/ASX00049-datasheet.pdf">Portenta Hat Carrier datasheet</a>
+ * @since 0.1.0
  */
 public final class PortentaHatCarrier {
     /** The SDMMC slot is selected by its bus, not a pin; the SD runtime ignores this value on the Portenta. */

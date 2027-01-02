@@ -8,7 +8,11 @@ import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 import java.util.Collection;
 import java.util.Map;
 
-/** Keeps intrinsic interface calls out of ordinary closed-world dispatch resolution. */
+/**
+ * Keeps intrinsic interface calls out of ordinary closed-world dispatch resolution.
+ *
+ * @since 0.1.0
+ */
 final class InterfaceCallRegistration {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
 

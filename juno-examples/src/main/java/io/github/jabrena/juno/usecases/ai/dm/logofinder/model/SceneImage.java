@@ -5,6 +5,8 @@ package io.github.jabrena.juno.usecases.ai.dm.logofinder.model;
  * The scene at full resolution as a two-color run-length image: row after row, run lengths that alternate
  * background and ink, starting with background; a run longer than 255 pixels continues after an empty run of
  * the other color. The board draws it and finds the icons in it.
+ *
+ * @since 0.3.0
  */
 public final class SceneImage {
     public static final int WIDTH = 1671;

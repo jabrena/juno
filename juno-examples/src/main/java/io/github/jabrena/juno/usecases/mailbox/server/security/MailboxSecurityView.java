@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.mailbox.server.cover.MailboxView;
 /**
  * The Security screen, opened from the status screen: the current API key, the new key being typed, and a numeric
  * keypad to type it. The stored key changes only on OK; tapping the header leaves without changing it.
+ *
+ * @since 0.1.0
  */
 public final class MailboxSecurityView {
     private static final int LABEL_X = 16;

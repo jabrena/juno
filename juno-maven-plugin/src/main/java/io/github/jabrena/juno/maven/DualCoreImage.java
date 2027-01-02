@@ -8,6 +8,8 @@ import java.util.Optional;
  * up to where the flash split places the M4 image, then the M4 image. The Arduino bootloader writes an update from the
  * start of the M7 application ({@code 0x08040000}) onward, so this one image installs both cores; the M4 image moves
  * only when the split does. {@code m4Offset} is the M4 image's distance from the M7 application's start.
+ *
+ * @since 0.3.0
  */
 record DualCoreImage(int m4Offset) {
     private static final int M7_APPLICATION = 0x0804_0000;

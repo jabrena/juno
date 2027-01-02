@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
  * {@code orElseThrow}.
  *
  * @param <T> the type of the value
+ * @since 0.1.0
  */
 public final class Optional<T> {
     private static final Optional<?> EMPTY = new Optional<>(null);

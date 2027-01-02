@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.audio.Microphone;
 /**
  * One of the CoreP4X's two microphones. Both feed one codec, so the runtime captures them together and hands each
  * microphone its own channel: they can record at the same time, into two buffers, at one shared sample rate.
+ *
+ * @since 0.3.0
  */
 public final class NativeStereoMicrophone implements Microphone {
     /** What {@link io.github.jabrena.juno.hardware.MCU#getMicrophones()} returns: the left one, then the right one. */

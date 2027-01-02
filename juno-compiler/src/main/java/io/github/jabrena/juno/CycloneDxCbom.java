@@ -6,7 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** A deterministic CycloneDX 1.6 CBOM view of one compilation's reachable network security operations. */
+/**
+ * A deterministic CycloneDX 1.6 CBOM view of one compilation's reachable network security operations.
+ *
+ * @since 0.3.0
+ */
 public final class CycloneDxCbom {
     private final String json;
 

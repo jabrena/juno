@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
  * the two, as {@link io.github.jabrena.juno.hardware.device.lcd.LcdKeypadShield#getSdCard()} describes.
  *
  * @see <a href="https://www.az-delivery.de/en/products/datenlogger-modul">AZ-Delivery data logger module</a>
+ * @since 0.1.0
  */
 public final class DataLoggerShield {
     /**

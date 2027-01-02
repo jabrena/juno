@@ -10,6 +10,8 @@ import java.io.InputStream;
  * {@link #begin()} is an SD intrinsic the compiler lowers to the {@code SdFat} library, so it has no Java body and
  * cannot run, or be mocked, on a desktop JVM. Mock {@link SdCard} instead. The board has one SD bus, so every instance
  * drives the same card; an instance only remembers the chip-select pin of the socket it was made for.
+ *
+ * @since 0.1.0
  */
 public final class NativeSdCard implements SdCard {
     /**

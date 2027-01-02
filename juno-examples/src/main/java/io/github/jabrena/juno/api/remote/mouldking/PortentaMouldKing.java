@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * Drives a Mould King 4.0 hub from a Portenta H7 over Bluetooth LE advertising, nothing else: switch the hub on, then
  * the board broadcasts the connect telegram for two seconds and loops motor A forward, stop, backward, stop and motor
  * D right, stop, left, stop, printing each step over Serial at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaMouldKing {

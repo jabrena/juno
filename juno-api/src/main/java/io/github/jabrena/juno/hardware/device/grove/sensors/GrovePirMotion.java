@@ -8,6 +8,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
 /**
  * A Grove PIR motion sensor with a digital {@code SIG} output. Configure its socket once at startup
  * with {@link #begin(int)}, then poll {@link #motionDetected(int)} without allocating.
+ *
+ * @since 0.1.0
  */
 public final class GrovePirMotion implements MotionDetector, SampleProvider {
     private static final int NO_PIN = -1;

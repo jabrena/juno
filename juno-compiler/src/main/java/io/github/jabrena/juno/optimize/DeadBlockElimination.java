@@ -19,6 +19,8 @@ import java.util.Set;
  * Removes basic blocks unreachable from a method's entry block. On its own the lowered IR has no dead
  * blocks, but {@link ConstantFolder} can turn a {@code Branch} into an unconditional {@code Jump}, at which
  * point the branch's other target may no longer be reachable by anything.
+ *
+ * @since 0.1.0
  */
 public final class DeadBlockElimination implements CompilerPass {
     @Override

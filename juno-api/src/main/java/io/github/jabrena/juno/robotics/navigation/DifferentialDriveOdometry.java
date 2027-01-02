@@ -15,6 +15,8 @@ import io.github.jabrena.juno.robotics.Gyroscope;
  *
  * <p>Distances come from each encoder's count since {@link #reset()}, not from the change since the previous update, so
  * the rounding to whole millimetres does not add up over many short updates.
+ *
+ * @since 0.1.0
  */
 public final class DifferentialDriveOdometry {
     private static final int MILLIDEGREES_PER_DEGREE = 1000;

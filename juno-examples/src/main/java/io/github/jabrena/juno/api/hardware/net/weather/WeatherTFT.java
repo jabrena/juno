@@ -36,6 +36,8 @@ import java.util.Properties;
  * <p>The clock is set from the HTTPS response's {@code Date} header plus Open-Meteo's
  * {@code utc_offset_seconds}, then kept running with {@link Clock#millis()}. Weather refreshes
  * every ten minutes, or immediately when the screen is tapped.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class WeatherTFT {

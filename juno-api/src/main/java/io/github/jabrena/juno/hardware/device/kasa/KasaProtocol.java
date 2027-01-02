@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.hardware.device.kasa;
 
-/** The length-prefixed rolling-XOR wire format used by legacy Kasa LAN devices. */
+/**
+ * The length-prefixed rolling-XOR wire format used by legacy Kasa LAN devices.
+ *
+ * @since 0.1.0
+ */
 final class KasaProtocol {
     static final int FRAME_HEADER_SIZE = 4;
     private static final int INITIAL_KEY = 171;

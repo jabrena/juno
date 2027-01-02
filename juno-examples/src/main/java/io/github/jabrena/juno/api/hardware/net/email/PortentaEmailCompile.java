@@ -5,7 +5,11 @@ import io.github.jabrena.juno.annotations.Board;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.net.email.Smtp;
 
-/** Compile-only coverage for the Portenta's implicit-TLS and STARTTLS email transports. */
+/**
+ * Compile-only coverage for the Portenta's implicit-TLS and STARTTLS email transports.
+ *
+ * @since 0.1.0
+ */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaEmailCompile {
     private PortentaEmailCompile() {

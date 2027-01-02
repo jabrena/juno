@@ -15,6 +15,8 @@ import java.util.Map;
  * Decides which comparisons a branch can test directly. When a block ends in a {@code Compare} whose result only its
  * own {@code Branch} reads, {@code TerminatorLowering} sets the flags and branches on them, and the 0/1 result is
  * never materialized, stored or reloaded.
+ *
+ * @since 0.1.0
  */
 public final class CompareFusion {
 

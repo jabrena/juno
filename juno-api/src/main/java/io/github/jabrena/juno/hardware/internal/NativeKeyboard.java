@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.hardware.keyboard.Keyboard;
 
-/** The M5Stack Cardputer's {@link Keyboard}, implemented by compiler intrinsics over the Cardputer keyboard. */
+/**
+ * The M5Stack Cardputer's {@link Keyboard}, implemented by compiler intrinsics over the Cardputer keyboard.
+ *
+ * @since 0.1.0
+ */
 public final class NativeKeyboard implements Keyboard {
     public static final NativeKeyboard INSTANCE;
 

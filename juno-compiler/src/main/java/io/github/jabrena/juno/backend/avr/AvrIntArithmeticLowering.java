@@ -14,6 +14,8 @@ import java.util.Set;
  * {@code int} arithmetic, narrowing and comparisons on AVR, four bytes at a time: add, subtract, logic, negation and
  * constant shifts inline; multiply, divide, remainder and variable shifts in shim helpers called with avr-gcc's own
  * convention (operands in r22-r25 and r18-r21, the result in r22-r25).
+ *
+ * @since 0.1.0
  */
 final class AvrIntArithmeticLowering {
     /** Integer helpers called with avr-gcc's own convention: operands in r22-r25 and r18-r21, result in r22-r25. */

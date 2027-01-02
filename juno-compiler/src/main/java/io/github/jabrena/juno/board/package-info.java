@@ -11,6 +11,8 @@
  * it provides (LED matrix, Wi-Fi, watchdog). The linker gates capability-dependent intrinsics on the
  * latter; the backend picks its per-core runtime from the former. Neither re-derives board behavior
  * from the annotation type or from per-board flags.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.board;

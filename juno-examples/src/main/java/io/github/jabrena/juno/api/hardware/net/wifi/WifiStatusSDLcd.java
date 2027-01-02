@@ -26,6 +26,8 @@ import java.util.Properties;
  * <p>The LCD Keypad Shield uses D10 for its backlight while the data logger shield uses D10 for SD
  * chip select. Electrically isolate or reroute the LCD backlight's D10 connection before stacking
  * the shields. This program never changes the LCD backlight after SD-card initialization.
+ *
+ * @since 0.1.0
  */
 public final class WifiStatusSDLcd {
     private static final Wifi WIFI = MCU.getWifi();

@@ -10,6 +10,8 @@ import io.github.jabrena.juno.util.Delay;
  * The live countdown: row 0 shows "Pomodoro", row 1 shows "Time left: MM:SS", updating once a
  * second until the session's duration elapses. {@link Clock#millis()} is the sole time source (a
  * local monotonic clock), so accuracy doesn't depend on how long each tick's own work takes.
+ *
+ * @since 0.1.0
  */
 final class RunPomodoro {
     private static final Clock CLOCK = MCU.getClock();

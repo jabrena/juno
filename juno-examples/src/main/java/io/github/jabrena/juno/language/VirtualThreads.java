@@ -21,6 +21,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * <p>Virtual threads are preemptive on the board: each runs for 1 ms time slices and can be switched out in the middle
  * of a statement, exactly as on the JVM, so each thread writes only its own slot of {@code counts} and the owner reads
  * them after {@code join}. At most four threads, the owner included, run at once.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

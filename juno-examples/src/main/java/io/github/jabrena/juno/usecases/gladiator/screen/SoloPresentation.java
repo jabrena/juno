@@ -9,7 +9,11 @@ import io.github.jabrena.juno.usecases.gladiator.view.Hud;
 import io.github.jabrena.juno.usecases.gladiator.view.ViewList;
 import io.github.jabrena.juno.util.Delay;
 
-/** The CPU-opponent reveal and the final result screens around a Solo bout. */
+/**
+ * The CPU-opponent reveal and the final result screens around a Solo bout.
+ *
+ * @since 0.1.0
+ */
 public final class SoloPresentation {
     private static final Clock CLOCK = MCU.getClock();
     public static final int RESULT_MILLIS = 5000;

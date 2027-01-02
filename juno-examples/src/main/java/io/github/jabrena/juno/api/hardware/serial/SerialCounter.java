@@ -21,6 +21,8 @@ import io.github.jabrena.juno.util.Delay;
  * arduino-cli board list
  * arduino-cli monitor -p <PORT> -c baudrate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, AiThinkerEsp32CamBoard.class, LilygoTDisplayS3Board.class,
         M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

@@ -19,6 +19,8 @@ import java.net.Socket;
  *
  * <p>Set {@link #PEER} to the computer's address first. The board's Linux side is already on the Wi-Fi network, so the program has no credentials. Start the echo
  * server before the program; the UNO Q page of the site has one in a single command.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoUnoQBoard.class)
 public final class QSocketEcho {

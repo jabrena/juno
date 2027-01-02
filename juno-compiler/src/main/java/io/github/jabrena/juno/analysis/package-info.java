@@ -16,6 +16,8 @@
  * each carrying a {@link io.github.jabrena.juno.analysis.RiskSeverity}. This backs the CLI's
  * {@code juno inspect --risks} command; the Arduino linker's own memory report remains
  * authoritative for final RAM/flash use.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.analysis;

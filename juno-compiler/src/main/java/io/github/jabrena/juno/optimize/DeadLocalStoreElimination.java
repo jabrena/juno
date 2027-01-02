@@ -20,6 +20,8 @@ import java.util.Set;
  * dropped. A {@code double} occupies two consecutive slots, so its loads and stores touch both. Exceptional control
  * flow is explicit in the IR (a throwing call ends its block and branches to the handler), so a handler's reads are
  * ordinary successor reads.
+ *
+ * @since 0.1.0
  */
 public final class DeadLocalStoreElimination implements CompilerPass {
     @Override

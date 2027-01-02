@@ -51,6 +51,8 @@
  *       allocates its {@code String}, and each redirect followed allocates the next {@code URI};</li>
  *   <li>a request that fails throws {@link java.io.IOException}, as the JDK does.</li>
  * </ul>
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.jdk.net.http;

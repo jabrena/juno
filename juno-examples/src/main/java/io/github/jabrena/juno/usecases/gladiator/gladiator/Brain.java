@@ -12,6 +12,8 @@ import io.github.jabrena.juno.usecases.gladiator.screen.Opening;
  * the two behaviours, {@link Aggressive} and {@link Ambush}. It only knows where the opponent is while the arena says
  * it is in sight; after that it remembers where it saw it last. Each frame {@link #drive} decides how far to turn
  * and walk, and whether to swing the gladius; its {@link Senses} decide about javelin and net.
+ *
+ * @since 0.1.0
  */
 public final class Brain {
     public static final int AGGRESSIVE = 1;

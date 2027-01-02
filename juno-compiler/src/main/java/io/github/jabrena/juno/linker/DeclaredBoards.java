@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
  * program is unrestricted and its only board is the requested one.
  *
  * @param boards the declared boards, never empty
+ * @since 0.1.0
  */
 record DeclaredBoards(List<Board> boards) {
 

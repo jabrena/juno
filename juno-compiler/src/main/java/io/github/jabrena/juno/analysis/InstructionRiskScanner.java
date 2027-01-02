@@ -19,6 +19,8 @@ import java.util.Set;
 /**
  * Scans one method's instructions for the direct-allocation byte count and the per-method risk
  * signals ({@code JUNO-RISK-005}..{@code 007}), and records its call edges and touched static fields.
+ *
+ * @since 0.1.0
  */
 final class InstructionRiskScanner {
     private final AllocationSizeEstimator allocationSizeEstimator = new AllocationSizeEstimator();

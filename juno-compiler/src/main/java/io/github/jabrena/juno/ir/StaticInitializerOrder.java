@@ -21,6 +21,8 @@ import java.util.Set;
  * them the same way: each initializer runs after the initializers of every class it touches, directly or through the
  * methods it calls (never through another {@code <clinit>}). Classes that touch each other, and classes with no
  * dependency between them, keep the order the program lists their initializers in.
+ *
+ * @since 0.3.0
  */
 final class StaticInitializerOrder {
     private static final String INITIALIZER = "<clinit>";

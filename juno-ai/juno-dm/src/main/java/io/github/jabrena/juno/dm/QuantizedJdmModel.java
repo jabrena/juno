@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.dm;
 
-/** An INT8-weight JDM1 model with one dequantization scale per action. */
+/**
+ * An INT8-weight JDM1 model with one dequantization scale per action.
+ *
+ * @since 0.3.0
+ */
 public final class QuantizedJdmModel {
     private final byte[][] weights;
     private final float[] scales;

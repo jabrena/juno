@@ -2,7 +2,11 @@ package io.github.jabrena.juno.language.concurrency;
 
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-/** Read/write locking with a {@link ReentrantReadWriteLock}, run on the JVM and on the board alike. */
+/**
+ * Read/write locking with a {@link ReentrantReadWriteLock}, run on the JVM and on the board alike.
+ *
+ * @since 0.1.0
+ */
 public final class ReadWriteLockExample {
     private ReadWriteLockExample() {}
 

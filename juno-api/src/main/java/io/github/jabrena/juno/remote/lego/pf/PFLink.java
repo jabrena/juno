@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>A message is 16 bits of four 4-bit fields (toggle, escape and channel; output and mode; data; checksum) sent as a
  * 38 kHz burst of 6 cycles per bit, followed by a pause of 10 cycles for a 0, 21 for a 1 and 39 for the start and stop
  * marks. It is sent six times, so the receiver does not miss it, which takes about 80 ms.
+ *
+ * @since 0.1.0
  */
 public final class PFLink {
     private static final int CARRIER_CYCLE_MICROS = 26;

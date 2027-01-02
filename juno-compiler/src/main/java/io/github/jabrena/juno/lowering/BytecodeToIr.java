@@ -54,6 +54,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.NEW;
  * silently wrong answer.
  *
  * <p>Each method is lowered by a {@link MethodLowering}; this class computes what they share about the program.
+ *
+ * @since 0.1.0
  */
 public final class BytecodeToIr {
     private final ThrowableTypes throwableTypes = new ThrowableTypes();

@@ -14,6 +14,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * countdown), and {@link TimeUpView} (the alarm, blinking until any button is pressed). The loop
  * then returns to {@link ConfigurePomodoroView} so another session can begin without rebooting the
  * board.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class Pomodoro {

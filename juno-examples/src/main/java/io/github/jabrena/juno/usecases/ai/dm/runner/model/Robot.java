@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.ai.dm.runner.model;
  * The player: a robot that runs in place while the world scrolls past, and jumps. The longer the button is held, the
  * higher the jump: releasing it while the robot still rises fast cuts the climb short, so a tap hops over a crate and
  * a long press clears a pillar. Heights use 1/16-pixel fixed point so the arc is smooth at 40 frames per second.
+ *
+ * @since 0.3.0
  */
 public final class Robot {
     /** The sprite's left edge and size, in pixels: the box a view paints. */

@@ -7,6 +7,8 @@ package io.github.jabrena.juno.robotics;
  * Tachometer positions and rotation arguments are expressed in motor-shaft degrees. A rotation
  * with {@code immediateReturn == false} waits until the requested motion completes; a rotation
  * with {@code immediateReturn == true} starts the motion and returns immediately.
+ *
+ * @since 0.1.0
  */
 public interface RegulatedMotor extends DCMotor {
 

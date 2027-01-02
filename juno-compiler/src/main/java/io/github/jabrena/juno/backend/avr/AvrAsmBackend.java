@@ -71,6 +71,8 @@ import java.util.stream.Collectors;
  * is over. The double-precision transcendental {@code Math} functions are a capability the UNO R3
  * does not have (see {@code Board}), so the linker rejects them before code generation; anything else this backend
  * cannot lower fails with a {@link CompileException}.
+ *
+ * @since 0.1.0
  */
 public final class AvrAsmBackend implements AsmBackend {
     private final CoreRuntimes coreRuntimes = new CoreRuntimes();

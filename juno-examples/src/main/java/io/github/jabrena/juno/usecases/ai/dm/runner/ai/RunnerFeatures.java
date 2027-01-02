@@ -12,6 +12,8 @@ import io.github.jabrena.juno.usecases.ai.dm.runner.model.RunnerModel;
  * the training examples on the build machine and the state the board evaluates, so the two can never drift apart. The
  * buffer is allocated once and reused, so encoding allocates nothing. Knowing how high it already climbed is what lets
  * the model let go early for a crate and hold on for a tall pillar.
+ *
+ * @since 0.3.0
  */
 public final class RunnerFeatures {
     /** The model's actions: keep the button up, or hold it down this frame. */

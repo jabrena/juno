@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.classfile;
 
-/** A resolved CONSTANT_MethodHandle whose target is a method or constructor. */
+/**
+ * A resolved CONSTANT_MethodHandle whose target is a method or constructor.
+ *
+ * @since 0.1.0
+ */
 public record MethodHandleRef(int referenceKind, MethodRef method) {
     public static final int REF_INVOKE_VIRTUAL = 5;
     public static final int REF_INVOKE_STATIC = 6;

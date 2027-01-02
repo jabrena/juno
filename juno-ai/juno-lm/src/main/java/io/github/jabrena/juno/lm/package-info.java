@@ -5,6 +5,8 @@
  * reads. {@link io.github.jabrena.juno.lm.JlmReader} and
  * {@link io.github.jabrena.juno.lm.JlmWriter} read and write the binary file, and
  * {@link io.github.jabrena.juno.lm.JlmInference} runs it exactly as the board engine does.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.lm;

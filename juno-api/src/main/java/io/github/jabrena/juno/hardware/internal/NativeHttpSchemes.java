@@ -5,6 +5,8 @@ package io.github.jabrena.juno.hardware.internal;
  * reachable {@code URI.create(...)} call; when each one is given a constant string, a branch on these queries is
  * decided for that program, so the request code of a scheme it never uses is not linked — nor the shim behind it, such
  * as the TLS client of {@code https}. A URI built from runtime data keeps both. On the JVM both answer {@code true}.
+ *
+ * @since 0.1.0
  */
 public final class NativeHttpSchemes {
     private NativeHttpSchemes() {

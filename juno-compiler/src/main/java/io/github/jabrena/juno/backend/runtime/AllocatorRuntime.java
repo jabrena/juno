@@ -3,6 +3,8 @@ package io.github.jabrena.juno.backend.runtime;
 /**
  * The arena and its conservative mark/sweep collector, {@code juno_alloc}, shared by every architecture: it scans
  * {@code uintptr_t}-wide words, so it finds 16-bit AVR references as well as 32-bit ARM ones.
+ *
+ * @since 0.1.0
  */
 final class AllocatorRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

@@ -5,6 +5,8 @@ import java.util.concurrent.CountDownLatch;
 /**
  * A one-shot gate. Two workers publish a value and count down; the coordinator proceeds only after the count reaches
  * zero. A {@link CountDownLatch} cannot be reset. Runs on the JVM ({@code Jls17ExamplesTest}) and on the board alike.
+ *
+ * @since 0.1.0
  */
 public final class CountDownLatchExample {
     private CountDownLatchExample() {}

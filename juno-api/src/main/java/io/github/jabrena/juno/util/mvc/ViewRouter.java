@@ -12,6 +12,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@link View#enter()}), then lets the active view render. Everything runs on the calling thread, so a program needs
  * no thread stacks for it. The views and the back stack are allocated once, when the router is built; the loop allocates nothing. Juno needs
  * every array length at compile time, so a router holds at most {@value #MAX_VIEWS} views, numbered from {@code 0}.
+ *
+ * @since 0.1.0
  */
 public final class ViewRouter implements Navigator {
     /** How many views a program can register. */

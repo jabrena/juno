@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * monitor. The Grove receiver reads each byte by watching the pin, so a thread that took the processor between two bytes
  * would make the link miss the next one's start bit; a thread that must not interrupt the air, such as one reading a
  * gyroscope for a {@code GyroHeading}, synchronizes on the link and waits for the frame to end instead.
+ *
+ * @since 0.1.0
  */
 public final class RcxLink {
     private final Clock clock;

@@ -12,6 +12,8 @@ import java.util.Locale;
  * Trains a {@link JlmNetwork} in place: each step draws a batch from the example source on the calling thread, has
  * {@link GradientWorkers} compute its gradient with dropout, clips it to {@link TrainingOptions#clipNorm()} and
  * applies Adam with weight decay.
+ *
+ * @since 0.1.0
  */
 public final class JlmTrainer {
     /** Seeds the dropout generators, so the same options and thread count always train the same network. */

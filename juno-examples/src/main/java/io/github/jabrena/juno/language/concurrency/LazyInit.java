@@ -22,6 +22,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * which is the failure this example guards against. Juno's backend keeps that rule, so the example does not depend
  * on the compiler's reordering. The owner checks that all three threads received the same instance and
  * that it was constructed exactly once.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

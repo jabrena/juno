@@ -21,6 +21,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>Only acknowledged bytes count as progress. Missing replies are retried with a quiet gap; if the boot ROM
  * loses its block sequence, the download starts again with smaller blocks. Five sessions bound recovery time.
+ *
+ * @since 0.1.0
  */
 public final class RcxFirmwareDownload {
     private static final int RECEIVE_PIN = 2;

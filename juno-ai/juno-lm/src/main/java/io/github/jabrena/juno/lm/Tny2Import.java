@@ -13,6 +13,8 @@ import java.util.Arrays;
  * {@code TNY2} and width, layers, heads and hidden as little-endian 16-bit values; its vocabulary is always
  * {@link JlmVocabulary#ASCII} and its context always 128 positions, and the tables follow in the same order as in
  * JLM1. The board engine reads JLM1 only.
+ *
+ * @since 0.1.0
  */
 public final class Tny2Import {
     private static final byte[] MAGIC = {'T', 'N', 'Y', '2'};

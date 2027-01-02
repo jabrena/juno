@@ -17,6 +17,7 @@ import java.util.List;
  * program uses.
  *
  * @param entryPoint the program's class; it must be a single top-level class with no nested classes
+ * @since 0.1.0
  */
 record BundledProgram(Class<?> entryPoint) {
 

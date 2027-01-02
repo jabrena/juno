@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** A Juno firmware channel of an RCX brick, or the original unchannelized broadcast. */
+/**
+ * A Juno firmware channel of an RCX brick, or the original unchannelized broadcast.
+ *
+ * @since 0.1.0
+ */
 public enum RcxChannel {
     /** The first Juno firmware channel. */
     CHANNEL_1(1),

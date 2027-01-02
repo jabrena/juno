@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * Diagnostics read from the brick for a regulated pair, for tuning and floor tests: the control-cycle counter, which
  * gives the brick's cycle rate, and how the wheel sync drives each side. Reads change no state of the pair, and the drive
  * values are kept in fields, so polling them allocates nothing. Get it from {@link RcxRegulatedPair#diagnostics()}.
+ *
+ * @since 0.1.0
  */
 public final class RcxRegulatedDiagnostics {
     private final RcxRegulatedProtocol protocol;

@@ -12,6 +12,8 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.C;
  * the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, and a {@code volatile} word access is
  * preceded by the core's memory barrier ({@code fence}). With one carrier it emits nothing and handles nothing, so
  * the plain accesses stay as they were.
+ *
+ * @since 0.3.0
  */
 final class RiscvCarrierAccess {
     private final RiscvEmitter riscv;

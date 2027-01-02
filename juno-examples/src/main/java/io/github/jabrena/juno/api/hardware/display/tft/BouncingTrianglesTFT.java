@@ -19,6 +19,8 @@ import io.github.jabrena.juno.util.Delay;
  * loop is running.
  *
  * <p>Positions, speeds and colors live in arrays allocated once at startup; the loop allocates nothing.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class BouncingTrianglesTFT {

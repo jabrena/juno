@@ -4,6 +4,8 @@ package io.github.jabrena.juno.jdk.net.http;
  * A request's header lines, kept as the bytes the board sends: {@code Name: value\r\n} each, in a buffer of
  * {@value HttpRequest#HEADERS_CAPACITY} bytes. Names and values are checked as the JDK checks them, with the board's
  * ASCII-only {@code String} methods.
+ *
+ * @since 0.1.0
  */
 final class RequestHeaders {
     /** The headers the client sets itself, which a request may not, as in the JDK. */

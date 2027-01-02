@@ -48,6 +48,8 @@ import io.github.jabrena.juno.util.Delay;
  * the board comes back up. Without {@code --gc-log}, only the
  * {@code tick N} lines and the two unconditional pre-panic diagnostics (OOM and watchdog — see
  * the generated backend's {@code juno_alloc}/{@code juno_panic}) appear.
+ *
+ * @since 0.1.0
  */
 @Watchdog(timeoutMillis = 3000)
 public final class GcDemo {

@@ -23,6 +23,8 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.main=io.github.jabrena.juno.usecases.ai.lm.LanguageModelSerialChat -Djuno.board=arduino-nano-esp32 \
  *   -Djuno.lm.model=src/main/resources/ai/lm/JUNO.BIN
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})
 public final class LanguageModelSerialChat {

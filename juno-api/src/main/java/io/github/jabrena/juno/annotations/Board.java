@@ -19,6 +19,8 @@ import java.lang.annotation.Target;
  * CLI's {@code --board=<id>} option or the Maven plugin's {@code -Djuno.board=<id>} property (see
  * {@code io.github.jabrena.juno.board.Board#fromId}). Compilation fails rather than picking one
  * silently.
+ *
+ * @since 0.1.0
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)

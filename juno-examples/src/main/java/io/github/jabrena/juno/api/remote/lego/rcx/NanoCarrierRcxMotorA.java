@@ -14,7 +14,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxMotor;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Tests speed, direction, braking, and coasting for a motor connected to RCX output A. */
+/**
+ * Tests speed, direction, braking, and coasting for a motor connected to RCX output A.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxMotorA {
     private static final RcxChannel CHANNEL = RcxChannel.CHANNEL_1;

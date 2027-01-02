@@ -6,6 +6,7 @@ package io.github.jabrena.juno.lm.training;
  * @param offset index of the first value
  * @param rows output size; 1 for a gain vector
  * @param cols input size
+ * @since 0.1.0
  */
 record Slice(int offset, int rows, int cols) {
 

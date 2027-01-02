@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * The motion profile of a regulated pair: the speed and acceleration in encoder-shaft degrees, and the tolerance and
  * timeout in the firmware's units. It applies to the next movement; the pair sends it with each start. The brake lead,
  * also in the firmware's units, is sent when the pair is armed.
+ *
+ * @since 0.1.0
  */
 final class RcxRegulatedProfile {
     private static final int MAX_BYTE = 0xFF;

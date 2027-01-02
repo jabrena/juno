@@ -15,6 +15,8 @@ package io.github.jabrena.juno.usecases.supabase.commons;
  * to letters, digits, and underscores. Query values and select expressions are percent-encoded from ASCII. JSON
  * supplied as a {@link String} must be ASCII; use the byte-buffer overloads for pre-encoded UTF-8. Buffer exhaustion
  * makes the current request invalid, so {@link #execute()} returns a rejected response without connecting.
+ *
+ * @since 0.1.0
  */
 public final class SupabaseClient {
     /** Standard Supabase HTTPS port. */

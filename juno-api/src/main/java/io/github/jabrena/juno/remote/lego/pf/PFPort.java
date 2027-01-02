@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.pf;
 
-/** An output of a Power Functions receiver: the red port, also called A, or the blue port, also called B. */
+/**
+ * An output of a Power Functions receiver: the red port, also called A, or the blue port, also called B.
+ *
+ * @since 0.1.0
+ */
 public enum PFPort {
     /** The red output, also called A. */
     RED(0),

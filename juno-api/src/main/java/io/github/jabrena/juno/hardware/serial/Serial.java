@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.hardware.serial;
 
-/** USB serial output recognized as compiler intrinsics by Juno. */
+/**
+ * USB serial output recognized as compiler intrinsics by Juno.
+ *
+ * @since 0.1.0
+ */
 public final class Serial {
     private Serial() {
     }

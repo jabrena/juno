@@ -74,6 +74,8 @@ import static io.github.jabrena.juno.api.remote.lego.rcx.NanoCarrierRcxRegulated
  *
  * <p>Build and upload it with {@code -Djuno.Xmx=16k}: the gyroscope's virtual thread takes the startup arena to about
  * 10.6 KiB, past the default 8 KiB.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxGyroDrive {

@@ -5,7 +5,11 @@ import io.github.jabrena.juno.bytecode.Instruction;
 import io.github.jabrena.juno.classfile.MethodRef;
 
 
-/** Calls Juno evaluates while compiling: {@code System.getenv}, which a board program may not read. */
+/**
+ * Calls Juno evaluates while compiling: {@code System.getenv}, which a board program may not read.
+ *
+ * @since 0.1.0
+ */
 final class CompileTimeCalls {
     private static final MethodRef GETENV = new MethodRef("java/lang/System", "getenv",
             "(Ljava/lang/String;)Ljava/lang/String;");

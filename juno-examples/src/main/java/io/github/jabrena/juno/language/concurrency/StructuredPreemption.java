@@ -26,6 +26,8 @@ import java.util.concurrent.StructuredTaskScope;
  * over, even in the middle of that recursion, so the spinner keeps counting and the board prints
  * {@code recursion: shared}; a scheduler that only switched subtasks at loops would print {@code recursion: starved}.
  * The second round lets a failing subtask cancel a sibling that is busy spinning, and prints {@code fail-fast: ok}.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class,

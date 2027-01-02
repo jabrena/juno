@@ -10,6 +10,8 @@ import io.github.jabrena.juno.ir.IrInstruction;
  * a division never reaches {@code sdiv} with a zero divisor (it panics first, as on every board) or with
  * {@code MIN_VALUE / -1}, which Java defines as {@code MIN_VALUE} with remainder 0. {@code long} arithmetic reuses
  * the same rules on {@code i64} operands through {@link #arithmetic}.
+ *
+ * @since 0.3.0
  */
 final class LlvmIntArithmeticLowering {
     private final LlvmEmitter llvm;

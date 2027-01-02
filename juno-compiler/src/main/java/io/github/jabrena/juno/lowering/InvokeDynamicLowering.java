@@ -4,7 +4,11 @@ import io.github.jabrena.juno.bytecode.Instruction;
 import io.github.jabrena.juno.linker.LambdaCallSite;
 import io.github.jabrena.juno.linker.LambdaSite;
 
-/** {@code invokedynamic}: a lambda or method reference the linker resolved, or else a string concatenation. */
+/**
+ * {@code invokedynamic}: a lambda or method reference the linker resolved, or else a string concatenation.
+ *
+ * @since 0.1.0
+ */
 final class InvokeDynamicLowering implements InstructionLowering {
     private final MethodContext context;
     private final LambdaLowering lambdas;

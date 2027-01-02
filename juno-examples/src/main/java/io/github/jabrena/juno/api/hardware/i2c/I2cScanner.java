@@ -19,6 +19,8 @@ import io.github.jabrena.juno.util.Delay;
  * }</pre>
  *
  * <p>Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public final class I2cScanner {
     private static final int FIRST_ADDRESS = 1;

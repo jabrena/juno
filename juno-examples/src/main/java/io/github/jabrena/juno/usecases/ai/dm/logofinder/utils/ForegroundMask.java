@@ -4,7 +4,11 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The foreground pixels of an image: pink ink in the scene, dark strokes in the reference logo. */
+/**
+ * The foreground pixels of an image: pink ink in the scene, dark strokes in the reference logo.
+ *
+ * @since 0.3.0
+ */
 public record ForegroundMask(boolean[] pixels, int width, int height) {
     /** Two pixels this close belong to the same icon, which joins strokes JPEG compression broke apart. */
     private static final int JOIN_RADIUS = 3;

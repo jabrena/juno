@@ -12,6 +12,8 @@ import org.jspecify.annotations.Nullable;
  * supported. Trust anchors take effect on the boards that can change them at runtime, the ESP32 boards and the
  * Raspberry Pi Pico 2 W; elsewhere a request through a client with an {@code SSLContext} fails with an
  * {@code IOException}.
+ *
+ * @since 0.1.0
  */
 public final class SSLContext {
     private static @Nullable SSLContext defaultContext;

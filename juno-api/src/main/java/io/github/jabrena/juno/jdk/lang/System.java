@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.jdk.lang;
 
-/** The small board-side subset of {@link java.lang.System} used by board-compatible libraries. */
+/**
+ * The small board-side subset of {@link java.lang.System} used by board-compatible libraries.
+ *
+ * @since 0.1.0
+ */
 @SuppressWarnings("AvoidCommonTypeNames")
 public final class System {
     private System() {

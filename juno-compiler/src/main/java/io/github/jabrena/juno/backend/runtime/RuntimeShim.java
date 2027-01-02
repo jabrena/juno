@@ -23,6 +23,8 @@ import java.util.stream.IntStream;
  * helper block ({@link ShimLibraries}, {@link NetworkShimLibraries}) and library include the
  * lowered program's {@link ShimFeature}s call for. Optional parts are decided here, at
  * Java-string-generation time, so an unused feature costs no flash, RAM or build dependency.
+ *
+ * @since 0.1.0
  */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 public final class RuntimeShim {

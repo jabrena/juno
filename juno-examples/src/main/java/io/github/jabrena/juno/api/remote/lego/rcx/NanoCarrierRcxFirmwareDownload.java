@@ -13,6 +13,8 @@ import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 /**
  * Downloads the RCX firmware through the Nano Connector Carrier's Grove emitter on A0 and receiver on A2, the sockets
  * {@link NanoCarrierRcxRegulatedDifferentialDrive} uses, so the I2C socket stays free for the BMI088.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxFirmwareDownload {

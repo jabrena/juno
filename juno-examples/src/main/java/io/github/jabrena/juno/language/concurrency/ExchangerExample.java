@@ -2,7 +2,11 @@ package io.github.jabrena.juno.language.concurrency;
 
 import java.util.concurrent.Exchanger;
 
-/** A rendezvous that swaps one value between two participants with an {@link Exchanger}, on the JVM and on the board alike. */
+/**
+ * A rendezvous that swaps one value between two participants with an {@link Exchanger}, on the JVM and on the board alike.
+ *
+ * @since 0.1.0
+ */
 public final class ExchangerExample {
     private ExchangerExample() {}
 

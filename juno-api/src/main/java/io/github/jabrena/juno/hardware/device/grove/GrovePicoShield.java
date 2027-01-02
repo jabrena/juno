@@ -39,6 +39,8 @@ import io.github.jabrena.juno.hardware.internal.NativeI2c;
  * | [D20|D21|VCC|GND]                            [A2 |A1 |3V3|GND] |
  * +-------------------[ DEBUG: SWCLK GND SWDIO ]-------------------+
  * </pre>
+ *
+ * @since 0.1.0
  */
 public final class GrovePicoShield {
     private final int a0;

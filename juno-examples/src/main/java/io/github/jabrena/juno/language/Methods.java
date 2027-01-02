@@ -7,6 +7,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Demonstrates constructing an object and calling instance methods with parameters and return values,
  * reporting each result with string concatenation.
+ *
+ * @since 0.1.0
  */
 public final class Methods {
 

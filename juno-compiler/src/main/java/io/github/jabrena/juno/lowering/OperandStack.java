@@ -16,6 +16,8 @@ import java.util.OptionalInt;
  *
  * <p>A {@code long} occupies two slots, low half first; a {@code double} occupies two slots as one 64-bit value in
  * the lower one. Every load and store keeps {@link ValueTracking} in step with the slots.
+ *
+ * @since 0.1.0
  */
 final class OperandStack {
     private final int base;

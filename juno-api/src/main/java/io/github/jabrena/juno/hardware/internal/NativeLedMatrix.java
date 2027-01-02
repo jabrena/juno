@@ -14,6 +14,8 @@ import org.jspecify.annotations.Nullable;
  * <p>{@link io.github.jabrena.juno.hardware.MCU#getDisplay()} hands this out on the UNO R4 WiFi. The
  * four matrix operations are intrinsics the compiler lowers to the {@code Arduino_LED_Matrix} library; everything else
  * is plain Java over the buffer, so a unit test can draw into it without the board.
+ *
+ * @since 0.1.0
  */
 public final class NativeLedMatrix implements Display {
     /** The board's LED matrix: the only instance the board uses. */

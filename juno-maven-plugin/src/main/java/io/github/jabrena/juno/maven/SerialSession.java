@@ -18,6 +18,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * A line-based conversation with a board over its USB serial port. Lines the board prints are read on a background thread
  * and handed out in order by {@link #nextLine}; {@link #send} writes one request line.
+ *
+ * @since 0.1.0
  */
 final class SerialSession implements AutoCloseable {
     static final int BAUD_RATE = 115200;

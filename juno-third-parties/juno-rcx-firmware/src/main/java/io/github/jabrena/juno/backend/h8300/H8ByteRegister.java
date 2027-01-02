@@ -3,6 +3,8 @@ package io.github.jabrena.juno.backend.h8300;
 /**
  * The sixteen 8-bit halves of the general registers: {@code rNh} is the high byte of {@code rN} and {@code rNl} its
  * low byte, numbered in instructions as r0h-r7h = 0-7 and r0l-r7l = 8-15.
+ *
+ * @since 0.1.0
  */
 public enum H8ByteRegister {
     R0H(0), R1H(1), R2H(2), R3H(3), R4H(4), R5H(5), R6H(6), R7H(7),

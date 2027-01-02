@@ -10,7 +10,11 @@ import java.util.Optional;
 
 import static io.github.jabrena.juno.bytecode.Opcodes.MONITORENTER;
 
-/** {@code monitorenter}/{@code monitorexit}, backed by the runtime's monitor table. */
+/**
+ * {@code monitorenter}/{@code monitorexit}, backed by the runtime's monitor table.
+ *
+ * @since 0.1.0
+ */
 final class MonitorLowering implements InstructionLowering {
     private final MethodContext context;
 

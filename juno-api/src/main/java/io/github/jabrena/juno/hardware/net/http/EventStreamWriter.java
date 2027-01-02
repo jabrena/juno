@@ -27,6 +27,8 @@ import java.io.OutputStream;
  * buffer fills. A write or flush to a client that has gone throws {@link IOException}, which ends the loop. An open
  * stream holds its server worker until then, so send something (an event, or a {@link #comment} as a heartbeat) every
  * few seconds to notice a closed page quickly.
+ *
+ * @since 0.3.0
  */
 public final class EventStreamWriter {
     /** The content type of an event stream, for the response's {@code Content-Type} header. */

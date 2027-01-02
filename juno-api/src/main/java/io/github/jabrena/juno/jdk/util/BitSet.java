@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.jdk.util;
 
-/** The board-side {@code java.util.BitSet} subset required by {@code BooleanArrayList}. */
+/**
+ * The board-side {@code java.util.BitSet} subset required by {@code BooleanArrayList}.
+ *
+ * @since 0.3.0
+ */
 public final class BitSet {
     private int[] words = new int[0];
 

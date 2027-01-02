@@ -12,6 +12,8 @@ import java.nio.file.Path;
  *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.TXT \
  *   juno-examples/src/main/resources/ai/dm/logofinder/ICONS.BIN
  * }</pre>
+ *
+ * @since 0.3.0
  */
 public final class IconCatalogConverter {
     private IconCatalogConverter() {

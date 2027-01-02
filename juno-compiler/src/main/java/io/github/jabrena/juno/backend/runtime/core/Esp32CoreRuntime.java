@@ -25,6 +25,8 @@ import java.util.Optional;
  * onboard socket's SPI pins explicitly, while the other ESP32 boards use their core defaults. The USB HID mouse is
  * the core's {@code USBHIDMouse} rather than the {@code Mouse} library. A capability the board does not declare is
  * not wired to this core and fails at compile time.
+ *
+ * @since 0.1.0
  */
 @SuppressWarnings("PMD.CyclomaticComplexity")
 final class Esp32CoreRuntime implements CoreRuntime {

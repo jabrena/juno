@@ -5,7 +5,11 @@ import io.github.jabrena.juno.board.TlsCapabilities;
 
 import java.util.Locale;
 
-/** Static TLS properties known from the selected Juno board runtime. */
+/**
+ * Static TLS properties known from the selected Juno board runtime.
+ *
+ * @since 0.3.0
+ */
 public record TlsSecurityProfile(String implementation, String trustSource, String rootBundleHash,
                                  String certificateDateValidation, String hostnameVerification, String evidence) {
     /** Returns the legacy view of the compiler's board capability model. */

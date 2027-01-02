@@ -21,6 +21,8 @@ import javax.net.ssl.SSLContext;
  * at startup. The SD-card fallback allows a certificate to be replaced without rebuilding the firmware. The key may be SEC1
  * ({@code BEGIN EC PRIVATE KEY}) or PKCS#8 ({@code BEGIN PRIVATE KEY}). The pair goes into an in-memory key store and
  * out as an {@link SSLContext}, the JDK way; the server wipes the key once it has parsed it.
+ *
+ * @since 0.1.0
  */
 public final class MailboxCredentials {
     static final String CERTIFICATE_FILE = "server.crt";

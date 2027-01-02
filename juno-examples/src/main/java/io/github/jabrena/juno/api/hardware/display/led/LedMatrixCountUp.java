@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
  * Counts from 1 to 10 on the built-in LED matrix with the 5x7 font of {@link Display#print(char)}. 1-9 are drawn as a
  * single digit at column 4; 10 is drawn as two digits side by side, since 5 + 1 gap + 5 = 11 fits within the 12-column
  * matrix.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class LedMatrixCountUp {

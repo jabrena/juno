@@ -9,6 +9,8 @@ package io.github.jabrena.juno.robotics.navigation;
  * <p>Two kinds implement it: {@link GyroRegulatedDifferentialDrive}, whose wheels are regulated elsewhere (an RCX) and
  * whose heading is corrected between moves, and {@link GyroDifferentialPilot}, which drives two encoder motors in a loop
  * of its own and steers with the heading while it moves.
+ *
+ * @since 0.1.0
  */
 public interface Pilot {
     /** What {@link #travelledLeftMillimetres()} returns when the pilot does not measure the sideways offset. */

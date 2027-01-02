@@ -19,6 +19,8 @@ import java.util.regex.Pattern;
  * reads: a big-endian 16-bit count, then for each root its subject name's length and its public key's length (16 bits
  * each), the DER subject name and the DER {@code SubjectPublicKeyInfo}. Roots are sorted by subject name, since the
  * core finds a server chain's issuer with a binary search over them.
+ *
+ * @since 0.1.0
  */
 final class CertificateBundle {
     private static final int BYTES_PER_LINE = 16;

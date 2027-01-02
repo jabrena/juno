@@ -12,6 +12,8 @@ import org.jspecify.annotations.Nullable;
  * 32-bit {@code int} arithmetic, narrowing conversions and comparisons, all inline Thumb-2. A rematerialized
  * constant operand (see {@link FrameLayout}) is folded into the instruction's immediate field whenever Thumb-2 can
  * encode it, instead of being loaded into a second register.
+ *
+ * @since 0.1.0
  */
 final class IntArithmeticLowering {
     private final AsmEmitter asm;

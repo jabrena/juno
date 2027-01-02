@@ -24,6 +24,7 @@ import java.util.Set;
  * @param directAllocationCalls direct calls to {@code juno_alloc}
  * @param maximumFixedFrameBytes largest generated method frame, including saved registers
  * @param totalFixedFrameBytes sum of generated method frames, including saved registers
+ * @since 0.1.0
  */
 public record CompilationMetrics(int assemblyBytes, int runtimeShimBytes, int generatedMethods,
                                  int assemblyInstructions, int loadInstructions, int storeInstructions,

@@ -10,7 +10,11 @@ import io.github.jabrena.juno.usecases.lichess.services.LichessApi;
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** Read-only board monitor for the current game on Lichess TV. */
+/**
+ * Read-only board monitor for the current game on Lichess TV.
+ *
+ * @since 0.1.0
+ */
 public final class LichessTvView implements View {
 
     private final TftTouchShield tft;

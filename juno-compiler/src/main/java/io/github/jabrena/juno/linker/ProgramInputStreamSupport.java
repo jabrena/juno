@@ -29,6 +29,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.INVOKEVIRTUAL;
  * </ul>
  *
  * <p>Any other program is linked exactly as it was read.
+ *
+ * @since 0.3.0
  */
 final class ProgramInputStreamSupport {
     private static final String INPUT_STREAM = SocketMethods.INPUT_STREAM;

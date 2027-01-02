@@ -10,6 +10,8 @@ package io.github.jabrena.juno.backend.runtime;
  *
  * <p>Modeled on Berkeley SoftFloat 3's round-and-pack structure. Every helper is {@code static}, so the C++ compiler
  * drops whatever a program does not reach.
+ *
+ * @since 0.1.0
  */
 public final class SoftFloatRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

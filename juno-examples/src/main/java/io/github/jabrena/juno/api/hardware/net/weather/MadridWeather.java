@@ -29,6 +29,8 @@ import io.github.jabrena.juno.util.Delay;
  * io.github.jabrena.juno.hardware.net.http.JsonValue#toString()} rather than parsing it
  * to a {@code double} and reformatting, so the displayed value matches Open-Meteo's own text
  * exactly rather than being subject to binary-floating-point rounding.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class MadridWeather {

@@ -15,6 +15,8 @@ import java.util.Arrays;
  * the store only through the gateway at {@link #GATEWAY}. {@link #installIntoUf2} swaps it into a sketch's UF2 in
  * place of the OTA stage; the sketch has to be built with {@link #RAM_LENGTH_PROPERTY} so its heap ends below the
  * secure SRAM.
+ *
+ * @since 0.1.0
  */
 public final class PicoSecureFirmware {
     /** Where the slot starts, and where the sketch's own vector table follows it. */

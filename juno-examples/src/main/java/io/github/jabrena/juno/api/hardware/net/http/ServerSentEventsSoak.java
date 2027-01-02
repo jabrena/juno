@@ -38,6 +38,8 @@ import static java.net.HttpURLConnection.HTTP_UNAVAILABLE;
  * ./mvnw -f juno-examples/pom.xml compile juno:flash \
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.ServerSentEventsSoak -Djuno.board=arduino-nano-esp32
  * }</pre>
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class})
 public final class ServerSentEventsSoak {

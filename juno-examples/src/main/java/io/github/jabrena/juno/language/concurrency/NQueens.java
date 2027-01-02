@@ -4,6 +4,8 @@ package io.github.jabrena.juno.language.concurrency;
  * Counts the solutions of the N-Queens puzzle with {@code int} bitmasks and recursion, so a search allocates nothing.
  * The work can be split by the column of the first row's queen, which is what lets {@link NQueensBenchmark} hand
  * every other column to a different worker.
+ *
+ * @since 0.1.0
  */
 final class NQueens {
 

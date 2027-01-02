@@ -14,7 +14,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxTemperatureSensor;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Reads an RCX temperature sensor on input 1 over the Nano Connector Carrier's Grove infrared pair. */
+/**
+ * Reads an RCX temperature sensor on input 1 over the Nano Connector Carrier's Grove infrared pair.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxTemperature {
     private static final RcxChannel CHANNEL = RcxChannel.CHANNEL_1;

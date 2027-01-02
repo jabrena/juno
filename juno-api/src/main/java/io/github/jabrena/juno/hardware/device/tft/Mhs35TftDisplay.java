@@ -23,6 +23,8 @@ import io.github.jabrena.juno.hardware.touch.TouchScreen;
  *
  * <p>The backlight is not switched by this driver: the MHS board's backlight line is not on a pin Juno names, so the
  * panel stays lit whenever the board has power.
+ *
+ * @since 0.1.0
  */
 public final class Mhs35TftDisplay implements Display, TouchScreen {
     /** Portrait, 320 pixels wide and 480 high. */

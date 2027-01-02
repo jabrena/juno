@@ -36,6 +36,8 @@ import javax.net.ssl.TrustManager;
  * }</pre>
  *
  * <p>A pin that does not match refuses the connection. Prints the status every 10 seconds at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})
 public final class TlsPolicyStrictTls {

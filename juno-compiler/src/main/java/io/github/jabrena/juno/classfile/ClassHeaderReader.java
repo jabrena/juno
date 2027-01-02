@@ -5,7 +5,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Reads variable-length structural tables from the class-file header. */
+/**
+ * Reads variable-length structural tables from the class-file header.
+ *
+ * @since 0.1.0
+ */
 final class ClassHeaderReader {
 
     List<String> readInterfaces(DataInputStream input, ConstantPool pool) throws IOException {

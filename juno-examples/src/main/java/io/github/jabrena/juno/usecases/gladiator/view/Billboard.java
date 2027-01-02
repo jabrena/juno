@@ -8,6 +8,8 @@ import io.github.jabrena.juno.usecases.gladiator.arena.Coliseum;
  * like DOOM's sprites, and kept only in the columns where no nearer pillar hides it. Facing the viewer it shows its
  * visor and holds its shield on the viewer's right; seen from behind, the other way round. Its {@link #line} also
  * draws every other line placed in the arena ({@link Props}).
+ *
+ * @since 0.1.0
  */
 public final class Billboard {
     private static final float NEAREST = 16f;

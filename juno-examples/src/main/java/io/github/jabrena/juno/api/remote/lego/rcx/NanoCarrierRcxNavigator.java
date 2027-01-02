@@ -32,6 +32,8 @@ import static io.github.jabrena.juno.api.remote.lego.rcx.NanoCarrierRcxRegulated
  *
  * <p>A stop asked of the pilot takes effect after the segment in progress, since only one thread talks to the brick.
  * Build and upload it with {@code -Djuno.Xmx=16k}, as the gyro drive example.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxNavigator implements NavigationListener {

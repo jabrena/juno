@@ -7,6 +7,8 @@ package io.github.jabrena.juno.usecases.ai.dm.connectfour;
  *
  * <p>{@link #encode()} writes the features exactly as {@code ConnectFourFeatures} in the {@code usecases.ai.dm} test package computes them
  * for training: one block of 8 per column, WIN, BLOCK, LOSES, SPOIL, THREES, TWOS, DENIED and CENTRE.
+ *
+ * @since 0.3.0
  */
 public final class ConnectFourGame {
     public static final int COLUMNS = 7;

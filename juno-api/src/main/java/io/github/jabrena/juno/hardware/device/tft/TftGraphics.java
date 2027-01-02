@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.device.tft;
  * Pixel/shape drawing primitives over {@link TftBus}, split out of {@link TftTouchShield} to keep
  * its cyclomatic complexity down. Every coordinate is clipped against
  * {@link TftTouchShield#width()}/{@link TftTouchShield#height()} for the current rotation.
+ *
+ * @since 0.1.0
  */
 final class TftGraphics {
     private final TftTouchShield shield;

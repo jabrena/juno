@@ -23,6 +23,8 @@ import io.github.jabrena.juno.util.Delay;
  * program of its own; it needs only the regulator firmware, installed by {@code RcxFirmwareDownload}. The sensor
  * steps per motor revolution below are the values for a 1:1 gearing (16 steps per sensor turn); measure your build and
  * change them. The speed, acceleration and tolerance are starting points, not measured values.
+ *
+ * @since 0.1.0
  */
 public class RcxRegulatedMotorCalibration {
     private static final int SESSION = 1;

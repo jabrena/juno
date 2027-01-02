@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.usecases.ai.dm.runner.model.Obstacles;
 import io.github.jabrena.juno.usecases.ai.dm.runner.model.RunnerModel;
 
-/** Draws the model's obstacles, clearing the strip each one left behind since the previous frame. */
+/**
+ * Draws the model's obstacles, clearing the strip each one left behind since the previous frame.
+ *
+ * @since 0.3.0
+ */
 public final class ObstacleSprites {
     private static final int WOOD = Display.color(170, 100, 40);
     private static final int WOOD_DARK = Display.color(110, 60, 20);

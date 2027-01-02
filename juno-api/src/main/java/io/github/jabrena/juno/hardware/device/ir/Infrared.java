@@ -13,6 +13,8 @@ package io.github.jabrena.juno.hardware.device.ir;
  * <p>Each byte is framed as a start bit, eight data bits least significant first, an odd parity
  * bit and a stop bit. Both directions are blocking and busy-wait on the bit timing, so call them
  * from the main loop, not while {@code Delay.millis} is waiting. Works on both boards.
+ *
+ * @since 0.1.0
  */
 public final class Infrared {
     private Infrared() {

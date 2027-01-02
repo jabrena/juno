@@ -2,7 +2,11 @@ package io.github.jabrena.juno.api.remote.lego.rcx;
 
 import io.github.jabrena.juno.remote.lego.rcx.RcxFirmware;
 
-/** Allocation-free transfer bookkeeping after construction; only acknowledged blocks advance the offset. */
+/**
+ * Allocation-free transfer bookkeeping after construction; only acknowledged blocks advance the offset.
+ *
+ * @since 0.1.0
+ */
 final class RcxDownloadProgress {
     private static final int FIRST_BLOCK_BYTES = 64;
     private static final int MIN_BLOCK_BYTES = 16;

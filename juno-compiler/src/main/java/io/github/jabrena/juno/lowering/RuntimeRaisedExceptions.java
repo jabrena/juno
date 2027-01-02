@@ -17,6 +17,8 @@ import java.util.List;
 /**
  * The built-in exceptions the runtime itself raises on behalf of a JDK class, never through a {@code new} in the
  * program: a program calling into that class needs their class ids even if it never names them.
+ *
+ * @since 0.1.0
  */
 final class RuntimeRaisedExceptions {
     private final RandomAccessFileMethods randomAccessFileMethods = new RandomAccessFileMethods();

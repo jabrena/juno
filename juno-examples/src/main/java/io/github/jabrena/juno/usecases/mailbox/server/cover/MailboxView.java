@@ -10,6 +10,8 @@ import io.github.jabrena.juno.usecases.mailbox.server.security.MailboxSecurityVi
  * API-key state.
  * From there the Security screen changes the API key on a numeric keypad. Later changes redraw only their own row on
  * the cover, or the whole status screen while it is shown.
+ *
+ * @since 0.1.0
  */
 public final class MailboxView {
     public static final int BLUE = 0x3C1E;

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
 /**
  * An RCX brick's display, from {@link RemoteRcx#getLcd()}. Its commands need Juno's own RCX firmware
  * ({@code RcxRemoteFirmware}); LEGO's firmware does not know them and does not answer.
+ *
+ * @since 0.1.0
  */
 public final class RcxLcd {
     /** The smallest number {@link #showNumber} displays. */

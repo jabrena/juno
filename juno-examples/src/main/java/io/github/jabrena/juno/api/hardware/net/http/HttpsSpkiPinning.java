@@ -27,6 +27,8 @@ import javax.net.ssl.TrustManager;
  * trust manager: adding one from an empty {@code KeyStore} would ask the board to trust no roots at all, and the
  * request would fail before any pin is compared. Prints the status, or why the connection was refused, every 30
  * seconds at 115200 baud.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoNanoEsp32Board.class, AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class})
 public final class HttpsSpkiPinning {

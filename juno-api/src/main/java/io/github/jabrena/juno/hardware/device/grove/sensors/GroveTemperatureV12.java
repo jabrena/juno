@@ -10,6 +10,8 @@ import io.github.jabrena.juno.robotics.Thermometer;
  * Reads Seeed's <a href="https://wiki.seeedstudio.com/Grove-Temperature_Sensor_V1.2/">Grove
  * Temperature Sensor v1.2</a>. The module is a 100-kilohm thermistor divider; this driver exposes
  * both the raw ADC count and Seeed's v1.2 B-constant conversion. It allocates nothing.
+ *
+ * @since 0.1.0
  */
 public final class GroveTemperatureV12 implements Thermometer, SampleProvider {
     private static final float ADC_MAXIMUM = 1023.0f;

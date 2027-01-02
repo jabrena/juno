@@ -15,6 +15,8 @@ import java.util.TreeSet;
  * the generated code stores the words in {@code juno_avr_args}, which this module defines, and calls
  * {@code juno_avr_thunk_<function>()} without arguments; the thunk reads each word back with the function's declared
  * type and returns its result in r22-r25 ({@code i32}) or r18-r25 ({@code i64}), as an LLVM call on AVR expects.
+ *
+ * @since 0.3.0
  */
 final class LlvmAvrShimCalls {
     private final AvrShimThunks thunks = new AvrShimThunks();

@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.net.Wifi;
 /**
  * The board's {@link Wifi}: each method is a Wi-Fi intrinsic the compiler lowers to the board's networking library,
  * so it has no Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Wifi} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeWifi implements Wifi {
     /** The board's onboard Wi-Fi radio: the only instance. */

@@ -7,6 +7,8 @@ package io.github.jabrena.juno.remote.lego.poweredup;
  * <p>A pair belongs to the connection that created it. Once the hub disconnects, or a reconnect starts a new
  * connection, every call on the old pair throws {@link IllegalStateException}: link the motors again after connecting.
  * Create a pair once, at startup, not inside the main loop.
+ *
+ * @since 0.1.0
  */
 public final class LinkedMotors {
     private final RemotePoweredUpHub hub;

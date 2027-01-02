@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Joins the network whose credentials are in the board's secret store, with the Raspberry Pi Pico 2 W's CYW43439
  * radio, then prints {@link Wifi#status} once a second and the station address once connected.
+ *
+ * @since 0.1.0
  */
 @Board(RaspberryPico2WifiBoard.class)
 public final class RaspberryPico2WifiStatus {

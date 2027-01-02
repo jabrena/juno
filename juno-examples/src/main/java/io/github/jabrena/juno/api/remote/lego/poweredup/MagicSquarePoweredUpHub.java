@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * is on port A and the right motor on port B of a Technic Hub, Move Hub or City Hub; the turn spins
  * the vehicle on the spot for {@code TURN_MILLIS}, which you tune for your vehicle. Pick the board
  * with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class MagicSquarePoweredUpHub {
     private static final PoweredUpPort LEFT = PoweredUpPort.A;

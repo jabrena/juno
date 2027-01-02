@@ -12,6 +12,8 @@ import java.io.InputStream;
  * The decision-model engine over a {@link DecisionModelRuntime}: it chooses the model and copies an SD-card file into
  * PSRAM, and the runtime evaluates. Only {@link #begin(SdCard, String)} allocates PSRAM, so a program that links its
  * model also builds for boards without PSRAM.
+ *
+ * @since 0.3.0
  */
 public final class JdmDecisionModel implements DecisionModel {
     private static final int CHUNK_BYTES = 1024;

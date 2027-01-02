@@ -4,6 +4,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * The state of a regulated RCX pair, as the firmware reports it, plus two states the host itself determines:
  * {@link #EXTERNAL_OVERRIDE} when a manual output command took the outputs back, and {@link #LINK_UNKNOWN} when the
  * outcome of the last command could not be resolved over the infrared link.
+ *
+ * @since 0.1.0
  */
 public enum RcxRegulatedState {
     NOT_ARMED,

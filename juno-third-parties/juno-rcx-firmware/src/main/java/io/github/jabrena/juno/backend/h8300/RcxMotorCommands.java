@@ -7,6 +7,8 @@ import io.github.jabrena.juno.backend.h8300.RcxRom.Argument;
  * selecting outputs A, B, C with the low three bits of its first argument, and the remote's motor and stop buttons
  * ({@link #remoteDrive}). The firmware keeps every output's LEGO state and hands all three to the ROM's
  * {@code control_motor} after each change.
+ *
+ * @since 0.1.0
  */
 final class RcxMotorCommands {
     static final String ON_OFF_FLOAT = "on_off_float";

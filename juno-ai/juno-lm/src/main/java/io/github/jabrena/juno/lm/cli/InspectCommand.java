@@ -11,6 +11,7 @@ import java.nio.file.Path;
  * Validates a JLM1 file and prints its dimensions and the memory the board needs for it.
  *
  * @param model the JLM1 file
+ * @since 0.1.0
  */
 public record InspectCommand(Path model) implements JlmCommand {
 

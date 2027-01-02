@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * infrared) and it glows faintly purple during {@code on}. With the receiver wired to pin 2 and
  * {@link InfraredHXReceiverProbe} on a second board, the bursts are counted there too. Pick the board with
  * {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class InfraredHXSenderBlink {
     private static final int NO_PIN = -1;

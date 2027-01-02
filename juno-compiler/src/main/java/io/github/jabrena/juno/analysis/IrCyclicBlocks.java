@@ -12,7 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Detects which of an {@link IrMethod}'s basic blocks are reachable from a back-edge (i.e. sit in a loop). */
+/**
+ * Detects which of an {@link IrMethod}'s basic blocks are reachable from a back-edge (i.e. sit in a loop).
+ *
+ * @since 0.1.0
+ */
 final class IrCyclicBlocks {
 
     Set<Integer> cyclicBlocks(IrMethod method) {

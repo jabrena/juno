@@ -23,6 +23,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>The screen shows the state, {@code Pairing...} until a laptop connects and {@code Paired} after, above the four
  * arrows, the one sent last highlighted; each key is also printed over USB serial. One key press is one arrow: holding
  * a key, or pressing another while holding it, sends nothing more until every key is released.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCardputerBoard.class)
 public final class CardputerSlideClicker {

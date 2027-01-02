@@ -30,6 +30,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * The program waits a few seconds before scanning so a serial monitor can attach first. On the UNO R4 WiFi the
  * default runtime configuration does not fit with ArduinoBLE: build it with three scheduler slots, as the
  * configuration analysis suggests. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class PoweredUpHubScanWhileBlinking {
     private static final int STARTUP_MILLIS = 5_000;

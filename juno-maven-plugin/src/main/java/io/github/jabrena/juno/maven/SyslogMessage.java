@@ -7,6 +7,8 @@ import java.util.Optional;
  * One RFC 5424 syslog message as {@code juno:monitor} shows it: the severity, the sender's host and app names, and the
  * free-form message. The facility, process id, message id, timestamp and structured data are parsed past but not kept,
  * since a board sends them as nil values.
+ *
+ * @since 0.1.0
  */
 record SyslogMessage(int severity, String hostName, String appName, String message) {
     private static final List<String> SEVERITY_NAMES = List.of(

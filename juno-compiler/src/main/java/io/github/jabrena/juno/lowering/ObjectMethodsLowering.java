@@ -20,7 +20,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Lowers the three record methods materialized by {@code java.lang.runtime.ObjectMethods.bootstrap}. */
+/**
+ * Lowers the three record methods materialized by {@code java.lang.runtime.ObjectMethods.bootstrap}.
+ *
+ * @since 0.1.0
+ */
 final class ObjectMethodsLowering {
     private static final String STRING = "Ljava/lang/String;";
 

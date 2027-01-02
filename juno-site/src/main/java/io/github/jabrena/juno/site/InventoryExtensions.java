@@ -2,7 +2,11 @@ package io.github.jabrena.juno.site;
 
 import io.quarkus.qute.TemplateExtension;
 
-/** Template helpers for the class names and page paths in {@code data/inventory.yml}. */
+/**
+ * Template helpers for the class names and page paths in {@code data/inventory.yml}.
+ *
+ * @since 0.3.0
+ */
 @TemplateExtension
 public final class InventoryExtensions {
 

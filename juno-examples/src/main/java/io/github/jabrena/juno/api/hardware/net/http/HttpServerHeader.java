@@ -25,6 +25,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * problem detail, and any other route a {@code 404}. Try it with {@code curl -H "X-Client-Name: Ada" http://<ip>/hello}.
  *
  * <p>Quotes and backslashes are dropped from the echoed value to keep the JSON body valid.
+ *
+ * @since 0.1.0
  */
 public final class HttpServerHeader {
     private static final Wifi WIFI = MCU.getWifi();

@@ -23,6 +23,8 @@ import static io.github.jabrena.juno.backend.xtensa.XtensaEmitter.WORD;
  * that type id followed by one word per capture. A call goes straight to the implementation method, its argument
  * words in {@code a10}-{@code a15} in the implementation's parameter order: a constructor reference's new object,
  * then the captures, then the call's own arguments, a {@code long}/{@code double} starting at an even word.
+ *
+ * @since 0.1.0
  */
 final class XtensaLambdaLowering {
     private final XtensaEmitter xtensa;

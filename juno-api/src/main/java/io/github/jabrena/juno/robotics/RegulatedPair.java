@@ -7,6 +7,8 @@ package io.github.jabrena.juno.robotics;
  *
  * <p>Speeds and rotations are in encoder-shaft degrees per side, as in {@link RegulatedMotor}. Board-independent code
  * (such as differential-drive navigation) depends on this interface; the RCX implementation lives with the RCX link.
+ *
+ * @since 0.1.0
  */
 public interface RegulatedPair {
 

@@ -20,6 +20,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * previous frame's is a new transmission, so pressing the same button again queues it again. Calls to
  * {@link #buttons()} block briefly while a frame is decoded; {@link #start()} moves those calls to a virtual receiver
  * thread, which waits inside the native byte reader so it sees the start bit of each frame's first byte.
+ *
+ * @since 0.3.0
  */
 public final class RemoteRcxControl {
     private static final int BAUD = 2400;

@@ -43,6 +43,8 @@ import io.github.jabrena.juno.hardware.spi.Spi;
  * }</pre>
  *
  * <p>The constructor allocates the radio's and the GPS's buffers; nothing allocates afterwards.
+ *
+ * @since 0.3.0
  */
 public final class CapLora1262 {
     /** The SX1262's chip select. */

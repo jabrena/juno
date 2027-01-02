@@ -21,6 +21,8 @@
  * goals build on. The package-private {@code ArduinoCli}, {@code CommandExecutor}, and
  * {@code SystemCommandExecutor} types wrap {@code arduino-cli} invocations behind a small,
  * testable seam, with {@code ArduinoCliException} as their failure type.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.maven;

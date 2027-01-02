@@ -21,6 +21,8 @@ import java.util.UUID;
  * on success {@link WifiProvisioner#serve} saves it as {@code wifi.ssid} and {@code wifi.password} in the secret
  * store, and the display shows which network the board is connected to. A failed join reopens the access point, so
  * the form can be submitted again.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCardputerBoard.class)
 public final class CardputerWifiQrProvisioning {

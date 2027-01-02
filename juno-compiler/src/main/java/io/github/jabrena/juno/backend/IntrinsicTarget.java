@@ -12,6 +12,8 @@ import java.util.Optional;
  * memory directly, look in its assembly. Argument words follow AAPCS layout (a {@code long}/{@code double} is a low
  * and a high word, starting at an even word), which is how the Thumb-2 backend passes them in registers and how the
  * AVR backend lays them out in memory for the shim's generated call thunks.
+ *
+ * @since 0.1.0
  */
 public interface IntrinsicTarget {
     /** Acquires the dual-carrier runtime lock before a shim entry point. Single-carrier targets emit nothing. */

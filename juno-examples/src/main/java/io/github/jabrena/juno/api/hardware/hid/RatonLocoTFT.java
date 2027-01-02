@@ -31,6 +31,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p><strong>Warning:</strong> while the switch is On, this program takes control of the pointer on the computer
  * connected to the board's USB port. Tap the screen to turn it Off, disconnect the board, or replace the sketch to stop
  * it.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class})
 public final class RatonLocoTFT {

@@ -30,6 +30,8 @@ import java.util.Objects;
  * {@link #lastOutcome()} says why the leg ended, and {@link #clearPath()}, {@link #addWaypoint} and
  * {@link #pathGenerated()} can be called on the navigator's own thread. {@link DetourPlanner} drives around obstacles
  * that way.
+ *
+ * @since 0.1.0
  */
 public final class Navigator implements WaypointListener {
     /** How close to a waypoint a leg must end, when the waypoint does not say. */

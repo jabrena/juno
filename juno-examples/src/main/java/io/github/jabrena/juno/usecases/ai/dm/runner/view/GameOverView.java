@@ -12,6 +12,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * The end of a run, drawn over the frozen last frame: the robot's red visor, the final score and the banner. Presses
  * are ignored for a moment, so the one that crashed does not restart at once; then any button goes back to choose
  * who plays the next run.
+ *
+ * @since 0.3.0
  */
 public final class GameOverView implements ButtonView {
     /** 600 ms at 25 ms a frame. */

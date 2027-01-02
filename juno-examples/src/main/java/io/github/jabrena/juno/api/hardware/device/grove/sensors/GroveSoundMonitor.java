@@ -10,7 +10,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Prints the raw ADC level of a Grove Sound Sensor v1.6 on the Grove Base Shield's A1 socket. */
+/**
+ * Prints the raw ADC level of a Grove Sound Sensor v1.6 on the Grove Base Shield's A1 socket.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class})
 public final class GroveSoundMonitor {
 

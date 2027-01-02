@@ -3,6 +3,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
 /**
  * An RCX brick's speaker, from {@link RemoteRcx#getAudio()}. Each call returns whether the brick acknowledged, which
  * needs the IR receiver wired, without waiting for the sound to end.
+ *
+ * @since 0.1.0
  */
 public final class RcxAudio {
     /** The six built-in sounds for {@link #playSound}. */

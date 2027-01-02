@@ -13,6 +13,8 @@ import java.util.List;
 
 /**
  * Reads a JLM1 file with the same checks as the board engine: magic, dimension limits, alphabet and exact length.
+ *
+ * @since 0.1.0
  */
 public final class JlmReader {
 

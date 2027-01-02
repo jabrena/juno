@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.gladiator.arena.Coliseum;
  * straight pieces with buttresses, then a tier of seats, a wider and higher ring. A ring above the wall shows only
  * above the rings already drawn in front of it (the per-column {@linkplain View#horizon horizon}), and every ring only
  * where no pillar hides it.
+ *
+ * @since 0.1.0
  */
 public final class Rings {
     private static final int TIERS = 1;

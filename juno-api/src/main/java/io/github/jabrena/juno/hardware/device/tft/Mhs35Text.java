@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.fonts.AsciiFont;
  * The text cursor, size and colors of a {@link Mhs35TftDisplay}, and the glyphs it prints: each character is one
  * window of 6x8 cells scaled by the text size and the display's {@link Viewport}, streamed in a single pass. Split
  * out of the display to keep its cyclomatic complexity down.
+ *
+ * @since 0.1.0
  */
 final class Mhs35Text {
     private final Mhs35TftDisplay display;

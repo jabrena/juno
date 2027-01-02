@@ -5,6 +5,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
 /**
  * The board's {@link Gpio}: each method is a GPIO intrinsic the compiler lowers to the Arduino core call, so it has no
  * Java body and cannot run, or be mocked, on a desktop JVM. Mock {@link Gpio} instead.
+ *
+ * @since 0.1.0
  */
 public final class NativeGpio implements Gpio {
     /** The board's pins: the only instance. */

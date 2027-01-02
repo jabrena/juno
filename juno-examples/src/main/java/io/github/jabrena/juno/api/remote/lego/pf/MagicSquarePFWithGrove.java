@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * 8884 set to channel 1. The Grove infrared emitter (the clear one) goes in the shield's D3 socket and points at the
  * receiver. The turn spins the vehicle on the spot for {@code TURN_MILLIS}, which you tune for your vehicle. Pick the
  * board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class MagicSquarePFWithGrove {
     private static final Clock CLOCK = MCU.getClock();

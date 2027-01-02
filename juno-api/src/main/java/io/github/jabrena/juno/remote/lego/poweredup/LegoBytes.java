@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.poweredup;
 
-/** Byte-level reads of LEGO Wireless Protocol messages: unsigned bytes and little-endian values. */
+/**
+ * Byte-level reads of LEGO Wireless Protocol messages: unsigned bytes and little-endian values.
+ *
+ * @since 0.1.0
+ */
 final class LegoBytes {
     private LegoBytes() {
     }

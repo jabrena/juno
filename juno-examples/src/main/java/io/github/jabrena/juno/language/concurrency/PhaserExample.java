@@ -2,7 +2,11 @@ package io.github.jabrena.juno.language.concurrency;
 
 import java.util.concurrent.Phaser;
 
-/** A reusable phase barrier with a {@link Phaser}, run on the JVM and on the board alike. */
+/**
+ * A reusable phase barrier with a {@link Phaser}, run on the JVM and on the board alike.
+ *
+ * @since 0.1.0
+ */
 public final class PhaserExample {
     private static final int PARTICIPANTS = 2;
     private static final int PHASES = 2;

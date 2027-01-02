@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.spi.Spi;
 /**
  * The MAX3421E's registers over SPI and its host transaction engine: launching a token and retrying it on NAK and
  * time-outs. {@link UsbHostShield} builds transfers and enumeration on top. Allocation-free.
+ *
+ * @since 0.1.0
  */
 final class Max3421e {
     // Registers, already shifted into the command byte's register field (bits 7..3); bit 1 marks a write.

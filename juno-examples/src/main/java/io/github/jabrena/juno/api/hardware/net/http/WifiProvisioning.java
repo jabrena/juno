@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * native access-point address and joins the network the user submits, printing the new address over
  * Serial at 115200 baud. On the UNO R4 WiFi build it with {@code -Djuno.Xss=5120 -Djuno.Xmx=4096}, which the server's
  * thread needs.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class})
 public final class WifiProvisioning {

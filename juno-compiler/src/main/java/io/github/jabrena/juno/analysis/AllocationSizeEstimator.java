@@ -15,7 +15,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Conservative worst-case byte-size estimates for heap allocations and stack frames. */
+/**
+ * Conservative worst-case byte-size estimates for heap allocations and stack frames.
+ *
+ * @since 0.1.0
+ */
 final class AllocationSizeEstimator {
     private final StackFrameSizing stackFrameSizing = new StackFrameSizing();
 

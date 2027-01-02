@@ -18,6 +18,7 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.C;
  * {@link IntrinsicTarget} for RISC-V: every runtime function is a C function, called through the {@code ilp32f} ABI.
  *
  * @param memoryBarrier the barrier instruction, or empty when only one carrier runs Java
+ * @since 0.3.0
  */
 record RiscvIntrinsicTarget(RiscvEmitter riscv, String memoryBarrier) implements IntrinsicTarget {
     @Override

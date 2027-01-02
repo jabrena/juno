@@ -11,6 +11,8 @@ import java.util.Map;
  * is a small key id and a {@code Carrier} is a chain of arena-allocated bindings; {@code run}/{@code call}
  * enter the carrier in the runtime shim and invoke the program's {@code Runnable}/{@code CallableOp} through the
  * generated entry functions, which this class registers as synthetic interface-call sites.
+ *
+ * @since 0.1.0
  */
 public final class ScopedValueSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

@@ -28,6 +28,8 @@ import java.util.TreeSet;
  * passed to a method, stored in a local or field, written to, or used across a branch keeps the old
  * behaviour (allocated in the arena by its {@code <clinit>}), and {@link #ramFallbacks} says why, so a
  * program that compiled before still compiles unchanged.
+ *
+ * @since 0.1.0
  */
 public final class ConstantTables {
     private static final int GETSTATIC = 178;

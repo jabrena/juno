@@ -14,7 +14,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxLink;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Reads the battery voltage from the RCX selected as channel 1 through the Nano Connector Carrier's Grove IR pair. */
+/**
+ * Reads the battery voltage from the RCX selected as channel 1 through the Nano Connector Carrier's Grove IR pair.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxBattery {
     private static final int START_MILLIS = 2000;

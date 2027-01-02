@@ -15,6 +15,8 @@ import java.util.Map;
  * method's fixed stack slots (see {@link FrameLayout}), materializing immediates and string-literal
  * addresses, calling {@code extern "C"} runtime-shim functions under AAPCS, and minting unique local
  * labels. Registers are only ever scratch within one instruction's codegen.
+ *
+ * @since 0.1.0
  */
 public final class AsmEmitter {
     public static final int WORD = FrameLayout.WORD;

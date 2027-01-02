@@ -10,6 +10,8 @@ import java.util.List;
  * Source text of the runtime shim's optional, self-contained C++ helper blocks for peripherals,
  * storage, strings, exceptions and 64-bit/floating-point arithmetic — each appended by
  * {@link RuntimeShim} only when the lowered program actually calls into it.
+ *
+ * @since 0.1.0
  */
 public final class ShimLibraries {
     private final RuntimeSource runtimeSource = new RuntimeSource();

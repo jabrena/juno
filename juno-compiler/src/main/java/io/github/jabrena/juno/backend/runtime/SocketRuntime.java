@@ -2,7 +2,11 @@ package io.github.jabrena.juno.backend.runtime;
 
 import io.github.jabrena.juno.linker.ThrowableTypes;
 
-/** Runtime implementation of the bounded {@code java.net.Socket} subset, on top of the TCP connection. */
+/**
+ * Runtime implementation of the bounded {@code java.net.Socket} subset, on top of the TCP connection.
+ *
+ * @since 0.1.0
+ */
 final class SocketRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
 

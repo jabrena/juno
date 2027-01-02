@@ -11,6 +11,8 @@
  *
  * <p>Dependencies point one way: the code generators depend on the runtime, the per-core implementations depend on the
  * shared runtime, and both depend on the contracts in {@code runtime.spi}, which depend on nothing else in the backend.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.backend;

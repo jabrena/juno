@@ -8,6 +8,8 @@ import java.util.Properties;
  * Where the calls on an {@link InputStream} go in a program that has a stream class of its own: to that class's methods
  * for one of its objects, and to the board's runtime for any other stream. The compiler makes each such call a call of
  * the method here with the same name; a program without a stream class of its own never links this class.
+ *
+ * @since 0.3.0
  */
 public final class ProgramInputStreams {
     private ProgramInputStreams() {

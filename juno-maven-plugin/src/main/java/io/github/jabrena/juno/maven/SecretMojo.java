@@ -26,6 +26,8 @@ import java.util.Optional;
  * ./mvnw juno:secret -Djuno.board=arduino-uno-r4-wifi -Djuno.port=/dev/cu.usbmodemXXXX \
  *   -Djuno.secret.list=wifi.ssid,wifi.password
  * </pre>
+ *
+ * @since 0.1.0
  */
 @Mojo(name = "secret", requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class SecretMojo extends AbstractJunoMojo {

@@ -20,6 +20,8 @@ import java.lang.annotation.Target;
  * available period: at most 8,000 ms on UNO R3.
  * ESP32 task watchdogs use whole seconds, so Juno likewise rounds its timeout up to the nearest second. The Pico
  * 2 W uses the RP2350 hardware watchdog's millisecond timeout directly.
+ *
+ * @since 0.1.0
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)

@@ -15,7 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Resolves the fixed, javac-produced {@code ObjectMethods.bootstrap} protocol for records. */
+/**
+ * Resolves the fixed, javac-produced {@code ObjectMethods.bootstrap} protocol for records.
+ *
+ * @since 0.1.0
+ */
 public final class ObjectMethodsResolver {
     private static final MethodRef BOOTSTRAP = new MethodRef(
             "java/lang/runtime/ObjectMethods", "bootstrap",

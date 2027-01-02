@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * plain-text message over implicit TLS and verifies delivery by polling the POP3S inbox count.
  * Progress and the final result are shown on the ELEGOO 2.8" TFT touch shield and logged to
  * Serial.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class EmailHelloWorldTFT {

@@ -8,6 +8,8 @@ import io.github.jabrena.juno.robotics.EncoderMotor;
  * way the motor is mounted. A command is written to the hub only when it changes, since a
  * {@link io.github.jabrena.juno.robotics.navigation.DifferentialDrive} sets the power and the direction again every
  * control period and each command is a Bluetooth LE write. Create it once at startup.
+ *
+ * @since 0.1.0
  */
 final class PoweredUpWheel implements EncoderMotor {
     /** No drive sent since the last stop: a drive command is never zero, so any one is sent. */

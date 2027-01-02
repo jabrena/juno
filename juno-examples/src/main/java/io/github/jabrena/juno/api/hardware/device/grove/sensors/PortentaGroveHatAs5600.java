@@ -13,6 +13,8 @@ import io.github.jabrena.juno.util.Delay;
  * Prints, every half second, the angle and the turned degrees of a Grove 12-bit Magnetic Rotary Position Sensor
  * (AS5600) in an I2C socket of a Grove Base Hat for Raspberry Pi, stacked on a Portenta Hat Carrier with a Portenta H7.
  * Turn the magnet over the chip to see both change.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaGroveHatAs5600 {

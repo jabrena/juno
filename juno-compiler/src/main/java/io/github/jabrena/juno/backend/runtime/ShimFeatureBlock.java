@@ -12,6 +12,8 @@ import java.util.function.Supplier;
  * ({@code if (uses(X)) shim.append(...)}); every one of those is independent of the others and order-preserving, so
  * collecting a run of them as an ordered list and appending through {@link #appendUsed} keeps every feature's text
  * and append order exactly as written, as one loop in place of one branch per feature.
+ *
+ * @since 0.1.0
  */
 record ShimFeatureBlock(ShimFeature feature, Supplier<String> block) {
     static void appendUsed(StringBuilder shim, Set<ShimFeature> features, List<ShimFeatureBlock> blocks) {

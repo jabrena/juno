@@ -17,6 +17,8 @@ import java.util.Optional;
  * capacity as a hidden argument: the compile-time length of a local array created with a constant size, or
  * {@code -1} (bounds unchecked, like any other access to such an array) when it is not known here.
  * {@code read(byte[])}/{@code readFully(byte[])} take their whole length from it, so they need a known one.
+ *
+ * @since 0.1.0
  */
 final class RandomAccessFileReads {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

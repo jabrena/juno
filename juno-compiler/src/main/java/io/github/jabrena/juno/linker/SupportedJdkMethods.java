@@ -2,7 +2,11 @@ package io.github.jabrena.juno.linker;
 
 import io.github.jabrena.juno.classfile.MethodRef;
 
-/** Small JDK bytecode idioms Juno lowers without linking their JDK implementations. */
+/**
+ * Small JDK bytecode idioms Juno lowers without linking their JDK implementations.
+ *
+ * @since 0.1.0
+ */
 public final class SupportedJdkMethods {
 
     public boolean isRequireNonNull(MethodRef called) {

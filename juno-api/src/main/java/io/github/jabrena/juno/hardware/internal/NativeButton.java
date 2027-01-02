@@ -7,6 +7,8 @@ import io.github.jabrena.juno.hardware.button.Button;
  * A board button wired from a GPIO to ground, read with the pin's pull-up: low means pressed. The board's buttons are
  * created once, in the static initializer, so {@link io.github.jabrena.juno.hardware.MCU#getButtons()} allocates
  * nothing per call.
+ *
+ * @since 0.3.0
  */
 public final class NativeButton implements Button {
 

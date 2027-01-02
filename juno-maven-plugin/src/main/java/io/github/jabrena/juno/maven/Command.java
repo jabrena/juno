@@ -7,6 +7,7 @@ import java.util.List;
  *
  * @param arguments the program followed by its arguments
  * @param mode whether the command's output is captured or the command takes over the terminal
+ * @since 0.1.0
  */
 record Command(List<String> arguments, Mode mode) {
     enum Mode {

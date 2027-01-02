@@ -19,6 +19,8 @@ import java.time.LocalDateTime;
  * Prints UTC from {@link LocalDateTime#now()} every ten seconds at 115200 baud. Joins Wi-Fi with
  * credentials from the board's secret store; the clock synchronizes over SNTP with the default
  * {@code pool.ntp.org} host and port 123.
+ *
+ * @since 0.1.0
  */
 @Board({
     ArduinoUnoR4WiFiBoard.class,

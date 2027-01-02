@@ -26,6 +26,8 @@ import static io.github.jabrena.juno.backend.xtensa.XtensaEmitter.C;
  * is exactly the word layout below, and the ESP32 toolchain compiles the float helpers to the ESP32-S3's
  * single-precision FPU. A {@code double} fills an even-aligned register pair the same way; with no double-precision
  * FPU, its helpers compile to libgcc soft-float. Only constants, sign flips and plain word moves stay inline.
+ *
+ * @since 0.1.0
  */
 final class XtensaWideArithmeticLowering {
     private final XtensaEmitter xtensa;

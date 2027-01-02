@@ -34,6 +34,8 @@ import io.github.jabrena.juno.hardware.hid.BluetoothHidHost;
  * <p>Hold the remote sideways with the stick on the right, or upright with the stick on top: {@link #setOrientation}
  * tells the driver which, so that {@link #x()} and {@link #y()} follow the hand. The remote sends a press as a pulse of
  * about 20 ms, so a program sees presses and not how long a button is held.
+ *
+ * @since 0.3.0
  */
 public final class VrParkJoystick {
     /** How the remote is held. */

@@ -28,6 +28,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * HTTP request rate in real time. Every {@link #HEARTBEAT_INTERVAL_MS} the main thread also prints a lower-noise
  * summary (request count and {@link BoardMemory#arenaUsedBytes}) for spotting a leak (arena usage that only ever
  * grows) versus healthy behavior (usage that stays flat, since both response bodies are compile-time literals).
+ *
+ * @since 0.1.0
  */
 public final class HttpServerBacklight {
     private static final Wifi WIFI = MCU.getWifi();

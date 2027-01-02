@@ -42,6 +42,8 @@ import java.util.Properties;
  *
  * <p>Its startup objects outgrow the default 8 KiB arena; the Cardputer has RAM to spare, so build it with
  * {@code -Djuno.Xmx=12k}.
+ *
+ * @since 0.1.0
  */
 @Board(M5StackCardputerBoard.class)
 public final class MailboxCardputer {

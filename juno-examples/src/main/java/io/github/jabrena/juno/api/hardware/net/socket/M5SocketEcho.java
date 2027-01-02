@@ -22,6 +22,8 @@ import java.net.Socket;
  * then keeps one TCP connection open to that peer's port 7007 and every five seconds writes a line and reads the same
  * number of bytes back, reporting each exchange at 115200 baud. The connection is opened once, not per exchange, so the
  * loop allocates nothing. Runs on the M5Stack Cardputer's onboard Wi-Fi and microSD socket.
+ *
+ * @since 0.1.0
  */
 @Board(M5StackCardputerBoard.class)
 public final class M5SocketEcho {

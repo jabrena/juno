@@ -6,6 +6,8 @@ package io.github.jabrena.juno.hardware.i2c;
  * core-bundled {@code Wire} library; a unit test passes {@code mock(I2c.class)} instead. It is the transport under
  * sensors such as {@link io.github.jabrena.juno.hardware.device.imu.NineAxisMotionShield}. Addresses are the 7-bit
  * device addresses. Get the board's bus once, at startup, and pass it to the classes that need it.
+ *
+ * @since 0.1.0
  */
 public interface I2c {
 

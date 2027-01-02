@@ -21,7 +21,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** A goal that first compiles the configured entry point into an Arduino sketch. */
+/**
+ * A goal that first compiles the configured entry point into an Arduino sketch.
+ *
+ * @since 0.1.0
+ */
 abstract class AbstractJunoMojo extends AbstractArduinoMojo {
     private static final long RETRY_DELAY_MILLIS = 4000L;
     private final RuntimeConfigurationFormatter configurationFormatter = new RuntimeConfigurationFormatter();

@@ -6,6 +6,7 @@ package io.github.jabrena.juno.remote.lego.poweredup;
  * @deprecated Kept for one compatibility release. Use {@link PoweredUpPort} for the external ports A to D, and
  *     {@link BuiltInSensor} for the Technic Hub's built-in sensors; the {@code RemotePoweredUpHub} overloads that take
  *     a {@code HubPort} delegate to them.
+ * @since 0.1.0
  */
 @Deprecated(since = "0.1.0")
 public enum HubPort {

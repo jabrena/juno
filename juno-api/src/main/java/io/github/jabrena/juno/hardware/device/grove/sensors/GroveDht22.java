@@ -13,6 +13,8 @@ import io.github.jabrena.juno.robotics.Thermometer;
  *
  * <p>Allow at least two seconds between readings. A valid frame's checksum alone does not identify
  * the physical sensor, but DHT22-format readings should also be within its measurement range.
+ *
+ * @since 0.1.0
  */
 public final class GroveDht22 implements Thermometer, SampleProvider {
     public static final int FRAME_LENGTH = 5;

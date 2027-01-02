@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The instance owns its scratch buffers and allocates nothing while reading or writing; only
  * {@link #getString} allocates its result.
+ *
+ * @since 0.1.0
  */
 abstract class NamedSlotStore implements SecretStore {
     /** How many slots most stores have, 0 to 15; a lookup and a whole-store {@code clearAll} walk all of them. */

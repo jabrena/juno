@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.mailbox.client.ux;
 
 import io.github.jabrena.juno.hardware.display.Display;
 
-/** A keyboard-scrolled, word-wrapped text panel with the same paging indicators as {@link OptionList}. */
+/**
+ * A keyboard-scrolled, word-wrapped text panel with the same paging indicators as {@link OptionList}.
+ *
+ * @since 0.1.0
+ */
 public final class ScrollingText {
     private static final int DISPLAY_WIDTH = 240;
     private static final int TEXT_SIZE = 2;

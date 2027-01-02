@@ -4,7 +4,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 
 import java.util.Map;
 
-/** The deliberately bounded {@code java.time.LocalDateTime} subset supported on the board. */
+/**
+ * The deliberately bounded {@code java.time.LocalDateTime} subset supported on the board.
+ *
+ * @since 0.1.0
+ */
 public final class LocalDateTimeMethods {
     static final Map<MethodRef, Intrinsic> METHODS = Map.ofEntries(
             Map.entry(new MethodRef("io/github/jabrena/juno/hardware/net/udp/SntpClock", "configure",

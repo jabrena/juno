@@ -5,6 +5,8 @@ package io.github.jabrena.juno.lm;
  * and one token per character of the model's alphabet, from 2 up, in alphabet order. The alphabet is printable ASCII
  * and always holds the space, which stands in for any character the alphabet lacks. A JLM1 file carries its alphabet
  * in the header; {@link #ASCII} is the whole printable range, the alphabet the trainer uses.
+ *
+ * @since 0.1.0
  */
 public final class JlmVocabulary {
     public static final int PAD = 0;

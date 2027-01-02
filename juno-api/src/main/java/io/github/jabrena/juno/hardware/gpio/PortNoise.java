@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * be biased or predictable; use a board-native provider through {@link java.util.UUID#randomUUID()} on supported
  * boards, or attach an independently characterised noise circuit. A return value of zero means the simple health
  * checks rejected the sampled stream.
+ *
+ * @since 0.1.0
  */
 public final class PortNoise {
     private final Gpio gpio;

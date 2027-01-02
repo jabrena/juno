@@ -35,6 +35,8 @@ import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
  * {@link #esp32Port}, {@link #avrPort}): the UNO R4 has no RTOS, so a few lines of assembly swap stack pointers; the
  * Portenta H7 already runs on Mbed OS and the Nano ESP32 on FreeRTOS, whose own threads carry the stacks while a
  * baton semaphore keeps exactly one of them running Java code. The Nano ESP32 is preempted at safepoints, like AVR.
+ *
+ * @since 0.1.0
  */
 public final class ThreadRuntime {
 

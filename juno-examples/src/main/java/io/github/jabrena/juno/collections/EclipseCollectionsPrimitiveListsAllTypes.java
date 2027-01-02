@@ -14,7 +14,11 @@ import org.eclipse.collections.impl.list.mutable.primitive.FloatArrayList;
 import org.eclipse.collections.impl.list.mutable.primitive.LongArrayList;
 import org.eclipse.collections.impl.list.mutable.primitive.ShortArrayList;
 
-/** Demonstrates Eclipse Collections primitive lists for every primitive specialization except int. */
+/**
+ * Demonstrates Eclipse Collections primitive lists for every primitive specialization except int.
+ *
+ * @since 0.3.0
+ */
 @Board({ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class,
         M5StackCoreP4xBoard.class})
 public final class EclipseCollectionsPrimitiveListsAllTypes {

@@ -6,6 +6,8 @@ package io.github.jabrena.juno.robotics.navigation;
  * grows counter-clockwise, and +y is to the left of heading zero. The position is kept in micrometres, so many short
  * moves at a small angle add up their sideways part instead of rounding each one away; it reads in millimetres, and
  * stays exact within about two kilometres of the origin.
+ *
+ * @since 0.1.0
  */
 public final class Pose {
     private static final int MICROMETRES_PER_MILLIMETRE = 1000;

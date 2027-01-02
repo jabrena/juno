@@ -12,6 +12,8 @@ import java.util.TreeMap;
  * {@code r12} and branches to the dispatcher, leaving the arguments, the stack and the return address exactly as the
  * caller set them. Each stub is Thumb-2 assembly appended after clang's output; LLVM sees only an external function,
  * so no optimization can reason about its body.
+ *
+ * @since 0.3.0
  */
 final class LlvmNativeCallStubs {
     /**

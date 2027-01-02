@@ -16,6 +16,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Unlike the board's LED matrix, this shield needs no new compiler intrinsic: every operation here
  * is built from {@link Gpio#pinMode}, {@link Gpio#digitalWrite}, {@link Gpio#analogRead}, and
  * {@link Delay}.
+ *
+ * @since 0.1.0
  */
 public final class LcdKeypadShield {
     /** No button is currently pressed. */

@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.mouldking;
 
-/** An output of a Mould King 4.0 module, as printed on it: {@code A} to {@code D}. */
+/**
+ * An output of a Mould King 4.0 module, as printed on it: {@code A} to {@code D}.
+ *
+ * @since 0.3.0
+ */
 public enum MKPort {
     /** Output A. */
     A(0),

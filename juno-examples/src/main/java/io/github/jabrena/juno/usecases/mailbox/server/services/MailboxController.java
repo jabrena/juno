@@ -17,6 +17,8 @@ import java.util.UUID;
 /**
  * The mailbox HTTPS controller, the {@code HttpsServer}'s one handler: translates requests into model operations and
  * renders HTTP responses.
+ *
+ * @since 0.1.0
  */
 public final class MailboxController {
     private static final String MAILBOX_PATH = "/api/v1/mailbox/";

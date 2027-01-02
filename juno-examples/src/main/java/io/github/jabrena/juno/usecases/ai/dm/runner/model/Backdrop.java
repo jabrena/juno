@@ -3,6 +3,8 @@ package io.github.jabrena.juno.usecases.ai.dm.runner.model;
 /**
  * The scenery that scrolls behind the play: clouds that drift slower than the ground, the far ones slowest, so the
  * layers slide past each other in a parallax, and pebbles on the ground that move with it.
+ *
+ * @since 0.3.0
  */
 public final class Backdrop {
     public static final int CLOUDS = 4;

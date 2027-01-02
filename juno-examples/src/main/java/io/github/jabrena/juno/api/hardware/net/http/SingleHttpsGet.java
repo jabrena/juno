@@ -21,6 +21,8 @@ import java.net.http.HttpResponse;
  * One HTTPS request with the JDK's {@code java.net.http} client, used as the serial baseline for
  * {@link ParallelHttpsGet}. Only the status matters, so the body is read with {@code ofByteArray()}, whose fixed
  * buffer keeps the first bytes of a page of any size.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoPortentaH7Board.class})
 public final class SingleHttpsGet {

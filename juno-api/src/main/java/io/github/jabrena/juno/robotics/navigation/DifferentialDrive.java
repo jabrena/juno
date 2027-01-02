@@ -10,6 +10,8 @@ import io.github.jabrena.juno.robotics.DCMotor;
  * <p>Create one instance during setup and reuse it in the control loop. Commands use signed power
  * values from {@code -100} to {@code 100}; positive values run forward and negative values run
  * backward. Values outside that range are clamped.
+ *
+ * @since 0.1.0
  */
 public final class DifferentialDrive {
     /** The lowest signed power accepted by drive commands. */

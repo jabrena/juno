@@ -3,7 +3,11 @@ package io.github.jabrena.juno.javax.net.ssl;
 import io.github.jabrena.juno.jdk.security.KeyStore;
 import io.github.jabrena.juno.jdk.security.KeyStoreData;
 
-/** Server identity subset of the JDK key manager factory. */
+/**
+ * Server identity subset of the JDK key manager factory.
+ *
+ * @since 0.1.0
+ */
 public final class KeyManagerFactory {
     private KeyManager[] managers = new KeyManager[0];
 

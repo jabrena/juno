@@ -14,6 +14,8 @@ import java.util.TreeSet;
 /**
  * Partitions a method's decoded instructions into {@link BasicBlock}s and resolves every branch target into
  * a CFG edge, replacing byte-offset jumps with an explicit block graph.
+ *
+ * @since 0.1.0
  */
 public final class ControlFlowGraphBuilder {
     public ControlFlowGraph build(String methodDisplayName, List<Instruction> instructions) {

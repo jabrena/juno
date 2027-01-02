@@ -1,6 +1,10 @@
 package io.github.jabrena.juno;
 
-/** Runtime constants shared by analysis and the current UNO R4 backend. */
+/**
+ * Runtime constants shared by analysis and the current UNO R4 backend.
+ *
+ * @since 0.1.0
+ */
 public final class RuntimeLimits {
     public static final int ARENA_CAPACITY_BYTES = 8192;
 

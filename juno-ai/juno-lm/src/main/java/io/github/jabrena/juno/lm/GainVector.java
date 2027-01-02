@@ -2,7 +2,11 @@ package io.github.jabrena.juno.lm;
 
 import java.util.Arrays;
 
-/** The per-channel {@code float} gains of one RMS normalization, stored unquantized. */
+/**
+ * The per-channel {@code float} gains of one RMS normalization, stored unquantized.
+ *
+ * @since 0.1.0
+ */
 public final class GainVector {
     private final float[] values;
 

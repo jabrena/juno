@@ -17,6 +17,8 @@ import java.util.Set;
  * {@code long}/{@code float}/{@code double} on AVR: constants, word moves, sign-extension and sign flips inline,
  * everything else a call to the runtime shim's thunks ({@code long} arithmetic in C, floating point in
  * {@link SoftFloatRuntime}). A two-word result comes back in r18-r25, its low word first.
+ *
+ * @since 0.1.0
  */
 final class AvrWideArithmeticLowering {
     private static final int A = AvrEmitter.A;

@@ -12,6 +12,8 @@ import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 /**
  * The UNO Q's {@code arduino:zephyr} core: it provides {@code yield()} itself but inlines
  * {@code delay()}/{@code delayMicroseconds()}, so they are reached through shim wrappers.
+ *
+ * @since 0.3.0
  */
 final class ZephyrCoreRuntime implements CoreRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

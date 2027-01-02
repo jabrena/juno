@@ -10,6 +10,8 @@ import java.net.InetAddress;
  * reads and writes, so polling and sending allocate nothing: the packets, their buffers and the broadcast address are
  * made once, when the socket opens. Juno needs a compile-time array length, so the packets are
  * {@link GladiatorProtocol#PACKET_SIZE} bytes.
+ *
+ * @since 0.1.0
  */
 public final class GameSocket {
     private final DatagramSocket socket;

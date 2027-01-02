@@ -10,6 +10,8 @@ package io.github.jabrena.juno.remote.mouldking;
  * (polynomial {@code 0x1021}) over the address and the bit-reversed telegram; whitening of address, telegram and CRC
  * with seed {@code 0x3F}, the XN297L's own; and whitening of the whole PDU prefix with seed {@code 0x25}, channel
  * 37's. Every buffer is allocated once, so {@link #encode} allocates nothing.
+ *
+ * @since 0.3.0
  */
 final class MouldKingFrame {
     /** The frame bytes a manufacturer-data payload carries: 24, the last ones padding the module never reads. */

@@ -33,6 +33,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.PUTSTATIC;
  * direct call to the one bound function.
  *
  * <p>Any other {@code clojure.*} call is rejected at link time, naming the method that is not yet supported.
+ *
+ * @since 0.1.0
  */
 public final class ClojureSupport {
     private static final String PACKAGE = "clojure/lang/";

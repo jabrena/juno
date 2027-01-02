@@ -30,6 +30,8 @@ import java.util.Optional;
  * {@code ReentrantLock}, {@code RandomAccessFile}, {@code BigInteger}, atomics…) only gets a placeholder from
  * {@code new}; its constructor call then builds the runtime handle and overwrites that placeholder, which
  * {@code dup} left on the stack as the expression's result.
+ *
+ * @since 0.1.0
  */
 final class ObjectCreationLowering implements InstructionLowering {
     private final RandomAccessFileMethods randomAccessFileMethods = new RandomAccessFileMethods();

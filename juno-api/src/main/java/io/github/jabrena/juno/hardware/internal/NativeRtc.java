@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.time.Rtc;
 
 import java.time.LocalDateTime;
 
-/** The Chain Captain's RX8130 real-time clock, implemented by a compiler intrinsic over M5Unified's Rtc. */
+/**
+ * The Chain Captain's RX8130 real-time clock, implemented by a compiler intrinsic over M5Unified's Rtc.
+ *
+ * @since 0.3.0
+ */
 public final class NativeRtc implements Rtc {
     private static final NativeRtc INSTANCE = new NativeRtc();
     private static Rtc rtc = INSTANCE;

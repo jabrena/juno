@@ -14,6 +14,8 @@ import java.util.Objects;
  * Objects, arrays and fields on AVR: arena allocation through {@code juno_avr_alloc}, field and element access through
  * Z, and static fields by their absolute address. Fields and elements keep the Thumb-2 layout: four-byte words (a
  * reference's 16 bits sign-extended), eight bytes for a {@code long}/{@code double}.
+ *
+ * @since 0.1.0
  */
 final class AvrMemoryLowering {
     private static final int A = AvrEmitter.A;

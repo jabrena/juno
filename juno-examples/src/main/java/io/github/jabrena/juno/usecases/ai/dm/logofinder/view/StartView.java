@@ -9,6 +9,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * The scene view: the scene and a prompt. The first time it is shown it loads the JDM1 model; while the icons are still
  * being extracted on their virtual thread, the footer shows how far that has got, and presses wait. Once the icons are
  * ready, a press shows {@link LogoFinderViews#RESULT}, which runs the search.
+ *
+ * @since 0.3.0
  */
 public final class StartView implements ButtonView {
     private static final int NOT_SHOWN = -1;

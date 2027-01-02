@@ -3,7 +3,11 @@ package io.github.jabrena.juno.jdk.net;
 import static io.github.jabrena.juno.jdk.net.UriText.NONE;
 import static io.github.jabrena.juno.jdk.net.UriText.toLower;
 
-/** {@link URI#equals(Object)} and {@link URI#hashCode()}: the scheme and host ignore case, the others do not. */
+/**
+ * {@link URI#equals(Object)} and {@link URI#hashCode()}: the scheme and host ignore case, the others do not.
+ *
+ * @since 0.1.0
+ */
 final class UriEquality {
 
     private UriEquality() {

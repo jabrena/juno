@@ -5,6 +5,8 @@ package io.github.jabrena.juno.robotics.navigation;
  * controller reads the caller-owned {@link Pose} and delegates motor commands to
  * {@link DifferentialDrive}; it does not depend on an IMU or motor protocol. Headings are the pose's: Cartesian,
  * counter-clockwise positive, so a target counter-clockwise of the heading speeds up the right side.
+ *
+ * @since 0.1.0
  */
 public final class HeadingHoldController {
     private static final int QUARTER_TURN_MILLIDEGREES = 90_000;

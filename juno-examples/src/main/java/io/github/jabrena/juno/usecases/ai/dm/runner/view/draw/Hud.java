@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.ai.dm.runner.view.draw;
 
 import io.github.jabrena.juno.hardware.display.Display;
 
-/** The score, the best score, the frame rate, and the title and game-over banners, in the palette's text colors. */
+/**
+ * The score, the best score, the frame rate, and the title and game-over banners, in the palette's text colors.
+ *
+ * @since 0.3.0
+ */
 public final class Hud {
     /** The built-in font's character width at text size 1. */
     private static final int CHARACTER_WIDTH = 6;

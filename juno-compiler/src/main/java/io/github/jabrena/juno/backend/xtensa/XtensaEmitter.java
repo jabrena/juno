@@ -21,6 +21,8 @@ import java.util.Objects;
  * does not fit 12 bits into an {@code l32r} from a literal it places itself. {@link #A} is therefore scratch only
  * within one IR instruction, never across a call; that is all the storage model needs, as every value lives in its
  * stack slot.
+ *
+ * @since 0.1.0
  */
 final class XtensaEmitter {
     /** The primary scratch register; every call clobbers it. */

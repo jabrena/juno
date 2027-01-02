@@ -10,7 +10,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Plays a distinct tone for the Chain Captain's PREV, OK and NEXT buttons. */
+/**
+ * Plays a distinct tone for the Chain Captain's PREV, OK and NEXT buttons.
+ *
+ * @since 0.3.0
+ */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainButtonsSpeaker {
     private static final int BUTTON_PREVIOUS = 0;

@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
  * <p>A successful HTTPS response proves that the Wi-Fi coprocessor negotiated TLS 1.3: the endpoint does not accept
  * TLS 1.2. The board-side client does not expose the negotiated protocol directly, so a failed request can also mean
  * that Wi-Fi, DNS, the certificate clock or the trusted roots are unavailable.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class, M5StackCardputerBoard.class,
         AiThinkerEsp32CamBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})

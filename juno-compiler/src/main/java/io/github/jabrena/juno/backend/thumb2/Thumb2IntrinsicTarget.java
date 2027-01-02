@@ -10,7 +10,11 @@ import io.github.jabrena.juno.ir.Value;
 import java.util.List;
 import java.util.Optional;
 
-/** {@link IntrinsicTarget} for Thumb-2: AAPCS words in r0-r3 then on the stack, results in r0 (and r1). */
+/**
+ * {@link IntrinsicTarget} for Thumb-2: AAPCS words in r0-r3 then on the stack, results in r0 (and r1).
+ *
+ * @since 0.1.0
+ */
 record Thumb2IntrinsicTarget(AsmEmitter asm, boolean memoryBarrier) implements IntrinsicTarget {
     Thumb2IntrinsicTarget(AsmEmitter asm) {
         this(asm, false);

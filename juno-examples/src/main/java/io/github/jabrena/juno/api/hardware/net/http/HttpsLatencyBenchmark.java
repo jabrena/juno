@@ -22,6 +22,8 @@ import java.util.concurrent.ExecutionException;
  * <p>Each request now also runs a TLS handshake, which is CPU-bound and needs far more memory than a plain socket, so
  * this benchmark shows what the parallel modes gain when part of every request computes rather than waits, and whether
  * the board has room for several TLS sessions at once.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, ArduinoUnoR4WiFiBoard.class, AiThinkerEsp32CamBoard.class,
         M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class, ArduinoPortentaH7Board.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})

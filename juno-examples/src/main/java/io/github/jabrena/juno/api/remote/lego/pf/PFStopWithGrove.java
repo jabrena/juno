@@ -17,6 +17,8 @@ import io.github.jabrena.juno.util.Delay;
  * on the blue output of an IR Receiver 8884. The Grove infrared emitter (the clear one) goes in the shield's D3 socket
  * and points at the receiver. Each motor is braked, then the brake is sent again every 200 milliseconds, because the
  * receiver starts a motor coasting about a second after its last command. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class PFStopWithGrove {
     private static final PFChannel CHANNEL = PFChannel.CHANNEL_1;

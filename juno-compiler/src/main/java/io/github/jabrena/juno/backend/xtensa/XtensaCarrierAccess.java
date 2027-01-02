@@ -12,6 +12,8 @@ import static io.github.jabrena.juno.backend.xtensa.XtensaEmitter.C;
  * the runtime's spinlocked {@code juno_wide_load}/{@code juno_wide_store}, and a {@code volatile} word access is
  * preceded by the core's memory barrier ({@code memw}). With one carrier it emits nothing and handles nothing, so
  * the plain accesses stay as they were.
+ *
+ * @since 0.1.0
  */
 final class XtensaCarrierAccess {
     private final XtensaEmitter xtensa;

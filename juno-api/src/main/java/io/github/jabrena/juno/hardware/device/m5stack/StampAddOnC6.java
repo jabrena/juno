@@ -36,6 +36,8 @@ import io.github.jabrena.juno.hardware.net.Wifi;
  * }
  * Wifi wifi = addOn.getWifi();
  * }</pre>
+ *
+ * @since 0.3.0
  */
 public final class StampAddOnC6 {
 

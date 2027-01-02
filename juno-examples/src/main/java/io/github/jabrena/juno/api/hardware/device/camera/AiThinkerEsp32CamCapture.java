@@ -11,6 +11,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Captures a JPEG frame from the AI Thinker ESP32-CAM's camera every few seconds and prints its length and whether it
  * starts with the JPEG start-of-image marker. The frame buffer is allocated once, before the loop.
+ *
+ * @since 0.1.0
  */
 @Board(AiThinkerEsp32CamBoard.class)
 public final class AiThinkerEsp32CamCapture {

@@ -6,6 +6,8 @@ import io.github.jabrena.juno.usecases.mailbox.client.ux.OptionListItems;
 /**
  * A keyboard-navigated list that prefixes each title with its number and wraps it onto as many lines as it needs,
  * instead of the one-line marquee of {@link OptionList}.
+ *
+ * @since 0.1.0
  */
 public final class NumberedList {
     private static final int DISPLAY_WIDTH = 240;

@@ -14,6 +14,8 @@ import java.util.random.RandomGenerator;
 /**
  * The full-precision weights of a JLM1 model during training, in one flat array laid out by
  * {@link ParameterLayout}. {@link #quantize()} turns it into the signed-byte model the board runs.
+ *
+ * @since 0.1.0
  */
 public final class JlmNetwork {
     private static final float EMBEDDING_STD = 0.1f;

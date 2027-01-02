@@ -14,6 +14,8 @@ import io.github.jabrena.juno.robotics.SampleProvider;
  * degrees per second at 100 Hz. As the BMI088 has no magnetometer, heading is the gyro's Z rate integrated from
  * construction or {@link #reset()} and therefore drifts over time. Create it once at startup and keep it still
  * while {@link #recalibrateOffset()} runs.
+ *
+ * @since 0.1.0
  */
 public final class Bmi088 implements Accelerometer, BufferedGyroscope, SampleProvider {
     /** The accelerometer's address with the Grove module's address jumper in its default position. */

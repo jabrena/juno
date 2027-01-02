@@ -2,7 +2,11 @@ package io.github.jabrena.juno.backend.runtime;
 
 import io.github.jabrena.juno.linker.ThrowableTypes;
 
-/** Runtime implementation of the {@code java.net} datagram subset, on top of the shared UDP transport. */
+/**
+ * Runtime implementation of the {@code java.net} datagram subset, on top of the shared UDP transport.
+ *
+ * @since 0.1.0
+ */
 final class DatagramRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
 

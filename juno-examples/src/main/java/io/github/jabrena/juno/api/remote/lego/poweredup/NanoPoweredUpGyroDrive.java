@@ -26,6 +26,8 @@ import io.github.jabrena.juno.robotics.navigation.Pose;
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.baudRate=115200
  * }</pre>
  * Build it with {@code -Djuno.Xmx=16k}: the gyroscope's virtual thread takes the startup arena past the default 8 KiB.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoPoweredUpGyroDrive {

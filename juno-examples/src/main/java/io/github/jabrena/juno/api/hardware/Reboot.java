@@ -8,6 +8,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Restarts the board with {@link MCU#reboot(int)}. The program counts to five, then restarts after one more second, so
  * the count starts again from 1.
+ *
+ * @since 0.3.0
  */
 public final class Reboot {
     private Reboot() {

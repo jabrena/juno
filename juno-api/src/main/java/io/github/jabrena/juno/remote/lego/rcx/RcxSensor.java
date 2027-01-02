@@ -5,6 +5,8 @@ package io.github.jabrena.juno.remote.lego.rcx;
  * {@link RemoteRcx#getSensor2()} or {@link RemoteRcx#getSensor3()} and hand it to the sensor plugged into it, an
  * {@link RcxTouchSensor}, {@link RcxLightSensor}, {@link RcxTemperatureSensor} or {@link RcxRotationSensor}, created
  * once, at startup. Every read is a request and a reply, about 100 ms, and needs the IR receiver module wired.
+ *
+ * @since 0.1.0
  */
 public final class RcxSensor {
     private final RcxBrick brick;

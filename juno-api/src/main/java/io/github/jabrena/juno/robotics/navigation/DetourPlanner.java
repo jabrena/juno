@@ -30,6 +30,8 @@ package io.github.jabrena.juno.robotics.navigation;
  * <p>The navigator's path must hold the mission and the two detour points: an array two longer than the mission. The
  * detour points are allocated here once; planning allocates nothing. The planner's calls come from the navigator's
  * thread.
+ *
+ * @since 0.1.0
  */
 public final class DetourPlanner implements NavigationListener {
     /** Detours tried for one mission waypoint before the planner gives up on it. */

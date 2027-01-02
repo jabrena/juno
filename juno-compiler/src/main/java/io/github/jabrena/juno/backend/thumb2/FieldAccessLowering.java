@@ -10,6 +10,8 @@ import io.github.jabrena.juno.ir.Value;
  * Instance and static field loads/stores; a {@code long}/{@code double} field is two words, low word first. Its two
  * accesses run with interrupts masked in a program with threads, so a preempting thread never sees one word of a store without the other: the
  * atomicity the JLS (17.7) requires of a {@code volatile} {@code long}/{@code double}, given to every such field.
+ *
+ * @since 0.1.0
  */
 final class FieldAccessLowering {
     /** Saves PRIMASK in r12 (scratch) and masks interrupts; {@link #RESTORE_INTERRUPTS} puts PRIMASK back. */

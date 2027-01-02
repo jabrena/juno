@@ -14,6 +14,8 @@ import java.io.InputStream;
 /**
  * Checks the card in the CoreP4X's microSD socket through {@link MCU#getSdCard()}: writes a file of its own, reads it back,
  * appends to it and removes it, printing one line per step. Nothing else on the card is touched.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xSdCard {

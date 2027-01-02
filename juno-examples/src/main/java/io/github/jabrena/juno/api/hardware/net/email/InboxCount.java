@@ -18,6 +18,8 @@ import io.github.jabrena.juno.util.Delay;
  * row ({@code "Inbox: N"}), or {@code "Inbox: err N"} for a negative result — see {@link
  * Pop3Client#messageCount}'s Javadoc for what each error code means. Every poll is also logged to
  * Serial.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class InboxCount {

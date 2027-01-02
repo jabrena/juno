@@ -5,6 +5,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * {@link Json}'s validating scanner: each method takes the index where a piece of JSON starts and returns the index
  * just past it, or {@link #FAILED}, so a scan needs no out-parameters and allocates nothing.
+ *
+ * @since 0.1.0
  */
 final class JsonSyntax {
     /** A parse failure, as an index no scan ever reaches. */

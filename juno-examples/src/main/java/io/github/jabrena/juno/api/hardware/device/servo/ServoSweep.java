@@ -20,6 +20,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>This example targets a 270 degree servo, but {@link Servo#write(int)} only commands the
  * Arduino {@code Servo} library's standard 0-180 degree range — the remaining 90 degrees of
  * physical travel are unreachable through this API.
+ *
+ * @since 0.1.0
  */
 public final class ServoSweep {
     private static final int MIN_ANGLE = 0;

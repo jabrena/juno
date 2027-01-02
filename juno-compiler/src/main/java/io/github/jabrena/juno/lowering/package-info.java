@@ -10,6 +10,8 @@
  * the IR, and the facts known about its values. This is also where a hardware API call is resolved to its
  * {@link io.github.jabrena.juno.intrinsic.Intrinsic} and where enum-specific bytecode shapes (ordinal lookups,
  * switch maps) get their Juno-specific meaning.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.lowering;

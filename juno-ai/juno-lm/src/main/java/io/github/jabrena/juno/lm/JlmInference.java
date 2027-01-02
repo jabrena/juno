@@ -8,6 +8,8 @@ import java.util.random.RandomGenerator;
  * the model picks {@code END} or the context is full. If any of the first {@link #LOOKAHEAD} picks is less certain
  * than the floor, the answer is {@link #UNKNOWN} instead of a guess. Keys and values are cached as signed bytes with
  * one scale per position, as on the board. One instance holds the attention cache, so it is not thread-safe.
+ *
+ * @since 0.1.0
  */
 public final class JlmInference {
     /** Highest creativity; 0 always picks the most likely character. */

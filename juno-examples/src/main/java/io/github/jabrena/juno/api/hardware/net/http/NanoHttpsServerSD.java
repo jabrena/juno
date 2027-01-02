@@ -58,6 +58,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * address other than the one in the certificate, keep TLS verification by adding
  * {@code --connect-to <cert-ip>:443:<address>:443}. The server identity is loaded once at startup into an in-memory
  * key store and installed through an SSL context.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoHttpsServerSD {

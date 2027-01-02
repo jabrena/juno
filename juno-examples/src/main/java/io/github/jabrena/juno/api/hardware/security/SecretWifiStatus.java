@@ -28,6 +28,8 @@ import io.github.jabrena.juno.util.Delay;
  * }</pre>
  *
  * <p>Prints the Wi-Fi status once a second, so a monitor attached late still sees it.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class, RaspberryPico2WifiBoard.class, M5StackCardputerBoard.class,
         AiThinkerEsp32CamBoard.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, LilygoTDisplayS3Board.class, M5StackChainCaptainBoard.class})

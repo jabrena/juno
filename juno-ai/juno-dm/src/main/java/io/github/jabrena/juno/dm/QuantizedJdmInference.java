@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.dm;
 
-/** Selects legal actions using an INT8-weight JDM1 model without allocating during evaluation. */
+/**
+ * Selects legal actions using an INT8-weight JDM1 model without allocating during evaluation.
+ *
+ * @since 0.3.0
+ */
 public final class QuantizedJdmInference {
     private final QuantizedJdmModel model;
 

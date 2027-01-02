@@ -9,6 +9,8 @@ import io.github.jabrena.juno.ir.UnaryOp;
  * Signed 32-bit ranges and the rules {@link BoundsCheckElimination} uses to propagate and narrow them. Endpoints are
  * longs so that their own arithmetic cannot overflow; a result that leaves the {@code int} range is the full range,
  * because the JVM operation itself would wrap.
+ *
+ * @since 0.1.0
  */
 final class IntRanges {
 

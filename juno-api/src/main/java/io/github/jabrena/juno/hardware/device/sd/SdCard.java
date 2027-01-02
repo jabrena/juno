@@ -32,6 +32,7 @@ import java.io.InputStream;
  *
  * @see <a href="https://www.az-delivery.de/en/products/datenlogger-modul">AZ-Delivery data logger module</a>
  * @see <a href="https://fr.elegoo.com/products/elegoo-uno-r3-2-8-inch-touch-screen-tft-touch-screen-320x240-with-sd-card-socket-with-technical-data">ELEGOO 2.8 inch TFT touch screen with SD card socket</a>
+ * @since 0.1.0
  */
 public interface SdCard {
 

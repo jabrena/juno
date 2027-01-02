@@ -17,6 +17,8 @@ package io.github.jabrena.juno.hardware.net;
  *
  * <p>It can also list the devices around it: {@link #scan} listens to every advertisement for a while, and the
  * {@code scanned*} methods then read each device it heard, strongest signal first.
+ *
+ * @since 0.1.0
  */
 public interface BluetoothLe {
     /** The most devices one {@link #scan} keeps; a device first heard after the list is full is left out. */

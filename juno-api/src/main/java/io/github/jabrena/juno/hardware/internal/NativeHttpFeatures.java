@@ -5,6 +5,8 @@ package io.github.jabrena.juno.hardware.internal;
  * the program's own calls: a branch on these queries is decided for that program, so a program that never reads a
  * response's headers keeps a small header buffer, and one that never follows redirects, sets its own method or a
  * timeout links no code for them. On the JVM every query answers {@code true}.
+ *
+ * @since 0.1.0
  */
 public final class NativeHttpFeatures {
     private NativeHttpFeatures() {

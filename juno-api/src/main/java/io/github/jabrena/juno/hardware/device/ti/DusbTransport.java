@@ -9,6 +9,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * Virtual packets, the commands, are a 4-byte data length, a 2-byte type and the data, split over raw data chunks of
  * at most the negotiated buffer size. Every method returns {@link TiLink#ERROR_NONE} or a negative {@code TiLink}
  * error code. Allocation-free after construction.
+ *
+ * @since 0.1.0
  */
 final class DusbTransport {
     static final int RAW_BUFFER_SIZE_REQUEST = 1;

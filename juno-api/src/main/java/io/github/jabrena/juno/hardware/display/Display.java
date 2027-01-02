@@ -6,6 +6,8 @@ package io.github.jabrena.juno.hardware.display;
  * works on every display. Coordinates outside the display are ignored. Use {@link #width()} and {@link #height()} to
  * place content: the LED matrix is 12 or 13 pixels wide and 8 high. Implementations are supplied by
  * {@link io.github.jabrena.juno.hardware.MCU#getDisplay()} so application code can receive a mock in unit tests.
+ *
+ * @since 0.1.0
  */
 public interface Display {
     int BLACK = 0x0000;

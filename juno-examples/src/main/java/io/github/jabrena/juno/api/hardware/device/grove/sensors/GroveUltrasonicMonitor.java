@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * Prints the distance the Grove Ultrasonic Ranger on the Grove Base Shield's D5 socket measures, in millimetres, five
  * times a second, or "no echo" when nothing answers within 30 ms (beyond about 5 m, or a soft or slanted surface). The
  * ranger times its echo with {@code Gpio.pulseIn}, in the core. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR3Board.class, ArduinoUnoR4WiFiBoard.class})
 public final class GroveUltrasonicMonitor {

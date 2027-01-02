@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** A sensor input of an RCX brick, printed on the brick as 1, 2 or 3: a touch, light or rotation sensor plugs in there. */
+/**
+ * A sensor input of an RCX brick, printed on the brick as 1, 2 or 3: a touch, light or rotation sensor plugs in there.
+ *
+ * @since 0.1.0
+ */
 public enum RcxSensorPort {
     /** Sensor input 1. */
     INPUT_1(RcxBrick.INPUT_1),

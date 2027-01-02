@@ -3,7 +3,11 @@ package io.github.jabrena.juno.backend.runtime.core;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
 import io.github.jabrena.juno.board.ArduinoCore;
 
-/** The one place that names a {@link CoreRuntime} implementation: each {@link ArduinoCore} maps to exactly one. */
+/**
+ * The one place that names a {@link CoreRuntime} implementation: each {@link ArduinoCore} maps to exactly one.
+ *
+ * @since 0.1.0
+ */
 public final class CoreRuntimes {
 
     public CoreRuntime of(ArduinoCore core) {

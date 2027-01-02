@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.gladiator.arena;
  * A gladiator's own body, moved by its board: it turns, walks and slides along the wall and round the pillars of its
  * {@link Coliseum}, and keeps a body's width from an opponent it can see. The arena takes where it stands from
  * {@link GladiatorProtocol#STATE}. The lion runs on one too.
+ *
+ * @since 0.1.0
  */
 public final class Body {
     /**

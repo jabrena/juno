@@ -19,6 +19,8 @@ import java.util.Optional;
  * carriers the runtime lock brackets a shim call and a barrier is a {@code fence seq_cst}, which Xtensa lowers to
  * {@code memw} and Thumb-2 to {@code dmb}. A call the core hands to another core goes through a
  * {@link LlvmNativeCallStubs stub}, and on AVR every shim call goes through a {@link LlvmAvrShimCalls thunk}.
+ *
+ * @since 0.3.0
  */
 final class LlvmIntrinsicTarget implements IntrinsicTarget {
     private record PendingCall(String function, LlvmEmitter.CArguments arguments) {

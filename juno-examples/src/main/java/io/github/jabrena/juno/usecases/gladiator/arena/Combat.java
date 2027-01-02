@@ -1,7 +1,11 @@
 package io.github.jabrena.juno.usecases.gladiator.arena;
 
 
-/** The two ways a gladiator hurts or disables another in the arena: a melee swing and a RETIARIUS's net. */
+/**
+ * The two ways a gladiator hurts or disables another in the arena: a melee swing and a RETIARIUS's net.
+ *
+ * @since 0.1.0
+ */
 public final class Combat {
     private Combat() {
     }

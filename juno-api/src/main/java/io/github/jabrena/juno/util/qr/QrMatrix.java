@@ -3,6 +3,8 @@ package io.github.jabrena.juno.util.qr;
 /**
  * The module grid of one symbol, bit-packed: the function patterns (finders, timing, alignment, format and version
  * information), the codewords placed in zig-zag column pairs, and the mask with the lowest {@link QrPenalty}.
+ *
+ * @since 0.3.0
  */
 final class QrMatrix {
     /** The side of the largest symbol in modules. */

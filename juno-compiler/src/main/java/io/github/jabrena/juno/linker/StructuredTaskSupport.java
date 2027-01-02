@@ -11,7 +11,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Closed-world plumbing for Juno's JDK 27 preview {@code StructuredTaskScope} subset. */
+/**
+ * Closed-world plumbing for Juno's JDK 27 preview {@code StructuredTaskScope} subset.
+ *
+ * @since 0.1.0
+ */
 public final class StructuredTaskSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();
 

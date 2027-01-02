@@ -48,6 +48,8 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.board=arduino-portenta-h7 \
  *   -Djuno.tls.certificate=server.crt -Djuno.tls.privateKey=server.key
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class Mailbox {

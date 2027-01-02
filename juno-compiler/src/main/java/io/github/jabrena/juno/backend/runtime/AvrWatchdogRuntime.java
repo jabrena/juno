@@ -5,7 +5,11 @@ import io.github.jabrena.juno.backend.runtime.spi.WatchdogRuntime;
 
 import java.util.Optional;
 
-/** Emits the AVR shim's optional watchdog functions and panic diagnostic. */
+/**
+ * Emits the AVR shim's optional watchdog functions and panic diagnostic.
+ *
+ * @since 0.1.0
+ */
 final class AvrWatchdogRuntime {
     private final Optional<WatchdogRuntime> watchdog;
 

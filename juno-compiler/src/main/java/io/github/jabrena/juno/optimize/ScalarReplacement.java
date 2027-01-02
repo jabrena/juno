@@ -27,6 +27,8 @@ import java.util.Set;
  * constructors and accessors first is what makes this common (a record built, read and dropped in a loop). Java
  * zeroes a new object's fields, so the slots are zeroed where the allocation was, which also gives each loop
  * iteration a fresh object. Objects with a {@code long} field (kept as split words in the IR) are left alone.
+ *
+ * @since 0.1.0
  */
 public final class ScalarReplacement implements CompilerPass {
 

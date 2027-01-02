@@ -5,6 +5,8 @@
  *
  * <p><strong>Internal.</strong> This package is not part of the programming model: compiler-facing natives that
  * application code must not call directly. Use the public types in the other API packages instead.
+ *
+ * @since 0.1.0
  */
 @org.jspecify.annotations.NullMarked
 package io.github.jabrena.juno.hardware.internal;

@@ -18,6 +18,8 @@ import io.github.jabrena.juno.util.Delay;
  * the device's name, full address, RSSI, company and every byte of its manufacturer data;
  * PREV and NEXT step to the previous and next device, and OK goes back to the list. Each scan, and each device opened, is
  * also reported on USB serial.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackChainCaptainBoard.class)
 @SuppressWarnings("PMD.CyclomaticComplexity")

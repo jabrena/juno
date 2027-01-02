@@ -15,6 +15,8 @@ import io.github.jabrena.juno.hardware.display.Display;
  * {@link #RANGES_MM}, or the ranges given to the constructor.
  *
  * <p>Allocation: the constructor allocates the sine table and the two coordinate tables; drawing allocates nothing.
+ *
+ * @since 0.3.0
  */
 final class RadarView {
     /** The ranges a tap cycles through, in millimetres: the outer ring's distance. */

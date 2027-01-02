@@ -19,6 +19,8 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.WORD;
  * Arena objects, their fields, static fields and arrays, with the same layout as on the other targets: an object is
  * its words (a type id first when the program dispatches on it), an array's elements follow a length word, and a
  * {@code long}/{@code double} is a low then a high word.
+ *
+ * @since 0.3.0
  */
 final class RiscvMemoryLowering {
     /** Bytes of the element count stored in front of an array's first element. */

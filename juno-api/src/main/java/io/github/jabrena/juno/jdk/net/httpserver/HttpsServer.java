@@ -5,7 +5,11 @@ import io.github.jabrena.juno.javax.net.ssl.SSLContext;
 import io.github.jabrena.juno.jdk.net.InetSocketAddress;
 import org.jspecify.annotations.Nullable;
 
-/** HTTPS server counterpart. Juno's board TLS backend is initialized with its PEM identity before {@link #start()}. */
+/**
+ * HTTPS server counterpart. Juno's board TLS backend is initialized with its PEM identity before {@link #start()}.
+ *
+ * @since 0.1.0
+ */
 public final class HttpsServer extends HttpServer {
     private static final int CERTIFICATE_CAPACITY = 2048;
     private @Nullable HttpsConfigurator configurator;

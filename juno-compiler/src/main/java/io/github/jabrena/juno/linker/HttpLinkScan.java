@@ -39,6 +39,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.LDC_W;
  *   <li>Whether it names {@code HttpClient.Redirect.ALWAYS}, the one redirect policy that can leave {@code https}.</li>
  *   <li>Whether it creates trust managers holding certificates, or SPKI pins, wherever it creates them.</li>
  * </ul>
+ *
+ * @since 0.1.0
  */
 final class HttpLinkScan {
     record Result(ReachabilityClosure.Result reachability, HttpLinkFacts facts) {

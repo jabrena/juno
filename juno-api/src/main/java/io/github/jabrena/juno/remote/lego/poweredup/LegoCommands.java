@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.net.BluetoothLe;
  * The commands a program sends the hub, each framed as one LEGO Wireless Protocol message and written to the radio when
  * the hub is connected. A command sent while disconnected is dropped, not queued. The frame is built in a buffer allocated
  * once, here.
+ *
+ * @since 0.1.0
  */
 final class LegoCommands {
     static final int MESSAGE_HUB_ACTION = 0x02;

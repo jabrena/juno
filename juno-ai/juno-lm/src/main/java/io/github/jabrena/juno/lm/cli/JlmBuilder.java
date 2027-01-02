@@ -16,6 +16,8 @@ import java.io.IOException;
  * Exits with 0 on success, 2 for wrong arguments and 1 for an unreadable or invalid file, or a trained model below
  * {@code --min-accuracy}. Maven runs the same {@code train} on demand with
  * {@code ./mvnw -pl juno-ai/juno-lm -Plm-model process-classes}.
+ *
+ * @since 0.1.0
  */
 public final class JlmBuilder {
 

@@ -14,6 +14,8 @@ import java.util.List;
  * optional library) — ordinary {@code compile}/{@code verify}/{@code flash} builds never run
  * this themselves, so they don't pay arduino-cli's library-index/network cost on every single
  * build.
+ *
+ * @since 0.1.0
  */
 @Mojo(name = "install-deps", defaultPhase = LifecyclePhase.NONE, threadSafe = true)
 public final class InstallDepsMojo extends AbstractArduinoMojo {

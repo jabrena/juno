@@ -5,7 +5,11 @@ import io.github.jabrena.juno.annotations.M5StackCardputerBoard;
 import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.display.Display;
 
-/** Draws colored shapes and text on the Cardputer's built-in display. */
+/**
+ * Draws colored shapes and text on the Cardputer's built-in display.
+ *
+ * @since 0.1.0
+ */
 @Board(M5StackCardputerBoard.class)
 public final class M5CardputerDisplay {
 

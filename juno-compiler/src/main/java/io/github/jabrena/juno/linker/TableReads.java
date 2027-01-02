@@ -9,6 +9,8 @@ import java.util.List;
  * Whether one read of a {@link ConstantTables} candidate leaves it read-only: flash cannot be written by an
  * ordinary store, so the array a {@code getstatic} pushes may only ever reach an array load or
  * {@code arraylength}.
+ *
+ * @since 0.1.0
  */
 final class TableReads {
     private static final int GETSTATIC = 178;

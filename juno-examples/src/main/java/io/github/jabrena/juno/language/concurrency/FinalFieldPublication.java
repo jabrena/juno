@@ -17,6 +17,8 @@ import io.github.jabrena.juno.hardware.serial.Serial;
  * JLS 17.5: when a reference published after construction is observed, the constructor's write to its final field and
  * the initialized contents of the array reached through another final field are observed too. Publication itself is
  * deliberately racy here, so the bounded reader is allowed not to see it.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

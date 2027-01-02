@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.gladiator.arena;
 
-/** The four gladiator classes: what each fights with and how the arena and the screens tell them apart. */
+/**
+ * The four gladiator classes: what each fights with and how the arena and the screens tell them apart.
+ *
+ * @since 0.1.0
+ */
 public final class GladiatorClass {
     public static final int MURMILLO = 0;
     public static final int THRAEX = 1;

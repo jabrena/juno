@@ -3,7 +3,11 @@ package io.github.jabrena.juno.hardware.device.ir.hx;
 import io.github.jabrena.juno.hardware.device.ir.InfraredDriver;
 import io.github.jabrena.juno.hardware.device.ir.InfraredReceiver;
 
-/** An HX-M121 38 kHz demodulating infrared receiver. */
+/**
+ * An HX-M121 38 kHz demodulating infrared receiver.
+ *
+ * @since 0.1.0
+ */
 public final class HXM121InfraredReceiver implements InfraredReceiver {
     private static final InfraredDriver.Type DRIVER = InfraredDriver.Type.HX;
     private final int signalPin;

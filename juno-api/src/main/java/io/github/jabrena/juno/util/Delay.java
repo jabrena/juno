@@ -3,6 +3,8 @@ package io.github.jabrena.juno.util;
 /**
  * Timing operations recognized as compiler intrinsics by Juno. On a regular JVM they delegate to
  * {@link Thread#sleep(long, int)}; the Juno compiler lowers calls directly to the board runtime.
+ *
+ * @since 0.1.0
  */
 public final class Delay {
     private Delay() {

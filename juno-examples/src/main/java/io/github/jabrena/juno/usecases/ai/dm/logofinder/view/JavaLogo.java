@@ -7,6 +7,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
 /**
  * The second opening view: the Java logo centered on a panel filled with the logo's own background, for
  * {@value #SHOW_FRAMES} frames (3 s), then {@link LogoFinderViews#START}. A press goes on at once.
+ *
+ * @since 0.3.0
  */
 public final class JavaLogo implements ButtonView {
     /** 3 s at 20 ms a frame. */

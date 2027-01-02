@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 /**
  * The board's battery-backed real-time clock, which keeps the date and time while the board is off. Take it once from
  * {@code MCU.getRtc()}; each {@link #now()} reads the clock and returns a new {@link LocalDateTime}.
+ *
+ * @since 0.3.0
  */
 public interface Rtc {
     /** The date and time the clock holds now, or {@link LocalDateTime#MIN} when the clock cannot be read. */

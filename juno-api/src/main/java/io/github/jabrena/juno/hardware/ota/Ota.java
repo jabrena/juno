@@ -32,6 +32,8 @@ package io.github.jabrena.juno.hardware.ota;
  * ({@link #isPendingVerify()}): it must call {@link #confirm()} once it knows it works, for example after Wi-Fi
  * connects. If the board restarts first, for any reason, the bootloader boots the previous image again. An image
  * flashed over USB is never pending. The calls allocate nothing.
+ *
+ * @since 0.3.0
  */
 public interface Ota {
     /** The call succeeded. */

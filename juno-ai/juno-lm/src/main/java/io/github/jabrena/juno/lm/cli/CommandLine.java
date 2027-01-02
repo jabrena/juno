@@ -11,7 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Parses {@code JlmBuilder} arguments into a {@link JlmCommand}. */
+/**
+ * Parses {@code JlmBuilder} arguments into a {@link JlmCommand}.
+ *
+ * @since 0.1.0
+ */
 public final class CommandLine {
     public static final String USAGE = """
             Usage: JlmBuilder <command> [arguments]

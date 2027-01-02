@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.internal;
 
 import io.github.jabrena.juno.hardware.audio.Microphone;
 
-/** The Chain Captain microphone, implemented by the M5Unified microphone intrinsics. */
+/**
+ * The Chain Captain microphone, implemented by the M5Unified microphone intrinsics.
+ *
+ * @since 0.3.0
+ */
 public final class NativeMicrophone implements Microphone {
     /** What {@link io.github.jabrena.juno.hardware.MCU#getMicrophones()} returns: the Chain Captain has one. */
     private static Microphone[] microphones = {new NativeMicrophone()};

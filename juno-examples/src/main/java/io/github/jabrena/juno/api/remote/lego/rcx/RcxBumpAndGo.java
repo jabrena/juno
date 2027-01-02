@@ -21,6 +21,8 @@ import io.github.jabrena.juno.util.Delay;
  * module (38 kHz demodulator) to pin 2, both pointed at the RCX. Each bump check is two request and
  * reply round trips with the brick, so a bump is noticed a fraction of a second late.
  * Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class RcxBumpAndGo {
     private static final Clock CLOCK = MCU.getClock();

@@ -21,6 +21,8 @@ package io.github.jabrena.juno.annotations;
  * <p>{@code PREV} is the lower-left button, {@code OK} is the upper-right button, and {@code NEXT} is the
  * lower-right button. {@code MCU.getButtons()} returns them in the order {@code PREV}, {@code OK}, {@code NEXT}; the
  * side power key is reserved for the board's native power and download-mode behavior.
+ *
+ * @since 0.3.0
  */
 public final class M5StackChainCaptainBoard implements BoardSupported {
     private M5StackChainCaptainBoard() {

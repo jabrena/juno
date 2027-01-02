@@ -14,6 +14,8 @@ import io.github.jabrena.juno.util.Delay;
  * waits for the hub again. Switch the hub on (press its button) and keep it close to the board; the
  * Arduino connects to the first hub it finds.
  * Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class PoweredUpHubHello {
     private static final int CONNECT_TIMEOUT_MILLIS = 10_000;

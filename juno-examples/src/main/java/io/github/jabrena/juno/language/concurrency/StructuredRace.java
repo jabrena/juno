@@ -26,6 +26,8 @@ import java.util.concurrent.StructuredTaskScope.Subtask;
  * fast one wins and the slow one is cancelled before it returns. The second round uses {@code allSuccessfulOrThrow}:
  * one subtask fails, the join throws, and the long-running sibling is cancelled. The sleeps are long enough that the
  * outcomes come out the same on every run.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, RaspberryPico2WifiBoard.class, AiThinkerEsp32CamBoard.class,

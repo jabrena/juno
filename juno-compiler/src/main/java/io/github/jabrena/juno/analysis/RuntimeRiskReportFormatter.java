@@ -3,7 +3,11 @@ package io.github.jabrena.juno.analysis;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Renders a {@link RuntimeRiskReport} as human-readable lines, shared by the CLI and the Maven plugin. */
+/**
+ * Renders a {@link RuntimeRiskReport} as human-readable lines, shared by the CLI and the Maven plugin.
+ *
+ * @since 0.1.0
+ */
 public final class RuntimeRiskReportFormatter {
 
     public List<String> format(RuntimeRiskReport report) {

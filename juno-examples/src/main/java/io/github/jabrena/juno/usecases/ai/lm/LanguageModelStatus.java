@@ -2,7 +2,11 @@ package io.github.jabrena.juno.usecases.ai.lm;
 
 import io.github.jabrena.juno.ai.ModelStatus;
 
-/** A {@link ModelStatus} as text for the serial log: the board's enums have ordinals, not names. */
+/**
+ * A {@link ModelStatus} as text for the serial log: the board's enums have ordinals, not names.
+ *
+ * @since 0.3.0
+ */
 public final class LanguageModelStatus {
 
     private LanguageModelStatus() {

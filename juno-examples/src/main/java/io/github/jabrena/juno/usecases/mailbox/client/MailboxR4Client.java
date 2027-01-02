@@ -25,6 +25,8 @@ import javax.net.ssl.TrustManagerFactory;
  * UNO R4 WiFi client for the Portenta mailbox. The Maven build embeds the mailbox CA at
  * {@code /juno/tls/trusted.crt}; the R4 passes it to WiFiS3 as a custom trust anchor instead of reading an SD card.
  * Build this example with {@code -Djuno.tls.trustedCertificate=mailbox-ca.crt}.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoNanoEsp32Board.class})
 public final class MailboxR4Client {

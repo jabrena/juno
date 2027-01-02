@@ -25,6 +25,8 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.C;
  * a C call ({@link RiscvEmitter#emitCCall}), which moves {@code float} operands and results through {@code fa}
  * registers: the core is built for a single-precision FPU, and {@code double} helpers compile to libgcc soft-float.
  * Only constants, sign flips and plain word moves stay inline.
+ *
+ * @since 0.3.0
  */
 final class RiscvWideArithmeticLowering {
     private final RiscvEmitter riscv;

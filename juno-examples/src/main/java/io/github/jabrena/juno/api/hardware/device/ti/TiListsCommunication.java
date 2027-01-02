@@ -8,7 +8,11 @@ import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 import io.github.jabrena.juno.util.Random;
 
-/** Checks communication with a TI-84 Plus CE by sending simple sample data as {@code L1} and {@code L2}. */
+/**
+ * Checks communication with a TI-84 Plus CE by sending simple sample data as {@code L1} and {@code L2}.
+ *
+ * @since 0.3.0
+ */
 @Board({ArduinoUnoR4WiFiBoard.class})
 public final class TiListsCommunication {
     private static final int SAMPLE_COUNT = 50;

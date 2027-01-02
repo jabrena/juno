@@ -6,7 +6,11 @@ import io.github.jabrena.juno.usecases.lichess.commons.LichessViews;
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** A polished cover screen inviting the player into the daily Lichess challenge. */
+/**
+ * A polished cover screen inviting the player into the daily Lichess challenge.
+ *
+ * @since 0.1.0
+ */
 public final class CoverView implements View {
 
     private final TftTouchShield tft;

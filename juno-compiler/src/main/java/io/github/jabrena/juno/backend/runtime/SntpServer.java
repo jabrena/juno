@@ -8,6 +8,8 @@ import java.util.Map;
  * The SNTP server {@code LocalDateTime.now()} synchronizes with, from the build-time {@code JUNO_SNTP_HOST} (default
  * {@code pool.ntp.org}) and {@code JUNO_SNTP_PORT} (default 123). {@code SntpClock.configure} can replace both at
  * run time from the SD card's {@code sntp.host}/{@code sntp.port}.
+ *
+ * @since 0.1.0
  */
 public record SntpServer(String host, int port) {
     static final String HOST_VARIABLE = "JUNO_SNTP_HOST";

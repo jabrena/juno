@@ -18,6 +18,8 @@ import java.util.Set;
  * {@code floorDiv}/{@code floorMod}'s overflow. Where Java throws ({@code ArithmeticException} for a zero
  * divisor, {@code IllegalArgumentException} for {@code clamp(min > max)}), the shim panics, like Juno's
  * native integer division.
+ *
+ * @since 0.1.0
  */
 public final class MathRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

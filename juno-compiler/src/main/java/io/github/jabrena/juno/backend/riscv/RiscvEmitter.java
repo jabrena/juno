@@ -20,6 +20,8 @@ import java.util.Objects;
  * {@link #emitJavaCall} is for generated functions, whose argument words, a {@code float}'s bits included, all go
  * through {@code a0}-{@code a7} and then the stack; a function without {@code float} parameters or result, such as
  * every one the runtime calls back into, looks the same either way.
+ *
+ * @since 0.3.0
  */
 final class RiscvEmitter {
     /** The primary scratch register; every call clobbers it. */

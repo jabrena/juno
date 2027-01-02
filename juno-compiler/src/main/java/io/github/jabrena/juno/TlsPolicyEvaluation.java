@@ -9,6 +9,8 @@ import java.util.Set;
 /**
  * The TLS policy a program follows and the compiler evidence about it, decided from the program's own code and the
  * board's TLS capabilities. As on the JDK, nothing outside the program selects the policy.
+ *
+ * @since 0.3.0
  */
 public record TlsPolicyEvaluation(TlsPolicy policy, Set<Finding> findings) {
 

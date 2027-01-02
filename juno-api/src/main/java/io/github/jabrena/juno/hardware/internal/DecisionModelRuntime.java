@@ -4,6 +4,8 @@ package io.github.jabrena.juno.hardware.internal;
  * What the decision-model engine needs from the board: the native JDM1 evaluator, which works on whichever model it
  * was pointed at, and PSRAM buffers for a model loaded from an SD card. The begin methods return {@code ModelStatus}
  * ordinals.
+ *
+ * @since 0.1.0
  */
 public interface DecisionModelRuntime {
     /** Points the evaluator at the JDM1 table the build linked into flash. */

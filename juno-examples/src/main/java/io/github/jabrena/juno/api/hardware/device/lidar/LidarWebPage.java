@@ -15,6 +15,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * scales the map to the farthest return, rounded up to a whole metre.
  *
  * <p>The JSON is written digit by digit from a buffer allocated once, so serving a scan allocates nothing.
+ *
+ * @since 0.3.0
  */
 final class LidarWebPage {
     private static final String CONTENT_TYPE = "Content-Type";

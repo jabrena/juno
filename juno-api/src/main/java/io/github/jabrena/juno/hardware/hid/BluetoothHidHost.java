@@ -11,6 +11,8 @@ package io.github.jabrena.juno.hardware.hid;
  * {@link io.github.jabrena.juno.hardware.device.m5stack.StampAddOnC6#getBluetoothHidHost()}. The UNO Q has one radio
  * for it and {@code BluetoothLe}, so a program there uses one of the two. A unit test passes
  * {@code mock(BluetoothHidHost.class)} instead. It holds one device at a time, and its calls allocate nothing.
+ *
+ * @since 0.3.0
  */
 public interface BluetoothHidHost {
     /** The most bytes {@link #read} copies: the report identifier and the report itself. */

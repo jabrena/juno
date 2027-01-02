@@ -10,6 +10,8 @@ import java.util.List;
  * Renders the memory configuration a build used as human-readable lines: the arena and carrier stack with where each
  * came from, the board's maximums, and the PSRAM the board carries. Shared by the CLI and the Maven plugin, and printed
  * on every build, with or without findings.
+ *
+ * @since 0.1.0
  */
 public final class RuntimeConfigurationFormatter {
 

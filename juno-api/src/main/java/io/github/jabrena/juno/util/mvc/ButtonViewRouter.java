@@ -10,6 +10,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@link ViewRouter}. Each frame it asks every button whether it went down, so none keeps a stale press, and gives
  * each new press to the active view; then it advances the background {@link Task}, applies a pending switch and lets
  * the active view render. Built with {@code MCU.getButtons()}, it serves any board that has buttons.
+ *
+ * @since 0.3.0
  */
 public final class ButtonViewRouter implements Navigator {
     /** How many views a program can register. */

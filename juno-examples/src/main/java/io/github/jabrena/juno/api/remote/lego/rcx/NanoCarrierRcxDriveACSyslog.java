@@ -42,6 +42,8 @@ import java.net.InetAddress;
  * motors are on outputs A and C, their rotation sensors on inputs 1 and 3, and a touch sensor on input 2. The Wi-Fi
  * network comes from {@code application.properties} on the carrier's microSD card ({@code wifi.ssid} and
  * {@code wifi.password}, see {@link WifiCredentials}).
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxDriveACSyslog {

@@ -23,6 +23,8 @@ import io.github.jabrena.juno.util.Delay;
  * Servo RED    -> channel 0 V+
  * Servo YELLOW -> channel 0 PWM
  * }</pre>
+ *
+ * @since 0.1.0
  */
 public final class PwmServoShieldDemo {
     private static final int SERVO_COUNT = 1;

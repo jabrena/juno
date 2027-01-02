@@ -26,6 +26,7 @@ import io.github.jabrena.juno.util.Delay;
  * mocks them.
  *
  * @see <a href="https://docs.arduino.cc/hardware/9-axis-motion-shield/">Arduino 9 Axis Motion Shield</a>
+ * @since 0.1.0
  */
 public final class NineAxisMotionShield implements Accelerometer, Gyroscope, SampleProvider {
     private static final int ADDRESS_DEFAULT = 0x28;

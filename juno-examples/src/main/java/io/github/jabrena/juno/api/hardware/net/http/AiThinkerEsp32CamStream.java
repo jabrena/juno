@@ -41,6 +41,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  * ./mvnw -f juno-examples/pom.xml compile juno:flash -Djuno.board=ai-thinker-esp32-cam -Djuno.port=<PORT> \
  *   -Djuno.main=io.github.jabrena.juno.api.hardware.net.http.AiThinkerEsp32CamStream -Djuno.Xmx=59k
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board(AiThinkerEsp32CamBoard.class)
 @Watchdog(timeoutMillis = 15000)

@@ -7,6 +7,8 @@ package io.github.jabrena.juno.backend.runtime;
  * {@code juno_scoped_top} at it, so lookups walk the frames innermost first and the collector finds the carrier
  * through the stack scan. The scheduler swaps {@code juno_scoped_top} per thread, and a forked subtask starts with
  * its owner's top frame (still alive: the owner cannot leave the binding before the scope closes).
+ *
+ * @since 0.1.0
  */
 final class ScopedValueRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();

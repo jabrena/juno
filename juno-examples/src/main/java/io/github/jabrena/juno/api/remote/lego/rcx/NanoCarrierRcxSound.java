@@ -14,6 +14,8 @@ import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
  * Plays RcxSound's five-note sequence once on RCX channel 1 through the Nano ESP32.
  * The Nano Connector Carrier holds the Grove emitter on SCL/A5 and receiver on A0.
  * After a ten-second startup delay, Serial reports each tone's acknowledgement at 115200 baud.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxSound {

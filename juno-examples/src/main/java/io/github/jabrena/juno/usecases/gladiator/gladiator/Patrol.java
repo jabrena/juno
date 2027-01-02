@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.gladiator.gladiator;
 
-/** An {@link Aggressive} gladiator's round of the arena: the waypoint it heads for and until when it looks round. */
+/**
+ * An {@link Aggressive} gladiator's round of the arena: the waypoint it heads for and until when it looks round.
+ *
+ * @since 0.1.0
+ */
 public final class Patrol {
     /** No waypoint chosen. */
     public static final int NONE = -1;

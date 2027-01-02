@@ -4,6 +4,8 @@ package io.github.jabrena.juno.backend.h8300;
  * The brick's own View, Prgm and Run buttons in {@link RcxRemoteFirmware}. The main loop reads them through the ROM
  * ({@link #CHECK}), advances the channel on a Prgm click, and remembers each click until the Arduino polls Juno's own
  * source {@link #SOURCE_CLICKED}, which replies with the clicks since the previous poll and forgets them.
+ *
+ * @since 0.1.0
  */
 final class RcxBrickButtons {
     /** Subroutine: reads the buttons and remembers new clicks. */

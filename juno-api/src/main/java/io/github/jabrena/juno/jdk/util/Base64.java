@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.jdk.util;
 
-/** Bounded board implementation of the JDK MIME Base64 decoder used for a PEM private key. */
+/**
+ * Bounded board implementation of the JDK MIME Base64 decoder used for a PEM private key.
+ *
+ * @since 0.1.0
+ */
 public final class Base64 {
     private Base64() {
     }

@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.backend.runtime.spi;
 
-/** Which certificates a program's HTTPS client can check a server against, decided when the program is linked. */
+/**
+ * Which certificates a program's HTTPS client can check a server against, decided when the program is linked.
+ *
+ * @since 0.3.0
+ */
 public enum HttpsTrust {
     /** The board's own roots only: the program never changes the client's trust. */
     BOARD,

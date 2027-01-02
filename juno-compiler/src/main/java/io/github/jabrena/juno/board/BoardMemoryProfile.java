@@ -23,6 +23,7 @@ import java.util.OptionalInt;
  * @param maxStackBytes the largest stack {@code juno.Xss} accepts
  * @param authority the component that decides whether an arena below the maximum fits
  * @param externalMemoryBytes external memory the board carries, or empty when none is recorded; metadata only
+ * @since 0.1.0
  */
 public record BoardMemoryProfile(int internalSramBytes, int defaultArenaBytes, int maxArenaBytes,
                                  int defaultStackBytes, int maxStackBytes, MemoryAuthority authority,

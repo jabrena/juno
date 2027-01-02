@@ -16,6 +16,8 @@ import io.github.jabrena.juno.robotics.RegulatedPair;
  * <p>Left and right are the robot's, seen from behind as it drives forward, and the geometry's encoder ratios are the
  * physical left and right wheels'. A build whose pair has its left side on the robot's right wheel is created with
  * {@code sidesSwapped}, so a counter-clockwise turn still turns counter-clockwise.
+ *
+ * @since 0.1.0
  */
 public final class RegulatedDifferentialDrive {
     /** Scale of {@link #PI_MILLION}: π × 10⁶ rounded to an integer. */

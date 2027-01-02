@@ -10,6 +10,8 @@ import java.util.List;
 /**
  * Arena-allocated arrays: allocation, element loads/stores, and bounds checks. An array reference points at the first
  * element; the element count is stored in the {@link #LENGTH_BYTES} bytes in front of it.
+ *
+ * @since 0.1.0
  */
 final class ArrayLowering {
     /** Width of the length word stored in front of an array's elements. */

@@ -8,6 +8,8 @@ import io.github.jabrena.juno.util.Delay;
  * The session-length picker: row 0 shows "Pomodoro NNm" live while UP/DOWN adjust it in
  * {@link #MINUTES_STEP}-minute steps (clamped to {@link #MIN_MINUTES}-{@link #MAX_MINUTES}); row 1
  * shows the button hints. SELECT confirms and returns the chosen duration.
+ *
+ * @since 0.1.0
  */
 final class ConfigurePomodoroView {
     private static final int MIN_MINUTES = 5;

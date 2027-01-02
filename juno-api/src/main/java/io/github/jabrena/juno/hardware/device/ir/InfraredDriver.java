@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.hardware.device.ir;
 
-/** Configures one of the two low-level infrared carrier implementations. */
+/**
+ * Configures one of the two low-level infrared carrier implementations.
+ *
+ * @since 0.1.0
+ */
 public final class InfraredDriver {
     /** The supported infrared carrier implementations. */
     public enum Type {

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.util.qr;
 /**
  * The codeword sequence of one symbol: the byte-mode bit stream padded to the version's data capacity, split into
  * blocks, each followed by its Reed-Solomon error-correction codewords, and interleaved in placement order.
+ *
+ * @since 0.3.0
  */
 final class QrCodewords {
     /** The most codewords one symbol carries: version 10. */

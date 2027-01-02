@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@code firmware.bin} with a newer version in {@code firmware.json}), it reports that it is pending and restarts after
  * ten seconds, and the bootloader then boots the previous image again. Flashed over USB it is not pending, so it only
  * reports and waits.
+ *
+ * @since 0.3.0
  */
 @Board({LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class,
         M5StackCoreP4xBoard.class})

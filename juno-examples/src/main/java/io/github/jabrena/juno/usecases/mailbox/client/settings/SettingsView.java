@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * Runtime editor for the mailbox API key, IP, and polling interval, opened from the cover before the first inbox
  * request. Tab moves between the three fields, and saving enters the same progress screen used by compose and refresh.
  * The local Wi-Fi IP is shown as secondary status information while the board joins the network.
+ *
+ * @since 0.1.0
  */
 public final class SettingsView implements KeyboardView {
     private static final String LEGEND = "Enter: save | Tab: field";

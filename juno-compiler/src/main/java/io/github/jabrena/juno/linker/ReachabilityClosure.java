@@ -15,7 +15,11 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** Computes the fixed point of direct calls, allocated classes, and polymorphic-dispatch targets. */
+/**
+ * Computes the fixed point of direct calls, allocated classes, and polymorphic-dispatch targets.
+ *
+ * @since 0.1.0
+ */
 final class ReachabilityClosure {
 
     record Result(List<LinkedMethod> methods, Map<InterfaceCallSite, InterfaceDispatch> interfaceDispatches,

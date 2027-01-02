@@ -11,6 +11,8 @@ import io.github.jabrena.juno.robotics.cv.aruco.ArucoMarker;
  * screen, with its id printed below it. Point a camera at the screen to detect it.
  *
  * <p>The marker is 6 cells of 24 pixels with a one-cell white quiet zone, centered on the 240x320 portrait screen.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class})
 public final class ArucoMarkerTFT {

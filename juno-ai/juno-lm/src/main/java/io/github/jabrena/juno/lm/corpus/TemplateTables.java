@@ -13,6 +13,8 @@ import java.util.Map;
  * hundred facts into thousands of wordings. A template line {@code relation => template | template} uses {@code {s}}
  * for the subject; a table row {@code relation<TAB>subject|alias<TAB>answer} becomes one {@link Fact} whose questions
  * are every template of its relation with every name of its subject.
+ *
+ * @since 0.1.0
  */
 public final class TemplateTables {
     private static final String ARROW = "=>";

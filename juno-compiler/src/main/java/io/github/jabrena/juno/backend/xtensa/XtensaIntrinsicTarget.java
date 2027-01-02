@@ -18,6 +18,8 @@ import static io.github.jabrena.juno.backend.xtensa.XtensaEmitter.C;
  * {@link IntrinsicTarget} for Xtensa: the table's AAPCS word layout (a two-word value starting at an even word) is
  * also the windowed ABI's register-pair rule, so word {@code i} goes in {@code a(10+i)}; results come back in
  * {@code a10}/{@code a11}.
+ *
+ * @since 0.1.0
  */
 record XtensaIntrinsicTarget(XtensaEmitter xtensa, boolean memoryBarrier) implements IntrinsicTarget {
     XtensaIntrinsicTarget(XtensaEmitter xtensa) {

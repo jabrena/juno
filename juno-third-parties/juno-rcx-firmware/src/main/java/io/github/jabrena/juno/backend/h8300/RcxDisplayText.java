@@ -7,6 +7,8 @@ import java.util.Map;
  * number from command 0x72, or the text the Arduino writes with command 0x82, one character per message. Letters are
  * approximated as seven-segment displays do ({@code VIEW} shows as {@code UIEu}, {@code PRGM} as {@code PrG∩}); a
  * character the font lacks shows blank. While text shows, the display shows nothing else but the IR cones.
+ *
+ * @since 0.1.0
  */
 final class RcxDisplayText {
     /** Command 0x82: position 0-3, left to right, then an ASCII character; any other position blanks all four. */

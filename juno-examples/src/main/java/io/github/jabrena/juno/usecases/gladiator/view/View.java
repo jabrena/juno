@@ -14,6 +14,8 @@ import io.github.jabrena.juno.usecases.gladiator.gladiator.Report;
  *
  * <p>Each column remembers the nearest pillar standing in it and that pillar's top row: anything farther is hidden
  * below that row, which is how a pillar hides the wall, the far pillars and an opponent behind it.
+ *
+ * @since 0.1.0
  */
 public final class View {
     public static final float FOCAL = 160f;

@@ -2,7 +2,11 @@ package io.github.jabrena.juno.hardware.device.tft;
 
 import io.github.jabrena.juno.hardware.gpio.Gpio;
 
-/** The ILI9341's 8-bit parallel bus protocol, split out of {@link TftTouchShield} to keep its cyclomatic complexity down. */
+/**
+ * The ILI9341's 8-bit parallel bus protocol, split out of {@link TftTouchShield} to keep its cyclomatic complexity down.
+ *
+ * @since 0.1.0
+ */
 final class TftBus {
     /** The shield's data lines D0-D7, bit 0 first. */
     private static final int[] DATA_PINS = {8, 9, 2, 3, 4, 5, 6, 7};

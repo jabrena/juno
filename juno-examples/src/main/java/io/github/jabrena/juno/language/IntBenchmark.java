@@ -14,6 +14,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  * An {@code int}-only CPU benchmark (N-Queens by bitmask recursion and a sieve of Eratosthenes over an {@code int[]}),
  * small enough for every backend, so the same program compares code generators: build it with and without
  * {@code -Djuno.backend=llvm} and compare the reported microseconds.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class, LilygoTDisplayS3Board.class,
         M5StackChainCaptainBoard.class, M5StackCoreP4xBoard.class})

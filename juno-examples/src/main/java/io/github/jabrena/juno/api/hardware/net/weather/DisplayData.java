@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.MCU;
 import io.github.jabrena.juno.hardware.display.Display;
 import io.github.jabrena.juno.util.Delay;
 
-/** Displays time and weather data on the UNO R4 WiFi LED matrix. */
+/**
+ * Displays time and weather data on the UNO R4 WiFi LED matrix.
+ *
+ * @since 0.1.0
+ */
 public final class DisplayData {
     private static final int CHAR_SPACING = 6;
     private static final int MAX_MESSAGE_CHARS = 24;

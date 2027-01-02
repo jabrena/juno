@@ -33,6 +33,8 @@ import io.github.jabrena.juno.util.Delay;
  *
  * <p>Create it once, at startup; it allocates a 4-byte header buffer then and nothing afterwards. Respect the
  * band's duty cycle: 868 MHz in Europe allows 1%, so a 20-byte packet (about 60 ms on air) at most every 6 s.
+ *
+ * @since 0.3.0
  */
 public final class GroveLoraRadio {
     /** The module's UART speed. */

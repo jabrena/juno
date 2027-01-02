@@ -10,6 +10,8 @@ import io.github.jabrena.juno.robotics.RegulatedMotor;
  *
  * <p>Only regulated movements exist on the brick, so the open-loop calls ({@link #forward}, {@link #backward},
  * {@link #flt}, {@link #setPower}, {@link #getPower}) throw {@link UnsupportedOperationException}; use {@link #rotate}.
+ *
+ * @since 0.1.0
  */
 public final class RcxRegulatedMotor implements RegulatedMotor, Encoder {
     private final RcxRegulatedPair pair;

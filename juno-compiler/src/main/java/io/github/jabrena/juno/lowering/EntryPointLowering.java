@@ -23,6 +23,8 @@ import java.util.Optional;
  * the same way: {@code void entry(Runnable r) { r.run(); }} for a thread, and
  * {@code Object entry(Callable task) { return task.call(); }} for a task (and for {@code ScopedValue.CallableOp}
  * behind {@code Carrier.call}). An exception escaping the body is left pending for the shim to report.
+ *
+ * @since 0.1.0
  */
 final class EntryPointLowering {
     private final Map<String, Integer> objectTypeIds;

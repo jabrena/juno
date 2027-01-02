@@ -20,6 +20,8 @@ import java.util.Set;
  * those that call one. This is deliberately conservative (a call wrapped in a catch-all still counts), because
  * the only cost of a false positive is one extra pending-exception poll in the caller; callers of methods
  * outside this set get no poll at all, so programs that never throw across a call are unchanged.
+ *
+ * @since 0.1.0
  */
 final class ThrowingMethods {
     private final BigNumberMethods bigNumberMethods = new BigNumberMethods();

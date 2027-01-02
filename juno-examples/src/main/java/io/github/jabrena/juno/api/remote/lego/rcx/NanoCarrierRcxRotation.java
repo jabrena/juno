@@ -15,7 +15,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxRotationSensor;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Tests RCX rotation steps and degrees with a motor on output A and a rotation sensor on input 1. */
+/**
+ * Tests RCX rotation steps and degrees with a motor on output A and a rotation sensor on input 1.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxRotation {
     private static final RcxChannel CHANNEL = RcxChannel.CHANNEL_1;

@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.usecases.ai.dm.logofinder.view;
 
-/** The ids the logo-finder views are registered under, so a view can ask for another without referencing it. */
+/**
+ * The ids the logo-finder views are registered under, so a view can ask for another without referencing it.
+ *
+ * @since 0.3.0
+ */
 public final class LogoFinderViews {
     /** The Typesafe logo the search looks for; a press, or 5 s, goes on to {@link #JAVA}. */
     public static final int LOGO = 0;

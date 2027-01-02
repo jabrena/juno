@@ -37,6 +37,8 @@ import static java.net.HttpURLConnection.HTTP_OK;
  *
  * <p>Anyone on the same network can press that button: a product should ask for a password first. On the UNO R4 WiFi
  * build it with {@code -Djuno.Xss=5120 -Djuno.Xmx=4096}, which the server's thread needs.
+ *
+ * @since 0.3.0
  */
 @Board({AiThinkerEsp32CamBoard.class, ArduinoNanoEsp32Board.class, ArduinoPortentaH7Board.class, ArduinoUnoR4WiFiBoard.class, LilygoTDisplayS3Board.class, M5StackCardputerBoard.class, M5StackChainCaptainBoard.class, RaspberryPico2WifiBoard.class})
 public final class WifiManager {

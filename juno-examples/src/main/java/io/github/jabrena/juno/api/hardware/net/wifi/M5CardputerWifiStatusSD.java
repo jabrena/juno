@@ -14,7 +14,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-/** Connects to the Wi-Fi network configured on the Cardputer's SD card and shows its status on the built-in display. */
+/**
+ * Connects to the Wi-Fi network configured on the Cardputer's SD card and shows its status on the built-in display.
+ *
+ * @since 0.1.0
+ */
 @Board(M5StackCardputerBoard.class)
 public final class M5CardputerWifiStatusSD {
     private static final Wifi WIFI = MCU.getWifi();

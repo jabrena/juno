@@ -5,7 +5,11 @@ import io.github.jabrena.juno.classfile.JavaMethod;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Decodes {@code tableswitch} (opcode 170) and {@code lookupswitch} (opcode 171), split out of {@link BytecodeDecoder}. */
+/**
+ * Decodes {@code tableswitch} (opcode 170) and {@code lookupswitch} (opcode 171), split out of {@link BytecodeDecoder}.
+ *
+ * @since 0.1.0
+ */
 final class SwitchInstructionDecoder {
 
     DecodedInstruction decode(byte[] code, int offset, int opcode, JavaMethod method, BytecodeDecoder support) {

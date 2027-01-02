@@ -6,7 +6,11 @@ import io.github.jabrena.juno.util.Delay;
 
 import java.util.UUID;
 
-/** Demonstrates parsing and formatting a UUID without the larger object catalogue. */
+/**
+ * Demonstrates parsing and formatting a UUID without the larger object catalogue.
+ *
+ * @since 0.1.0
+ */
 public final class UuidValues {
 
     public static void main(String[] args) {

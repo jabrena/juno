@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Demonstrates fixed-size primitive arrays: indexing, loops, passing to methods, and a 2D array. */
+/**
+ * Demonstrates fixed-size primitive arrays: indexing, loops, passing to methods, and a 2D array.
+ *
+ * @since 0.1.0
+ */
 public class Arrays {
 
     public static void main(String[] args) {

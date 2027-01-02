@@ -13,6 +13,8 @@ import io.github.jabrena.juno.robotics.DCMotor;
  *
  * <p>Each call is one or more commands that wait for the brick's acknowledgement when the IR receiver is wired, so it
  * takes 100 ms or more; set a speed once and not in a tight loop.
+ *
+ * @since 0.1.0
  */
 public final class RcxMotor implements DCMotor {
     /**

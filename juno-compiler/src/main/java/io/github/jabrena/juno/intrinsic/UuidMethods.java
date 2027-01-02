@@ -4,7 +4,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 
 import java.util.Map;
 
-/** The supported {@code java.util.UUID} methods. */
+/**
+ * The supported {@code java.util.UUID} methods.
+ *
+ * @since 0.1.0
+ */
 public final class UuidMethods {
     static final Map<MethodRef, Intrinsic> METHODS = Map.ofEntries(
             Map.entry(new MethodRef("java/util/UUID", "<init>", "(JJ)V"), Intrinsic.UUID_NEW),

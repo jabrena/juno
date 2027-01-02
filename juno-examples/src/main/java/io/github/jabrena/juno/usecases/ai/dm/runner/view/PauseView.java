@@ -10,6 +10,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
 /**
  * A machine run on hold: a box over the frozen frame offers CONTINUE, which resumes the same run, or TITLE, which ends
  * it. As in the mode menu, KEY moves the choice and BOOT confirms it.
+ *
+ * @since 0.3.0
  */
 public final class PauseView implements ButtonView {
     private final Navigator navigator;

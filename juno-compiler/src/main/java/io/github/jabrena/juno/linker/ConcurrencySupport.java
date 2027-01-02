@@ -10,6 +10,8 @@ import java.util.Set;
  * The deliberately small {@code java.util.concurrent} subset lowered by Juno beside virtual threads:
  * latches, semaphores, barriers, phasers, locks, exchangers and bounded queues, each an arena cell that the scheduler's
  * waits poll.
+ *
+ * @since 0.1.0
  */
 public final class ConcurrencySupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

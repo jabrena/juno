@@ -3,6 +3,8 @@ package io.github.jabrena.juno.robotics.navigation;
 /**
  * Hears a {@link Navigator}'s progress along its path, as leJOS's listener of the same name does. The calls come from the
  * navigator's own thread, so keep them short; the pose is the navigator's, read it there and then.
+ *
+ * @since 0.1.0
  */
 public interface NavigationListener {
 

@@ -3,6 +3,8 @@ package io.github.jabrena.juno.remote.lego.poweredup;
 /**
  * The sensor ports a program enabled and the latest reports of each: the value of a single-value report, its raw bytes
  * for a multi-value one, and how many reports arrived since the port was enabled. Eight slots, allocated once.
+ *
+ * @since 0.1.0
  */
 final class LegoSensors {
     static final int SLOTS = 8;

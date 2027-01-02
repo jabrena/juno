@@ -30,6 +30,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Limits: SSID and password are at most {@value #MAX_FIELD} characters each (Juno's runtime
  * strings are small), and the form is plain HTTP, so the password crosses the setup network
  * unencrypted; on UNO R4 WiFi the access point's own WPA2 passphrase is what protects it.
+ *
+ * @since 0.1.0
  */
 public final class WifiProvisioner {
     /** The clock this class reads; a unit test in this package swaps in {@code mock}. */

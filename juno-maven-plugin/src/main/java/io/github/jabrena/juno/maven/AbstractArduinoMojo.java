@@ -11,6 +11,8 @@ import java.util.Optional;
 /**
  * A goal that talks to {@code arduino-cli}. Subclasses implement {@link #run()}; a compile error or an Arduino CLI
  * failure becomes a {@link MojoFailureException} here, once, for every goal.
+ *
+ * @since 0.1.0
  */
 abstract class AbstractArduinoMojo extends AbstractMojo {
     /** Arduino CLI executable name or path. */

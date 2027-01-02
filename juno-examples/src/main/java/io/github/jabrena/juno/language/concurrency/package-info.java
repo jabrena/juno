@@ -47,5 +47,7 @@
  * <p>Each board entry point writes its results to USB serial at 115200 baud, and each total can be checked against the
  * value printed beside it. The board entry points use no {@code wait}/{@code notify} or interruption; the JVM-only
  * classes above make those APIs explicit and testable without pretending they are available on a board.
+ *
+ * @since 0.1.0
  */
 package io.github.jabrena.juno.language.concurrency;

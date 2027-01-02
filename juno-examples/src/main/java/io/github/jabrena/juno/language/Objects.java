@@ -4,7 +4,11 @@ import io.github.jabrena.juno.hardware.serial.BaudRate;
 import io.github.jabrena.juno.hardware.serial.Serial;
 import io.github.jabrena.juno.util.Delay;
 
-/** Demonstrates final classes with constructors and instance fields, records, enums, and arena allocation. */
+/**
+ * Demonstrates final classes with constructors and instance fields, records, enums, and arena allocation.
+ *
+ * @since 0.1.0
+ */
 public class Objects {
 
     enum Direction {

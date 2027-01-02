@@ -28,6 +28,8 @@ import io.github.jabrena.juno.robotics.navigation.GyroHeading;
  * <p>Tune for your build: {@link #LEFT_DIRECTION} and {@link #RIGHT_DIRECTION} (mirrored motors run opposite ways; a
  * forward wheel whose count falls has its sign wrong), {@link #WHEEL_DIAMETER_MILLIMETRES}, and the powers, which depend
  * on the motors, the weight and the floor.
+ *
+ * @since 0.1.0
  */
 final class PoweredUpRobot {
     static final PoweredUpPort LEFT = PoweredUpPort.A;

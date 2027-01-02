@@ -6,7 +6,11 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Removes redundant fixed-frame memory traffic from generated assembly. */
+/**
+ * Removes redundant fixed-frame memory traffic from generated assembly.
+ *
+ * @since 0.1.0
+ */
 final class AssemblyPeepholeOptimizer {
     private static final Pattern STACK_LOAD = Pattern.compile("\\s*ldr (r(?:1[0-2]|[0-9])), \\[sp, #(\\d+)]");
     private static final Pattern STACK_STORE = Pattern.compile("\\s*str (r(?:1[0-2]|[0-9])), \\[sp, #(\\d+)]");

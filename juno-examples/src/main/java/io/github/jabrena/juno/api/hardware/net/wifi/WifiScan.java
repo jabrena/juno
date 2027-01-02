@@ -22,6 +22,8 @@ import io.github.jabrena.juno.util.Delay;
  * {@code wifi.ssid} in the secret store. Every Juno board's radio is 2.4 GHz only, so a network that exists only on
  * 5 GHz is never listed, and joining it ends in {@link Wifi#STATUS_SSID_NOT_FOUND}: the example then says so, since a
  * router usually offers the same network on 2.4 GHz under a name without the {@code _5G} suffix.
+ *
+ * @since 0.3.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoPortentaH7Board.class, ArduinoNanoEsp32Board.class,
         AiThinkerEsp32CamBoard.class, M5StackCardputerBoard.class, LilygoTDisplayS3Board.class,

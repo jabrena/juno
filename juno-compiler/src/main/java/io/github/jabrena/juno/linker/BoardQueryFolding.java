@@ -55,6 +55,8 @@ import static io.github.jabrena.juno.bytecode.Opcodes.TABLESWITCH;
  * always taken, and the blocks left without a path from the method's entry are dropped. Anything else is left exactly
  * as it was, so a method that asks no board query keeps its instructions, its graph and its generated output
  * unchanged.
+ *
+ * @since 0.1.0
  */
 final class BoardQueryFolding {
 

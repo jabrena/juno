@@ -13,6 +13,8 @@ import io.github.jabrena.juno.robotics.Thermometer;
  *
  * <p>Allow at least one second between readings. The monitor in the examples waits two seconds,
  * which also works for DHT22-format modules.
+ *
+ * @since 0.1.0
  */
 public final class GroveDht11 implements Thermometer, SampleProvider {
     public static final int FRAME_LENGTH = 5;

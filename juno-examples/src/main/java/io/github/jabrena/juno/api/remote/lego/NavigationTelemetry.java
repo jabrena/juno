@@ -30,6 +30,8 @@ import io.github.jabrena.juno.robotics.navigation.Pose;
  * syslog's lock, which the program's own sends from other threads must take too. A program with a link that must not be
  * interrupted mid-exchange, such as the RCX's infrared link, holds that link's lock around {@link #sample()}. Create it
  * once at startup; sampling allocates nothing.
+ *
+ * @since 0.1.0
  */
 public final class NavigationTelemetry {
     private final Syslog syslog;

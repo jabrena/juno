@@ -14,6 +14,7 @@ import java.time.Duration;
  * without headers allocates no header buffer. As in the JDK, {@code Connection}, {@code Content-Length},
  * {@code Expect}, {@code Host} and {@code Upgrade} are set by the client and rejected here.
  *
+ * @since 0.1.0
  */
 public final class HttpRequest {
     /** The most bytes of header lines ({@code Name: value\r\n} each) a request can carry. */

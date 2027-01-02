@@ -23,6 +23,8 @@ import static io.github.jabrena.juno.backend.riscv.RiscvEmitter.WORD;
  * that type id followed by one word per capture. A call goes straight to the implementation method, its argument
  * words (see {@link RiscvEmitter#emitJavaCall}) in the implementation's parameter order: a constructor reference's new
  * object, then the captures, then the call's own arguments.
+ *
+ * @since 0.3.0
  */
 final class RiscvLambdaLowering {
     private final RiscvEmitter riscv;

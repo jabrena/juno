@@ -12,6 +12,8 @@ import io.github.jabrena.juno.util.Delay;
 /**
  * Paints on the CoreP4X's display with up to five fingers through {@link MCU#getTouchScreen()}, one colour per finger, and
  * prints how many fingers are down and where the first one is. Touch the bar at the top to clear the screen.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xTouchPaint {

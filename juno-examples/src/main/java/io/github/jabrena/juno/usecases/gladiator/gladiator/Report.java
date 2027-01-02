@@ -9,6 +9,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
  * What a gladiator knows of the battle: the latest {@link GladiatorProtocol#WORLD} the arena sent it. The opponent's
  * position is only there while this gladiator's eyes see it; otherwise {@link #visible()} is false and the last one
  * seen is kept. The smoke it reports goes onto this board's {@link Coliseum}.
+ *
+ * @since 0.1.0
  */
 public final class Report {
     /** {@link #read} found a new round, a blow that landed on this gladiator, or a swing of the opponent's. */

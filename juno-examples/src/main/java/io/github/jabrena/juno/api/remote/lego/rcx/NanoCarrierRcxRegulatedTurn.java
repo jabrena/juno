@@ -70,6 +70,8 @@ import static io.github.jabrena.juno.api.remote.lego.rcx.NanoCarrierRcxRegulated
  * to a few degrees. After the turn the program logs {@code rest} with each side's encoder degrees and {@code turned}
  * with the gyro's counter-clockwise degrees, negative for a clockwise turn. Receive the lines with {@code ./mvnw -f juno-examples/pom.xml juno:monitor
  * -Djuno.syslog=5514}.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoNanoEsp32Board.class)
 public final class NanoCarrierRcxRegulatedTurn {

@@ -15,7 +15,11 @@ import io.github.jabrena.juno.remote.lego.rcx.RcxTouchSensor;
 import io.github.jabrena.juno.remote.lego.rcx.RemoteRcx;
 import io.github.jabrena.juno.util.Delay;
 
-/** Configures and continuously reads touch sensors on RCX inputs 1, 2, and 3 through Nano Carrier IR. */
+/**
+ * Configures and continuously reads touch sensors on RCX inputs 1, 2, and 3 through Nano Carrier IR.
+ *
+ * @since 0.1.0
+ */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoCarrierRcxTouchSensors {
     private static final RcxChannel CHANNEL = RcxChannel.CHANNEL_1;

@@ -4,6 +4,8 @@ package io.github.jabrena.juno.usecases.supabase.commons;
  * Reusable result storage for {@link SupabaseClient}. The body, response-header, and two-integer status buffers are
  * supplied by the caller and retained; executing another request overwrites their contents. Construct this once at
  * startup and reuse it. No request allocates.
+ *
+ * @since 0.1.0
  */
 public final class SupabaseResponse {
     private final byte[] bodyBuffer;

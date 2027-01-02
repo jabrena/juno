@@ -4,6 +4,8 @@
  * {@link io.github.jabrena.juno.remote.lego.pf Power Functions}.
  *
  * <p>The individual subpackages document their hardware and library requirements.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.remote.lego;

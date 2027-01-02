@@ -1,6 +1,10 @@
 package io.github.jabrena.juno.remote.lego.rcx;
 
-/** A temperature sensor plugged into an RCX input, e.g. {@code new RcxTemperatureSensor(rcx.getSensor1())}. */
+/**
+ * A temperature sensor plugged into an RCX input, e.g. {@code new RcxTemperatureSensor(rcx.getSensor1())}.
+ *
+ * @since 0.1.0
+ */
 public final class RcxTemperatureSensor {
     private final RcxSensor port;
 

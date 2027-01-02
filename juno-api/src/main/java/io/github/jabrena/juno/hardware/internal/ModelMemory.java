@@ -5,6 +5,8 @@ package io.github.jabrena.juno.hardware.internal;
  * through int8 rows, each a little-endian {@code float} scale followed by its signed-byte values, which is how a JLM1
  * table stores a row and how the cache stores a key or a value. The row loops run here, next to the memory, so on the
  * board they are the only native code of the engine.
+ *
+ * @since 0.1.0
  */
 public interface ModelMemory {
 

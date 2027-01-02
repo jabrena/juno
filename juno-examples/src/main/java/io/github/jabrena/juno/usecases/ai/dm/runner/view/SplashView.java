@@ -17,6 +17,8 @@ import io.github.jabrena.juno.util.mvc.Navigator;
  * drifting and the lookup's progress in the corner. Once the lookup has ended and a whole day has played, venetian blinds close over the screen in
  * the sky color of the real part of the day, and the title scene, painted in that same sky, opens from behind them.
  * The title plays it again when left idle; then a press skips straight to the blinds.
+ *
+ * @since 0.3.0
  */
 public final class SplashView implements ButtonView {
     private static final int FRAMES_PER_PERIOD = 60;

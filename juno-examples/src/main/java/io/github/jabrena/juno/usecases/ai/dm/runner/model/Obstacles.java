@@ -6,6 +6,8 @@ package io.github.jabrena.juno.usecases.ai.dm.runner.model;
  * and the tall pillar needs nearly a full press. A
  * fixed pool of slots is reused, so a run allocates nothing. The gap before the next obstacle grows with the speed, so
  * one jump can always clear what it has to.
+ *
+ * @since 0.3.0
  */
 public final class Obstacles {
     public static final int SLOTS = 3;

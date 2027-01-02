@@ -17,6 +17,8 @@ import io.github.jabrena.juno.util.Delay;
  * stops it (a recording also stops by itself after three seconds), and a third press plays it back on the speaker;
  * the next press records anew. The 240 x 240 display draws the sound wave while it is captured and a playhead while it
  * plays. Every buffer is allocated once at startup.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainVoiceRecorder {

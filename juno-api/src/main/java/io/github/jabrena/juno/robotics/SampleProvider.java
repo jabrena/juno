@@ -9,6 +9,8 @@ package io.github.jabrena.juno.robotics;
  * pascals, speed in metres per second and acceleration in metres per second squared. A quantity without a clear unit
  * is normalised to the range 0 to 1. Spatial samples use a right-handed frame with X forwards, Y to the left and Z
  * up, list their elements in X, Y, Z order, and count a counter-clockwise rotation as positive.
+ *
+ * @since 0.1.0
  */
 public interface SampleProvider {
 

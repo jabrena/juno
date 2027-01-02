@@ -3,6 +3,8 @@ package io.github.jabrena.juno.hardware.device.camera;
 /**
  * The frame sizes {@link Camera#setFrameSize(FrameSize)} switches the sensor between, smallest first. A larger frame
  * needs a larger JPEG buffer: {@link Camera#capture(byte[])} reports a frame that does not fit as a failure.
+ *
+ * @since 0.1.0
  */
 public enum FrameSize {
     /** 160 x 120: the size {@link Camera#begin()} starts at, small enough to stream from a few kilobytes of buffer. */

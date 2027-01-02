@@ -3,7 +3,11 @@ package io.github.jabrena.juno.backend.runtime;
 import io.github.jabrena.juno.backend.runtime.spi.CoreRuntime;
 import io.github.jabrena.juno.linker.ThrowableTypes;
 
-/** Emits the allocation-free GPIO name parser and its exception path. */
+/**
+ * Emits the allocation-free GPIO name parser and its exception path.
+ *
+ * @since 0.1.0
+ */
 final class GpioPinRuntime {
     private final RuntimeSource runtimeSource = new RuntimeSource();
 

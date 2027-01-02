@@ -6,6 +6,8 @@ package io.github.jabrena.juno.backend.runtime;
  * must run like any other Java, so the callback gives up the lock entirely and marks the carrier in Java until it
  * returns ({@code juno_java_callback_begin}/{@code juno_java_callback_end} in {@code common/carrier-gc.cpp}). One
  * carrier needs none of it, so its output is unchanged.
+ *
+ * @since 0.1.0
  */
 final class JavaCallbacks {
     private static final String DECLARATIONS = """

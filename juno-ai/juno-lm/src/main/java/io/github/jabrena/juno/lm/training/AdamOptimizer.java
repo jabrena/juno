@@ -3,6 +3,8 @@ package io.github.jabrena.juno.lm.training;
 /**
  * Adam with bias correction over one flat parameter array, with optional decoupled weight decay (AdamW) on the
  * values its mask selects.
+ *
+ * @since 0.1.0
  */
 final class AdamOptimizer {
     private static final float BETA1 = 0.9f;

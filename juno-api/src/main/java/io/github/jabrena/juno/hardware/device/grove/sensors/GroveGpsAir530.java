@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * <p>The reader uses a software UART, so it does not consume the board's USB serial console or
  * require an Arduino library; the sentences it reads are decoded by Juno's one NMEA parser, {@link NmeaGps}. The sentence and position arrays belong to the caller and every
  * operation is allocation-free after construction.
+ *
+ * @since 0.1.0
  */
 public final class GroveGpsAir530 {
     public static final int DEFAULT_BAUD = 9_600;

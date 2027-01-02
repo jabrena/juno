@@ -24,6 +24,8 @@ import io.github.jabrena.juno.util.Delay;
  * }</pre>
  *
  * <p>Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public final class NineAxisMotionShieldSerial {
     private static final int PRINT_MILLIS = 200;

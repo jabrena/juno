@@ -43,6 +43,8 @@ import io.github.jabrena.juno.util.Delay;
  * ./mvnw -f juno-examples/pom.xml juno:secret -Djuno.secret.list=wifi.ssid,wifi.password \
  *     -Djuno.board=arduino-portenta-h7 -Djuno.port=<serial-port>
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoPortentaH7Board.class)
 public final class PortentaSecretWipe {

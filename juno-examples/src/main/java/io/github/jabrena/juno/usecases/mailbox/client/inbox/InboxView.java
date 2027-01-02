@@ -9,7 +9,11 @@ import io.github.jabrena.juno.usecases.mailbox.client.ux.Footer;
 import io.github.jabrena.juno.util.mvc.KeyboardView;
 import io.github.jabrena.juno.util.mvc.Navigator;
 
-/** The periodically refreshed inbox: open, and with Ctrl compose, refresh (in the {@link ProgressView}), and settings. */
+/**
+ * The periodically refreshed inbox: open, and with Ctrl compose, refresh (in the {@link ProgressView}), and settings.
+ *
+ * @since 0.1.0
+ */
 public final class InboxView implements KeyboardView {
     private static final int ESCAPE = 27;
     private static final int CARDPUTER_ESCAPE = '`';

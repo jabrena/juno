@@ -10,7 +10,11 @@ import io.github.jabrena.juno.util.Delay;
 
 import java.io.IOException;
 
-/** {@link HttpFlashResource} on the CoreP4X, whose Wi-Fi comes from the Stamp-AddOn C6. */
+/**
+ * {@link HttpFlashResource} on the CoreP4X, whose Wi-Fi comes from the Stamp-AddOn C6.
+ *
+ * @since 0.3.0
+ */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xHttpFlashResource {
     private CoreP4xHttpFlashResource() {

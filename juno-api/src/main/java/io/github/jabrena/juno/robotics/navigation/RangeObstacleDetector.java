@@ -11,6 +11,8 @@ import io.github.jabrena.juno.robotics.RangeFinder;
  *
  * <p>leJOS's {@code RangeFeatureDetector} notifies its listeners on every reading while something is in range; this one
  * only answers when asked, so a pilot reads it at its own pace. Create it once at startup.
+ *
+ * @since 0.1.0
  */
 public final class RangeObstacleDetector implements ObstacleDetector {
     private static final float MILLIMETRES_PER_METRE = 1000f;

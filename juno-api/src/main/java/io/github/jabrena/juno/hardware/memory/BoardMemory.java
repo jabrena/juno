@@ -7,6 +7,8 @@ package io.github.jabrena.juno.hardware.memory;
  * {@link io.github.jabrena.juno.hardware.serial.Serial}: a value that keeps climbing and never comes back down across
  * many collection cycles indicates something is holding references it shouldn't (an unintended leak), whereas one
  * that rises and falls as requests are served and reclaimed is healthy.
+ *
+ * @since 0.3.0
  */
 public interface BoardMemory {
 

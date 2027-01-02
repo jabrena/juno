@@ -3,7 +3,11 @@ package io.github.jabrena.juno.usecases.gladiator.view;
 import io.github.jabrena.juno.hardware.device.tft.TftTouchShield;
 import io.github.jabrena.juno.usecases.gladiator.arena.GladiatorClass;
 
-/** A rotating 3D line model with class-specific helmet, shield and weapons, built into a {@link ViewList}. */
+/**
+ * A rotating 3D line model with class-specific helmet, shield and weapons, built into a {@link ViewList}.
+ *
+ * @since 0.1.0
+ */
 public final class ClassWireframe {
     private static final int CENTER_X = 94;
     private static final int GROUND_Y = 194;

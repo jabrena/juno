@@ -7,6 +7,8 @@ import io.github.jabrena.juno.usecases.gladiator.net.GladiatorProtocol;
  * it bounds out of its gate in the north wall and hunts the nearest gladiator for {@link #HUNT_MILLIS}, then goes back.
  * It runs faster than a gladiator walks but slower than one runs, so stamina decides who gets away; a bite the victim
  * did not see coming does double damage, and a lion that kills a gladiator gives the bout to the other one.
+ *
+ * @since 0.1.0
  */
 public final class Lion {
     public static final int FIRST_MILLIS = 20_000;

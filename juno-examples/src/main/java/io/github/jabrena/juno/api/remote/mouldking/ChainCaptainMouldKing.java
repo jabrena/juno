@@ -13,7 +13,11 @@ import io.github.jabrena.juno.remote.mouldking.MKPort;
 import io.github.jabrena.juno.remote.mouldking.RemoteMouldKing40;
 import io.github.jabrena.juno.util.Delay;
 
-/** Drives the four outputs of the first Mould King 4.0 module from the Chain Captain's buttons. */
+/**
+ * Drives the four outputs of the first Mould King 4.0 module from the Chain Captain's buttons.
+ *
+ * @since 0.3.0
+ */
 @Board(M5StackChainCaptainBoard.class)
 public final class ChainCaptainMouldKing {
     /** Kept fixed so that a module already obeying this Captain still does after the Captain restarts. */

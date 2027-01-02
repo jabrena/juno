@@ -8,6 +8,8 @@ package io.github.jabrena.juno.hardware.net.email;
  *
  * <p>{@code host}, {@code username}, and {@code password} accept literals or runtime strings read from a board-side
  * {@code SecretStore}. Responses use caller-owned buffers; there is no heap allocation.
+ *
+ * @since 0.1.0
  */
 public final class Pop3Client {
     /** A reasonable default size for a caller's headers buffer, in bytes. */

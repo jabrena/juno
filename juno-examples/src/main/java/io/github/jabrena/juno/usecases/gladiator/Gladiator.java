@@ -46,6 +46,8 @@ import java.io.IOException;
  * gate, the second by the right. The CPU fights by its behaviour; CPU/HUMAN under the view hands the gladiator to
  * the touch screen. A strike the victim did not see coming does double damage, which is what the AMBUSH gladiator
  * plays for. All roles use UDP port {@link GladiatorProtocol#PORT}; see {@link GladiatorProtocol} for the packets.
+ *
+ * @since 0.1.0
  */
 @Board(ArduinoUnoR4WiFiBoard.class)
 public final class Gladiator {

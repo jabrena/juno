@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
  *
  * @param tool the board's upload tool, the {@code <tool>} in {@code tools.<tool>.upload.pattern}
  * @param pattern that tool's unexpanded upload pattern
+ * @since 0.1.0
  */
 record DfuUploadPattern(String tool, String pattern) {
     private static final Pattern SERIAL = Pattern.compile("[0-9A-Za-z._-]+");

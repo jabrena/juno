@@ -4,7 +4,11 @@ import io.github.jabrena.juno.classfile.MethodRef;
 
 import java.util.List;
 
-/** Resource estimates and runtime-risk findings for one closed-world compilation. */
+/**
+ * Resource estimates and runtime-risk findings for one closed-world compilation.
+ *
+ * @since 0.1.0
+ */
 public record RuntimeRiskReport(
         int arenaCapacityBytes,
         int estimatedArenaBytes,

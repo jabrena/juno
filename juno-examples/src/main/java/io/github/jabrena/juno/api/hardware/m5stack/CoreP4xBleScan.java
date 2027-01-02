@@ -17,6 +17,8 @@ import io.github.jabrena.juno.util.Delay;
  * its signal strength. Touch a row to highlight it and see its full address and manufacturer data at the bottom; the
  * two buttons at the top scan again and show the next page. Every scan and every touched row is also reported on USB
  * serial. Classic Bluetooth devices do not appear: the C6 only has Bluetooth LE.
+ *
+ * @since 0.3.0
  */
 @Board(M5StackCoreP4xBoard.class)
 public final class CoreP4xBleScan {

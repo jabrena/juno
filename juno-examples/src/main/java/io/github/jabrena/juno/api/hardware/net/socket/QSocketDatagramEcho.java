@@ -20,6 +20,8 @@ import java.net.InetAddress;
  *
  * <p>From a computer on the same network, {@code nc -u <board-ip> 4210} sends packets and shows the echoes. The board's
  * Linux side is already on the Wi-Fi network, so the program has no credentials.
+ *
+ * @since 0.3.0
  */
 @Board(ArduinoUnoQBoard.class)
 public final class QSocketDatagramEcho {

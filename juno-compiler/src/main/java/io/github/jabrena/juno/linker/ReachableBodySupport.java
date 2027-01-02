@@ -6,7 +6,11 @@ import io.github.jabrena.juno.intrinsic.IntrinsicRegistry;
 
 import java.util.Map;
 
-/** Decides whether a reachable method has bytecode that Juno must link. */
+/**
+ * Decides whether a reachable method has bytecode that Juno must link.
+ *
+ * @since 0.1.0
+ */
 final class ReachableBodySupport {
 
     private final IntrinsicRegistry intrinsicRegistry;

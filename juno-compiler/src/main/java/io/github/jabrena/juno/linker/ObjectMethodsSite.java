@@ -4,7 +4,11 @@ import io.github.jabrena.juno.classfile.FieldRef;
 
 import java.util.List;
 
-/** A validated {@code java.lang.runtime.ObjectMethods.bootstrap} record-object-method call site. */
+/**
+ * A validated {@code java.lang.runtime.ObjectMethods.bootstrap} record-object-method call site.
+ *
+ * @since 0.1.0
+ */
 public record ObjectMethodsSite(String className, Operation operation, List<Component> components) {
     public ObjectMethodsSite {
         components = List.copyOf(components);

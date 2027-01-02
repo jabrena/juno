@@ -10,6 +10,8 @@ import java.util.Set;
  * The deliberately small {@code java.util.concurrent.atomic} subset lowered by Juno: {@code AtomicInteger},
  * {@code AtomicBoolean} and {@code AtomicLong}, each an arena cell whose operations run in the runtime, where the
  * preemptive scheduler never interrupts them halfway.
+ *
+ * @since 0.1.0
  */
 public final class AtomicSupport {
     private final IntrinsicRegistry intrinsicRegistry = new IntrinsicRegistry();

@@ -15,6 +15,8 @@ import java.util.concurrent.Future;
  * Computes a batch gradient on several threads. Worker {@code w} takes examples {@code w, w + n, w + 2n, ...} into
  * its own gradient buffer, and the buffers are summed in worker order, so the same batch and thread count always
  * give the same gradient.
+ *
+ * @since 0.1.0
  */
 final class GradientWorkers implements AutoCloseable {
 

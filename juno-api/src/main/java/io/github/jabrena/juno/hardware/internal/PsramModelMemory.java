@@ -6,6 +6,8 @@ import io.github.jabrena.juno.hardware.memory.ExternalMemory;
  * A {@link ModelMemory} in a PSRAM buffer. The row loops are native: on the board they are the language model's only
  * C code, and they check every row range against the buffer before touching it. The Java side checks the array
  * ranges, so a native call never reads or writes outside its arrays.
+ *
+ * @since 0.1.0
  */
 final class PsramModelMemory implements ModelMemory {
     private final int handle;

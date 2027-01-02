@@ -7,7 +7,11 @@ import io.github.jabrena.juno.usecases.lichess.commons.LichessViews;
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** The puzzle controller/view: translates touch coordinates to board squares and delegates rules to the model. */
+/**
+ * The puzzle controller/view: translates touch coordinates to board squares and delegates rules to the model.
+ *
+ * @since 0.1.0
+ */
 public final class ChallengeView implements View {
     private static final int FEEDBACK_MILLIS = 1500;
 

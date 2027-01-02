@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.gpio.Gpio;
  *
  * <p>There is one bus. Its pins must already be outputs ({@link Gpio#pinMode}); the bus drives every data pin on
  * each write, so their levels may be changed in between (to share them with a touch panel, say).
+ *
+ * @since 0.1.0
  */
 public final class ParallelBus {
     /** How many data pins the bus has. */

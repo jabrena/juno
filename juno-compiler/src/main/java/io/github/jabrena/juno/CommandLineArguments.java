@@ -2,7 +2,11 @@ package io.github.jabrena.juno;
 
 import java.util.List;
 
-/** A cursor over command-line arguments that reads options and the values that follow them. */
+/**
+ * A cursor over command-line arguments that reads options and the values that follow them.
+ *
+ * @since 0.1.0
+ */
 final class CommandLineArguments {
     private final List<String> arguments;
     private int next;

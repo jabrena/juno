@@ -15,6 +15,8 @@ import io.github.jabrena.juno.util.Delay;
  * Plays the first five notes of "Ode to Joy" once on an RCX brick's own speaker over infrared. Wire an IR LED
  * with a series resistor to pin 3 and an IR receiver module to pin 2 (the brick acknowledges each command), both
  * pointed at the RCX. Pick the board with {@code -Djuno.board}.
+ *
+ * @since 0.1.0
  */
 public class RcxSound {
     private static final int RECEIVE_PIN = 2;

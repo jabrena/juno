@@ -11,6 +11,8 @@ import io.github.jabrena.juno.hardware.display.Display;
  * <p>Each grid cell is drawn as a square block, as large as the display allows, and the face is centered: one pixel
  * per cell on the matrix, a large face on the Cardputer's screen. This is a stateless utility class; {@link #draw()}
  * clears the display, draws the icon and sends the completed frame to it.
+ *
+ * @since 0.1.0
  */
 public final class MouseIcon {
     private static final int COLUMNS = 12;

@@ -19,6 +19,8 @@ import io.github.jabrena.juno.util.Delay;
  * Demonstrates the double-precision {@code java.lang.Math} functions: powers and roots, exponentials and logarithms,
  * and trigonometry. Double-precision libm is only on the boards with the DOUBLE_MATH capability, so the UNO R3 cannot
  * build it; {@link MathFunctionsSinglePrecision} covers the rest.
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoUnoR4WiFiBoard.class, ArduinoUnoQBoard.class, ArduinoNanoEsp32Board.class,
         ArduinoPortentaH7Board.class, M5StackCardputerBoard.class, RaspberryPico2WifiBoard.class,

@@ -9,6 +9,7 @@ package io.github.jabrena.juno.analysis;
  * @param suggested the value that would suit the program
  * @param bytesDelta RAM the change gives back (negative) or needs (positive)
  * @param message the reason, in one sentence
+ * @since 0.1.0
  */
 public record ConfigSuggestion(String code, String parameter, int current, int suggested, int bytesDelta,
                                String message) {

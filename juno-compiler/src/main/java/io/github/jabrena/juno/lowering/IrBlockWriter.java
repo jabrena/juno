@@ -14,6 +14,8 @@ import java.util.function.Supplier;
  * The IR blocks of one method under construction: the blocks already finished plus the one being written. A
  * bytecode block usually becomes one IR block, but a guarded division or a call that may throw ends the IR block
  * early and continues the same bytecode block in a new one (see {@link #split}).
+ *
+ * @since 0.1.0
  */
 final class IrBlockWriter {
     /** IR-only blocks live above every bytecode offset (a method's code is at most 65535 bytes). */

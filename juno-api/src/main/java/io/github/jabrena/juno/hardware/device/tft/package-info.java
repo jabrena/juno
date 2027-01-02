@@ -7,6 +7,8 @@
  * <p>Like {@code lcd}'s {@code LcdKeypadShield}, a shield here needs no new compiler intrinsic —
  * every operation is built entirely from {@link io.github.jabrena.juno.hardware.gpio.Gpio} pin operations
  * and {@link io.github.jabrena.juno.util.Delay}.
+ *
+ * @since 0.1.0
  */
 @NullMarked
 package io.github.jabrena.juno.hardware.device.tft;

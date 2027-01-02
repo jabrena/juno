@@ -13,6 +13,7 @@ import io.github.jabrena.juno.board.Board;
  * @param threadStackBytes the carrier (on AVR, extra task) stack in bytes
  * @param stackSource whether {@link #threadStackBytes} is the board's default or a {@code juno.Xss} override
  * @param carrierCount the carriers the program has when it runs threads
+ * @since 0.1.0
  */
 public record ResolvedRuntimeConfig(Board board, int arenaBytes, Source arenaSource, int threadStackBytes,
                                     Source stackSource, int carrierCount) {

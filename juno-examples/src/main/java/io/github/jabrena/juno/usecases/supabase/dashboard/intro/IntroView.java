@@ -9,7 +9,11 @@ import io.github.jabrena.juno.util.image.JavaLogoImage;
 import io.github.jabrena.juno.util.mvc.Navigator;
 import io.github.jabrena.juno.util.mvc.View;
 
-/** Dashboard-owned startup intro: Java, then Arduino, before handing control to the gathering view. */
+/**
+ * Dashboard-owned startup intro: Java, then Arduino, before handing control to the gathering view.
+ *
+ * @since 0.1.0
+ */
 public final class IntroView implements View {
 
     private final TftTouchShield tft;

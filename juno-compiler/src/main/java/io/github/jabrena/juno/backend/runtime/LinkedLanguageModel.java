@@ -11,6 +11,8 @@ import java.nio.file.Path;
  * runtime shim as a flash table and the {@code juno_lm_bundled_model} function that copies it into a new PSRAM buffer
  * for the Java engine. Only a program that calls {@code begin()} carries the model. The build checks that the file is
  * a JLM1 model; the engine checks its layout when {@code begin()} loads it.
+ *
+ * @since 0.1.0
  */
 public final class LinkedLanguageModel {
     private static final byte[] MAGIC = {'J', 'L', 'M', '1'};

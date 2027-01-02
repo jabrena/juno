@@ -9,6 +9,8 @@ import java.util.List;
 /**
  * Assigns every JLM1 tensor a {@link Slice} of one flat {@code float} array, in file order, so weights, gradients
  * and optimizer moments are plain arrays of the same size.
+ *
+ * @since 0.1.0
  */
 final class ParameterLayout {
 

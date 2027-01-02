@@ -10,6 +10,8 @@ import io.github.jabrena.juno.hardware.time.Clock;
  *
  * <p>The voltage scale (a raw 0 to 4095 reading spanning 0 to 9.615 V) comes from the community protocol documentation
  * and is not verified.
+ *
+ * @since 0.1.0
  */
 public final class PoweredUpBattery implements Battery {
     private static final int RAW_FULL_SCALE = 4095;

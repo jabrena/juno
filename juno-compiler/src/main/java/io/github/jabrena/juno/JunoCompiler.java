@@ -24,6 +24,8 @@ import java.util.Optional;
 /**
  * Compiles a Java program to assembly plus its runtime shim. Every overload builds a {@link CompilationRequest}
  * and delegates to {@link #compile(CompilationRequest)}.
+ *
+ * @since 0.1.0
  */
 public final class JunoCompiler {
     private final CompilationPipeline pipeline = new CompilationPipeline();

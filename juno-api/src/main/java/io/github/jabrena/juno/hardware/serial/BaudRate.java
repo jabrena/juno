@@ -7,6 +7,7 @@ package io.github.jabrena.juno.hardware.serial;
  *
  * @see <a href="https://docs.arduino.cc/arduino-cli/pluggable-monitor-specification">
  *     Arduino CLI pluggable monitor specification</a>
+ * @since 0.1.0
  */
 public enum BaudRate {
     /** 9,600 bits per second. */

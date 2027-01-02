@@ -16,6 +16,8 @@ import io.github.jabrena.juno.util.Delay;
  *   -Djuno.main=io.github.jabrena.juno.api.remote.lego.poweredup.NanoPoweredUpHubInfo -Djuno.board=arduino-nano-esp32
  * ./mvnw -f juno-examples/pom.xml juno:monitor -Djuno.board=arduino-nano-esp32 -Djuno.baudRate=115200
  * }</pre>
+ *
+ * @since 0.1.0
  */
 @Board({ArduinoNanoEsp32Board.class})
 public final class NanoPoweredUpHubInfo {
