@@ -156,7 +156,7 @@ public final class SonarReport {
                 continue;
             }
             page.heading("#### " + severity.label() + " (" + found.size() + ")");
-            page.table(List.of("Type", "Rule", "Location", "Message", "Effort"),
+            page.table(List.of("Type", "Rule", "Message", "Location", "Effort"),
                     found.stream().limit(LISTED_ISSUES).map(Issue::details).toList());
             if (found.size() > LISTED_ISSUES) {
                 page.text((found.size() - LISTED_ISSUES) + " more in `issues.csv`.");
@@ -247,8 +247,8 @@ public final class SonarReport {
         }
 
         List<Object> details() {
-            return List.of(type.label(), rule, "`" + file + (line == 0 ? "" : ":" + line) + "`",
-                    message, effort);
+            return List.of(type.label(), rule, message, "`" + file + (line == 0 ? "" : ":" + line) + "`",
+                    effort);
         }
     }
 
