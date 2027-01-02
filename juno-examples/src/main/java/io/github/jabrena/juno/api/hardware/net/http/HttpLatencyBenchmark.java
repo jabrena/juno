@@ -28,8 +28,8 @@ import java.util.concurrent.StructuredTaskScope;
  * Times an I/O-bound job, up to {@value #MAX_REQUESTS} requests to a public endpoint that answers after a fixed second
  * ({@value #HTTP_URL}), done three ways: one after another, on one virtual thread per request, and as one subtask of a
  * {@link StructuredTaskScope} per request. The UNO R4 WiFi makes two requests, the other boards four
- * ({@link #requestCount}); build it with {@code -Djuno.Xss=5120 -Djuno.Xmx=7168}, as one request needs more than its
- * default 2 KB carrier stack (see {@code documentation/esp32-concurrency-improvements.md}, "UNO R4 WiFi").
+ * ({@link #requestCount}); build it with {@code -Djuno.Xss=5120 -Djuno.Xmx=7168}, as one request needs between 4 and
+ * 5 KB of stack and its default 2 KB carrier stack overflows, which crashes the board.
  *
  * <p>Unlike a CPU-bound job, a request spends almost all its time waiting for the server, so threads pay off even on
  * one core: while one request waits, another can be sent. The ESP32 runtime lets up to four HTTP requests be in flight
