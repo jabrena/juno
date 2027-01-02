@@ -15,12 +15,11 @@ Some **User prompts** designed to help in the maintenance of this repository.
 
 # Prompt to provide a release changelog
 Can you update the current changelog for 0.3.0 comparing git commits in relation to 0.2.0 tag. Use  @https://keepachangelog.com/en/1.1.0/  rules
-
 ```
 
 ## Release process
 
-- [x] Confirm the release scope and finalise the 0.3.0 release notes.
+- [ ] Confirm the release scope and finalise the 0.3.0 release notes.
 - [ ] Review git changes for hidden issues (Manual) https://github.com/jabrena/juno/compare/0.2.0...feature/release-030
 - [ ] Manually update `CHANGELOG.md` with the 0.3.0 changes, fixes, breaking changes, and migration notes; do not rely on JReleaser to modify it.
 - [ ] Run the complete Maven verification suite, including formatting, Enforcer, dependency analysis, unit tests, and generated-artifact/toolchain checks.
