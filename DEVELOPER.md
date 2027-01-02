@@ -128,7 +128,7 @@ set +a
 ```
 
 The defaults use the local `admin`/`admin` bootstrap credentials and create `juno-sonar` with password
-`juno-sonar-local`. Override `SONAR_ADMIN_PASSWORD`, `SONAR_ANALYSIS_LOGIN`, `SONAR_ANALYSIS_PASSWORD`, or
+`Juno-sonar-local-1`. Override `SONAR_ADMIN_PASSWORD`, `SONAR_ANALYSIS_LOGIN`, `SONAR_ANALYSIS_PASSWORD`, or
 `SONAR_TOKEN_NAME` in `.env` before starting Compose if needed.
 
 Stop the local instance when finished:

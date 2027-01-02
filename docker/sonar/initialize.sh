@@ -24,23 +24,23 @@ users_response="$(curl --fail --silent --user "$admin_auth" --get \
 
 if ! printf '%s' "$users_response" | grep -Fq "\"login\":\"$analysis_login\""; then
     echo "Creating SonarQube analysis user $analysis_login..."
-    curl --fail --silent --show-error --user "$admin_auth" --request POST \
+    curl --fail-with-body --silent --show-error --user "$admin_auth" --request POST \
         --data-urlencode "login=$analysis_login" \
         --data-urlencode "name=$SONAR_ANALYSIS_NAME" \
         --data-urlencode "password=$SONAR_ANALYSIS_PASSWORD" \
-        "$SONAR_URL/api/users/create" >/dev/null
+        "$SONAR_URL/api/users/create" >&2
 fi
 
 echo "Granting analysis permissions to $analysis_login..."
 for permission in provisioning scan; do
-    curl --fail --silent --show-error --user "$admin_auth" --request POST \
+    curl --fail-with-body --silent --show-error --user "$admin_auth" --request POST \
         --data-urlencode "login=$analysis_login" \
         --data-urlencode "permission=$permission" \
         "$SONAR_URL/api/permissions/add_user" >/dev/null
 done
 
 echo "Generating SonarQube token..."
-token_response="$(curl --fail --silent --show-error --user "$admin_auth" --request POST \
+token_response="$(curl --fail-with-body --silent --show-error --user "$admin_auth" --request POST \
     --data-urlencode "login=$analysis_login" \
     --data-urlencode "name=$SONAR_TOKEN_NAME" \
     --data-urlencode "type=USER_TOKEN" \

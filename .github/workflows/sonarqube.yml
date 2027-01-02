@@ -14,7 +14,7 @@ on:
     # A change to the pipeline itself is the only pull request that runs it.
     paths:
       - '.github/workflows/sonarqube.yml'
-      - '.github/scripts/sonar-report.py'
+      - '.github/scripts/SonarReport.java'
       - 'docker-compose.sonar.yml'
       - 'docker/sonar/**'
       - 'scripts/sonar.sh'
@@ -62,15 +62,16 @@ jobs:
           if [[ -z "$run_id" ]] || ! gh run download "$run_id" --name sonarqube-report --dir previous-report; then
             echo "::notice::No earlier report to compare with"
           fi
+      - uses: jbangdev/setup-jbang@v0.1.1
+        with:
+          version: 0.139.3
       - name: Write the report
         run: |
           set -euo pipefail
           . .sonar/sonar.env
           echo "::add-mask::$SONAR_TOKEN"
-          SONAR_TOKEN="$SONAR_TOKEN" python3 .github/scripts/sonar-report.py \
-            --url http://localhost:9000 --project juno \
-            --task-file target/sonar/report-task.txt --output sonarqube-report \
-            --previous previous-report
+          SONAR_TOKEN="$SONAR_TOKEN" jbang .github/scripts/SonarReport.java http://localhost:9000 juno \
+            target/sonar/report-task.txt sonarqube-report previous-report
           cat sonarqube-report/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
