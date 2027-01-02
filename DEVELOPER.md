@@ -128,7 +128,7 @@ set +a
 ```
 
 The defaults use the local `admin`/`admin` bootstrap credentials and create `juno-sonar` with password
-`juno-sonar-local`. Override `SONAR_ADMIN_PASSWORD`, `SONAR_ANALYSIS_LOGIN`, `SONAR_ANALYSIS_PASSWORD`, or
+`Juno-sonar-local-1`. Override `SONAR_ADMIN_PASSWORD`, `SONAR_ANALYSIS_LOGIN`, `SONAR_ANALYSIS_PASSWORD`, or
 `SONAR_TOKEN_NAME` in `.env` before starting Compose if needed.
 
 Stop the local instance when finished:
@@ -136,6 +136,17 @@ Stop the local instance when finished:
 ```bash
 docker compose -f docker-compose.sonar.yml down
 ```
+
+### Weekly SonarQube review
+
+The `Weekly SonarQube review` workflow (`.github/workflows/sonarqube.yml`) analyzes the whole `main` branch every
+Monday, to reduce its technical debt gradually. It runs on a temporary SonarQube Community server, so it needs no account
+or secret. Unlike the local analysis, it includes `juno-examples` and `juno-benchmark`. Start it by hand with
+`gh workflow run sonarqube.yml`.
+
+The run's summary says how many issues were resolved and added since the previous review, counts them by severity,
+module and rule, and lists each module's issues by severity, up to 100 of each. The `sonarqube-report` artifact holds
+every finding as CSV files for 90 days. Findings do not fail the run.
 
 The Scala examples (`juno-examples/src/main/scala/.../language/scala`) are compiled to Java 27 bytecode
 (`-java-output-version:27`), the same release as the Java examples. The pinned Scala 3.10.0 is needed: Scala 3.8.1 rejects

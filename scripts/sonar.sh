@@ -5,8 +5,8 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
 usage() {
     cat <<EOF
-Usage: $0 {analyze|mcp}
-  analyze  Run the Maven JaCoCo and SonarQube analysis
+Usage: $0 {analyze [maven options]|mcp}
+  analyze  Run the Maven JaCoCo and SonarQube analysis, passing any extra options to Maven
   mcp      Start the SonarQube MCP Docker server
   -h, --help
            Show this help message
@@ -57,11 +57,13 @@ analyze() {
         esac
     done
 
-    docker compose -f "$compose_file" run --rm sonar-init
+    # As the current user: on Linux the container could not write into .sonar, nor could this script read the result.
+    mkdir -p "$repo_root/.sonar"
+    docker compose -f "$compose_file" run --rm --user "$(id -u):$(id -g)" sonar-init
     load_credentials
     cd "$repo_root"
     exec ./mvnw --batch-mode --no-transfer-progress \
-        -Pjacoco,sonar clean verify sonar:sonar
+        -Pjacoco,sonar clean verify sonar:sonar "$@"
 }
 
 start_mcp() {
@@ -76,7 +78,7 @@ start_mcp() {
 }
 
 case "${1:-}" in
-    analyze) analyze ;;
+    analyze) shift; analyze "$@" ;;
     mcp) start_mcp ;;
     -h|--help|help) usage; exit 0 ;;
     *) usage >&2; exit 2 ;;
